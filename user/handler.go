@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-type IdentifyRequest struct {
+type RegisterRequest struct {
 	Email string `json:"email"`
 }
 
@@ -17,19 +17,19 @@ func NewHandler(service Service) *Handler {
 	return &Handler{service: service}
 }
 
-func (h *Handler) Identify(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
 		return
 	}
 
-	var req IdentifyRequest
+	var req RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
 	}
 
-	if err := h.service.Identify(req.Email); err != nil {
+	if err := h.service.Register(req.Email); err != nil {
 		switch err.(type) {
 		case *ErrInvalidEmail:
 			http.Error(w, "Invalid email address", http.StatusBadRequest)

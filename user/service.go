@@ -3,7 +3,7 @@ package user
 import "regexp"
 
 type Service interface {
-	Identify(email string) error
+	Register(email string) error
 }
 
 type service struct{}
@@ -12,7 +12,7 @@ func NewService() Service {
 	return &service{}
 }
 
-func (s *service) Identify(email string) error {
+func (s *service) Register(email string) error {
 	if !isEmailValid(email) {
 		return &ErrInvalidEmail{}
 	}
