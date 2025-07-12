@@ -1,0 +1,11 @@
+meta {
+  name: me
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{API_URL}}/user/me
+  body: json
+  auth: inherit
+}
