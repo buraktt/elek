@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LoginModal: View {
     @Binding var isPresented: Bool
+    @Binding var isLoggedIn: Bool
     @State private var password = ""
     @State private var errorMessage: String?
     var email: String
@@ -70,6 +71,7 @@ struct LoginModal: View {
                     let decoder = JSONDecoder()
                     if let tokens = try? decoder.decode(Tokens.self, from: data) {
                         TokenStorage.shared.storeTokens(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
+                        isLoggedIn = true
                         isPresented = false
                     } else {
                         DispatchQueue.main.async {

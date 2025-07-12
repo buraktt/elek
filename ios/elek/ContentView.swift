@@ -8,7 +8,7 @@ struct ContentView: View {
             if isLoggedIn {
                 HomeScreen(isLoggedIn: $isLoggedIn)
             } else {
-                LandingScreen()
+                LandingScreen(isLoggedIn: $isLoggedIn)
             }
         }
         .onAppear(perform: checkLogin)
