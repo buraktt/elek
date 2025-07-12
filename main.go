@@ -29,7 +29,9 @@ func main() {
 	identityRepository := identity.NewRepository(db)
 
 	identityService := identity.NewService(identityRepository)
-	userService := user.NewService(userRepository, identityService)
+	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
+	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
+	userService := user.NewService(userRepository, identityService, refreshTokenService)
 
 	userHandler := user.NewHandler(userService)
 

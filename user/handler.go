@@ -47,6 +47,11 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+type LoginWithEmailResponse struct {
+	AccessToken  string `json:"accessToken"`
+	RefreshToken string `json:"refreshToken"`
+}
+
 func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
@@ -59,7 +64,8 @@ func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.service.LoginWithEmail(req.Email, req.Password); err != nil {
+	accessToken, refreshToken, err := h.service.LoginWithEmail(req.Email, req.Password)
+	if err != nil {
 		switch err.(type) {
 		case *ErrInvalidCredentials:
 			http.Error(w, "Invalid credentials", http.StatusUnauthorized)
@@ -69,5 +75,9 @@ func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(LoginWithEmailResponse{
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken,
+	})
 }
