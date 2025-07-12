@@ -64,7 +64,7 @@ struct LandingScreen: View {
             return
         }
 
-        guard let url = URL(string: "http://localhost/user/register") else { return }
+        guard let url = URL(string: "http://localhost:8080/user/register") else { return }
 
         let body: [String: String] = ["email": email]
 
