@@ -26,6 +26,7 @@ func main() {
 	userHandler := user.NewHandler(userService)
 
 	http.HandleFunc("/user/register", userHandler.Register)
+	http.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
 
 	fmt.Println("Server listening on port 8080")
 	http.ListenAndServe(":8080", nil)

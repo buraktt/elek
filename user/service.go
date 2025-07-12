@@ -6,7 +6,8 @@ import (
 )
 
 type Service interface {
-	Register(email string) error
+	Register(email, password string) error
+	LoginWithEmail(email, password string) error
 }
 
 type service struct {
@@ -21,7 +22,7 @@ func NewService(userRepository Repository, identityService identity.Service) Ser
 	}
 }
 
-func (s *service) Register(email string) error {
+func (s *service) Register(email, password string) error {
 	if !isEmailValid(email) {
 		return &ErrInvalidEmail{}
 	}
@@ -40,7 +41,20 @@ func (s *service) Register(email string) error {
 		return err
 	}
 
-	return s.identityService.Create(email, userID, "123456")
+	return s.identityService.Create(email, userID, password)
+}
+
+func (s *service) LoginWithEmail(email, password string) error {
+	identity, err := s.identityService.Login(email, password)
+	if err != nil {
+		return err
+	}
+
+	if identity == nil {
+		return &ErrInvalidCredentials{}
+	}
+
+	return nil
 }
 
 func isEmailValid(email string) bool {
@@ -52,4 +66,10 @@ type ErrInvalidEmail struct{}
 
 func (e *ErrInvalidEmail) Error() string {
 	return "invalid email"
+}
+
+type ErrInvalidCredentials struct{}
+
+func (e *ErrInvalidCredentials) Error() string {
+	return "invalid credentials"
 }
