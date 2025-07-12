@@ -5,11 +5,13 @@ import (
 	"time"
 
 	"github.com/segmentio/ksuid"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type Repository interface {
 	Create(user *User) (string, error)
+	FindByID(id string) (*User, error)
 }
 
 type repository struct {
@@ -31,4 +33,16 @@ func (r *repository) Create(user *User) (string, error) {
 		return "", err
 	}
 	return user.ID, nil
+}
+
+func (r *repository) FindByID(id string) (*User, error) {
+	var user User
+	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&user)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &user, nil
 }

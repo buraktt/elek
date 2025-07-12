@@ -113,3 +113,21 @@ func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 		AccessToken: accessToken,
 	})
 }
+
+func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userId := r.Context().Value("userId").(string)
+
+	user, err := h.service.GetMe(userId)
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(user)
+}

@@ -2,17 +2,14 @@ package user
 
 import (
 	"elek/api/identity"
-	"os"
 	"regexp"
-	"time"
-
-	"github.com/golang-jwt/jwt"
 )
 
 type Service interface {
 	Register(email string) error
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
+	GetMe(id string) (*User, error)
 }
 
 type service struct {
@@ -52,21 +49,21 @@ func (s *service) Register(email string) error {
 }
 
 func (s *service) LoginWithEmail(email, password string) (string, string, error) {
-	identity, err := s.identityService.Login(email, password)
+	identityResult, err := s.identityService.Login(email, password)
 	if err != nil {
 		return "", "", err
 	}
 
-	if identity == nil {
+	if identityResult == nil {
 		return "", "", &ErrInvalidCredentials{}
 	}
 
-	accessToken, err := generateAccessToken(identity.User)
+	accessToken, err := identity.GenerateAccessToken(identityResult.User)
 	if err != nil {
 		return "", "", err
 	}
 
-	refreshToken, err := s.refreshTokenService.Create(identity.User)
+	refreshToken, err := s.refreshTokenService.Create(identityResult.User)
 	if err != nil {
 		return "", "", err
 	}
@@ -80,21 +77,11 @@ func (s *service) RefreshAccessToken(refreshToken string) (string, error) {
 		return "", err
 	}
 
-	return generateAccessToken(userID)
+	return identity.GenerateAccessToken(userID)
 }
 
-func generateAccessToken(userID string) (string, error) {
-	privateKey := os.Getenv("JWT_PRIVATE_KEY")
-	if privateKey == "" {
-		panic("JWT_PRIVATE_KEY is not set")
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": userID,
-		"exp": time.Now().Add(time.Hour * 24).Unix(),
-	})
-
-	return token.SignedString([]byte(privateKey))
+func (s *service) GetMe(id string) (*User, error) {
+	return s.userRepository.FindByID(id)
 }
 
 func isEmailValid(email string) bool {
