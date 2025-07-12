@@ -8,7 +8,7 @@ struct HomeScreen: View {
         NavigationView {
             VStack {
                 if let user = userStore.user {
-                    Text("Welcome, \(user.email)")
+                    Text("Welcome, \(user.name)")
                 } else {
                     Text("you're logged in")
                 }

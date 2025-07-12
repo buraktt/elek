@@ -1,6 +1,9 @@
 import Foundation
 
+
 struct User: Codable {
-    let id: UUID
-    let email: String
+    let id: String
+    let name: String
+    let registrationCompleted: Bool
+    let setupCompleted: Bool
 }
