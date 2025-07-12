@@ -2,11 +2,16 @@ import SwiftUI
 
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
+    @StateObject private var userStore = UserStore()
 
     var body: some View {
         NavigationView {
             VStack {
-                Text("you're logged in")
+                if let user = userStore.user {
+                    Text("Welcome, \(user.email)")
+                } else {
+                    Text("you're logged in")
+                }
                 Spacer()
             }
             .navigationTitle("Home")
@@ -18,6 +23,9 @@ struct HomeScreen: View {
                     Text("Logout")
                 }
             )
+            .onAppear {
+                userStore.fetchUser()
+            }
         }
     }
 }
