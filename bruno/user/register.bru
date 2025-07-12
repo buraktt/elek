@@ -6,6 +6,12 @@ meta {
 
 post {
   url: {{API_URL}}/user/register
-  body: none
+  body: json
   auth: inherit
+}
+
+body:json {
+  {
+    "email": "buraktt@gmail.com"
+  }
 }

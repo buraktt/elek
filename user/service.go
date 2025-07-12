@@ -6,23 +6,23 @@ import (
 )
 
 type Service interface {
-	Register(email, password string) error
+	Register(email string) error
 	LoginWithEmail(email, password string) error
 }
 
 type service struct {
-	userRepository     Repository
-	identityService    identity.Service
+	userRepository  Repository
+	identityService identity.Service
 }
 
 func NewService(userRepository Repository, identityService identity.Service) Service {
 	return &service{
-		userRepository:     userRepository,
-		identityService:    identityService,
+		userRepository:  userRepository,
+		identityService: identityService,
 	}
 }
 
-func (s *service) Register(email, password string) error {
+func (s *service) Register(email string) error {
 	if !isEmailValid(email) {
 		return &ErrInvalidEmail{}
 	}
@@ -41,7 +41,7 @@ func (s *service) Register(email, password string) error {
 		return err
 	}
 
-	return s.identityService.Create(email, userID, password)
+	return s.identityService.Create(email, userID, "123456")
 }
 
 func (s *service) LoginWithEmail(email, password string) error {

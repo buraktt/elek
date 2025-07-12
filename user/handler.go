@@ -6,8 +6,7 @@ import (
 )
 
 type RegisterRequest struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Email string `json:"email"`
 }
 
 type LoginWithEmailRequest struct {
@@ -35,7 +34,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.service.Register(req.Email, req.Password); err != nil {
+	if err := h.service.Register(req.Email); err != nil {
 		switch err.(type) {
 		case *ErrInvalidEmail:
 			http.Error(w, "Invalid email address", http.StatusBadRequest)

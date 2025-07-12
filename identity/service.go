@@ -1,6 +1,9 @@
 package identity
 
-import "time"
+import (
+	"log"
+	"time"
+)
 
 type Service interface {
 	Create(identity, userID, password string) error
@@ -47,6 +50,9 @@ func (s *service) Login(email, password string) (*Identity, error) {
 	if identity == nil {
 		return nil, nil
 	}
+	log.Printf("Identity found: %s", identity.Identity)
+	log.Printf("Password check for identity: %s", identity.Identity)
+	log.Println(password, identity.Password)
 
 	if !CheckPasswordHash(password, identity.Password) {
 		return nil, nil
