@@ -1,13 +1,28 @@
 package main
 
 import (
+	"elek/api/database"
+	"elek/api/identity"
 	"elek/api/user"
 	"fmt"
+	"log"
 	"net/http"
 )
 
 func main() {
-	userService := user.NewService()
+	client, err := database.Connect()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	db := client.Database("elek_api")
+
+	userRepository := user.NewRepository(db)
+	identityRepository := identity.NewRepository(db)
+
+	identityService := identity.NewService(identityRepository)
+	userService := user.NewService(userRepository, identityService)
+
 	userHandler := user.NewHandler(userService)
 
 	http.HandleFunc("/user/register", userHandler.Register)

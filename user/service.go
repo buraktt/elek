@@ -1,26 +1,49 @@
 package user
 
-import "regexp"
+import (
+	"elek/api/identity"
+	"regexp"
+)
 
 type Service interface {
 	Register(email string) error
 }
 
-type service struct{}
+type service struct {
+	userRepository     Repository
+	identityService    identity.Service
+}
 
-func NewService() Service {
-	return &service{}
+func NewService(userRepository Repository, identityService identity.Service) Service {
+	return &service{
+		userRepository:     userRepository,
+		identityService:    identityService,
+	}
 }
 
 func (s *service) Register(email string) error {
 	if !isEmailValid(email) {
 		return &ErrInvalidEmail{}
 	}
-	return nil
+
+	existingIdentity, err := s.identityService.FindByIdentity(email)
+	if err != nil {
+		return err
+	}
+
+	if existingIdentity != nil {
+		return nil // User already exists
+	}
+
+	userID, err := s.userRepository.Create(&User{IsActive: true})
+	if err != nil {
+		return err
+	}
+
+	return s.identityService.Create(email, userID, "123456")
 }
 
 func isEmailValid(email string) bool {
-	// A simple regex for email validation
 	emailRegex := regexp.MustCompile(`^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,4}$`)
 	return emailRegex.MatchString(email)
 }
