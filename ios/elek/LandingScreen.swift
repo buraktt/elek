@@ -114,6 +114,6 @@ struct LandingScreen: View {
 
 struct LandingScreen_Previews: PreviewProvider {
     static var previews: some View {
-        Landing-Screen(isLoggedIn: .constant(false))
+        LandingScreen(isLoggedIn: .constant(false))
     }
 }
