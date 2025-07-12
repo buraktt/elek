@@ -1,8 +1,25 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var isLoggedIn = false
+
     var body: some View {
-        LandingScreen()
+        VStack {
+            if isLoggedIn {
+                HomeScreen()
+            } else {
+                LandingScreen()
+            }
+        }
+        .onAppear(perform: checkLogin)
+    }
+
+    private func checkLogin() {
+        if TokenStorage.shared.getRefreshToken() != nil {
+            isLoggedIn = true
+        } else {
+            isLoggedIn = false
+        }
     }
 }
 
