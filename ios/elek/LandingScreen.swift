@@ -52,7 +52,7 @@ struct LandingScreen: View {
                     .padding(.horizontal)
             }
             .sheet(isPresented: $showLoginModal) {
-                LoginModal(isPresented: $showLoginModal)
+                LoginModal(isPresented: $showLoginModal, email: email)
             }
         }
         .padding()
