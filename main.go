@@ -7,9 +7,17 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatal("Error loading .env file")
+	}
+
 	client, err := database.Connect()
 	if err != nil {
 		log.Fatal(err)
@@ -28,6 +36,10 @@ func main() {
 	http.HandleFunc("/user/register", userHandler.Register)
 	http.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
 
-	fmt.Println("Server listening on port 8080")
-	http.ListenAndServe(":8080", nil)
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080" // Default port if not set in .env
+	}
+	fmt.Printf("Server listening on port %s\n", port)
+	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
