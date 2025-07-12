@@ -81,3 +81,35 @@ func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 		RefreshToken: refreshToken,
 	})
 }
+
+type RefreshAccessTokenRequest struct {
+	RefreshToken string `json:"refreshToken"`
+}
+
+type RefreshAccessTokenResponse struct {
+	AccessToken string `json:"accessToken"`
+}
+
+func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var req RefreshAccessTokenRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	accessToken, err := h.service.RefreshAccessToken(req.RefreshToken)
+	if err != nil {
+		http.Error(w, "Invalid refresh token", http.StatusUnauthorized)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(RefreshAccessTokenResponse{
+		AccessToken: accessToken,
+	})
+}
