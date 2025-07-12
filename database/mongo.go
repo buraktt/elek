@@ -10,6 +10,7 @@ import (
 )
 
 func Connect() (*mongo.Client, error) {
+	log.Println("Connecting to MongoDB...")
 	client, err := mongo.NewClient(options.Client().ApplyURI("mongodb://localhost:27017"))
 	if err != nil {
 		log.Fatal(err)
@@ -23,5 +24,6 @@ func Connect() (*mongo.Client, error) {
 		log.Fatal(err)
 	}
 
+	log.Println("Connected to MongoDB")
 	return client, nil
 }
