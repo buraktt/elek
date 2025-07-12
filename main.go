@@ -37,6 +37,7 @@ func main() {
 
 	http.HandleFunc("/user/register", userHandler.Register)
 	http.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
+	http.HandleFunc("/user/refreshAccessToken", userHandler.RefreshAccessToken)
 
 	port := os.Getenv("PORT")
 	if port == "" {

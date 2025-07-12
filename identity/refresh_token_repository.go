@@ -12,6 +12,7 @@ import (
 
 type RefreshTokenRepository interface {
 	Create(token *RefreshToken) error
+	FindByToken(token string) (*RefreshToken, error)
 }
 
 type refreshTokenRepository struct {
@@ -31,6 +32,18 @@ func (r *refreshTokenRepository) Create(token *RefreshToken) error {
 	token.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(context.Background(), token)
 	return err
+}
+
+func (r *refreshTokenRepository) FindByToken(token string) (*RefreshToken, error) {
+	var refreshToken RefreshToken
+	err := r.collection.FindOne(context.Background(), bson.M{"token": token}).Decode(&refreshToken)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &refreshToken, nil
 }
 
 func ensureIndexes(collection *mongo.Collection) {

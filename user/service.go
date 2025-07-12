@@ -12,6 +12,7 @@ import (
 type Service interface {
 	Register(email string) error
 	LoginWithEmail(email, password string) (string, string, error)
+	RefreshAccessToken(refreshToken string) (string, error)
 }
 
 type service struct {
@@ -71,6 +72,15 @@ func (s *service) LoginWithEmail(email, password string) (string, string, error)
 	}
 
 	return accessToken, refreshToken, nil
+}
+
+func (s *service) RefreshAccessToken(refreshToken string) (string, error) {
+	userID, err := s.refreshTokenService.Validate(refreshToken)
+	if err != nil {
+		return "", err
+	}
+
+	return generateAccessToken(userID)
 }
 
 func generateAccessToken(userID string) (string, error) {
