@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"go.mongodb.org/mongo-driver/bson/primitive"
+	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -23,12 +23,12 @@ func NewRepository(db *mongo.Database) Repository {
 }
 
 func (r *repository) Create(user *User) (string, error) {
-	user.ID = "" // Let MongoDB generate the ID
+	user.ID = ksuid.New().String()
 	user.CreatedAt = time.Now()
 	user.UpdatedAt = time.Now()
-	result, err := r.collection.InsertOne(context.Background(), user)
+	_, err := r.collection.InsertOne(context.Background(), user)
 	if err != nil {
 		return "", err
 	}
-	return result.InsertedID.(primitive.ObjectID).Hex(), nil
+	return user.ID, nil
 }

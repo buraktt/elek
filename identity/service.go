@@ -3,6 +3,8 @@ package identity
 import (
 	"log"
 	"time"
+
+	"github.com/segmentio/ksuid"
 )
 
 type Service interface {
@@ -27,6 +29,7 @@ func (s *service) Create(identity, userID, password string) error {
 		return err
 	}
 	identityModel := &Identity{
+		ID:        ksuid.New().String(),
 		Provider:  Email,
 		Identity:  identity,
 		User:      userID,

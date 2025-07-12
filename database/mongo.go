@@ -23,5 +23,6 @@ func Connect() (*mongo.Client, error) {
 		log.Fatal(err)
 	}
 
+	log.Println("Connected to MongoDB")
 	return client, nil
 }
