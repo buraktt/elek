@@ -1,9 +1,21 @@
 import SwiftUI
 
+protocol NetworkSession {
+    func dataTask(with request: URLRequest, completionHandler: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask
+}
+
+extension URLSession: NetworkSession {}
+
 struct LandingScreen: View {
     @State private var email: String = ""
     @State private var showLoginModal = false
     @State private var errorMessage: String?
+
+    let networkSession: NetworkSession
+
+    init(networkSession: NetworkSession = URLSession.shared) {
+        self.networkSession = networkSession
+    }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -46,7 +58,7 @@ struct LandingScreen: View {
         .padding()
     }
 
-    private func validateAndRegister() {
+    func validateAndRegister() {
         if email.isEmpty {
             errorMessage = "Email cannot be empty."
             return
@@ -63,7 +75,7 @@ struct LandingScreen: View {
         request.httpBody = finalBody
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
 
-        URLSession.shared.dataTask(with: request) { data, response, error in
+        networkSession.dataTask(with: request) { data, response, error in
             if let error = error {
                 DispatchQueue.main.async {
                     self.errorMessage = error.localizedDescription
