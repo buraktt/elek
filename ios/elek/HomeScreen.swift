@@ -1,13 +1,29 @@
 import SwiftUI
 
 struct HomeScreen: View {
+    @Binding var isLoggedIn: Bool
+
     var body: some View {
-        Text("you're logged in")
+        NavigationView {
+            VStack {
+                Text("you're logged in")
+                Spacer()
+            }
+            .navigationTitle("Home")
+            .navigationBarItems(trailing:
+                Button(action: {
+                    TokenStorage.shared.clearTokens()
+                    isLoggedIn = false
+                }) {
+                    Text("Logout")
+                }
+            )
+        }
     }
 }
 
 struct HomeScreen_Previews: PreviewProvider {
     static var previews: some View {
-        HomeScreen()
+        HomeScreen(isLoggedIn: .constant(true))
     }
 }

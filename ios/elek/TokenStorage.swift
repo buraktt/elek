@@ -69,4 +69,21 @@ class TokenStorage {
 
         return nil
     }
+
+    func clearTokens() {
+        let accessTokenQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: "accessToken"
+        ]
+
+        let refreshTokenQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: "refreshToken"
+        ]
+
+        SecItemDelete(accessTokenQuery as CFDictionary)
+        SecItemDelete(refreshTokenQuery as CFDictionary)
+    }
 }
