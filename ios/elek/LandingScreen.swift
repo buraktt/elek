@@ -3,6 +3,7 @@ import SwiftUI
 struct LandingScreen: View {
     @State private var email: String = ""
     @State private var showLoginModal = false
+    @State private var errorMessage: String?
 
     var body: some View {
         VStack(spacing: 20) {
@@ -20,8 +21,14 @@ struct LandingScreen: View {
                 .autocapitalization(.none)
                 .keyboardType(.emailAddress)
 
+            if let errorMessage = errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+                    .padding(.horizontal)
+            }
+
             Button(action: {
-                showLoginModal.toggle()
+                validateAndRegister()
             }) {
                 Text("Login / Register")
                     .font(.headline)
@@ -37,6 +44,57 @@ struct LandingScreen: View {
             }
         }
         .padding()
+    }
+
+    private func validateAndRegister() {
+        if email.isEmpty {
+            errorMessage = "Email cannot be empty."
+            return
+        }
+
+        guard let url = URL(string: "http://localhost/user/register") else { return }
+
+        let body: [String: String] = ["email": email]
+
+        guard let finalBody = try? JSONEncoder().encode(body) else {return}
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.httpBody = finalBody
+        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error {
+                DispatchQueue.main.async {
+                    self.errorMessage = error.localizedDescription
+                }
+                return
+            }
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                DispatchQueue.main.async {
+                    self.errorMessage = "Invalid response from server."
+                }
+                return
+            }
+
+            if httpResponse.statusCode == 200 {
+                DispatchQueue.main.async {
+                    self.showLoginModal = true
+                    self.errorMessage = nil
+                }
+            } else {
+                if let data = data, let errorString = String(data: data, encoding: .utf8) {
+                    DispatchQueue.main.async {
+                        self.errorMessage = errorString
+                    }
+                } else {
+                    DispatchQueue.main.async {
+                        self.errorMessage = "An unknown error occurred."
+                    }
+                }
+            }
+        }.resume()
     }
 }
 
