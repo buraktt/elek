@@ -1,0 +1,117 @@
+import SwiftUI
+
+protocol NetworkSession {
+    func dataTask(with request: URLRequest, completionHandler: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask
+}
+
+extension URLSession: NetworkSession {}
+
+struct LandingScreen: View {
+    @State private var email: String = ""
+    @State private var showLoginModal = false
+    @State private var errorMessage: String?
+
+    let networkSession: NetworkSession
+
+    init(networkSession: NetworkSession = URLSession.shared) {
+        self.networkSession = networkSession
+    }
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "bolt.fill")
+                .font(.system(size: 80))
+                .foregroundColor(.blue)
+
+            Text("Welcome to Elek")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+
+            TextField("Email", text: $email)
+                .textFieldStyle(RoundedBorderTextFieldStyle())
+                .padding(.horizontal)
+                .autocapitalization(.none)
+                .keyboardType(.emailAddress)
+
+            if let errorMessage = errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+                    .padding(.horizontal)
+            }
+
+            Button(action: {
+                validateAndRegister()
+            }) {
+                Text("Login / Register")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(Color.blue)
+                    .cornerRadius(10)
+                    .padding(.horizontal)
+            }
+            .sheet(isPresented: $showLoginModal) {
+                LoginModal(isPresented: $showLoginModal)
+            }
+        }
+        .padding()
+    }
+
+    func validateAndRegister() {
+        if email.isEmpty {
+            errorMessage = "Email cannot be empty."
+            return
+        }
+
+        guard let url = URL(string: "http://localhost:8080/user/register") else { return }
+
+        let body: [String: String] = ["email": email]
+
+        guard let finalBody = try? JSONEncoder().encode(body) else {return}
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.httpBody = finalBody
+        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        networkSession.dataTask(with: request) { data, response, error in
+            if let error = error {
+                DispatchQueue.main.async {
+                    self.errorMessage = error.localizedDescription
+                }
+                return
+            }
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                DispatchQueue.main.async {
+                    self.errorMessage = "Invalid response from server."
+                }
+                return
+            }
+
+            if httpResponse.statusCode == 200 {
+                DispatchQueue.main.async {
+                    self.showLoginModal = true
+                    self.errorMessage = nil
+                }
+            } else {
+                if let data = data, let errorString = String(data: data, encoding: .utf8) {
+                    DispatchQueue.main.async {
+                        self.errorMessage = errorString
+                    }
+                } else {
+                    DispatchQueue.main.async {
+                        self.errorMessage = "An unknown error occurred."
+                    }
+                }
+            }
+        }.resume()
+    }
+}
+
+struct LandingScreen_Previews: PreviewProvider {
+    static var previews: some View {
+        LandingScreen()
+    }
+}
