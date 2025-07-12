@@ -6,7 +6,7 @@ struct ContentView: View {
     var body: some View {
         VStack {
             if isLoggedIn {
-                HomeScreen()
+                HomeScreen(isLoggedIn: $isLoggedIn)
             } else {
                 LandingScreen()
             }
