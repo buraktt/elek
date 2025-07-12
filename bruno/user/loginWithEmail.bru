@@ -1,0 +1,17 @@
+meta {
+  name: loginWithEmail
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{API_URL}}/user/loginWithEmail
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "email": "buraktt@gmail.com"
+  }
+}
