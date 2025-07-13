@@ -17,4 +17,5 @@ const (
 	FemaleSearchingFemale Orientation = "ff"
 	MaleSearchingBoth     Orientation = "mb"
 	FemaleSearchingBoth   Orientation = "fb"
+	NotDisclosed          Orientation = "nd"
 )
