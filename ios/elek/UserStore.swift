@@ -4,7 +4,7 @@ class UserStore: ObservableObject {
     @Published var user: User?
 
     func fetchUser() {
-        NetworkManager.fetchUser { [weak self] result in
+        ApiService.shared.fetchUser { [weak self] result in
             DispatchQueue.main.async {
                 switch result {
                 case .success(let user):
