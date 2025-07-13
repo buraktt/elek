@@ -84,11 +84,8 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
-
-	w.WriteHeader(http.StatusOK)
 }
 
 type LoginWithEmailResponse struct {
