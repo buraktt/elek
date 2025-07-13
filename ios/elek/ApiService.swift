@@ -56,8 +56,13 @@ class ApiService {
             }
 
             do {
-                let decodedObject = try JSONDecoder().decode(T.self, from: data)
-                completion(.success(decodedObject))
+                if let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) {
+                    let decodedObject = try JSONDecoder().decode(T.self, from: data)
+                    completion(.success(decodedObject))
+                } else {
+                    let apiError = try JSONDecoder().decode(ApiError.self, from: data)
+                    completion(.failure(apiError))
+                }
             } catch {
                 completion(.failure(error))
             }
