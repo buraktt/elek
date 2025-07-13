@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RegistrationDetailScreen: View {
     @EnvironmentObject var userStore: UserStore
+    @State private var name = ""
     @State private var birthday = Date()
     @State private var orientation = "mf"
     @State private var errorMessage: String?
@@ -13,6 +14,10 @@ struct RegistrationDetailScreen: View {
             Text("Complete your registration")
                 .font(.largeTitle)
                 .padding()
+
+            TextField("Name", text: $name)
+                .padding()
+                .autocapitalization(.words)
 
             DatePicker("Birthday", selection: $birthday, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
@@ -52,7 +57,7 @@ struct RegistrationDetailScreen: View {
         dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let birthdayString = dateFormatter.string(from: birthday)
 
-        let updateInfo = ["birthdate": birthdayString, "orientation": orientation]
+        let updateInfo = ["name": name, "birthdate": birthdayString, "orientation": orientation]
 
         ApiService.shared.updateUserInfo(updateInfo: updateInfo) { result in
             DispatchQueue.main.async {
