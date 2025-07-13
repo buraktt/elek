@@ -16,7 +16,7 @@ type Service interface {
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error)
-	UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (MeResponse, error)
+	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error)
 }
 
 type service struct {
@@ -190,7 +190,7 @@ func (s *service) UpdateCategories(userId string, categories []UserCategoryInput
 	}, nil
 }
 
-func (s *service) UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
+func (s *service) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
 	now := time.Now()
 	age := now.Year() - birthdate.Year()
 	if now.YearDay() < birthdate.YearDay() {
@@ -205,7 +205,7 @@ func (s *service) UpdateInfo(userId string, birthdate time.Time, orientation Ori
 		return MeResponse{}, ErrInvalidOrientation
 	}
 
-	updatedUser, err := s.userRepository.UpdateInfo(userId, birthdate, orientation)
+	updatedUser, err := s.userRepository.UpdateInfo(userId, name, birthdate, orientation)
 	if err != nil {
 		return MeResponse{}, err
 	}

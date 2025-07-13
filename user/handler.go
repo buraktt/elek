@@ -70,7 +70,7 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.service.UpdateInfo(userId, birthdate, req.Orientation)
+	resp, err := h.service.UpdateInfo(userId, req.Name, birthdate, req.Orientation)
 	if err != nil {
 		switch err {
 		case ErrInvalidBirthdate:
@@ -199,6 +199,4 @@ func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
-
-	w.WriteHeader(http.StatusOK)
 }

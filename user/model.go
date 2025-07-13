@@ -34,6 +34,7 @@ type User struct {
 }
 
 type UpdateInfoRequest struct {
+	Name        string      `json:"name"`
 	Birthdate   string      `json:"birthdate"`
 	Orientation Orientation `json:"orientation"`
 }
