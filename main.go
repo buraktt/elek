@@ -7,6 +7,7 @@ import (
 	"elek/api/identity"
 	"elek/api/question"
 	"elek/api/user"
+	"elek/api/vote"
 	"fmt"
 	"log"
 	"net/http"
@@ -32,6 +33,7 @@ func main() {
 	identityRepository := identity.NewRepository(db)
 	categoryRepository := category.NewRepository(db)
 	questionRepository := question.NewRepository(db)
+	voteRepository := vote.NewRepository(db)
 
 	identityService := identity.NewService(identityRepository)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
@@ -39,10 +41,12 @@ func main() {
 	userService := user.NewService(userRepository, identityService, refreshTokenService)
 	categoryService := category.NewService(categoryRepository)
 	questionService := question.NewService(questionRepository)
+	voteService := vote.NewService(voteRepository)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
 	questionHandler := question.NewHandler(questionService)
+	voteHandler := vote.NewHandler(voteService)
 
 	mux := http.NewServeMux()
 
@@ -52,6 +56,7 @@ func main() {
 	mux.HandleFunc("/user/me", auth.WithAuth(userHandler.Me))
 	mux.HandleFunc("/question/", auth.WithAuth(questionHandler.GetQuestion))
 	mux.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))
+	mux.HandleFunc("/vote/create", auth.WithAuth(voteHandler.Create))
 
 	port := os.Getenv("PORT")
 	if port == "" {
