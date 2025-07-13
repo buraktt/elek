@@ -3,26 +3,33 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var userStore = UserStore()
     @State private var showRegistrationDetail = false
+    @State private var isLoggedIn = false
 
     var body: some View {
         NavigationStack {
             VStack {
-                if userStore.user != nil {
+                if isLoggedIn {
                     if showRegistrationDetail {
                         RegistrationDetailScreen()
                             .environmentObject(userStore)
                     } else {
-                        HomeScreen(isLoggedIn: .constant(true))
+                        HomeScreen(isLoggedIn: $isLoggedIn)
                             .environmentObject(userStore)
                     }
                 } else {
                     LoginScreen(showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: {
+                        isLoggedIn = true
                         fetchUser()
                     })
                     .environmentObject(userStore)
                 }
             }
-            .onAppear(perform: fetchUser)
+            .onAppear {
+                isLoggedIn = TokenStorage.shared.getRefreshToken() != nil
+                if isLoggedIn {
+                    fetchUser()
+                }
+            }
             .onChange(of: userStore.registrationCompleted) { oldValue, newValue in
                 if newValue {
                     showRegistrationDetail = false
@@ -32,20 +39,17 @@ struct ContentView: View {
     }
 
     private func fetchUser() {
-        if TokenStorage.shared.getRefreshToken() != nil {
-            ApiService.shared.fetchUser { result in
-                switch result {
-                case .success(let user):
-                    userStore.user = user
-                    if !user.registrationCompleted {
-                        showRegistrationDetail = true
-                    }
-                case .failure:
-                    userStore.user = nil
+        ApiService.shared.fetchUser { result in
+            switch result {
+            case .success(let user):
+                userStore.user = user
+                if !user.registrationCompleted {
+                    showRegistrationDetail = true
                 }
+            case .failure:
+                userStore.user = nil
+                isLoggedIn = false
             }
-        } else {
-            userStore.user = nil
         }
     }
 }
