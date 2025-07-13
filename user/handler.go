@@ -70,7 +70,11 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := h.service.UpdateInfo(userId, birthdate, req.Orientation)
 	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		if err.Error() == "Invalid orientation" {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		} else {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+		}
 		return
 	}
 
