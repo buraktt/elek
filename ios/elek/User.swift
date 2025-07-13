@@ -1,7 +1,7 @@
 import Foundation
 
 
-struct User: Codable {
+struct User: Codable, Equatable {
     let id: String
     let name: String
     let birthday: String?
