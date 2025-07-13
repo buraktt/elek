@@ -61,8 +61,8 @@ struct HomeContentView: View {
         .onAppear {
             userStore.fetchUser()
         }
-        .onChange(of: userStore.user) { user in
-            if let user = user, !user.registrationCompleted {
+        .onChange(of: userStore.user) { oldValue, newValue in
+            if let user = newValue, !user.registrationCompleted {
                 showRegistrationDetail = true
             }
         }

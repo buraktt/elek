@@ -23,8 +23,8 @@ struct ContentView: View {
                 }
             }
             .onAppear(perform: fetchUser)
-            .onChange(of: userStore.registrationCompleted) { completed in
-                if completed {
+            .onChange(of: userStore.registrationCompleted) { oldValue, newValue in
+                if newValue {
                     showRegistrationDetail = false
                 }
             }
