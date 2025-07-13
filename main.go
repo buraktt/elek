@@ -3,6 +3,7 @@ package main
 import (
 	"elek/api/auth"
 	"elek/api/database"
+	"elek/api/category"
 	"elek/api/identity"
 	"elek/api/user"
 	"fmt"
@@ -28,18 +29,22 @@ func main() {
 
 	userRepository := user.NewRepository(db)
 	identityRepository := identity.NewRepository(db)
+	categoryRepository := category.NewRepository(db)
 
 	identityService := identity.NewService(identityRepository)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
 	userService := user.NewService(userRepository, identityService, refreshTokenService)
+	categoryService := category.NewService(categoryRepository)
 
 	userHandler := user.NewHandler(userService)
+	categoryHandler := category.NewHandler(categoryService)
 
 	http.HandleFunc("/user/register", userHandler.Register)
 	http.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
 	http.HandleFunc("/user/refreshAccessToken", userHandler.RefreshAccessToken)
 	http.HandleFunc("/user/me", auth.WithAuth(userHandler.Me))
+	http.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))
 
 	port := os.Getenv("PORT")
 	if port == "" {
