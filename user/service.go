@@ -198,11 +198,11 @@ func (s *service) UpdateInfo(userId string, birthdate time.Time, orientation Ori
 	}
 
 	if age < 18 {
-		return MeResponse{}, errors.New("User must be 18 or older")
+		return MeResponse{}, ErrUserTooYoung
 	}
 
 	if !orientation.IsValid() {
-		return MeResponse{}, errors.New("Invalid orientation")
+		return MeResponse{}, ErrInvalidOrientation
 	}
 
 	updatedUser, err := s.userRepository.UpdateInfo(userId, birthdate, orientation)

@@ -64,14 +64,14 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 
 	birthdate, err := time.Parse(time.RFC3339, req.Birthdate)
 	if err != nil {
-		http.Error(w, "Invalid birthdate format", http.StatusBadRequest)
+		http.Error(w, ErrInvalidBirthdate.Message, ErrInvalidBirthdate.Code)
 		return
 	}
 
 	resp, err := h.service.UpdateInfo(userId, birthdate, req.Orientation)
 	if err != nil {
-		if err.Error() == "Invalid orientation" {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+		if e, ok := err.(*UserError); ok {
+			http.Error(w, e.Message, e.Code)
 		} else {
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 		}
