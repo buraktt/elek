@@ -45,18 +45,25 @@ struct CategorySelectionScreen: View {
                 .padding()
             }
             .navigationTitle("Categories")
-            .onAppear(perform: fetchCategories)
+            .onAppear(perform: loadData)
+            .onReceive(userStore.$user) { user in
+                if let user = user, let categories = user.categories {
+                    self.selectedCategories = Set(categories.filter { $0.isActive }.map { $0.id })
+                }
+            }
         }
     }
 
-    private func fetchCategories() {
+    private func loadData() {
         isLoading = true
         ApiService.shared.listCategories { result in
             isLoading = false
             switch result {
             case .success(let fetchedCategories):
                 self.categories = fetchedCategories
-                self.selectedCategories = Set(fetchedCategories.filter { $0.isActive == true }.map { $0.id })
+                if let user = userStore.user, let categories = user.categories {
+                    self.selectedCategories = Set(categories.filter { $0.isActive }.map { $0.id })
+                }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }
