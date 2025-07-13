@@ -1,0 +1,18 @@
+meta {
+  name: update info
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{API_URL}}/user/updateInfo
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "birthdate": "2000-04-22T12:06:55.999Z",
+    "orientation": "mf"
+  }
+}
