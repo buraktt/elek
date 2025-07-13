@@ -29,7 +29,7 @@ type Question struct {
 
 type Choice struct {
 	ID    string `bson:"_id,omitempty" json:"id"`
-	Label string `bson:"label"json:"label"`
+	Label string `bson:"label" json:"label"`
 	Votes int    `bson:"votes" json:"votes"`
 }
 
