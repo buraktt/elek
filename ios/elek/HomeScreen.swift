@@ -30,7 +30,8 @@ struct HomeScreen: View {
 
 struct HomeContentView: View {
     @Binding var isLoggedIn: Bool
-    @StateObject private var userStore = UserStore()
+    @EnvironmentObject var userStore: UserStore
+    @State private var showRegistrationDetail = false
 
     var body: some View {
         NavigationView {
@@ -53,6 +54,16 @@ struct HomeContentView: View {
             )
             .onAppear {
                 userStore.fetchUser()
+            }
+            .onChange(of: userStore.user) { user in
+                if let user = user, !user.registrationCompleted {
+                    showRegistrationDetail = true
+                }
+            }
+            .sheet(isPresented: $showRegistrationDetail) {
+                RegistrationDetailScreen()
+                    .environmentObject(userStore)
+                    .interactiveDismissDisabled()
             }
         }
     }
