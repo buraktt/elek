@@ -18,11 +18,7 @@ func NewHandler(service Service) *Handler {
 }
 
 func (h *Handler) SaveVote(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		QuestionId string `json:"questionId"`
-		CategoryId string `json:"categoryId"`
-		ChoiceId   string `json:"choiceId"`
-	}
+	var req SaveVoteRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
@@ -37,33 +33,9 @@ func (h *Handler) SaveVote(w http.ResponseWriter, r *http.Request) {
 
 	err := h.service.SaveVote(userId, req.QuestionId, req.CategoryId, req.ChoiceId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
 
 	w.WriteHeader(http.StatusOK)
-}
-
-func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Category string `json:"category"`
-		Question string `json:"question"`
-		Choice   string `json:"choice"`
-	}
-
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
-		return
-	}
-
-	// For now, user is hardcoded. In a real application, this would come from the authenticated user.
-	user := "user_id"
-
-	id, err := h.service.Create(user, req.Category, req.Question, req.Choice)
-	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
-		return
-	}
-
-	json.NewEncoder(w).Encode(map[string]string{"id": id})
 }

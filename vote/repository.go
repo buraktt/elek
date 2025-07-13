@@ -12,7 +12,6 @@ import (
 )
 
 type Repository interface {
-	Create(vote *Vote) (string, error)
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 }
 
@@ -42,6 +41,7 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 		update := bson.M{
 			"$set": bson.M{"choice": choiceId},
 			"$setOnInsert": bson.M{
+				"_id":       ksuid.New().String(),
 				"question":  questionId,
 				"user":      userId,
 				"category":  categoryId,
@@ -91,6 +91,10 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 				Filters: []interface{}{bson.M{"choice._id": choiceId}},
 			})
 			_, err := questionsCollection.UpdateOne(ctx, bson.M{"_id": questionId}, update, arrayFilters)
+			if err != nil {
+				return nil, err
+			}
+			_, err = usersCollection.UpdateOne(ctx, bson.M{"_id": userId}, bson.M{"$inc": bson.M{"skips": -1, "votes": 1}})
 			return nil, err
 		}
 
@@ -100,7 +104,7 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 			if choiceId != "" {
 				update = bson.M{"$inc": bson.M{"votes": 1, "choices.$[choice].votes": 1}}
 			} else {
-				update = bson.M{"$inc": bson.M{"skips": 1}}
+				update = bson.M{"$inc": bson.M{"skips": 1, "choices.$[choice].skips": 1}}
 			}
 			arrayFilters := options.Update().SetArrayFilters(options.ArrayFilters{
 				Filters: []interface{}{bson.M{"choice._id": choiceId}},
@@ -131,15 +135,4 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 	})
 
 	return err
-}
-
-func (r *repository) Create(vote *Vote) (string, error) {
-	vote.ID = ksuid.New().String()
-	vote.CreatedAt = time.Now()
-	vote.UpdatedAt = time.Now()
-	_, err := r.collection.InsertOne(context.Background(), vote)
-	if err != nil {
-		return "", err
-	}
-	return vote.ID, nil
 }

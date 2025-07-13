@@ -1,0 +1,11 @@
+meta {
+  name: saveVote
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{API_URL}}/vote/saveVote
+  body: json
+  auth: inherit
+}
