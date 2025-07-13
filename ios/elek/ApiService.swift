@@ -8,10 +8,18 @@ class ApiService {
     private init() {}
 
     func fetchUser(completion: @escaping (Result<User, Error>) -> Void) {
-        request(endpoint: "/user/me", method: "GET", completion: completion)
+        request(endpoint: "/user/me", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    private func request<T: Decodable>(endpoint: String, method: String, completion: @escaping (Result<T, Error>) -> Void) {
+    func updateUserInfo(updateInfo: [String: String], completion: @escaping (Result<User, Error>) -> Void) {
+        guard let body = try? JSONSerialization.data(withJSONObject: updateInfo) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/updateInfo", method: "POST", body: body, completion: completion)
+    }
+
+    private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))
             return
@@ -20,12 +28,16 @@ class ApiService {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("Bearer \(TokenStorage.shared.getAccessToken() ?? "")", forHTTPHeaderField: "Authorization")
+        if let body = body {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
 
         URLSession.shared.dataTask(with: request) { data, response, error in
             if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
                 self.refreshToken { success in
                     if success {
-                        self.request(endpoint: endpoint, method: method, completion: completion)
+                        self.request(endpoint: endpoint, method: method, body: body, completion: completion)
                     } else {
                         completion(.failure(NSError(domain: "ApiService", code: 401, userInfo: [NSLocalizedDescriptionKey: "Token refresh failed"])))
                     }
