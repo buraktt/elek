@@ -3,6 +3,8 @@ package vote
 import (
 	"encoding/json"
 	"net/http"
+
+	"elek/api/error_response"
 )
 
 type Handler struct {
@@ -23,7 +25,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
@@ -32,7 +34,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 
 	id, err := h.service.Create(user, req.Category, req.Question, req.Choice)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return
 	}
 

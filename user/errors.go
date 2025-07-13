@@ -1,16 +1,11 @@
 package user
 
-type UserError struct {
-	Message string
-	Code    int
-}
-
-func (e *UserError) Error() string {
-	return e.Message
-}
+import "errors"
 
 var (
-	ErrInvalidBirthdate = &UserError{Message: "Invalid birthdate format", Code: 400}
-	ErrUserTooYoung     = &UserError{Message: "User must be 18 or older", Code: 400}
-	ErrInvalidOrientation = &UserError{Message: "Invalid orientation", Code: 400}
+	ErrInvalidEmail       = errors.New("invalid email")
+	ErrInvalidCredentials = errors.New("invalid credentials")
+	ErrInvalidBirthdate   = errors.New("invalid birthdate format")
+	ErrUserTooYoung       = errors.New("user must be 18 or older")
+	ErrInvalidOrientation = errors.New("invalid orientation")
 )

@@ -37,7 +37,7 @@ func NewService(userRepository Repository, categoryRepository category.Repositor
 
 func (s *service) Register(email string) error {
 	if !isEmailValid(email) {
-		return &ErrInvalidEmail{}
+		return ErrInvalidEmail
 	}
 
 	existingIdentity, err := s.identityService.FindByIdentity(email)
@@ -64,7 +64,7 @@ func (s *service) LoginWithEmail(email, password string) (string, string, error)
 	}
 
 	if identityResult == nil {
-		return "", "", &ErrInvalidCredentials{}
+		return "", "", ErrInvalidCredentials
 	}
 
 	accessToken, err := identity.GenerateAccessToken(identityResult.User)
@@ -236,14 +236,3 @@ func isEmailValid(email string) bool {
 	return emailRegex.MatchString(email)
 }
 
-type ErrInvalidEmail struct{}
-
-func (e *ErrInvalidEmail) Error() string {
-	return "invalid email"
-}
-
-type ErrInvalidCredentials struct{}
-
-func (e *ErrInvalidCredentials) Error() string {
-	return "invalid credentials"
-}

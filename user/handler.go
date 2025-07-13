@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"time"
+
+	"elek/api/error_response"
 )
 
 type RegisterRequest struct {
@@ -25,22 +27,22 @@ func NewHandler(service Service) *Handler {
 
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
 	}
 
 	var req RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
 	if err := h.service.Register(req.Email); err != nil {
-		switch err.(type) {
-		case *ErrInvalidEmail:
-			http.Error(w, "Invalid email address", http.StatusBadRequest)
+		switch err {
+		case ErrInvalidEmail:
+			error_response.Write(w, http.StatusBadRequest, "INVALID_EMAIL", "Invalid email address")
 		default:
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		}
 		return
 	}
@@ -50,7 +52,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
 	}
 
@@ -58,22 +60,27 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 
 	var req UpdateInfoRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
 	birthdate, err := time.Parse(time.RFC3339, req.Birthdate)
 	if err != nil {
-		http.Error(w, ErrInvalidBirthdate.Message, ErrInvalidBirthdate.Code)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_BIRTHDATE_FORMAT", "Invalid birthdate format")
 		return
 	}
 
 	resp, err := h.service.UpdateInfo(userId, birthdate, req.Orientation)
 	if err != nil {
-		if e, ok := err.(*UserError); ok {
-			http.Error(w, e.Message, e.Code)
-		} else {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
+		switch err {
+		case ErrInvalidBirthdate:
+			error_response.Write(w, http.StatusBadRequest, "INVALID_BIRTHDATE_FORMAT", "Invalid birthdate format")
+		case ErrUserTooYoung:
+			error_response.Write(w, http.StatusBadRequest, "USER_TOO_YOUNG", "User must be 18 or older")
+		case ErrInvalidOrientation:
+			error_response.Write(w, http.StatusBadRequest, "INVALID_ORIENTATION", "Invalid orientation")
+		default:
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		}
 		return
 	}
@@ -91,23 +98,23 @@ type LoginWithEmailResponse struct {
 
 func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
 	}
 
 	var req LoginWithEmailRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
 	accessToken, refreshToken, err := h.service.LoginWithEmail(req.Email, req.Password)
 	if err != nil {
-		switch err.(type) {
-		case *ErrInvalidCredentials:
-			http.Error(w, "Invalid credentials", http.StatusUnauthorized)
+		switch err {
+		case ErrInvalidCredentials:
+			error_response.Write(w, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Invalid credentials")
 		default:
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		}
 		return
 	}
@@ -129,19 +136,19 @@ type RefreshAccessTokenResponse struct {
 
 func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
 	}
 
 	var req RefreshAccessTokenRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
 	accessToken, err := h.service.RefreshAccessToken(req.RefreshToken)
 	if err != nil {
-		http.Error(w, "Invalid refresh token", http.StatusUnauthorized)
+		error_response.Write(w, http.StatusUnauthorized, "INVALID_REFRESH_TOKEN", "Invalid refresh token")
 		return
 	}
 
@@ -153,7 +160,7 @@ func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
 	}
 
@@ -161,7 +168,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 
 	user, err := h.service.GetMe(userId)
 	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return
 	}
 
@@ -175,7 +182,7 @@ type UpdateCategoriesRequest struct {
 
 func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
 	}
 
@@ -183,13 +190,13 @@ func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 
 	var req UpdateCategoriesRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
 	resp, err := h.service.UpdateCategories(userId, req.Categories)
 	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return
 	}
 
