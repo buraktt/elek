@@ -61,6 +61,7 @@ func main() {
 	mux.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))
 	mux.HandleFunc("/category/listCategories", auth.WithAuth(categoryHandler.ListAllActive))
 	mux.HandleFunc("/vote/create", auth.WithAuth(voteHandler.Create))
+	mux.HandleFunc("/vote/saveVote", auth.WithAuth(voteHandler.SaveVote))
 
 	port := os.Getenv("PORT")
 	if port == "" {

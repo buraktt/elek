@@ -17,6 +17,33 @@ func NewHandler(service Service) *Handler {
 	}
 }
 
+func (h *Handler) SaveVote(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		QuestionId string `json:"questionId"`
+		CategoryId string `json:"categoryId"`
+		ChoiceId   string `json:"choiceId"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
+		return
+	}
+
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		return
+	}
+
+	err := h.service.SaveVote(userId, req.QuestionId, req.CategoryId, req.ChoiceId)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Category string `json:"category"`
