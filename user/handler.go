@@ -133,7 +133,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 }
 
 type UpdateCategoriesRequest struct {
-	Categories []string `json:"categories"`
+	Categories []UserCategoryInput `json:"categories"`
 }
 
 func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {

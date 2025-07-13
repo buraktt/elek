@@ -4,6 +4,7 @@ import (
 	"elek/api/category"
 	"elek/api/identity"
 	"errors"
+	"log"
 	"regexp"
 	"sync"
 )
@@ -13,7 +14,7 @@ type Service interface {
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*User, error)
-	UpdateCategories(userId string, categoryIds []string) error
+	UpdateCategories(userId string, categories []UserCategoryInput) error
 }
 
 type service struct {
@@ -90,9 +91,9 @@ func (s *service) GetMe(id string) (*User, error) {
 	return s.userRepository.FindByID(id)
 }
 
-func (s *service) UpdateCategories(userId string, categoryIds []string) error {
+func (s *service) UpdateCategories(userId string, categories []UserCategoryInput) error {
 	var user *User
-	var categories []category.Category
+	var categoryList []category.ListCategory
 	var wg sync.WaitGroup
 	var userErr, categoriesErr error
 
@@ -105,10 +106,13 @@ func (s *service) UpdateCategories(userId string, categoryIds []string) error {
 
 	go func() {
 		defer wg.Done()
-		categories, categoriesErr = s.categoryRepository.ListAllActive()
+		categoryList, categoriesErr = s.categoryRepository.ListAllActive()
 	}()
 
 	wg.Wait()
+
+	// log.Printf("User: %+v, Categories: %+v", user, categoryList)
+	// log.Printf("input categories: %+v", categories)
 
 	if userErr != nil {
 		return userErr
@@ -122,11 +126,11 @@ func (s *service) UpdateCategories(userId string, categoryIds []string) error {
 	}
 
 	var userCategories []UserCategory
-	for _, category := range categories {
+	for _, category := range categoryList {
 		isActive := false
-		for _, id := range categoryIds {
-			if id == category.ID {
-				isActive = true
+		for _, cat := range categories {
+			if cat.ID == category.ID {
+				isActive = cat.IsActive
 				break
 			}
 		}
@@ -142,11 +146,15 @@ func (s *service) UpdateCategories(userId string, categoryIds []string) error {
 		}
 
 		userCategories = append(userCategories, UserCategory{
-			ID:             category.ID,
-			IsActive:       isActive,
+			UserCategoryBase: UserCategoryBase{
+				ID:       category.ID,
+				IsActive: isActive,
+			},
 			LastQuestionId: lastQuestionId,
 		})
 	}
+
+	log.Printf("User categories before filtering: %+v", userCategories)
 
 	var finalUserCategories []UserCategory
 	for _, uc := range userCategories {
@@ -154,7 +162,7 @@ func (s *service) UpdateCategories(userId string, categoryIds []string) error {
 			finalUserCategories = append(finalUserCategories, uc)
 		}
 	}
-
+	log.Printf("Final user categories: %+v", finalUserCategories)
 	user.Categories = finalUserCategories
 	return s.userRepository.UpdateCategories(user)
 }

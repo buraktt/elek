@@ -2,10 +2,18 @@ package user
 
 import "time"
 
+type UserCategoryBase struct {
+	ID       string `bson:"_id" json:"id"`
+	IsActive bool   `bson:"isActive" json:"isActive"`
+}
+
 type UserCategory struct {
-	ID             string `bson:"_id" json:"id"`
-	IsActive       bool   `bson:"isActive" json:"isActive"`
-	LastQuestionId string `bson:"lastQuestionId" json:"lastQuestionId"`
+	UserCategoryBase `bson:",inline" json:",inline"`
+	LastQuestionId   string `bson:"lastQuestionId,omitempty" json:"lastQuestionId,omitempty"`
+}
+
+type UserCategoryInput struct {
+	UserCategoryBase `bson:",inline" json:",inline"`
 }
 
 type User struct {

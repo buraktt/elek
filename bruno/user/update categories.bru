@@ -1,0 +1,22 @@
+meta {
+  name: update categories
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{API_URL}}/user/updateCategories
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "categories": [
+      {
+        "id": "relationships",
+        "isActive": false
+      }
+    ]
+  }
+}

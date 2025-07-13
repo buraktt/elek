@@ -12,7 +12,7 @@ import (
 
 type Repository interface {
 	Create(category *Category) (string, error)
-	ListAllActive() ([]Category, error)
+	ListAllActive() ([]ListCategory, error)
 }
 
 type repository struct {
@@ -36,7 +36,7 @@ func (r *repository) Create(category *Category) (string, error) {
 	return category.ID, nil
 }
 
-func (r *repository) ListAllActive() ([]Category, error) {
+func (r *repository) ListAllActive() ([]ListCategory, error) {
 	filter := bson.M{"isActive": true}
 	projection := bson.M{"_id": 1, "label": 1}
 	findOptions := options.Find().SetProjection(projection)
@@ -47,7 +47,7 @@ func (r *repository) ListAllActive() ([]Category, error) {
 	}
 	defer cursor.Close(context.Background())
 
-	var categories []Category
+	var categories []ListCategory
 	if err = cursor.All(context.Background(), &categories); err != nil {
 		return nil, err
 	}
