@@ -1,8 +1,11 @@
 package user
 
 import (
+	"elek/api/category"
 	"elek/api/identity"
+	"errors"
 	"regexp"
+	"sync"
 )
 
 type Service interface {
@@ -10,17 +13,20 @@ type Service interface {
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*User, error)
+	UpdateCategories(userId string, categoryIds []string) error
 }
 
 type service struct {
 	userRepository      Repository
+	categoryRepository  category.Repository
 	identityService     identity.Service
 	refreshTokenService identity.RefreshTokenService
 }
 
-func NewService(userRepository Repository, identityService identity.Service, refreshTokenService identity.RefreshTokenService) Service {
+func NewService(userRepository Repository, categoryRepository category.Repository, identityService identity.Service, refreshTokenService identity.RefreshTokenService) Service {
 	return &service{
 		userRepository:      userRepository,
+		categoryRepository:  categoryRepository,
 		identityService:     identityService,
 		refreshTokenService: refreshTokenService,
 	}
@@ -82,6 +88,75 @@ func (s *service) RefreshAccessToken(refreshToken string) (string, error) {
 
 func (s *service) GetMe(id string) (*User, error) {
 	return s.userRepository.FindByID(id)
+}
+
+func (s *service) UpdateCategories(userId string, categoryIds []string) error {
+	var user *User
+	var categories []category.Category
+	var wg sync.WaitGroup
+	var userErr, categoriesErr error
+
+	wg.Add(2)
+
+	go func() {
+		defer wg.Done()
+		user, userErr = s.userRepository.FindByID(userId)
+	}()
+
+	go func() {
+		defer wg.Done()
+		categories, categoriesErr = s.categoryRepository.ListAllActive()
+	}()
+
+	wg.Wait()
+
+	if userErr != nil {
+		return userErr
+	}
+	if categoriesErr != nil {
+		return categoriesErr
+	}
+
+	if user == nil {
+		return errors.New("User not found")
+	}
+
+	var userCategories []UserCategory
+	for _, category := range categories {
+		isActive := false
+		for _, id := range categoryIds {
+			if id == category.ID {
+				isActive = true
+				break
+			}
+		}
+
+		var lastQuestionId string
+		if user.Categories != nil {
+			for _, uc := range user.Categories {
+				if uc.ID == category.ID {
+					lastQuestionId = uc.LastQuestionId
+					break
+				}
+			}
+		}
+
+		userCategories = append(userCategories, UserCategory{
+			ID:             category.ID,
+			IsActive:       isActive,
+			LastQuestionId: lastQuestionId,
+		})
+	}
+
+	var finalUserCategories []UserCategory
+	for _, uc := range userCategories {
+		if uc.LastQuestionId != "" || uc.IsActive {
+			finalUserCategories = append(finalUserCategories, uc)
+		}
+	}
+
+	user.Categories = finalUserCategories
+	return s.userRepository.UpdateCategories(user)
 }
 
 func isEmailValid(email string) bool {

@@ -12,6 +12,7 @@ import (
 type Repository interface {
 	Create(user *User) (string, error)
 	FindByID(id string) (*User, error)
+	UpdateCategories(user *User) error
 }
 
 type repository struct {
@@ -45,4 +46,14 @@ func (r *repository) FindByID(id string) (*User, error) {
 		return nil, err
 	}
 	return &user, nil
+}
+
+func (r *repository) UpdateCategories(user *User) error {
+	user.UpdatedAt = time.Now()
+	_, err := r.collection.UpdateOne(
+		context.Background(),
+		bson.M{"_id": user.ID},
+		bson.M{"$set": bson.M{"categories": user.Categories, "updatedAt": user.UpdatedAt}},
+	)
+	return err
 }

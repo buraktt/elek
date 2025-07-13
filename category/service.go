@@ -2,6 +2,7 @@ package category
 
 type Service interface {
 	Create(label string, createdBy string) (string, error)
+	ListAllActive() ([]Category, error)
 }
 
 type service struct {
@@ -22,4 +23,8 @@ func (s *service) Create(label string, createdBy string) (string, error) {
 	}
 
 	return s.repository.Create(category)
+}
+
+func (s *service) ListAllActive() ([]Category, error) {
+	return s.repository.ListAllActive()
 }

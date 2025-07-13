@@ -5,11 +5,14 @@ import (
 	"time"
 
 	"github.com/segmentio/ksuid"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository interface {
 	Create(category *Category) (string, error)
+	ListAllActive() ([]Category, error)
 }
 
 type repository struct {
@@ -31,4 +34,23 @@ func (r *repository) Create(category *Category) (string, error) {
 		return "", err
 	}
 	return category.ID, nil
+}
+
+func (r *repository) ListAllActive() ([]Category, error) {
+	filter := bson.M{"isActive": true}
+	projection := bson.M{"_id": 1, "label": 1}
+	findOptions := options.Find().SetProjection(projection)
+
+	cursor, err := r.collection.Find(context.Background(), filter, findOptions)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(context.Background())
+
+	var categories []Category
+	if err = cursor.All(context.Background(), &categories); err != nil {
+		return nil, err
+	}
+
+	return categories, nil
 }
