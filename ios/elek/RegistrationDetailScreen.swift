@@ -49,7 +49,7 @@ struct RegistrationDetailScreen: View {
 
     func submit() {
         let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
+        dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ"
         let birthdayString = dateFormatter.string(from: birthday)
 
         let updateInfo = ["birthday": birthdayString, "orientation": orientation]

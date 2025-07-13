@@ -63,6 +63,7 @@ struct HomeContentView: View {
             .sheet(isPresented: $showRegistrationDetail) {
                 RegistrationDetailScreen()
                     .environmentObject(userStore)
+                    .interactiveDismissDisabled()
             }
         }
     }
