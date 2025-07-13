@@ -23,6 +23,11 @@ struct ContentView: View {
                 }
             }
             .onAppear(perform: fetchUser)
+            .onChange(of: userStore.registrationCompleted) { completed in
+                if completed {
+                    showRegistrationDetail = false
+                }
+            }
         }
     }
 
