@@ -70,7 +70,7 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.service.UpdateInfo(userId, birthdate, req.Orientation)
+	resp, err := h.service.UpdateInfo(userId, req.Name, birthdate, req.Orientation)
 	if err != nil {
 		switch err {
 		case ErrInvalidBirthdate:

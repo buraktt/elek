@@ -14,7 +14,7 @@ type Repository interface {
 	Create(user *User) (string, error)
 	FindByID(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategory) (User, error)
-	UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (User, error)
+	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error)
 }
 
 type repository struct {
@@ -67,11 +67,12 @@ func (r *repository) UpdateCategories(userId string, finalCategories []UserCateg
 	return updatedUser, nil
 }
 
-func (r *repository) UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (User, error) {
+func (r *repository) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error) {
 	var updatedUser User
 	err := r.collection.FindOneAndUpdate(context.Background(),
 		bson.M{"_id": userId},
 		bson.M{"$set": bson.M{
+			"name":                  name,
 			"birthdate":             birthdate,
 			"orientation":           orientation,
 			"registrationCompleted": true,
