@@ -48,11 +48,11 @@ struct RegistrationDetailScreen: View {
     }
 
     func submit() {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ"
+        let dateFormatter = ISO8601DateFormatter()
+        dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let birthdayString = dateFormatter.string(from: birthday)
 
-        let updateInfo = ["birthday": birthdayString, "orientation": orientation]
+        let updateInfo = ["birthdate": birthdayString, "orientation": orientation]
 
         ApiService.shared.updateUserInfo(updateInfo: updateInfo) { result in
             DispatchQueue.main.async {
