@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"encoding/base64"
 	"fmt"
 	"os"
 	"time"
@@ -14,7 +15,12 @@ func GenerateAccessToken(userID string) (string, error) {
 		panic("JWT_PRIVATE_KEY is not set")
 	}
 
-	privateKey, err := jwt.ParseRSAPrivateKeyFromPEM([]byte(privateKeyString))
+	privateKeyData, err := base64.StdEncoding.DecodeString(privateKeyString)
+	if err != nil {
+		return "", fmt.Errorf("failed to decode private key: %w", err)
+	}
+
+	privateKey, err := jwt.ParseRSAPrivateKeyFromPEM(privateKeyData)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse private key: %w", err)
 	}
@@ -33,7 +39,12 @@ func VerifyAccessToken(tokenString string) (string, error) {
 		panic("JWT_PUBLIC_KEY is not set")
 	}
 
-	publicKey, err := jwt.ParseRSAPublicKeyFromPEM([]byte(publicKeyString))
+	publicKeyData, err := base64.StdEncoding.DecodeString(publicKeyString)
+	if err != nil {
+		return "", fmt.Errorf("failed to decode public key: %w", err)
+	}
+
+	publicKey, err := jwt.ParseRSAPublicKeyFromPEM(publicKeyData)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse public key: %w", err)
 	}
