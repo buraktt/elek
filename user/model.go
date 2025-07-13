@@ -33,6 +33,11 @@ type User struct {
 	UpdatedAt             time.Time      `bson:"updatedAt" json:"-"`
 }
 
+type UpdateInfoRequest struct {
+	Birthdate   time.Time   `json:"birthdate"`
+	Orientation Orientation `json:"orientation"`
+}
+
 type MeResponse struct {
 	ID                    string           `json:"id"`
 	Name                  string           `json:"name"`

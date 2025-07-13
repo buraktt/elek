@@ -55,6 +55,7 @@ func main() {
 	mux.HandleFunc("/user/refreshAccessToken", userHandler.RefreshAccessToken)
 	mux.HandleFunc("/user/me", auth.WithAuth(userHandler.Me))
 	mux.HandleFunc("/user/updateCategories", auth.WithAuth(userHandler.UpdateCategories))
+	mux.HandleFunc("/user/updateInfo", auth.WithAuth(userHandler.UpdateInfo))
 	mux.HandleFunc("/question/", auth.WithAuth(questionHandler.GetQuestion))
 	mux.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))
 	mux.HandleFunc("/category/listCategories", auth.WithAuth(categoryHandler.ListAllActive))
