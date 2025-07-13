@@ -2,6 +2,7 @@ package main
 
 import (
 	"elek/api/auth"
+	"elek/api/category"
 	"elek/api/database"
 	"elek/api/identity"
 	"elek/api/question"
@@ -29,15 +30,18 @@ func main() {
 
 	userRepository := user.NewRepository(db)
 	identityRepository := identity.NewRepository(db)
+	categoryRepository := category.NewRepository(db)
 	questionRepository := question.NewRepository(db)
 
 	identityService := identity.NewService(identityRepository)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
 	userService := user.NewService(userRepository, identityService, refreshTokenService)
+	categoryService := category.NewService(categoryRepository)
 	questionService := question.NewService(questionRepository)
 
 	userHandler := user.NewHandler(userService)
+	categoryHandler := category.NewHandler(categoryService)
 	questionHandler := question.NewHandler(questionService)
 
 	mux := http.NewServeMux()
@@ -45,8 +49,9 @@ func main() {
 	mux.HandleFunc("/user/register", userHandler.Register)
 	mux.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
 	mux.HandleFunc("/user/refreshAccessToken", userHandler.RefreshAccessToken)
-	mux.Handle("/user/me", auth.WithAuth(http.HandlerFunc(userHandler.Me)))
-	mux.Handle("/question/", auth.WithAuth(http.HandlerFunc(questionHandler.GetQuestion)))
+	mux.HandleFunc("/user/me", auth.WithAuth(userHandler.Me))
+	mux.HandleFunc("/question/", auth.WithAuth(questionHandler.GetQuestion))
+	mux.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))
 
 	port := os.Getenv("PORT")
 	if port == "" {
