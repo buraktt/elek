@@ -34,37 +34,39 @@ class ApiService {
         }
 
         URLSession.shared.dataTask(with: request) { data, response, error in
-            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
-                self.refreshToken { success in
-                    if success {
-                        self.request(endpoint: endpoint, method: method, body: body, completion: completion)
-                    } else {
-                        completion(.failure(NSError(domain: "ApiService", code: 401, userInfo: [NSLocalizedDescriptionKey: "Token refresh failed"])))
+            DispatchQueue.main.async {
+                if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 401 {
+                    self.refreshToken { success in
+                        if success {
+                            self.request(endpoint: endpoint, method: method, body: body, completion: completion)
+                        } else {
+                            completion(.failure(NSError(domain: "ApiService", code: 401, userInfo: [NSLocalizedDescriptionKey: "Token refresh failed"])))
+                        }
                     }
+                    return
                 }
-                return
-            }
 
-            if let error = error {
-                completion(.failure(error))
-                return
-            }
-
-            guard let data = data else {
-                completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "No data received"])))
-                return
-            }
-
-            do {
-                if let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) {
-                    let decodedObject = try JSONDecoder().decode(T.self, from: data)
-                    completion(.success(decodedObject))
-                } else {
-                    let apiError = try JSONDecoder().decode(ApiError.self, from: data)
-                    completion(.failure(apiError))
+                if let error = error {
+                    completion(.failure(error))
+                    return
                 }
-            } catch {
-                completion(.failure(error))
+
+                guard let data = data else {
+                    completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "No data received"])))
+                    return
+                }
+
+                do {
+                    if let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) {
+                        let decodedObject = try JSONDecoder().decode(T.self, from: data)
+                        completion(.success(decodedObject))
+                    } else {
+                        let apiError = try JSONDecoder().decode(ApiError.self, from: data)
+                        completion(.failure(apiError))
+                    }
+                } catch {
+                    completion(.failure(error))
+                }
             }
         }.resume()
     }
@@ -94,24 +96,26 @@ class ApiService {
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
 
         URLSession.shared.dataTask(with: request) { data, response, error in
-            self.isRefreshing = false
+            DispatchQueue.main.async {
+                self.isRefreshing = false
 
-            if error != nil {
-                completion(false)
-                return
+                if error != nil {
+                    completion(false)
+                    return
+                }
+
+                guard let data = data,
+                      let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                      let accessToken = json["accessToken"] as? String else {
+                    completion(false)
+                    return
+                }
+
+                TokenStorage.shared.storeTokens(accessToken: accessToken, refreshToken: refreshToken)
+                self.requestsToRetry.forEach { $0() }
+                self.requestsToRetry.removeAll()
+                completion(true)
             }
-
-            guard let data = data,
-                  let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
-                  let accessToken = json["accessToken"] as? String else {
-                completion(false)
-                return
-            }
-
-            TokenStorage.shared.storeTokens(accessToken: accessToken, refreshToken: refreshToken)
-            self.requestsToRetry.forEach { $0() }
-            self.requestsToRetry.removeAll()
-            completion(true)
         }.resume()
     }
 }
