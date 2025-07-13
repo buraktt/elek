@@ -40,7 +40,7 @@ func main() {
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
 	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService)
 	categoryService := category.NewService(categoryRepository)
-	questionService := question.NewService(questionRepository)
+	questionService := question.NewService(questionRepository, userRepository)
 	voteService := vote.NewService(voteRepository)
 
 	userHandler := user.NewHandler(userService)
@@ -56,6 +56,7 @@ func main() {
 	mux.HandleFunc("/user/me", auth.WithAuth(userHandler.Me))
 	mux.HandleFunc("/user/updateCategories", auth.WithAuth(userHandler.UpdateCategories))
 	mux.HandleFunc("/user/updateInfo", auth.WithAuth(userHandler.UpdateInfo))
+	mux.HandleFunc("/question/getNextQuestion", auth.WithAuth(questionHandler.GetNextQuestion))
 	mux.HandleFunc("/question/", auth.WithAuth(questionHandler.GetQuestion))
 	mux.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))
 	mux.HandleFunc("/category/listCategories", auth.WithAuth(categoryHandler.ListAllActive))

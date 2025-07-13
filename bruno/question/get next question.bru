@@ -1,0 +1,11 @@
+meta {
+  name: get next question
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{API_URL}}/question/getNextQuestion
+  body: json
+  auth: inherit
+}
