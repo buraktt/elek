@@ -17,7 +17,7 @@ func NewHandler(service Service) *Handler {
 }
 
 func (h *Handler) GetQuestion(w http.ResponseWriter, r *http.Request) {
-	id := strings.TrimPrefix(r.URL.Path, "/questions/")
+	id := strings.TrimPrefix(r.URL.Path, "/question/")
 	question, err := h.service.GetQuestion(r.Context(), id)
 	if err != nil {
 		http.Error(w, "question not found", http.StatusNotFound)
