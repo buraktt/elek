@@ -4,26 +4,37 @@ struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
 
     var body: some View {
-        TabView {
-            HomeContentView(isLoggedIn: $isLoggedIn)
-                .tabItem {
-                    Label("Home", systemImage: "house")
-                }
+        NavigationView {
+            TabView {
+                HomeContentView(isLoggedIn: $isLoggedIn)
+                    .tabItem {
+                        Label("Home", systemImage: "house")
+                    }
 
-            ProfileScreen()
-                .tabItem {
-                    Label("Profile", systemImage: "person")
-                }
+                ProfileScreen()
+                    .tabItem {
+                        Label("Profile", systemImage: "person")
+                    }
 
-            AnswerScreen()
-                .tabItem {
-                    Label("Answer", systemImage: "message")
-                }
+                AnswerScreen()
+                    .tabItem {
+                        Label("Answer", systemImage: "message")
+                    }
 
-            ChatScreen()
-                .tabItem {
-                    Label("Chat", systemImage: "bubble.left.and.bubble.right")
+                ChatScreen()
+                    .tabItem {
+                        Label("Chat", systemImage: "bubble.left.and.bubble.right")
+                    }
+            }
+            .navigationTitle("Elek")
+            .navigationBarItems(trailing:
+                Button(action: {
+                    TokenStorage.shared.clearTokens()
+                    isLoggedIn = false
+                }) {
+                    Text("Logout")
                 }
+            )
         }
     }
 }
@@ -34,37 +45,26 @@ struct HomeContentView: View {
     @State private var showRegistrationDetail = false
 
     var body: some View {
-        NavigationView {
-            VStack {
-                if let user = userStore.user {
-                    Text("Welcome, \(user.name)")
-                } else {
-                    Text("you're logged in")
-                }
-                Spacer()
+        VStack {
+            if let user = userStore.user {
+                Text("Welcome, \(user.name)")
+            } else {
+                Text("you're logged in")
             }
-            .navigationTitle("Home")
-            .navigationBarItems(trailing:
-                Button(action: {
-                    TokenStorage.shared.clearTokens()
-                    isLoggedIn = false
-                }) {
-                    Text("Logout")
-                }
-            )
-            .onAppear {
-                userStore.fetchUser()
+            Spacer()
+        }
+        .onAppear {
+            userStore.fetchUser()
+        }
+        .onChange(of: userStore.user) { user in
+            if let user = user, !user.registrationCompleted {
+                showRegistrationDetail = true
             }
-            .onChange(of: userStore.user) { user in
-                if let user = user, !user.registrationCompleted {
-                    showRegistrationDetail = true
-                }
-            }
-            .sheet(isPresented: $showRegistrationDetail) {
-                RegistrationDetailScreen()
-                    .environmentObject(userStore)
-                    .interactiveDismissDisabled()
-            }
+        }
+        .sheet(isPresented: $showRegistrationDetail) {
+            RegistrationDetailScreen()
+                .environmentObject(userStore)
+                .interactiveDismissDisabled()
         }
     }
 }
