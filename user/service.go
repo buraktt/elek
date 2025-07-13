@@ -191,9 +191,18 @@ func (s *service) UpdateCategories(userId string, categories []UserCategoryInput
 }
 
 func (s *service) UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
-	age := time.Since(birthdate).Hours() / 24 / 365
+	now := time.Now()
+	age := now.Year() - birthdate.Year()
+	if now.YearDay() < birthdate.YearDay() {
+		age--
+	}
+
 	if age < 18 {
 		return MeResponse{}, errors.New("User must be 18 or older")
+	}
+
+	if !orientation.IsValid() {
+		return MeResponse{}, errors.New("Invalid orientation")
 	}
 
 	updatedUser, err := s.userRepository.UpdateInfo(userId, birthdate, orientation)
