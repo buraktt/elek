@@ -1,34 +1,33 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var isLoggedIn = false
     @StateObject private var userStore = UserStore()
     @State private var showRegistrationDetail = false
 
     var body: some View {
         NavigationStack {
             VStack {
-                if isLoggedIn {
+                if userStore.user != nil {
                     if showRegistrationDetail {
                         RegistrationDetailScreen()
                             .environmentObject(userStore)
                     } else {
-                        HomeScreen(isLoggedIn: $isLoggedIn)
+                        HomeScreen(isLoggedIn: .constant(true))
                             .environmentObject(userStore)
                     }
                 } else {
-                    LandingScreen(isLoggedIn: $isLoggedIn, showRegistrationDetail: $showRegistrationDetail)
-                        .environmentObject(userStore)
+                    LandingScreen(showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: {
+                        fetchUser()
+                    })
+                    .environmentObject(userStore)
                 }
             }
-            .onAppear(perform: checkLogin)
+            .onAppear(perform: fetchUser)
         }
     }
 
-    private func checkLogin() {
+    private func fetchUser() {
         if TokenStorage.shared.getRefreshToken() != nil {
-            isLoggedIn = true
-            // We need to fetch the user to check if registration is complete
             ApiService.shared.fetchUser { result in
                 switch result {
                 case .success(let user):
@@ -37,12 +36,11 @@ struct ContentView: View {
                         showRegistrationDetail = true
                     }
                 case .failure:
-                    // Handle error, maybe logout the user
-                    isLoggedIn = false
+                    userStore.user = nil
                 }
             }
         } else {
-            isLoggedIn = false
+            userStore.user = nil
         }
     }
 }

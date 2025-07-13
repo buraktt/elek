@@ -2,8 +2,8 @@ import SwiftUI
 
 struct LoginModal: View {
     @Binding var isPresented: Bool
-    @Binding var isLoggedIn: Bool
     @Binding var showRegistrationDetail: Bool
+    var onLoginSuccess: () -> Void
     @State private var password = ""
     @State private var errorMessage: String?
     @EnvironmentObject var userStore: UserStore
@@ -74,20 +74,8 @@ struct LoginModal: View {
                     if let tokens = try? decoder.decode(Tokens.self, from: data) {
                         TokenStorage.shared.storeTokens(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
 
-                        ApiService.shared.fetchUser { result in
-                            switch result {
-                            case .success(let user):
-                                userStore.user = user
-                                if user.registrationCompleted {
-                                    isLoggedIn = true
-                                } else {
-                                    showRegistrationDetail = true
-                                }
-                                isPresented = false
-                            case .failure(let error):
-                                self.errorMessage = error.localizedDescription
-                            }
-                        }
+                        onLoginSuccess()
+                        isPresented = false
                     } else {
                         DispatchQueue.main.async {
                             self.errorMessage = "Failed to decode tokens."
