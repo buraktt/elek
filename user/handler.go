@@ -150,10 +150,14 @@ func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.service.UpdateCategories(userId, req.Categories); err != nil {
+	resp, err := h.service.UpdateCategories(userId, req.Categories)
+	if err != nil {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
 
 	w.WriteHeader(http.StatusOK)
 }

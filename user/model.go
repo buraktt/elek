@@ -28,3 +28,13 @@ type User struct {
 	CreatedAt             time.Time      `bson:"createdAt" json:"-"`
 	UpdatedAt             time.Time      `bson:"updatedAt" json:"-"`
 }
+
+type MeResponse struct {
+	ID                    string              `json:"id"`
+	Name                  string              `json:"name"`
+	Birthdate             *time.Time          `json:"birthdate,omitempty"`
+	Audience              Audience            `json:"audience,omitempty"`
+	Categories            []UserCategoryInput `json:"categories"`
+	RegistrationCompleted bool                `json:"registrationCompleted"`
+	SetupCompleted        bool                `json:"setupCompleted"`
+}

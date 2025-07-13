@@ -14,7 +14,7 @@ type Service interface {
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*User, error)
-	UpdateCategories(userId string, categories []UserCategoryInput) error
+	UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error)
 }
 
 type service struct {
@@ -91,7 +91,7 @@ func (s *service) GetMe(id string) (*User, error) {
 	return s.userRepository.FindByID(id)
 }
 
-func (s *service) UpdateCategories(userId string, categories []UserCategoryInput) error {
+func (s *service) UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error) {
 	var user *User
 	var categoryList []category.ListCategory
 	var wg sync.WaitGroup
@@ -115,14 +115,14 @@ func (s *service) UpdateCategories(userId string, categories []UserCategoryInput
 	// log.Printf("input categories: %+v", categories)
 
 	if userErr != nil {
-		return userErr
+		return MeResponse{}, userErr
 	}
 	if categoriesErr != nil {
-		return categoriesErr
+		return MeResponse{}, categoriesErr
 	}
 
 	if user == nil {
-		return errors.New("User not found")
+		return MeResponse{}, errors.New("User not found")
 	}
 
 	var userCategories []UserCategory
