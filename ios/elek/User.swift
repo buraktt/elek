@@ -8,5 +8,18 @@ struct User: Codable, Equatable {
     let orientation: String?
     let registrationCompleted: Bool
     let setupCompleted: Bool
-    let categories: [Category]?
+    let categories: [UserCategory]?
+    
+    static func == (lhs: User, rhs: User) -> Bool {
+        lhs.id == rhs.id &&
+        lhs.name == rhs.name &&
+        lhs.birthday == rhs.birthday &&
+        lhs.orientation == rhs.orientation &&
+        lhs.registrationCompleted == rhs.registrationCompleted &&
+        lhs.setupCompleted == rhs.setupCompleted &&
+        lhs.categories?.count == rhs.categories?.count &&
+        (lhs.categories ?? []).elementsEqual(rhs.categories ?? [], by: { cat1, cat2 in
+            cat1.id == cat2.id
+        })
+    }
 }

@@ -65,20 +65,44 @@ class ApiService {
                 }
 
                 guard let data = data else {
-                    completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "No data received"])))
+                    completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "No data received from server"])))
                     return
                 }
 
                 do {
-                    if let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) {
-                        let decodedObject = try JSONDecoder().decode(T.self, from: data)
-                        completion(.success(decodedObject))
+                    if let httpResponse = response as? HTTPURLResponse {
+                        if (200...299).contains(httpResponse.statusCode) {
+                            do {
+                                let decodedObject = try JSONDecoder().decode(T.self, from: data)
+                                completion(.success(decodedObject))
+                            } catch DecodingError.keyNotFound(let key, _) {
+                                completion(.failure(NSError(domain: "ApiService", code: 0, 
+                                    userInfo: [NSLocalizedDescriptionKey: "Missing required field: \(key.stringValue)"])))
+                            } catch DecodingError.valueNotFound(_, let context) {
+                                completion(.failure(NSError(domain: "ApiService", code: 0, 
+                                    userInfo: [NSLocalizedDescriptionKey: "Missing value: \(context.debugDescription)"])))
+                            } catch DecodingError.typeMismatch(_, let context) {
+                                completion(.failure(NSError(domain: "ApiService", code: 0, 
+                                    userInfo: [NSLocalizedDescriptionKey: "Invalid type for field: \(context.debugDescription)"])))
+                            } catch {
+                                completion(.failure(NSError(domain: "ApiService", code: 0, 
+                                    userInfo: [NSLocalizedDescriptionKey: "Failed to decode response: \(error.localizedDescription)"])))
+                            }
+                        } else {
+                            do {
+                                let apiError = try JSONDecoder().decode(ApiError.self, from: data)
+                                completion(.failure(apiError))
+                            } catch {
+                                // If we can't decode the API error, create a generic error with the status code
+                                let errorMessage = "Server error (HTTP \(httpResponse.statusCode))"
+                                completion(.failure(NSError(domain: "ApiService", code: httpResponse.statusCode, 
+                                    userInfo: [NSLocalizedDescriptionKey: errorMessage])))
+                            }
+                        }
                     } else {
-                        let apiError = try JSONDecoder().decode(ApiError.self, from: data)
-                        completion(.failure(apiError))
+                        completion(.failure(NSError(domain: "ApiService", code: 0, 
+                            userInfo: [NSLocalizedDescriptionKey: "Invalid response from server"])))
                     }
-                } catch {
-                    completion(.failure(error))
                 }
             }
         }.resume()
