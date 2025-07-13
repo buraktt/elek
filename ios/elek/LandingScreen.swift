@@ -11,11 +11,14 @@ struct LandingScreen: View {
     @State private var showLoginModal = false
     @State private var errorMessage: String?
     @Binding var isLoggedIn: Bool
+    @Binding var showRegistrationDetail: Bool
+    @EnvironmentObject var userStore: UserStore
 
     let networkSession: NetworkSession
 
-    init(isLoggedIn: Binding<Bool>, networkSession: NetworkSession = URLSession.shared) {
+    init(isLoggedIn: Binding<Bool>, showRegistrationDetail: Binding<Bool>, networkSession: NetworkSession = URLSession.shared) {
         self._isLoggedIn = isLoggedIn
+        self._showRegistrationDetail = showRegistrationDetail
         self.networkSession = networkSession
     }
 
@@ -54,7 +57,8 @@ struct LandingScreen: View {
                     .padding(.horizontal)
             }
             .sheet(isPresented: $showLoginModal) {
-                LoginModal(isPresented: $showLoginModal, isLoggedIn: $isLoggedIn, email: email)
+                LoginModal(isPresented: $showLoginModal, isLoggedIn: $isLoggedIn, showRegistrationDetail: $showRegistrationDetail, email: email)
+                    .environmentObject(userStore)
             }
         }
         .padding()
@@ -114,6 +118,7 @@ struct LandingScreen: View {
 
 struct LandingScreen_Previews: PreviewProvider {
     static var previews: some View {
-        LandingScreen(isLoggedIn: .constant(false))
+        LandingScreen(isLoggedIn: .constant(false), showRegistrationDetail: .constant(false))
+            .environmentObject(UserStore())
     }
 }
