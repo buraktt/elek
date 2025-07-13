@@ -47,8 +47,8 @@ struct CategorySelectionScreen: View {
             .navigationTitle("Categories")
             .onAppear(perform: loadData)
             .onReceive(userStore.$user) { user in
-                if let user = user {
-                    self.selectedCategories = Set(user.categories.filter { $0.isActive }.map { $0.id })
+                if let user = user, let categories = user.categories {
+                    self.selectedCategories = Set(categories.filter { $0.isActive }.map { $0.id })
                 }
             }
         }
@@ -61,8 +61,8 @@ struct CategorySelectionScreen: View {
             switch result {
             case .success(let fetchedCategories):
                 self.categories = fetchedCategories
-                if let user = userStore.user {
-                    self.selectedCategories = Set(user.categories.filter { $0.isActive }.map { $0.id })
+                if let user = userStore.user, let categories = user.categories {
+                    self.selectedCategories = Set(categories.filter { $0.isActive }.map { $0.id })
                 }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
