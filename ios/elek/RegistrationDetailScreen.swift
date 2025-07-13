@@ -59,6 +59,7 @@ struct RegistrationDetailScreen: View {
                 switch result {
                 case .success(let user):
                     userStore.user = user
+                    userStore.registrationCompleted = true
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
                 }
