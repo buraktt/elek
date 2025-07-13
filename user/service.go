@@ -163,8 +163,29 @@ func (s *service) UpdateCategories(userId string, categories []UserCategoryInput
 		}
 	}
 	log.Printf("Final user categories: %+v", finalUserCategories)
-	user.Categories = finalUserCategories
-	return s.userRepository.UpdateCategories(user)
+	updatedUser, err := s.userRepository.UpdateCategories(userId, finalUserCategories)
+	if err != nil {
+		return MeResponse{}, err
+	}
+	var updatedCategories []MeUserCategory
+	for _, cat := range updatedUser.Categories {
+		updatedCategories = append(updatedCategories, MeUserCategory{
+			UserCategoryBase: UserCategoryBase{
+				ID:       cat.ID,
+				IsActive: cat.IsActive,
+			},
+		})
+	}
+
+	return MeResponse{
+		ID:                    updatedUser.ID,
+		Name:                  updatedUser.Name,
+		Birthdate:             updatedUser.Birthdate,
+		Orientation:           updatedUser.Orientation,
+		Categories:            updatedCategories,
+		RegistrationCompleted: updatedUser.RegistrationCompleted,
+		SetupCompleted:        updatedUser.SetupCompleted,
+	}, nil
 }
 
 func isEmailValid(email string) bool {

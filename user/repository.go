@@ -7,12 +7,13 @@ import (
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository interface {
 	Create(user *User) (string, error)
 	FindByID(id string) (*User, error)
-	UpdateCategories(user *User) (MeResponse, error)
+	UpdateCategories(userId string, categories []UserCategory) (User, error)
 }
 
 type repository struct {
@@ -48,29 +49,19 @@ func (r *repository) FindByID(id string) (*User, error) {
 	return &user, nil
 }
 
-func (r *repository) UpdateCategories(user *User) (MeResponse, error) {
-	user.UpdatedAt = time.Now()
-	_, err := r.collection.UpdateOne(
-		context.Background(),
-		bson.M{"_id": user.ID},
-		bson.M{"$set": bson.M{"categories": user.Categories, "updatedAt": user.UpdatedAt}},
-	)
+func (r *repository) UpdateCategories(userId string, finalCategories []UserCategory) (User, error) {
+	var updatedUser User
+	err := r.collection.FindOneAndUpdate(context.Background(),
+		bson.M{"_id": userId},
+		bson.M{"$set": bson.M{"categories": finalCategories, "updatedAt": time.Now()}},
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
+	).Decode(&updatedUser)
+
 	if err != nil {
-		return MeResponse{}, err
+		return User{}, err
 	}
-	var updatedCategories []UserCategoryInput
-	for _, category := range user.Categories {
-		updatedCategories = append(updatedCategories, UserCategoryInput{
-			UserCategoryBase: category.UserCategoryBase,
-		})
+	if updatedUser.ID == "" {
+		return User{}, mongo.ErrNoDocuments
 	}
-	return MeResponse{
-		ID:                    user.ID,
-		Name:                  user.Name,
-		Birthdate:             user.Birthdate,
-		Orientation:           user.Orientation,
-		Categories:            updatedCategories,
-		RegistrationCompleted: user.RegistrationCompleted,
-		SetupCompleted:        user.SetupCompleted,
-	}, nil
+	return updatedUser, nil
 }

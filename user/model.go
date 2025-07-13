@@ -16,6 +16,10 @@ type UserCategoryInput struct {
 	UserCategoryBase `bson:",inline" json:",inline"`
 }
 
+type MeUserCategory struct {
+	UserCategoryBase `bson:",inline" json:",inline"`
+}
+
 type User struct {
 	ID                    string         `bson:"_id,omitempty" json:"id"`
 	IsActive              bool           `bson:"isActive" json:"isActive"`
@@ -30,11 +34,11 @@ type User struct {
 }
 
 type MeResponse struct {
-	ID                    string              `json:"id"`
-	Name                  string              `json:"name"`
-	Birthdate             *time.Time          `json:"birthdate,omitempty"`
-	Orientation           Orientation         `json:"Orientation,omitempty"`
-	Categories            []UserCategoryInput `json:"categories"`
-	RegistrationCompleted bool                `json:"registrationCompleted"`
-	SetupCompleted        bool                `json:"setupCompleted"`
+	ID                    string           `json:"id"`
+	Name                  string           `json:"name"`
+	Birthdate             *time.Time       `json:"birthdate,omitempty"`
+	Orientation           Orientation      `json:"Orientation,omitempty"`
+	Categories            []MeUserCategory `json:"categories"`
+	RegistrationCompleted bool             `json:"registrationCompleted"`
+	SetupCompleted        bool             `json:"setupCompleted"`
 }
