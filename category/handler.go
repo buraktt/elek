@@ -3,6 +3,8 @@ package category
 import (
 	"encoding/json"
 	"net/http"
+
+	"elek/api/error_response"
 )
 
 type Handler struct {
@@ -21,7 +23,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
@@ -30,7 +32,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 
 	id, err := h.service.Create(req.Label, createdBy)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return
 	}
 
@@ -40,7 +42,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ListAllActive(w http.ResponseWriter, r *http.Request) {
 	categories, err := h.service.ListAllActive()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return
 	}
 
