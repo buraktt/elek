@@ -21,7 +21,7 @@ type User struct {
 	IsActive              bool           `bson:"isActive" json:"isActive"`
 	Name                  string         `bson:"name,omitempty" json:"name"`
 	Birthdate             *time.Time     `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
-	Audience              Audience       `bson:"audience,omitempty" json:"audience,omitempty"`
+	Orientation           Orientation    `bson:"Orientation,omitempty" json:"Orientation,omitempty"`
 	Categories            []UserCategory `bson:"categories" json:"categories"`
 	RegistrationCompleted bool           `bson:"registrationCompleted" json:"registrationCompleted"`
 	SetupCompleted        bool           `bson:"setupCompleted" json:"setupCompleted"`
@@ -33,7 +33,7 @@ type MeResponse struct {
 	ID                    string              `json:"id"`
 	Name                  string              `json:"name"`
 	Birthdate             *time.Time          `json:"birthdate,omitempty"`
-	Audience              Audience            `json:"audience,omitempty"`
+	Orientation           Orientation         `json:"Orientation,omitempty"`
 	Categories            []UserCategoryInput `json:"categories"`
 	RegistrationCompleted bool                `json:"registrationCompleted"`
 	SetupCompleted        bool                `json:"setupCompleted"`

@@ -20,7 +20,7 @@ func (m *mockRepository) GetQuestion(ctx context.Context, id string) (*Question,
 func TestService_GetQuestion(t *testing.T) {
 	repo := &mockRepository{
 		GetQuestionFunc: func(ctx context.Context, id string) (*Question, error) {
-			return &Question{ID: ksuid.New().String(), Label: "Test Label", TargetAudience: user.FemaleSearchingFemale}, nil
+			return &Question{ID: ksuid.New().String(), Label: "Test Label", TargetOrientation: user.FemaleSearchingFemale}, nil
 		},
 	}
 	service := NewService(repo)
@@ -29,5 +29,5 @@ func TestService_GetQuestion(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, question)
 	assert.Equal(t, "Test Label", question.Label)
-	assert.Equal(t, user.FemaleSearchingFemale, question.TargetAudience)
+	assert.Equal(t, user.FemaleSearchingFemale, question.TargetOrientation)
 }

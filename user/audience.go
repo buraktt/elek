@@ -1,12 +1,12 @@
 package user
 
-type Audience string
+type Orientation string
 
 const (
-	MaleSearchingFemale   Audience = "mf"
-	FemaleSearchingMale   Audience = "fm"
-	MaleSearchingMale     Audience = "mm"
-	FemaleSearchingFemale Audience = "ff"
-	MaleSearchingBoth     Audience = "mb"
-	FemaleSearchingBoth   Audience = "fb"
+	MaleSearchingFemale   Orientation = "mf"
+	FemaleSearchingMale   Orientation = "fm"
+	MaleSearchingMale     Orientation = "mm"
+	FemaleSearchingFemale Orientation = "ff"
+	MaleSearchingBoth     Orientation = "mb"
+	FemaleSearchingBoth   Orientation = "fb"
 )

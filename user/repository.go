@@ -68,7 +68,7 @@ func (r *repository) UpdateCategories(user *User) (MeResponse, error) {
 		ID:                    user.ID,
 		Name:                  user.Name,
 		Birthdate:             user.Birthdate,
-		Audience:              user.Audience,
+		Orientation:           user.Orientation,
 		Categories:            updatedCategories,
 		RegistrationCompleted: user.RegistrationCompleted,
 		SetupCompleted:        user.SetupCompleted,

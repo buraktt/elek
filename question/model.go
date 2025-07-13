@@ -8,23 +8,23 @@ import (
 )
 
 type Question struct {
-	ID             string        `bson:"_id,omitempty" json:"id"`
-	IsActive       bool          `bson:"isActive" json:"isActive"`
-	Label          string        `bson:"label" json:"label"`
-	Choices        []Choice      `bson:"choices" json:"choices"`
-	Category       string        `bson:"category" json:"category"`
-	Votes          int           `bson:"votes" json:"votes"`
-	Skips          int           `bson:"skips" json:"skips"`
-	Likes          int           `bson:"likes" json:"likes"`
-	Dislikes       int           `bson:"dislikes" json:"dislikes"`
-	CreatedAt      time.Time     `bson:"createdAt" json:"createdAt"`
-	CreatedBy      string        `bson:"createdBy" json:"createdBy"`
-	UpdatedAt      time.Time     `bson:"updatedAt" json:"updatedAt"`
-	UpdatedBy      *string       `bson:"updatedBy,omitempty" json:"updatedBy,omitempty"`
-	ApprovedAt     *time.Time    `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
-	ApprovedBy     *string       `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
-	Sentence       *string       `bson:"sentence,omitempty" json:"sentence,omitempty"`
-	TargetAudience user.Audience `bson:"targetAudience" json:"targetAudience"`
+	ID                string           `bson:"_id,omitempty" json:"id"`
+	IsActive          bool             `bson:"isActive" json:"isActive"`
+	Label             string           `bson:"label" json:"label"`
+	Choices           []Choice         `bson:"choices" json:"choices"`
+	Category          string           `bson:"category" json:"category"`
+	Votes             int              `bson:"votes" json:"votes"`
+	Skips             int              `bson:"skips" json:"skips"`
+	Likes             int              `bson:"likes" json:"likes"`
+	Dislikes          int              `bson:"dislikes" json:"dislikes"`
+	CreatedAt         time.Time        `bson:"createdAt" json:"createdAt"`
+	CreatedBy         string           `bson:"createdBy" json:"createdBy"`
+	UpdatedAt         time.Time        `bson:"updatedAt" json:"updatedAt"`
+	UpdatedBy         *string          `bson:"updatedBy,omitempty" json:"updatedBy,omitempty"`
+	ApprovedAt        *time.Time       `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
+	ApprovedBy        *string          `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
+	Sentence          *string          `bson:"sentence,omitempty" json:"sentence,omitempty"`
+	TargetOrientation user.Orientation `bson:"targetOrientation" json:"targetOrientation"`
 }
 
 type Choice struct {
