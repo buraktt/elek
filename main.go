@@ -4,6 +4,7 @@ import (
 	"elek/api/auth"
 	"elek/api/database"
 	"elek/api/identity"
+	"elek/api/question"
 	"elek/api/user"
 	"fmt"
 	"log"
@@ -28,23 +29,29 @@ func main() {
 
 	userRepository := user.NewRepository(db)
 	identityRepository := identity.NewRepository(db)
+	questionRepository := question.NewRepository(db)
 
 	identityService := identity.NewService(identityRepository)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
 	userService := user.NewService(userRepository, identityService, refreshTokenService)
+	questionService := question.NewService(questionRepository)
 
 	userHandler := user.NewHandler(userService)
+	questionHandler := question.NewHandler(questionService)
 
-	http.HandleFunc("/user/register", userHandler.Register)
-	http.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
-	http.HandleFunc("/user/refreshAccessToken", userHandler.RefreshAccessToken)
-	http.HandleFunc("/user/me", auth.WithAuth(userHandler.Me))
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/user/register", userHandler.Register)
+	mux.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
+	mux.HandleFunc("/user/refreshAccessToken", userHandler.RefreshAccessToken)
+	mux.Handle("/user/me", auth.WithAuth(http.HandlerFunc(userHandler.Me)))
+	mux.Handle("/question/", auth.WithAuth(http.HandlerFunc(questionHandler.GetQuestion)))
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080" // Default port if not set in .env
 	}
 	fmt.Printf("Server listening on port %s\n", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal(http.ListenAndServe(":"+port, mux))
 }
