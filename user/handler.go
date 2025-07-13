@@ -3,6 +3,7 @@ package user
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 )
 
 type RegisterRequest struct {
@@ -43,6 +44,42 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userId := r.Context().Value("userId").(string)
+
+	var req UpdateInfoRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	birthdate, err := time.Parse(time.RFC3339, req.Birthdate)
+	if err != nil {
+		http.Error(w, ErrInvalidBirthdate.Message, ErrInvalidBirthdate.Code)
+		return
+	}
+
+	resp, err := h.service.UpdateInfo(userId, birthdate, req.Orientation)
+	if err != nil {
+		if e, ok := err.(*UserError); ok {
+			http.Error(w, e.Message, e.Code)
+		} else {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+		}
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
 
 	w.WriteHeader(http.StatusOK)
 }

@@ -25,7 +25,7 @@ type User struct {
 	IsActive              bool           `bson:"isActive" json:"isActive"`
 	Name                  string         `bson:"name,omitempty" json:"name"`
 	Birthdate             *time.Time     `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
-	Orientation           Orientation    `bson:"Orientation,omitempty" json:"Orientation,omitempty"`
+	Orientation           Orientation    `bson:"orientation,omitempty" json:"orientation,omitempty"`
 	Categories            []UserCategory `bson:"categories" json:"categories"`
 	RegistrationCompleted bool           `bson:"registrationCompleted" json:"registrationCompleted"`
 	SetupCompleted        bool           `bson:"setupCompleted" json:"setupCompleted"`
@@ -33,11 +33,16 @@ type User struct {
 	UpdatedAt             time.Time      `bson:"updatedAt" json:"-"`
 }
 
+type UpdateInfoRequest struct {
+	Birthdate   string      `json:"birthdate"`
+	Orientation Orientation `json:"orientation"`
+}
+
 type MeResponse struct {
 	ID                    string           `json:"id"`
 	Name                  string           `json:"name"`
 	Birthdate             *time.Time       `json:"birthdate,omitempty"`
-	Orientation           Orientation      `json:"Orientation,omitempty"`
+	Orientation           Orientation      `json:"orientation,omitempty"`
 	Categories            []MeUserCategory `json:"categories"`
 	RegistrationCompleted bool             `json:"registrationCompleted"`
 	SetupCompleted        bool             `json:"setupCompleted"`

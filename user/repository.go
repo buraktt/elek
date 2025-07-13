@@ -14,6 +14,7 @@ type Repository interface {
 	Create(user *User) (string, error)
 	FindByID(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategory) (User, error)
+	UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (User, error)
 }
 
 type repository struct {
@@ -54,6 +55,28 @@ func (r *repository) UpdateCategories(userId string, finalCategories []UserCateg
 	err := r.collection.FindOneAndUpdate(context.Background(),
 		bson.M{"_id": userId},
 		bson.M{"$set": bson.M{"categories": finalCategories, "updatedAt": time.Now()}},
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
+	).Decode(&updatedUser)
+
+	if err != nil {
+		return User{}, err
+	}
+	if updatedUser.ID == "" {
+		return User{}, mongo.ErrNoDocuments
+	}
+	return updatedUser, nil
+}
+
+func (r *repository) UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (User, error) {
+	var updatedUser User
+	err := r.collection.FindOneAndUpdate(context.Background(),
+		bson.M{"_id": userId},
+		bson.M{"$set": bson.M{
+			"birthdate":             birthdate,
+			"orientation":           orientation,
+			"registrationCompleted": true,
+			"updatedAt":             time.Now(),
+		}},
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&updatedUser)
 

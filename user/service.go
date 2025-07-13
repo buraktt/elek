@@ -7,6 +7,7 @@ import (
 	"log"
 	"regexp"
 	"sync"
+	"time"
 )
 
 type Service interface {
@@ -15,6 +16,7 @@ type Service interface {
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error)
+	UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (MeResponse, error)
 }
 
 type service struct {
@@ -167,6 +169,47 @@ func (s *service) UpdateCategories(userId string, categories []UserCategoryInput
 	if err != nil {
 		return MeResponse{}, err
 	}
+	var updatedCategories []MeUserCategory
+	for _, cat := range updatedUser.Categories {
+		updatedCategories = append(updatedCategories, MeUserCategory{
+			UserCategoryBase: UserCategoryBase{
+				ID:       cat.ID,
+				IsActive: cat.IsActive,
+			},
+		})
+	}
+
+	return MeResponse{
+		ID:                    updatedUser.ID,
+		Name:                  updatedUser.Name,
+		Birthdate:             updatedUser.Birthdate,
+		Orientation:           updatedUser.Orientation,
+		Categories:            updatedCategories,
+		RegistrationCompleted: updatedUser.RegistrationCompleted,
+		SetupCompleted:        updatedUser.SetupCompleted,
+	}, nil
+}
+
+func (s *service) UpdateInfo(userId string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
+	now := time.Now()
+	age := now.Year() - birthdate.Year()
+	if now.YearDay() < birthdate.YearDay() {
+		age--
+	}
+
+	if age < 18 {
+		return MeResponse{}, ErrUserTooYoung
+	}
+
+	if !orientation.IsValid() {
+		return MeResponse{}, ErrInvalidOrientation
+	}
+
+	updatedUser, err := s.userRepository.UpdateInfo(userId, birthdate, orientation)
+	if err != nil {
+		return MeResponse{}, err
+	}
+
 	var updatedCategories []MeUserCategory
 	for _, cat := range updatedUser.Categories {
 		updatedCategories = append(updatedCategories, MeUserCategory{
