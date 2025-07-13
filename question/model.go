@@ -42,3 +42,15 @@ func (q *Question) BeforeCreate() {
 func (c *Choice) BeforeCreate() {
 	c.ID = ksuid.New().String()
 }
+
+type NextQuestion struct {
+	ID       string               `json:"id"`
+	Label    string               `json:"label"`
+	Choices  []NextQuestionChoice `json:"choices"`
+	Category string               `json:"category"`
+}
+
+type NextQuestionChoice struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}

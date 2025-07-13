@@ -47,6 +47,17 @@ func (h *Handler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var nextQuestion NextQuestion
+	nextQuestion.ID = question.ID
+	nextQuestion.Label = question.Label
+	for _, choice := range question.Choices {
+		nextQuestion.Choices = append(nextQuestion.Choices, NextQuestionChoice{
+			ID:    choice.ID,
+			Label: choice.Label,
+		})
+	}
+	nextQuestion.Category = question.Category
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(question)
+	json.NewEncoder(w).Encode(nextQuestion)
 }

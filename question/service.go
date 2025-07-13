@@ -63,8 +63,8 @@ func (s *service) getQuestion(ctx context.Context, categories []userCategory) (*
 		return nil, nil
 	}
 
-	rand.Seed(time.Now().Unix())
-	randomCategory := categories[rand.Intn(len(categories))]
+	r := rand.New(rand.NewSource(time.Now().Unix()))
+	randomCategory := categories[r.Intn(len(categories))]
 
 	question, err := s.repo.GetNextQuestion(ctx, randomCategory.ID, randomCategory.LastQuestionId)
 	if err != nil {
