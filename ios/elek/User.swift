@@ -8,4 +8,5 @@ struct User: Codable, Equatable {
     let orientation: String?
     let registrationCompleted: Bool
     let setupCompleted: Bool
+    let categories: [Category]?
 }

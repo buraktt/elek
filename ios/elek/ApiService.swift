@@ -19,6 +19,19 @@ class ApiService {
         request(endpoint: "/user/updateInfo", method: "POST", body: body, completion: completion)
     }
 
+    func listCategories(completion: @escaping (Result<[Category], Error>) -> Void) {
+        request(endpoint: "/category/listCategories", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func updateCategories(categories: [UserCategory], completion: @escaping (Result<User, Error>) -> Void) {
+        let requestBody = ["categories": categories]
+        guard let body = try? JSONEncoder().encode(requestBody) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/updateCategories", method: "POST", body: body, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))

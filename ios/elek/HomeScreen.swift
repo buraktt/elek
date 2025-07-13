@@ -25,6 +25,11 @@ struct HomeScreen: View {
                     .tabItem {
                         Label("Chat", systemImage: "bubble.left.and.bubble.right")
                     }
+
+                CategorySelectionScreen()
+                    .tabItem {
+                        Label("Categories", systemImage: "list.bullet")
+                    }
             }
             .navigationTitle("Elek")
             .navigationBarItems(trailing:
