@@ -28,3 +28,25 @@ func (h *Handler) GetQuestion(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(question)
 }
+
+func (h *Handler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
+	userId := r.Context().Value("userId").(string)
+	if userId == "" {
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		return
+	}
+
+	question, err := h.service.GetNextQuestion(r.Context(), userId)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		return
+	}
+
+	if question == nil {
+		error_response.Write(w, http.StatusNotFound, "NO_MORE_QUESTIONS", "No more questions available in the selected categories.")
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(question)
+}
