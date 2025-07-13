@@ -6,9 +6,9 @@ protocol NetworkSession {
 
 extension URLSession: NetworkSession {}
 
-struct LandingScreen: View {
+struct LoginScreen: View {
     @State private var email: String = ""
-    @State private var showLoginModal = false
+    @State private var showPasswordModal = false
     @State private var errorMessage: String?
     var onLoginSuccess: () -> Void
     @Binding var showRegistrationDetail: Bool
@@ -56,8 +56,8 @@ struct LandingScreen: View {
                     .cornerRadius(10)
                     .padding(.horizontal)
             }
-            .sheet(isPresented: $showLoginModal) {
-                LoginModal(isPresented: $showLoginModal, showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: onLoginSuccess, email: email)
+            .sheet(isPresented: $showPasswordModal) {
+                PasswordModal(isPresented: $showPasswordModal, showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: onLoginSuccess, email: email)
                     .environmentObject(userStore)
             }
         }
@@ -98,7 +98,7 @@ struct LandingScreen: View {
 
             if httpResponse.statusCode == 200 {
                 DispatchQueue.main.async {
-                    self.showLoginModal = true
+                    self.showPasswordModal = true
                     self.errorMessage = nil
                 }
             } else {
@@ -116,7 +116,7 @@ struct LandingScreen: View {
     }
 }
 
-struct LandingScreen_Previews: PreviewProvider {
+struct LoginScreen_Previews: PreviewProvider {
     static var previews: some View {
         Landing_Previews.previews
     }
@@ -124,7 +124,7 @@ struct LandingScreen_Previews: PreviewProvider {
 
 struct Landing_Previews: PreviewProvider {
     static var previews: some View {
-        LandingScreen(showRegistrationDetail: .constant(false), onLoginSuccess: {})
+        LoginScreen(showRegistrationDetail: .constant(false), onLoginSuccess: {})
             .environmentObject(UserStore())
     }
 }

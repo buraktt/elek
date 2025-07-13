@@ -16,14 +16,14 @@ class MockNetworkSession: NetworkSession {
     }
 }
 
-class LandingScreenTests: XCTestCase {
+class LoginScreenTests: XCTestCase {
 
-    var sut: LandingScreen!
+    var sut: LoginScreen!
     var mockSession: MockNetworkSession!
 
     override func setUpWithError() throws {
         mockSession = MockNetworkSession()
-        sut = LandingScreen(networkSession: mockSession)
+        sut = LoginScreen(networkSession: mockSession)
     }
 
     override func tearDownWithError() throws {
@@ -40,10 +40,10 @@ class LandingScreenTests: XCTestCase {
 
         // Then
         XCTAssertEqual(sut.errorMessage, "Email cannot be empty.")
-        XCTAssertFalse(sut.showLoginModal)
+        XCTAssertFalse(sut.showPasswordModal)
     }
 
-    func testRegistrationSuccess_ShowsLoginModal() {
+    func testRegistrationSuccess_ShowsPasswordModal() {
         // Given
         sut.email = "test@example.com"
         mockSession.response = HTTPURLResponse(url: URL(string: "http://localhost/user/register")!, statusCode: 200, httpVersion: nil, headerFields: nil)
@@ -55,7 +55,7 @@ class LandingScreenTests: XCTestCase {
 
         // Then
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            XCTAssertTrue(self.sut.showLoginModal)
+            XCTAssertTrue(self.sut.showPasswordModal)
             XCTAssertNil(self.sut.errorMessage)
             expectation.fulfill()
         }
@@ -77,7 +77,7 @@ class LandingScreenTests: XCTestCase {
 
         // Then
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            XCTAssertFalse(self.sut.showLoginModal)
+            XCTAssertFalse(self.sut.showPasswordModal)
             XCTAssertEqual(self.sut.errorMessage, "{\"error\":\"Invalid email\"}")
             expectation.fulfill()
         }

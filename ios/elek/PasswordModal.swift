@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct LoginModal: View {
+struct PasswordModal: View {
     @Binding var isPresented: Bool
     @Binding var showRegistrationDetail: Bool
     var onLoginSuccess: () -> Void

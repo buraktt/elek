@@ -16,7 +16,7 @@ struct ContentView: View {
                             .environmentObject(userStore)
                     }
                 } else {
-                    LandingScreen(showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: {
+                    LoginScreen(showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: {
                         fetchUser()
                     })
                     .environmentObject(userStore)
