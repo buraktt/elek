@@ -49,8 +49,8 @@ func main() {
 	mux.HandleFunc("/user/register", userHandler.Register)
 	mux.HandleFunc("/user/loginWithEmail", userHandler.LoginWithEmail)
 	mux.HandleFunc("/user/refreshAccessToken", userHandler.RefreshAccessToken)
-	mux.Handle("/user/me", auth.WithAuth(http.HandlerFunc(userHandler.Me)))
-	mux.Handle("/question/", auth.WithAuth(http.HandlerFunc(questionHandler.GetQuestion)))
+	mux.HandleFunc("/user/me", auth.WithAuth(userHandler.Me))
+	mux.HandleFunc("/question/", auth.WithAuth(questionHandler.GetQuestion))
 	mux.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))
 
 	port := os.Getenv("PORT")
