@@ -3,6 +3,7 @@ package user
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 )
 
 type RegisterRequest struct {
@@ -61,7 +62,13 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.service.UpdateInfo(userId, req.Birthdate, req.Orientation)
+	birthdate, err := time.Parse(time.RFC3339, req.Birthdate)
+	if err != nil {
+		http.Error(w, "Invalid birthdate format", http.StatusBadRequest)
+		return
+	}
+
+	resp, err := h.service.UpdateInfo(userId, birthdate, req.Orientation)
 	if err != nil {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return

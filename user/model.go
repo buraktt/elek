@@ -34,7 +34,7 @@ type User struct {
 }
 
 type UpdateInfoRequest struct {
-	Birthdate   time.Time   `json:"birthdate"`
+	Birthdate   string      `json:"birthdate"`
 	Orientation Orientation `json:"orientation"`
 }
 
