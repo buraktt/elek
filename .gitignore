@@ -30,3 +30,7 @@ go.work.sum
 # .idea/
 # .vscode/
 .env
+
+keys/
+
+.DS_Store
