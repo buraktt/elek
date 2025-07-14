@@ -50,7 +50,6 @@ struct AnswerScreen: View {
 
                     HStack {
                         Button(action: {
-                            guard let question = question else { return }
                             ApiService.shared.saveVote(questionId: question.id, categoryId: question.categoryId, choiceId: nil) { result in
                                 switch result {
                                 case .success:
@@ -74,7 +73,7 @@ struct AnswerScreen: View {
                         }
 
                         Button(action: {
-                            guard let question = question, let choiceId = selectedChoiceId else { return }
+                            guard let choiceId = selectedChoiceId else { return }
                             ApiService.shared.saveVote(questionId: question.id, categoryId: question.categoryId, choiceId: choiceId) { result in
                                 switch result {
                                 case .success:
@@ -123,6 +122,6 @@ struct AnswerScreen: View {
 
 struct AnswerScreen_Previews: PreviewProvider {
     static var previews: some View {
-        AnswerScreen()
+        AnswerScreen(isPresented: .constant(true))
     }
 }
