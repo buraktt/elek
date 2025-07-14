@@ -141,21 +141,45 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 func (r *repository) GetMyVotes(userId string, before string, limit int) ([]Vote, error) {
 	var votes []Vote
 
-	filter := bson.M{"user": userId}
+	matchStage := bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}}}}
 
 	if before != "" {
 		beforeTime, err := time.Parse(time.RFC3339, before)
 		if err != nil {
 			return nil, err
 		}
-		filter["createdAt"] = bson.M{"$lt": beforeTime}
+		matchStage = append(matchStage, bson.E{Key: "$match", Value: bson.D{{Key: "createdAt", Value: bson.D{{Key: "$lt", Value: beforeTime}}}}})
 	}
 
-	opts := options.Find().
-		SetSort(bson.D{{Key: "createdAt", Value: -1}}).
-		SetLimit(int64(limit))
+	sortStage := bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}}
+	limitStage := bson.D{{Key: "$limit", Value: limit}}
 
-	cursor, err := r.collection.Find(context.Background(), filter, opts)
+	lookupStage := bson.D{
+		{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "questions"},
+			{Key: "localField", Value: "question"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "questionInfo"},
+		}},
+	}
+
+	unwindStage := bson.D{{Key: "$unwind", Value: "$questionInfo"}}
+
+	projectStage := bson.D{
+		{Key: "$project", Value: bson.D{
+			{Key: "_id", Value: 1},
+			{Key: "user", Value: 1},
+			{Key: "category", Value: 1},
+			{Key: "question", Value: 1},
+			{Key: "choice", Value: 1},
+			{Key: "createdAt", Value: 1},
+			{Key: "questionLabel", Value: "$questionInfo.label"},
+		}},
+	}
+
+	pipeline := mongo.Pipeline{matchStage, sortStage, limitStage, lookupStage, unwindStage, projectStage}
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
 	if err != nil {
 		return nil, err
 	}
