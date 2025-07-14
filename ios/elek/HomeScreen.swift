@@ -3,6 +3,8 @@ import SwiftUI
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
     @State private var showAnswerScreen = false
+    @State private var submittedQuestionId: String? = nil
+    @State private var isQuestionScreenActive = false
 
     var body: some View {
         NavigationView {
@@ -48,8 +50,21 @@ struct HomeScreen: View {
                 .padding(.bottom, 50)
             )
             .sheet(isPresented: $showAnswerScreen) {
-                AnswerScreen(isPresented: $showAnswerScreen)
+                AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
             }
+            .onChange(of: showAnswerScreen) { oldValue, newValue in
+                if !newValue, let questionId = submittedQuestionId {
+                    isQuestionScreenActive = true
+                }
+            }
+            .background(
+                NavigationLink(
+                    destination: QuestionScreen(questionId: submittedQuestionId ?? ""),
+                    isActive: $isQuestionScreenActive
+                ) {
+                    EmptyView()
+                }
+            )
         }
     }
 }

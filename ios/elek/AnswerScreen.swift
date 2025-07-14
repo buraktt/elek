@@ -6,6 +6,7 @@ struct AnswerScreen: View {
     @State private var selectedChoiceId: String?
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @Binding var submittedQuestionId: String?
 
     var body: some View {
         VStack {
@@ -50,14 +51,7 @@ struct AnswerScreen: View {
 
                     HStack {
                         Button(action: {
-                            ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: nil) { result in
-                                switch result {
-                                case .success:
-                                    self.isPresented = false
-                                case .failure(let error):
-                                    self.errorMessage = error.localizedDescription
-                                }
-                            }
+                            self.loadNextQuestion()
                         }) {
                             Text("Skip")
                                 .font(.headline)
@@ -77,6 +71,7 @@ struct AnswerScreen: View {
                             ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
                                 switch result {
                                 case .success:
+                                    self.submittedQuestionId = question.id
                                     self.isPresented = false
                                 case .failure(let error):
                                     self.errorMessage = error.localizedDescription
@@ -122,6 +117,6 @@ struct AnswerScreen: View {
 
 struct AnswerScreen_Previews: PreviewProvider {
     static var previews: some View {
-        AnswerScreen(isPresented: .constant(true))
+        AnswerScreen(isPresented: .constant(true), submittedQuestionId: .constant(nil))
     }
 }
