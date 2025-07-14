@@ -1,7 +1,5 @@
 import Foundation
 
-struct EmptyResponse: Decodable {}
-
 class ApiService {
     static let shared = ApiService()
     private var isRefreshing = false
