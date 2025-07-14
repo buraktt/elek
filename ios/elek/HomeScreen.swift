@@ -60,10 +60,9 @@ struct HomeScreen: View {
             .background(
                 NavigationLink(
                     destination: QuestionScreen(questionId: submittedQuestionId ?? ""),
-                    isActive: $isQuestionScreenActive
-                ) {
-                    EmptyView()
-                }
+                    isActive: $isQuestionScreenActive,
+                    label: { EmptyView() }
+                )
             )
         }
     }
