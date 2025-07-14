@@ -13,6 +13,7 @@ import (
 
 type Repository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
+	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
 }
 
 type repository struct {
@@ -135,4 +136,58 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 	})
 
 	return err
+}
+
+func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
+	var votes []MyVote
+
+	matchStage := bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}}}}
+
+	if before != "" {
+		beforeTime, err := time.Parse(time.RFC3339, before)
+		if err != nil {
+			return nil, err
+		}
+		matchStage = append(matchStage, bson.E{Key: "$match", Value: bson.D{{Key: "createdAt", Value: bson.D{{Key: "$lt", Value: beforeTime}}}}})
+	}
+
+	sortStage := bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}}
+	limitStage := bson.D{{Key: "$limit", Value: limit}}
+
+	lookupStage := bson.D{
+		{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "questions"},
+			{Key: "localField", Value: "question"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "questionInfo"},
+		}},
+	}
+
+	unwindStage := bson.D{{Key: "$unwind", Value: "$questionInfo"}}
+
+	projectStage := bson.D{
+		{Key: "$project", Value: bson.D{
+			{Key: "_id", Value: 1},
+			{Key: "user", Value: 1},
+			{Key: "questionId", Value: "$question"},
+			{Key: "choiceId", Value: "$choice"},
+			{Key: "createdAt", Value: 1},
+			{Key: "question", Value: "$questionInfo.label"},
+			{Key: "category", Value: "$questionInfo.category"},
+			{Key: "choice", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$questionInfo.choices.label", bson.M{"$indexOfArray": bson.A{"$questionInfo.choices._id", "$choice"}}}}}},
+		}},
+	}
+
+	pipeline := mongo.Pipeline{matchStage, sortStage, limitStage, lookupStage, unwindStage, projectStage}
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	if err = cursor.All(context.Background(), &votes); err != nil {
+		return nil, err
+	}
+
+	return votes, nil
 }
