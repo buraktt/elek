@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
+    @State private var showAnswerScreen = false
 
     var body: some View {
         NavigationView {
@@ -14,11 +15,6 @@ struct HomeScreen: View {
                 ProfileScreen()
                     .tabItem {
                         Label("Profile", systemImage: "person")
-                    }
-
-                AnswerScreen()
-                    .tabItem {
-                        Label("Answer", systemImage: "message")
                     }
 
                 ChatScreen()
@@ -40,6 +36,20 @@ struct HomeScreen: View {
                     Text("Logout")
                 }
             )
+            .overlay(
+                Button(action: {
+                    self.showAnswerScreen = true
+                }) {
+                    Image(systemName: "plus.circle.fill")
+                        .resizable()
+                        .frame(width: 50, height: 50)
+                        .foregroundColor(.blue)
+                }
+                .padding(.bottom, 50)
+            )
+            .sheet(isPresented: $showAnswerScreen) {
+                AnswerScreen(isPresented: $showAnswerScreen)
+            }
         }
     }
 }

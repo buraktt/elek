@@ -1,93 +1,106 @@
 import SwiftUI
 
 struct AnswerScreen: View {
+    @Binding var isPresented: Bool
     @State private var question: Question?
     @State private var selectedChoiceId: String?
     @State private var isLoading = false
     @State private var errorMessage: String?
 
     var body: some View {
-        NavigationView {
-            VStack {
-                if isLoading {
-                    ProgressView()
-                } else if let errorMessage = errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(.red)
-                } else if let question = question {
-                    VStack(alignment: .leading) {
-                        Text(question.category)
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                            .padding(.bottom, 2)
+        VStack {
+            if isLoading {
+                ProgressView()
+            } else if let errorMessage = errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+            } else if let question = question {
+                VStack(alignment: .leading) {
+                    Text(question.category)
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                        .padding(.bottom, 2)
 
-                        Text(question.label)
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .padding(.bottom, 20)
+                    Text(question.label)
+                        .font(.title)
+                        .fontWeight(.bold)
+                        .padding(.bottom, 20)
 
-                        ForEach(question.choices) { choice in
-                            Button(action: {
-                                self.selectedChoiceId = choice.id
-                            }) {
-                                HStack {
-                                    Text(choice.label)
-                                    Spacer()
-                                    if self.selectedChoiceId == choice.id {
-                                        Image(systemName: "checkmark.circle.fill")
-                                    } else {
-                                        Image(systemName: "circle")
-                                    }
+                    ForEach(question.choices) { choice in
+                        Button(action: {
+                            self.selectedChoiceId = choice.id
+                        }) {
+                            HStack {
+                                Text(choice.label)
+                                Spacer()
+                                if self.selectedChoiceId == choice.id {
+                                    Image(systemName: "checkmark.circle.fill")
+                                } else {
+                                    Image(systemName: "circle")
                                 }
-                                .padding()
-                                .background(self.selectedChoiceId == choice.id ? Color.blue.opacity(0.1) : Color.clear)
-                                .cornerRadius(10)
                             }
-                            .foregroundColor(.primary)
+                            .padding()
+                            .background(self.selectedChoiceId == choice.id ? Color.blue.opacity(0.1) : Color.clear)
+                            .cornerRadius(10)
                         }
-
-                        Spacer()
-
-                        HStack {
-                            Button(action: {
-                                loadNextQuestion()
-                            }) {
-                                Text("Skip")
-                                    .font(.headline)
-                                    .foregroundColor(.blue)
-                                    .padding()
-                                    .frame(maxWidth: .infinity)
-                                    .background(Color.white)
-                                    .cornerRadius(10)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .stroke(Color.blue, lineWidth: 1)
-                                    )
-                            }
-
-                            Button(action: {
-                                // Submit answer
-                            }) {
-                                Text("Submit")
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                                    .padding()
-                                    .frame(maxWidth: .infinity)
-                                    .background(Color.blue)
-                                    .cornerRadius(10)
-                            }
-                            .disabled(selectedChoiceId == nil)
-                        }
-                        .padding(.horizontal)
+                        .foregroundColor(.primary)
                     }
-                    .padding()
-                } else {
-                    Text("No question available.")
+
+                    Spacer()
+
+                    HStack {
+                        Button(action: {
+                            ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: nil) { result in
+                                switch result {
+                                case .success:
+                                    self.isPresented = false
+                                case .failure(let error):
+                                    self.errorMessage = error.localizedDescription
+                                }
+                            }
+                        }) {
+                            Text("Skip")
+                                .font(.headline)
+                                .foregroundColor(.blue)
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .background(Color.white)
+                                .cornerRadius(10)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke(Color.blue, lineWidth: 1)
+                                )
+                        }
+
+                        Button(action: {
+                            guard let choiceId = selectedChoiceId else { return }
+                            ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
+                                switch result {
+                                case .success:
+                                    self.isPresented = false
+                                case .failure(let error):
+                                    self.errorMessage = error.localizedDescription
+                                }
+                            }
+                        }) {
+                            Text("Submit")
+                                .font(.headline)
+                                .foregroundColor(.white)
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .background(Color.blue)
+                                .cornerRadius(10)
+                        }
+                        .disabled(selectedChoiceId == nil)
+                    }
+                    .padding(.horizontal)
                 }
+                .padding()
+            } else {
+                Text("No question available.")
             }
-            .navigationTitle("Answer")
-            .onAppear(perform: loadNextQuestion)
         }
+        .onAppear(perform: loadNextQuestion)
     }
 
     private func loadNextQuestion() {
@@ -109,6 +122,6 @@ struct AnswerScreen: View {
 
 struct AnswerScreen_Previews: PreviewProvider {
     static var previews: some View {
-        AnswerScreen()
+        AnswerScreen(isPresented: .constant(true))
     }
 }

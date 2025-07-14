@@ -36,6 +36,27 @@ class ApiService {
         request(endpoint: "/question/getNextQuestion", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func saveVote(questionId: String, categoryId: String, choiceId: String?, completion: @escaping (Result<Void, Error>) -> Void) {
+        var requestBody: [String: Any] = ["questionId": questionId, "categoryId": categoryId]
+        if let choiceId = choiceId {
+            requestBody["choiceId"] = choiceId
+        }
+
+        guard let body = try? JSONSerialization.data(withJSONObject: requestBody) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+
+        request(endpoint: "/vote/saveVote", method: "POST", body: body) { (result: Result<EmptyResponse, Error>) in
+            switch result {
+            case .success:
+                completion(.success(()))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))

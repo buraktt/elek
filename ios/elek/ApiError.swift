@@ -7,3 +7,5 @@ struct ApiError: Decodable, LocalizedError {
         return message
     }
 }
+
+struct EmptyResponse: Decodable {}
