@@ -9,11 +9,20 @@ type Vote struct {
 	Question  string    `bson:"question" json:"question"`
 	Choice    string    `bson:"choice,omitempty" json:"choice,omitempty"`
 	CreatedAt time.Time `bson:"createdAt" json:"createdAt"`
-	QuestionLabel string `bson:"questionLabel,omitempty" json:"questionLabel,omitempty"`
 }
 
 type SaveVoteRequest struct {
 	QuestionId string `json:"questionId"`
 	CategoryId string `json:"categoryId"`
 	ChoiceId   string `json:"choiceId,omitempty"`
+}
+
+type MyVote struct {
+	ID         string    `bson:"_id" json:"id"`
+	Category   string    `bson:"category" json:"category"`
+	QuestionId string    `bson:"questionId" json:"questionId"`
+	ChoiceId   string    `bson:"choiceId,omitempty" json:"choiceId,omitempty"`
+	CreatedAt  time.Time `bson:"createdAt" json:"createdAt"`
+	Question   string    `bson:"question,omitempty" json:"question,omitempty"`
+	Choice     string    `bson:"choice,omitempty" json:"choice,omitempty"`
 }

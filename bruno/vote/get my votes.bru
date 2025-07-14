@@ -1,0 +1,11 @@
+meta {
+  name: get my votes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{API_URL}}/vote/getMyVotes
+  body: json
+  auth: inherit
+}

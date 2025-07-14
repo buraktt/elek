@@ -13,7 +13,7 @@ import (
 
 type Repository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
-	GetMyVotes(userId string, before string, limit int) ([]Vote, error)
+	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
 }
 
 type repository struct {
@@ -138,8 +138,8 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 	return err
 }
 
-func (r *repository) GetMyVotes(userId string, before string, limit int) ([]Vote, error) {
-	var votes []Vote
+func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
+	var votes []MyVote
 
 	matchStage := bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}}}}
 
@@ -169,11 +169,12 @@ func (r *repository) GetMyVotes(userId string, before string, limit int) ([]Vote
 		{Key: "$project", Value: bson.D{
 			{Key: "_id", Value: 1},
 			{Key: "user", Value: 1},
-			{Key: "category", Value: 1},
-			{Key: "question", Value: 1},
-			{Key: "choice", Value: 1},
+			{Key: "questionId", Value: "$question"},
+			{Key: "choiceId", Value: "$choice"},
 			{Key: "createdAt", Value: 1},
-			{Key: "questionLabel", Value: "$questionInfo.label"},
+			{Key: "question", Value: "$questionInfo.label"},
+			{Key: "category", Value: "$questionInfo.category"},
+			{Key: "choice", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$questionInfo.choices.label", bson.M{"$indexOfArray": bson.A{"$questionInfo.choices._id", "$choice"}}}}}},
 		}},
 	}
 
