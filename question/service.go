@@ -3,7 +3,6 @@ package question
 import (
 	"context"
 	"elek/api/user"
-	"elek/api/vote"
 	"errors"
 	"math/rand"
 	"time"
@@ -17,49 +16,28 @@ type Service interface {
 type service struct {
 	repo           Repository
 	userRepository user.Repository
-	voteService    vote.Service
 }
 
-func NewService(repo Repository, userRepository user.Repository, voteService vote.Service) Service {
+func NewService(repo Repository, userRepository user.Repository) Service {
 	return &service{
 		repo:           repo,
 		userRepository: userRepository,
-		voteService:    voteService,
 	}
 }
 
 func (s *service) GetQuestion(ctx context.Context, id string) (*MyQuestion, error) {
 	userId := ctx.Value("userId").(string)
 
-	question, err := s.repo.GetQuestion(ctx, id)
+	question, err := s.repo.GetMyQuestion(ctx, id, userId)
 	if err != nil {
 		return nil, err
 	}
 
-	vote, err := s.voteService.FindByUserAndQuestion(userId, question.ID)
-	if err != nil {
-		return nil, err
-	}
-
-	if vote == nil {
+	if question == nil {
 		return nil, errors.New("NOT_VOTED")
 	}
 
-	myQuestion := &MyQuestion{
-		ID:        question.ID,
-		Label:     question.Label,
-		Category:  question.Category,
-		CreatedAt: question.CreatedAt,
-		Choices:   question.Choices,
-		Votes:     question.Votes,
-		Likes:     question.Likes,
-		Dislikes:  question.Dislikes,
-		Skips:     question.Skips,
-		CreatedBy: question.CreatedBy,
-		Choice:    vote.Choice,
-	}
-
-	return myQuestion, nil
+	return question, nil
 }
 
 type userCategory struct {
