@@ -4,6 +4,9 @@ struct QuestionScreen: View {
     let questionId: String
     @State private var question: Question?
     @State private var errorMessage: String?
+    @State private var showAnswerScreen = false
+    @State private var submittedQuestionId: String? = nil
+    @State private var isQuestionScreenActive = false
 
     var body: some View {
         VStack {
@@ -61,6 +64,28 @@ struct QuestionScreen: View {
             Spacer()
         }
         .onAppear(perform: loadQuestion)
+        .navigationBarItems(trailing:
+            Button(action: {
+                self.showAnswerScreen = true
+            }) {
+                Text("Answer")
+            }
+        )
+        .sheet(isPresented: $showAnswerScreen) {
+            AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
+        }
+        .onChange(of: showAnswerScreen) { oldValue, newValue in
+            if !newValue, let questionId = submittedQuestionId {
+                isQuestionScreenActive = true
+            }
+        }
+        .background(
+            NavigationLink(
+                destination: QuestionScreen(questionId: submittedQuestionId ?? ""),
+                isActive: $isQuestionScreenActive,
+                label: { EmptyView() }
+            )
+        )
     }
 
     private func loadQuestion() {
