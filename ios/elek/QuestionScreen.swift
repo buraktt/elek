@@ -8,21 +8,35 @@ struct QuestionScreen: View {
     var body: some View {
         VStack {
             if let question = question {
+                Text(question.category)
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
                 Text(question.label)
                     .font(.title)
                     .padding()
                 ForEach(question.choices) { choice in
-                    Button(action: {
-                        // Handle choice selection
-                    }) {
+                    HStack {
                         Text(choice.label)
-                            .padding()
-                            .background(Color.blue)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
+                        Spacer()
+                        Text("\(choice.votes) votes")
+                        Text(String(format: "%.1f%%", (Double(choice.votes) / Double(question.votes)) * 100))
                     }
-                    .padding(.bottom, 5)
+                    .padding()
                 }
+                HStack {
+                    Image(systemName: "chart.bar.fill")
+                    Text("\(question.votes) votes")
+                    Spacer()
+                    Image(systemName: "arrow.right.to.line")
+                    Text("\(question.skips) skips")
+                    Spacer()
+                    Image(systemName: "hand.thumbsup.fill")
+                    Text("\(question.likes) likes")
+                    Spacer()
+                    Image(systemName: "hand.thumbsdown.fill")
+                    Text("\(question.dislikes) dislikes")
+                }
+                .padding()
             } else if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
