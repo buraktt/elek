@@ -14,6 +14,7 @@ import (
 type Repository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
+	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
 }
 
 type repository struct {
@@ -136,6 +137,19 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 	})
 
 	return err
+}
+
+func (r *repository) FindByUserAndQuestion(userId string, questionId string) (*Vote, error) {
+	var vote Vote
+	filter := bson.M{"user": userId, "question": questionId}
+	err := r.collection.FindOne(context.Background(), filter).Decode(&vote)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &vote, nil
 }
 
 func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
