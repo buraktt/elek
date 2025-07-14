@@ -16,7 +16,7 @@ struct AnswerScreen: View {
                         .foregroundColor(.red)
                 } else if let question = question {
                     VStack(alignment: .leading) {
-                        Text(question.category.label)
+                        Text(question.category)
                             .font(.caption)
                             .foregroundColor(.gray)
                             .padding(.bottom, 2)
