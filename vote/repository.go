@@ -13,6 +13,7 @@ import (
 
 type Repository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
+	GetMyVotes(userId string, before string, limit int) ([]Vote, error)
 }
 
 type repository struct {
@@ -135,4 +136,33 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 	})
 
 	return err
+}
+
+func (r *repository) GetMyVotes(userId string, before string, limit int) ([]Vote, error) {
+	var votes []Vote
+
+	filter := bson.M{"user": userId}
+
+	if before != "" {
+		beforeTime, err := time.Parse(time.RFC3339, before)
+		if err != nil {
+			return nil, err
+		}
+		filter["createdAt"] = bson.M{"$lt": beforeTime}
+	}
+
+	opts := options.Find().
+		SetSort(bson.D{{Key: "createdAt", Value: -1}}).
+		SetLimit(int64(limit))
+
+	cursor, err := r.collection.Find(context.Background(), filter, opts)
+	if err != nil {
+		return nil, err
+	}
+
+	if err = cursor.All(context.Background(), &votes); err != nil {
+		return nil, err
+	}
+
+	return votes, nil
 }

@@ -9,7 +9,6 @@ type Vote struct {
 	Question  string    `bson:"question" json:"question"`
 	Choice    string    `bson:"choice,omitempty" json:"choice,omitempty"`
 	CreatedAt time.Time `bson:"createdAt" json:"createdAt"`
-	UpdatedAt time.Time `bson:"updatedAt" json:"updatedAt"`
 }
 
 type SaveVoteRequest struct {
