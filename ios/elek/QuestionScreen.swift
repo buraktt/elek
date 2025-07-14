@@ -18,23 +18,23 @@ struct QuestionScreen: View {
                     HStack {
                         Text(choice.label)
                         Spacer()
-                        Text("\(choice.votes) votes")
-                        Text(String(format: "%.1f%%", (Double(choice.votes) / Double(question.votes)) * 100))
+                        Text("\(choice.votes ?? 0) votes")
+                        Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
                     }
                     .padding()
                 }
                 HStack {
                     Image(systemName: "chart.bar.fill")
-                    Text("\(question.votes) votes")
+                    Text("\(question.votes ?? 0) votes")
                     Spacer()
                     Image(systemName: "arrow.right.to.line")
-                    Text("\(question.skips) skips")
+                    Text("\(question.skips ?? 0) skips")
                     Spacer()
                     Image(systemName: "hand.thumbsup.fill")
-                    Text("\(question.likes) likes")
+                    Text("\(question.likes ?? 0) likes")
                     Spacer()
                     Image(systemName: "hand.thumbsdown.fill")
-                    Text("\(question.dislikes) dislikes")
+                    Text("\(question.dislikes ?? 0) dislikes")
                 }
                 .padding()
             } else if let errorMessage = errorMessage {
