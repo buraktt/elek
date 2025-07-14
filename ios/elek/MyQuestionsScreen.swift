@@ -12,11 +12,6 @@ struct MyQuestionsScreen: View {
                     Text(question.category)
                         .font(.subheadline)
                 }
-                .onAppear {
-                    if question.id == viewModel.questions.last?.id {
-                        viewModel.fetchMyVotedQuestions()
-                    }
-                }
             }
             .navigationTitle("My Voted Questions")
             .onAppear {
@@ -28,21 +23,17 @@ struct MyQuestionsScreen: View {
 
 class MyQuestionsViewModel: ObservableObject {
     @Published var questions: [Question] = []
-    private var currentPage = 0
-    private var totalPages = 1
     private var isLoading = false
 
     func fetchMyVotedQuestions() {
-        guard !isLoading, currentPage < totalPages else { return }
+        guard !isLoading else { return }
         isLoading = true
 
-        ApiService.shared.getMyVotes(page: currentPage) { result in
+        ApiService.shared.getMyVotes { result in
             self.isLoading = false
             switch result {
-            case .success(let response):
-                self.questions.append(contentsOf: response.questions)
-                self.currentPage += 1
-                self.totalPages = response.totalPages
+            case .success(let questions):
+                self.questions = questions
             case .failure(let error):
                 print(error.localizedDescription)
             }
