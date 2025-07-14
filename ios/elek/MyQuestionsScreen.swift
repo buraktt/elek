@@ -6,11 +6,13 @@ struct MyQuestionsScreen: View {
     var body: some View {
         NavigationView {
             List(viewModel.votes) { vote in
-                VStack(alignment: .leading) {
-                    Text(vote.question)
-                        .font(.headline)
-                    Text(vote.choice)
-                        .font(.subheadline)
+                NavigationLink(destination: QuestionScreen(questionId: vote.questionId)) {
+                    VStack(alignment: .leading) {
+                        Text(vote.question)
+                            .font(.headline)
+                        Text(vote.choice)
+                            .font(.subheadline)
+                    }
                 }
             }
             .navigationTitle("My Voted Questions")
