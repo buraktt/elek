@@ -61,6 +61,10 @@ class ApiService {
         }
     }
 
+    func getMyVotes(page: Int, completion: @escaping (Result<MyVotedQuestionsResponse, Error>) -> Void) {
+        request(endpoint: "/vote/getMyVotes?page=\(page)", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))

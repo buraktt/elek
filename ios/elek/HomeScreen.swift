@@ -28,6 +28,10 @@ struct HomeScreen: View {
                     .tabItem {
                         Label("Categories", systemImage: "list.bullet")
                     }
+                MyQuestionsScreen()
+                    .tabItem {
+                        Label("My Questions", systemImage: "questionmark.circle")
+                    }
             }
             .navigationTitle("Elek")
             .navigationBarItems(trailing:
