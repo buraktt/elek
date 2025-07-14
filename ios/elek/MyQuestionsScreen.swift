@@ -5,11 +5,11 @@ struct MyQuestionsScreen: View {
 
     var body: some View {
         NavigationView {
-            List(viewModel.questions) { question in
+            List(viewModel.votes) { vote in
                 VStack(alignment: .leading) {
-                    Text(question.label)
+                    Text(vote.question)
                         .font(.headline)
-                    Text(question.category)
+                    Text(vote.choice)
                         .font(.subheadline)
                 }
             }
@@ -22,7 +22,7 @@ struct MyQuestionsScreen: View {
 }
 
 class MyQuestionsViewModel: ObservableObject {
-    @Published var questions: [Question] = []
+    @Published var votes: [Vote] = []
     private var isLoading = false
 
     func fetchMyVotedQuestions() {
@@ -32,8 +32,8 @@ class MyQuestionsViewModel: ObservableObject {
         ApiService.shared.getMyVotes { result in
             self.isLoading = false
             switch result {
-            case .success(let questions):
-                self.questions = questions
+            case .success(let votes):
+                self.votes = votes
             case .failure(let error):
                 print(error.localizedDescription)
             }

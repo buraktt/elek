@@ -61,7 +61,7 @@ class ApiService {
         }
     }
 
-    func getMyVotes(completion: @escaping (Result<[Question], Error>) -> Void) {
+    func getMyVotes(completion: @escaping (Result<[Vote], Error>) -> Void) {
         request(endpoint: "/vote/getMyVotes", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
