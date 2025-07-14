@@ -52,18 +52,14 @@ struct HomeScreen: View {
             .sheet(isPresented: $showAnswerScreen) {
                 AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
             }
-            .onChange(of: showAnswerScreen) { oldValue, newValue in
-                if !newValue, let questionId = submittedQuestionId {
+            .onChange(of: showAnswerScreen) { _, newValue in
+                if !newValue, submittedQuestionId != nil {
                     isQuestionScreenActive = true
                 }
             }
-            .background(
-                NavigationLink(
-                    destination: QuestionScreen(questionId: submittedQuestionId ?? ""),
-                    isActive: $isQuestionScreenActive,
-                    label: { EmptyView() }
-                )
-            )
+            .navigationDestination(isPresented: $isQuestionScreenActive) {
+                QuestionScreen(questionId: submittedQuestionId ?? "")
+            }
         }
     }
 }
