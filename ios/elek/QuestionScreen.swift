@@ -14,27 +14,40 @@ struct QuestionScreen: View {
                 Text(question.label)
                     .font(.title)
                     .padding()
-                ForEach(question.choices) { choice in
-                    HStack {
-                        Text(choice.label)
-                        Spacer()
-                        Text("\(choice.votes ?? 0) votes")
-                        Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                List(question.choices) { choice in
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text(choice.label)
+                            Spacer()
+                            if (choice.votes ?? 0) > 0 {
+                                Text("\(choice.votes ?? 0) votes")
+                                Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                            }
+                        }
+                        ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
+                            .progressViewStyle(LinearProgressViewStyle())
                     }
-                    .padding()
                 }
                 HStack {
-                    Image(systemName: "chart.bar.fill")
-                    Text("\(question.votes ?? 0) votes")
+                    HStack {
+                        Image(systemName: "chart.bar.fill")
+                        Text("\(question.votes ?? 0)")
+                        Image(systemName: "arrow.right.to.line")
+                        Text("\(question.skips ?? 0)")
+                    }
+                    .padding()
+                    .background(Color.gray.opacity(0.2))
+                    .cornerRadius(10)
                     Spacer()
-                    Image(systemName: "arrow.right.to.line")
-                    Text("\(question.skips ?? 0) skips")
-                    Spacer()
-                    Image(systemName: "hand.thumbsup.fill")
-                    Text("\(question.likes ?? 0) likes")
-                    Spacer()
-                    Image(systemName: "hand.thumbsdown.fill")
-                    Text("\(question.dislikes ?? 0) dislikes")
+                    HStack {
+                        Image(systemName: "hand.thumbsup.fill")
+                        Text("\(question.likes ?? 0)")
+                        Image(systemName: "hand.thumbsdown.fill")
+                        Text("\(question.dislikes ?? 0)")
+                    }
+                    .padding()
+                    .background(Color.gray.opacity(0.2))
+                    .cornerRadius(10)
                 }
                 .padding()
             } else if let errorMessage = errorMessage {
@@ -43,6 +56,7 @@ struct QuestionScreen: View {
             } else {
                 ProgressView()
             }
+            Spacer()
         }
         .onAppear(perform: loadQuestion)
     }
