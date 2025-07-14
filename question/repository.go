@@ -10,6 +10,7 @@ import (
 
 type Repository interface {
 	GetQuestion(ctx context.Context, id string) (*Question, error)
+	GetMyQuestion(ctx context.Context, id string, userId string) (*MyQuestion, error)
 	GetNextQuestion(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error)
 }
 
@@ -29,6 +30,79 @@ func (r *repository) GetQuestion(ctx context.Context, id string) (*Question, err
 	if err != nil {
 		return nil, err
 	}
+	return &question, nil
+}
+
+func (r *repository) GetMyQuestion(ctx context.Context, id string, userId string) (*MyQuestion, error) {
+	var question MyQuestion
+
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}},
+		bson.D{
+			{Key: "$lookup",
+				Value: bson.D{
+					{Key: "from", Value: "votes"},
+					{Key: "let", Value: bson.D{{Key: "questionId", Value: "$_id"}}},
+					{Key: "pipeline",
+						Value: mongo.Pipeline{
+							bson.D{
+								{Key: "$match",
+									Value: bson.D{
+										{Key: "$expr",
+											Value: bson.D{
+												{Key: "$and",
+													Value: bson.A{
+														bson.D{{Key: "$eq", Value: bson.A{"$question", "$$questionId"}}},
+														bson.D{{Key: "$eq", Value: bson.A{"$user", userId}}},
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					{Key: "as", Value: "vote"},
+				}},
+		},
+		bson.D{{Key: "$unwind", Value: "$vote"}},
+		bson.D{
+			{Key: "$project",
+				Value: bson.D{
+					{Key: "_id", Value: 1},
+					{Key: "label", Value: 1},
+					{Key: "category", Value: 1},
+					{Key: "createdAt", Value: 1},
+					{Key: "choices", Value: 1},
+					{Key: "votes", Value: 1},
+					{Key: "likes", Value: 1},
+					{Key: "dislikes", Value: 1},
+					{Key: "skips", Value: 1},
+					{Key: "createdBy", Value: 1},
+					{Key: "choice", Value: "$vote.choice"},
+				}},
+		},
+	}
+
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	if !cursor.Next(ctx) {
+		var plainQuestion Question
+		err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&plainQuestion)
+		if err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+
+	if err = cursor.Decode(&question); err != nil {
+		return nil, err
+	}
+
 	return &question, nil
 }
 

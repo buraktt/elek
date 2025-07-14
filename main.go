@@ -40,8 +40,8 @@ func main() {
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
 	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService)
 	categoryService := category.NewService(categoryRepository)
-	questionService := question.NewService(questionRepository, userRepository)
 	voteService := vote.NewService(voteRepository)
+	questionService := question.NewService(questionRepository, userRepository)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)

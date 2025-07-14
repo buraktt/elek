@@ -9,7 +9,7 @@ import (
 )
 
 type Service interface {
-	GetQuestion(ctx context.Context, id string) (*Question, error)
+	GetQuestion(ctx context.Context, id string) (*MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string) (*Question, error)
 }
 
@@ -25,8 +25,19 @@ func NewService(repo Repository, userRepository user.Repository) Service {
 	}
 }
 
-func (s *service) GetQuestion(ctx context.Context, id string) (*Question, error) {
-	return s.repo.GetQuestion(ctx, id)
+func (s *service) GetQuestion(ctx context.Context, id string) (*MyQuestion, error) {
+	userId := ctx.Value("userId").(string)
+
+	question, err := s.repo.GetMyQuestion(ctx, id, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	if question == nil {
+		return nil, errors.New("NOT_VOTED")
+	}
+
+	return question, nil
 }
 
 type userCategory struct {
