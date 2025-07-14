@@ -31,23 +31,19 @@ struct HomeScreen: View {
             }
             .navigationTitle("Elek")
             .navigationBarItems(trailing:
-                Button(action: {
-                    TokenStorage.shared.clearTokens()
-                    isLoggedIn = false
-                }) {
-                    Text("Logout")
+                HStack {
+                    Button(action: {
+                        self.showAnswerScreen = true
+                    }) {
+                        Text("Answer")
+                    }
+                    Button(action: {
+                        TokenStorage.shared.clearTokens()
+                        isLoggedIn = false
+                    }) {
+                        Text("Logout")
+                    }
                 }
-            )
-            .overlay(
-                Button(action: {
-                    self.showAnswerScreen = true
-                }) {
-                    Image(systemName: "plus.circle.fill")
-                        .resizable()
-                        .frame(width: 50, height: 50)
-                        .foregroundColor(.blue)
-                }
-                .padding(.bottom, 50)
             )
             .sheet(isPresented: $showAnswerScreen) {
                 AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
