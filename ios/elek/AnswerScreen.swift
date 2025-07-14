@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AnswerScreen: View {
-    @Environment(\.presentationMode) var presentationMode
+    @Binding var isPresented: Bool
     @State private var question: Question?
     @State private var selectedChoiceId: String?
     @State private var isLoading = false
@@ -54,7 +54,7 @@ struct AnswerScreen: View {
                             ApiService.shared.saveVote(questionId: question.id, categoryId: question.categoryId, choiceId: nil) { result in
                                 switch result {
                                 case .success:
-                                    presentationMode.wrappedValue.dismiss()
+                                    self.isPresented = false
                                 case .failure(let error):
                                     self.errorMessage = error.localizedDescription
                                 }
@@ -78,7 +78,7 @@ struct AnswerScreen: View {
                             ApiService.shared.saveVote(questionId: question.id, categoryId: question.categoryId, choiceId: choiceId) { result in
                                 switch result {
                                 case .success:
-                                    presentationMode.wrappedValue.dismiss()
+                                    self.isPresented = false
                                 case .failure(let error):
                                     self.errorMessage = error.localizedDescription
                                 }

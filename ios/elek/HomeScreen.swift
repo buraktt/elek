@@ -48,7 +48,7 @@ struct HomeScreen: View {
                 .padding(.bottom, 50)
             )
             .sheet(isPresented: $showAnswerScreen) {
-                AnswerScreen()
+                AnswerScreen(isPresented: $showAnswerScreen)
             }
         }
     }
