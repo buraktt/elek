@@ -27,6 +27,8 @@ struct QuestionScreen: View {
                         ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
                             .progressViewStyle(LinearProgressViewStyle())
                     }
+                    .padding()
+                    .background(question.choice == choice.id ? Color.green.opacity(0.3) : Color.clear)
                 }
                 HStack {
                     HStack {

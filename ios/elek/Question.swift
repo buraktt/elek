@@ -9,6 +9,7 @@ struct Question: Codable, Identifiable {
     let skips: Int?
     let likes: Int?
     let dislikes: Int?
+    let choice: String?
 }
 
 struct Choice: Codable, Identifiable {
