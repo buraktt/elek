@@ -32,6 +32,10 @@ class ApiService {
         request(endpoint: "/user/updateCategories", method: "POST", body: body, completion: completion)
     }
 
+    func getNextQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
+        request(endpoint: "/question/getNextQuestion", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))
