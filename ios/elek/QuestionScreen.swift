@@ -8,27 +8,55 @@ struct QuestionScreen: View {
     var body: some View {
         VStack {
             if let question = question {
+                Text(question.category)
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
                 Text(question.label)
                     .font(.title)
                     .padding()
-                ForEach(question.choices) { choice in
-                    Button(action: {
-                        // Handle choice selection
-                    }) {
-                        Text(choice.label)
-                            .padding()
-                            .background(Color.blue)
-                            .foregroundColor(.white)
-                            .cornerRadius(10)
+                List(question.choices) { choice in
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text(choice.label)
+                            Spacer()
+                            if (choice.votes ?? 0) > 0 {
+                                Text("\(choice.votes ?? 0) votes")
+                                Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                            }
+                        }
+                        ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
+                            .progressViewStyle(LinearProgressViewStyle())
                     }
-                    .padding(.bottom, 5)
                 }
+                HStack {
+                    HStack {
+                        Image(systemName: "chart.bar.fill")
+                        Text("\(question.votes ?? 0)")
+                        Image(systemName: "arrow.right.to.line")
+                        Text("\(question.skips ?? 0)")
+                    }
+                    .padding()
+                    .background(Color.gray.opacity(0.2))
+                    .cornerRadius(10)
+                    Spacer()
+                    HStack {
+                        Image(systemName: "hand.thumbsup.fill")
+                        Text("\(question.likes ?? 0)")
+                        Image(systemName: "hand.thumbsdown.fill")
+                        Text("\(question.dislikes ?? 0)")
+                    }
+                    .padding()
+                    .background(Color.gray.opacity(0.2))
+                    .cornerRadius(10)
+                }
+                .padding()
             } else if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
             } else {
                 ProgressView()
             }
+            Spacer()
         }
         .onAppear(perform: loadQuestion)
     }
