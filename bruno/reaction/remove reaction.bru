@@ -1,0 +1,15 @@
+meta {
+  name: remove reaction
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{host}}/reaction/remove/2grP2kIuY6lq2Z1Y4xZ6Q2Z1Y4x
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
