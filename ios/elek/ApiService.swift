@@ -61,8 +61,12 @@ class ApiService {
         }
     }
 
-    func getMyVotes(completion: @escaping (Result<[Vote], Error>) -> Void) {
-        request(endpoint: "/vote/getMyVotes", method: "GET", body: Optional<Data>.none, completion: completion)
+    func getMyVotes(before: String? = nil, completion: @escaping (Result<[Vote], Error>) -> Void) {
+        var endpoint = "/vote/getMyVotes"
+        if let before = before {
+            endpoint += "?before=\(before)"
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
