@@ -155,28 +155,26 @@ func (r *repository) FindByUserAndQuestion(userId string, questionId string) (*V
 func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
 	var votes []MyVote
 
-	matchStage := bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}}}}
-
-	if before != "" {
-		matchStage = append(matchStage, bson.E{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}})
+	// build pipeline ensuring each stage has exactly one field
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}}}},
 	}
-
-	sortStage := bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}}
-	limitStage := bson.D{{Key: "$limit", Value: limit}}
-
-	lookupStage := bson.D{
-		{Key: "$lookup", Value: bson.D{
+	if before != "" {
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}}},
+		)
+	}
+	pipeline = append(pipeline,
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}},
+		bson.D{{Key: "$limit", Value: limit}},
+		bson.D{{Key: "$lookup", Value: bson.D{
 			{Key: "from", Value: "questions"},
 			{Key: "localField", Value: "question"},
 			{Key: "foreignField", Value: "_id"},
 			{Key: "as", Value: "questionInfo"},
-		}},
-	}
-
-	unwindStage := bson.D{{Key: "$unwind", Value: "$questionInfo"}}
-
-	projectStage := bson.D{
-		{Key: "$project", Value: bson.D{
+		}}},
+		bson.D{{Key: "$unwind", Value: "$questionInfo"}},
+		bson.D{{Key: "$project", Value: bson.D{
 			{Key: "_id", Value: 1},
 			{Key: "user", Value: 1},
 			{Key: "questionId", Value: "$question"},
@@ -185,10 +183,8 @@ func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVo
 			{Key: "question", Value: "$questionInfo.label"},
 			{Key: "category", Value: "$questionInfo.category"},
 			{Key: "choice", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$questionInfo.choices.label", bson.M{"$indexOfArray": bson.A{"$questionInfo.choices._id", "$choice"}}}}}},
-		}},
-	}
-
-	pipeline := mongo.Pipeline{matchStage, sortStage, limitStage, lookupStage, unwindStage, projectStage}
+		}}},
+	)
 
 	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
 	if err != nil {
