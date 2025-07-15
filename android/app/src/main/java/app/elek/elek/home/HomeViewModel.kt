@@ -17,7 +17,25 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
-data class User(val name: String)
+data class User(
+    val id: String,
+    val isActive: Boolean,
+    val name: String,
+    val birthdate: String,
+    val orientation: String,
+    val categories: List<Category>,
+    val registrationCompleted: Boolean,
+    val setupCompleted: Boolean,
+    val likes: Int,
+    val dislikes: Int
+)
+
+@Serializable
+data class Category(
+    val id: String,
+    val isActive: Boolean,
+    val lastQuestionId: String
+)
 
 class HomeViewModel(private val userRepository: UserRepository) : ViewModel() {
 
