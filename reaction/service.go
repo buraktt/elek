@@ -6,7 +6,7 @@ import (
 )
 
 type Service interface {
-	CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) (*Reaction, error)
+	CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) error
 	DeleteReaction(ctx context.Context, userId string, id string) error
 }
 
@@ -20,7 +20,7 @@ func NewService(repository Repository) Service {
 	}
 }
 
-func (s *service) CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) (*Reaction, error) {
+func (s *service) CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) error {
 	reaction := &Reaction{
 		User:     userId,
 		Type:     reactionType,
@@ -30,10 +30,10 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 
 	err := s.repository.CreateReaction(ctx, reaction)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	return reaction, nil
+	return nil
 }
 
 func (s *service) DeleteReaction(ctx context.Context, userId string, id string) error {

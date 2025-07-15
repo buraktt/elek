@@ -2,7 +2,9 @@ package reaction
 
 import (
 	"context"
+	"time"
 
+	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -39,7 +41,6 @@ func NewRepository(db *mongo.Database) Repository {
 }
 
 func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) error {
-	reaction.BeforeCreate()
 
 	opts := options.Update().SetUpsert(true)
 	filter := bson.D{
@@ -52,8 +53,8 @@ func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) err
 			{Key: "reaction", Value: reaction.Reaction},
 		}},
 		{Key: "$setOnInsert", Value: bson.D{
-			{Key: "_id", Value: reaction.ID},
-			{Key: "createdAt", Value: reaction.CreatedAt},
+			{Key: "_id", Value: ksuid.New().String()},
+			{Key: "createdAt", Value: time.Now()},
 			{Key: "type", Value: reaction.Type},
 			{Key: "user", Value: reaction.User},
 			{Key: "parent", Value: reaction.Parent},

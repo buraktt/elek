@@ -2,15 +2,13 @@ package reaction
 
 import (
 	"time"
-
-	"github.com/segmentio/ksuid"
 )
 
 type Type string
 
 const (
 	TypeQuestion Type = "question"
-	TypeComment  Type = "comment"
+	TypeUser     Type = "user"
 )
 
 type ReactionEnum string
@@ -27,9 +25,4 @@ type Reaction struct {
 	Parent    string       `bson:"parent" json:"parent"`
 	Reaction  ReactionEnum `bson:"reaction" json:"reaction"`
 	CreatedAt time.Time    `bson:"createdAt" json:"createdAt"`
-}
-
-func (r *Reaction) BeforeCreate() {
-	r.ID = ksuid.New().String()
-	r.CreatedAt = time.Now()
 }
