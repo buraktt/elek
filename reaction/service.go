@@ -4,6 +4,8 @@ import (
 	"context"
 	"elek/api/question"
 	"elek/api/user"
+	"elek/api/question"
+	"elek/api/user"
 	"errors"
 )
 
@@ -27,12 +29,15 @@ func NewService(repository Repository, userService user.Service, questionService
 }
 
 func (s *service) CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) error {
-	reaction := &Reaction{
-		User:     userId,
-		Type:     reactionType,
-		Parent:   parent,
-		Reaction: reactionEnum,
-	}
+	existingReaction, err := s.repository.GetReactionByUserAndParent(ctx, userId, parent)
+	if err != nil {
+		// create
+		reaction := &Reaction{
+			User:     userId,
+			Type:     reactionType,
+			Parent:   parent,
+			Reaction: reactionEnum,
+		}
 
 	result, err := s.repository.CreateReaction(ctx, reaction)
 	if err != nil {
