@@ -1,0 +1,29 @@
+package app.elek.elek.api
+
+import app.elek.elek.BuildConfig
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.header
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+
+class ApiService(private val authToken: String? = null) {
+
+    val client = HttpClient(CIO) {
+        install(ContentNegotiation) {
+            json(Json {
+                prettyPrint = true
+                isLenient = true
+                ignoreUnknownKeys = true
+            })
+        }
+        defaultRequest {
+            url(BuildConfig.API_URL)
+            authToken?.let { token ->
+                header("Authorization", "Bearer $token")
+            }
+        }
+    }
+}
