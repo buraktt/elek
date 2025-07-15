@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel,
-    onEmailSubmitSuccess: () -> Unit
+    onEmailSubmitSuccess: (String) -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
@@ -53,7 +53,7 @@ fun LoginScreen(
 
         LaunchedEffect(uiState) {
             if (uiState is LoginUiState.Success) {
-                onEmailSubmitSuccess()
+                onEmailSubmitSuccess(email)
             }
         }
     }

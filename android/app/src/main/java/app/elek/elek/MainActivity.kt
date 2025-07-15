@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,14 +34,19 @@ fun ElekApp() {
             val loginViewModel: LoginViewModel = viewModel()
             LoginScreen(
                 viewModel = loginViewModel,
-                onEmailSubmitSuccess = {
-                    navController.navigate("password/${loginViewModel.uiState.value}")
+                onEmailSubmitSuccess = { email ->
+                    navController.navigate("password/$email")
                 }
             )
         }
         composable("password/{email}") { backStackEntry ->
+            val context = LocalContext.current
             val passwordViewModel: PasswordViewModel = viewModel(
-                factory = PasswordViewModelFactory(dataStore)
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return PasswordViewModel(context.dataStore) as T
+                    }
+                }
             )
             PasswordScreen(
                 viewModel = passwordViewModel,
