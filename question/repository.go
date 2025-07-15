@@ -70,7 +70,52 @@ func (r *repository) GetMyQuestion(ctx context.Context, id string, userId string
 					{Key: "as", Value: "vote"},
 				}},
 		},
+		bson.D{
+			{Key: "$lookup",
+				Value: bson.D{
+					{Key: "from", Value: "reactions"},
+					{Key: "let", Value: bson.D{{Key: "questionId", Value: "$_id"}}},
+					{Key: "pipeline",
+						Value: mongo.Pipeline{
+							bson.D{
+								{Key: "$match",
+									Value: bson.D{
+										{Key: "$expr",
+											Value: bson.D{
+												{Key: "$and",
+													Value: bson.A{
+														bson.D{{Key: "$eq", Value: bson.A{"$parent", "$$questionId"}}},
+														bson.D{{Key: "$eq", Value: bson.A{"$user", userId}}},
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					{Key: "as", Value: "reaction"},
+				}},
+		},
 		bson.D{{Key: "$unwind", Value: "$vote"}},
+		bson.D{
+			{Key: "$addFields",
+				Value: bson.D{
+					{Key: "reaction",
+						Value: bson.D{
+							{Key: "$cond",
+								Value: bson.D{
+									{Key: "if", Value: bson.D{{Key: "$gt", Value: bson.A{bson.D{{Key: "$size", Value: "$reaction"}}, 0}}}},
+									{Key: "then", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$reaction.reaction", 0}}}},
+									{Key: "else", Value: nil},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 		bson.D{
 			{Key: "$project",
 				Value: bson.D{
@@ -85,6 +130,7 @@ func (r *repository) GetMyQuestion(ctx context.Context, id string, userId string
 					{Key: "skips", Value: 1},
 					{Key: "createdBy", Value: 1},
 					{Key: "choice", Value: "$vote.choice"},
+					{Key: "reaction", Value: 1},
 				}},
 		},
 	}

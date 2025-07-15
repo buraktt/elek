@@ -67,4 +67,5 @@ type MyQuestion struct {
 	Skips     int       `bson:"skips" json:"skips"`
 	CreatedBy string    `bson:"createdBy" json:"createdBy"`
 	Choice    string    `bson:"choice,omitempty" json:"choice,omitempty"`
+	Reaction  string    `bson:"reaction,omitempty" json:"reaction,omitempty"`
 }
