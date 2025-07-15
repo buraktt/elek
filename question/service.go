@@ -11,6 +11,10 @@ import (
 type Service interface {
 	GetQuestion(ctx context.Context, id string) (*MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string) (*Question, error)
+	IncrementLikes(ctx context.Context, id string) error
+	DecrementLikes(ctx context.Context, id string) error
+	IncrementDislikes(ctx context.Context, id string) error
+	DecrementDislikes(ctx context.Context, id string) error
 }
 
 type service struct {
@@ -94,4 +98,20 @@ func (s *service) getQuestion(ctx context.Context, categories []userCategory) (*
 	}
 
 	return s.getQuestion(ctx, remainingCategories)
+}
+
+func (s *service) IncrementLikes(ctx context.Context, id string) error {
+	return s.repo.IncrementLikes(ctx, id)
+}
+
+func (s *service) DecrementLikes(ctx context.Context, id string) error {
+	return s.repo.DecrementLikes(ctx, id)
+}
+
+func (s *service) IncrementDislikes(ctx context.Context, id string) error {
+	return s.repo.IncrementDislikes(ctx, id)
+}
+
+func (s *service) DecrementDislikes(ctx context.Context, id string) error {
+	return s.repo.DecrementDislikes(ctx, id)
 }
