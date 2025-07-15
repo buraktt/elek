@@ -7,8 +7,8 @@ struct Question: Codable, Identifiable {
     let choices: [Choice]
     let votes: Int?
     let skips: Int?
-    let likes: Int?
-    let dislikes: Int?
+    var likes: Int?
+    var dislikes: Int?
     let choice: String?
 }
 
