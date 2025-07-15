@@ -6,13 +6,15 @@ import (
 	"strings"
 
 	"elek/api/error_response"
+	"elek/api/question"
+	"elek/api/user"
 )
 
 type Handler struct {
 	service Service
 }
 
-func NewHandler(service Service) *Handler {
+func NewHandler(service Service, userService user.Service, questionService question.Service) *Handler {
 	return &Handler{
 		service: service,
 	}

@@ -29,6 +29,8 @@ type User struct {
 	Categories            []UserCategory `bson:"categories" json:"categories"`
 	RegistrationCompleted bool           `bson:"registrationCompleted" json:"registrationCompleted"`
 	SetupCompleted        bool           `bson:"setupCompleted" json:"setupCompleted"`
+	Likes                 int            `bson:"likes" json:"likes"`
+	Dislikes              int            `bson:"dislikes" json:"dislikes"`
 	CreatedAt             time.Time      `bson:"createdAt" json:"-"`
 	UpdatedAt             time.Time      `bson:"updatedAt" json:"-"`
 }
