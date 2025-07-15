@@ -158,11 +158,7 @@ func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVo
 	matchStage := bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}}}}
 
 	if before != "" {
-		beforeTime, err := time.Parse(time.RFC3339, before)
-		if err != nil {
-			return nil, err
-		}
-		matchStage = append(matchStage, bson.E{Key: "$match", Value: bson.D{{Key: "createdAt", Value: bson.D{{Key: "$lt", Value: beforeTime}}}}})
+		matchStage = append(matchStage, bson.E{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}})
 	}
 
 	sortStage := bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}}
