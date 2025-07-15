@@ -11,7 +11,7 @@ import (
 )
 
 type Repository interface {
-	CreateReaction(ctx context.Context, reaction *Reaction) (*mongo.UpdateResult, error)
+	CreateReaction(ctx context.Context, reaction *Reaction) (*Reaction, error)
 	DeleteReaction(ctx context.Context, id string) error
 	GetReaction(ctx context.Context, id string) (*Reaction, error)
 }
@@ -40,9 +40,10 @@ func NewRepository(db *mongo.Database) Repository {
 	}
 }
 
-func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) (*mongo.UpdateResult, error) {
-	opts := options.Update().SetUpsert(true)
+func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) (*Reaction, error) {
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.Before)
 	filter := bson.M{"user": reaction.User, "parent": reaction.Parent}
+
 	update := bson.M{
 		"$set": bson.M{"reaction": reaction.Reaction},
 		"$setOnInsert": bson.M{
@@ -53,7 +54,18 @@ func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) (*m
 			"parent":    reaction.Parent,
 		},
 	}
-	return r.collection.UpdateOne(ctx, filter, update, opts)
+
+	var previousReaction Reaction
+	err := r.collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&previousReaction)
+
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &previousReaction, nil
 }
 
 func (r *repository) DeleteReaction(ctx context.Context, id string) error {

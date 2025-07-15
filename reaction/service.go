@@ -27,21 +27,21 @@ func NewService(repository Repository, userService user.Service, questionService
 }
 
 func (s *service) CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) (*ReactionResponse, error) {
-	reaction := &Reaction{
+	newReaction := &Reaction{
 		User:     userId,
 		Type:     reactionType,
 		Parent:   parent,
 		Reaction: reactionEnum,
 	}
 
-	result, err := s.repository.CreateReaction(ctx, reaction)
+	previousReaction, err := s.repository.CreateReaction(ctx, newReaction)
 	if err != nil {
 		return nil, err
 	}
 
 	var likes, dislikes int
 
-	if result.UpsertedCount > 0 {
+	if previousReaction == nil {
 		// created
 		if reactionType == TypeQuestion {
 			var q *question.Question
@@ -70,7 +70,12 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 		}
 	}
 
-	if result.ModifiedCount > 0 {
+	if previousReaction != nil {
+		if previousReaction.Reaction == newReaction.Reaction {
+			// no change
+			return nil, nil
+		}
+
 		// updated
 		if reactionType == TypeQuestion {
 			if reactionEnum == ReactionLike {
