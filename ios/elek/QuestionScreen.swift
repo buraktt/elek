@@ -49,8 +49,9 @@ struct QuestionScreen: View {
                             .onTapGesture {
                                 ApiService.shared.createReaction(questionId: question.id, reaction: "like") { result in
                                     switch result {
-                                    case .success:
-                                        loadQuestion()
+                                    case .success(let updatedQuestion):
+                                        self.question?.likes = updatedQuestion.likes
+                                        self.question?.dislikes = updatedQuestion.dislikes
                                     case .failure(let error):
                                         self.errorMessage = error.localizedDescription
                                     }
@@ -61,8 +62,9 @@ struct QuestionScreen: View {
                             .onTapGesture {
                                 ApiService.shared.createReaction(questionId: question.id, reaction: "dislike") { result in
                                     switch result {
-                                    case .success:
-                                        loadQuestion()
+                                    case .success(let updatedQuestion):
+                                        self.question?.likes = updatedQuestion.likes
+                                        self.question?.dislikes = updatedQuestion.dislikes
                                     case .failure(let error):
                                         self.errorMessage = error.localizedDescription
                                     }
