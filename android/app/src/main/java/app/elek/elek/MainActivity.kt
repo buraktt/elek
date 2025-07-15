@@ -94,7 +94,14 @@ fun ElekApp() {
                         }
                     }
                 )
-                HomeScreen(viewModel = homeViewModel)
+                HomeScreen(
+                    viewModel = homeViewModel,
+                    onLogout = {
+                        navController.navigate("login") {
+                            popUpTo("home") { inclusive = true }
+                        }
+                    }
+                )
             }
         }
     }

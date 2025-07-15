@@ -7,4 +7,5 @@ interface UserRepository {
     suspend fun saveTokens(authResponse: AuthResponse)
     fun getAccessToken(): Flow<String?>
     fun getRefreshToken(): Flow<String?>
+    suspend fun clearTokens()
 }
