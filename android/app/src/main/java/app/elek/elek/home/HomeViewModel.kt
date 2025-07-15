@@ -2,19 +2,16 @@ package app.elek.elek.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.elek.elek.api.ApiService
 import app.elek.elek.user.domain.repository.UserRepository
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 @Serializable
 data class User(
@@ -37,18 +34,12 @@ data class Category(
     val lastQuestionId: String
 )
 
-class HomeViewModel(private val userRepository: UserRepository) : ViewModel() {
+class HomeViewModel(
+    private val userRepository: UserRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState = _uiState.asStateFlow()
-
-    private val client = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json(Json {
-                ignoreUnknownKeys = true
-            })
-        }
-    }
 
     init {
         fetchUser()
@@ -66,11 +57,11 @@ class HomeViewModel(private val userRepository: UserRepository) : ViewModel() {
             _uiState.value = HomeUiState.Loading
             try {
                 val accessToken = userRepository.getAccessToken().first()
-                val response = client.get("http://10.0.2.2:8080/user/me") {
-                    headers.append("Authorization", "Bearer $accessToken")
-                }
+                val apiService = ApiService(accessToken)
+                val response = apiService.client.get("user/me")
+
                 if (response.status.value in 200..299) {
-                    val user = Json.decodeFromString<User>(response.bodyAsText())
+                    val user = response.body<User>()
                     _uiState.value = HomeUiState.Success(user)
                 } else {
                     _uiState.value = HomeUiState.Error(response.bodyAsText())
