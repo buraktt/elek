@@ -14,8 +14,6 @@ type Repository interface {
 	CreateReaction(ctx context.Context, reaction *Reaction) (*mongo.UpdateResult, error)
 	DeleteReaction(ctx context.Context, id string) error
 	GetReaction(ctx context.Context, id string) (*Reaction, error)
-	GetReactionByUserAndParent(ctx context.Context, userId string, parent string) (*Reaction, error)
-	UpdateReaction(ctx context.Context, reaction *Reaction) error
 }
 
 type repository struct {
