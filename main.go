@@ -44,13 +44,13 @@ func main() {
 	categoryService := category.NewService(categoryRepository)
 	voteService := vote.NewService(voteRepository)
 	questionService := question.NewService(questionRepository, userRepository)
-	reactionService := reaction.NewService(reactionRepository)
+	reactionService := reaction.NewService(reactionRepository, userService, questionService)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
 	questionHandler := question.NewHandler(questionService)
 	voteHandler := vote.NewHandler(voteService)
-	reactionHandler := reaction.NewHandler(reactionService)
+	reactionHandler := reaction.NewHandler(reactionService, userService, questionService)
 
 	mux := http.NewServeMux()
 

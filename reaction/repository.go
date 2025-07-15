@@ -11,7 +11,7 @@ import (
 )
 
 type Repository interface {
-	CreateReaction(ctx context.Context, reaction *Reaction) error
+	CreateReaction(ctx context.Context, reaction *Reaction) (*mongo.UpdateResult, error)
 	DeleteReaction(ctx context.Context, id string) error
 	GetReaction(ctx context.Context, id string) (*Reaction, error)
 }
@@ -40,35 +40,27 @@ func NewRepository(db *mongo.Database) Repository {
 	}
 }
 
-func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) error {
-
+func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) (*mongo.UpdateResult, error) {
 	opts := options.Update().SetUpsert(true)
-	filter := bson.D{
-		{Key: "user", Value: reaction.User},
-		{Key: "parent", Value: reaction.Parent},
+	filter := bson.M{"user": reaction.User, "parent": reaction.Parent}
+	update := bson.M{
+		"$set": bson.M{"reaction": reaction.Reaction},
+		"$setOnInsert": bson.M{
+			"_id":       ksuid.New().String(),
+			"createdAt": time.Now(),
+			"type":      reaction.Type,
+			"user":      reaction.User,
+			"parent":    reaction.Parent,
+		},
 	}
-
-	update := bson.D{
-		{Key: "$set", Value: bson.D{
-			{Key: "reaction", Value: reaction.Reaction},
-		}},
-		{Key: "$setOnInsert", Value: bson.D{
-			{Key: "_id", Value: ksuid.New().String()},
-			{Key: "createdAt", Value: time.Now()},
-			{Key: "type", Value: reaction.Type},
-			{Key: "user", Value: reaction.User},
-			{Key: "parent", Value: reaction.Parent},
-		}},
-	}
-
-	_, err := r.collection.UpdateOne(ctx, filter, update, opts)
-	return err
+	return r.collection.UpdateOne(ctx, filter, update, opts)
 }
 
 func (r *repository) DeleteReaction(ctx context.Context, id string) error {
 	_, err := r.collection.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
+
 
 func (r *repository) GetReaction(ctx context.Context, id string) (*Reaction, error) {
 	var reaction Reaction

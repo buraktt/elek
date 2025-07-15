@@ -15,6 +15,10 @@ type Repository interface {
 	FindByID(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategory) (User, error)
 	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error)
+	IncrementLikes(id string) error
+	DecrementLikes(id string) error
+	IncrementDislikes(id string) error
+	DecrementDislikes(id string) error
 }
 
 type repository struct {
@@ -65,6 +69,26 @@ func (r *repository) UpdateCategories(userId string, finalCategories []UserCateg
 		return User{}, mongo.ErrNoDocuments
 	}
 	return updatedUser, nil
+}
+
+func (r *repository) IncrementLikes(id string) error {
+	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}})
+	return err
+}
+
+func (r *repository) DecrementLikes(id string) error {
+	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}})
+	return err
+}
+
+func (r *repository) IncrementDislikes(id string) error {
+	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}})
+	return err
+}
+
+func (r *repository) DecrementDislikes(id string) error {
+	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}})
+	return err
 }
 
 func (r *repository) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error) {
