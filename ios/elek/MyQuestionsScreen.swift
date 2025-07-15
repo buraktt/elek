@@ -14,6 +14,11 @@ struct MyQuestionsScreen: View {
                             .font(.subheadline)
                     }
                 }
+                .onAppear {
+                    if self.viewModel.votes.last?.id == vote.id {
+                        self.viewModel.fetchMyVotedQuestions(before: vote.id)
+                    }
+                }
             }
             .navigationTitle("My Voted Questions")
             .onAppear {
@@ -26,16 +31,25 @@ struct MyQuestionsScreen: View {
 class MyQuestionsViewModel: ObservableObject {
     @Published var votes: [Vote] = []
     private var isLoading = false
+    private var canLoadMore = true
 
-    func fetchMyVotedQuestions() {
-        guard !isLoading else { return }
+    func fetchMyVotedQuestions(before: String? = nil) {
+        guard !isLoading, canLoadMore else { return }
         isLoading = true
 
-        ApiService.shared.getMyVotes { result in
+        ApiService.shared.getMyVotes(before: before) { result in
             self.isLoading = false
             switch result {
-            case .success(let votes):
-                self.votes = votes
+            case .success(let newVotes):
+                if newVotes.isEmpty {
+                    self.canLoadMore = false
+                    return
+                }
+                if before == nil {
+                    self.votes = newVotes
+                } else {
+                    self.votes.append(contentsOf: newVotes)
+                }
             case .failure(let error):
                 print(error.localizedDescription)
             }
