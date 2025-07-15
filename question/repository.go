@@ -12,10 +12,10 @@ type Repository interface {
 	GetQuestion(ctx context.Context, id string) (*Question, error)
 	GetMyQuestion(ctx context.Context, id string, userId string) (*MyQuestion, error)
 	GetNextQuestion(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error)
-	IncrementLikes(ctx context.Context, id string) error
-	DecrementLikes(ctx context.Context, id string) error
-	IncrementDislikes(ctx context.Context, id string) error
-	DecrementDislikes(ctx context.Context, id string) error
+	IncrementLikes(ctx context.Context, id string) (*Question, error)
+	DecrementLikes(ctx context.Context, id string) (*Question, error)
+	IncrementDislikes(ctx context.Context, id string) (*Question, error)
+	DecrementDislikes(ctx context.Context, id string) (*Question, error)
 }
 
 type repository struct {
@@ -110,24 +110,32 @@ func (r *repository) GetMyQuestion(ctx context.Context, id string, userId string
 	return &question, nil
 }
 
-func (r *repository) IncrementLikes(ctx context.Context, id string) error {
-	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}})
-	return err
+func (r *repository) IncrementLikes(ctx context.Context, id string) (*Question, error) {
+	var question Question
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}}, opts).Decode(&question)
+	return &question, err
 }
 
-func (r *repository) DecrementLikes(ctx context.Context, id string) error {
-	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}})
-	return err
+func (r *repository) DecrementLikes(ctx context.Context, id string) (*Question, error) {
+	var question Question
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}}, opts).Decode(&question)
+	return &question, err
 }
 
-func (r *repository) IncrementDislikes(ctx context.Context, id string) error {
-	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}})
-	return err
+func (r *repository) IncrementDislikes(ctx context.Context, id string) (*Question, error) {
+	var question Question
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}}, opts).Decode(&question)
+	return &question, err
 }
 
-func (r *repository) DecrementDislikes(ctx context.Context, id string) error {
-	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}})
-	return err
+func (r *repository) DecrementDislikes(ctx context.Context, id string) (*Question, error) {
+	var question Question
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}}, opts).Decode(&question)
+	return &question, err
 }
 
 func (r *repository) GetNextQuestion(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error) {

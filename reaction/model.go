@@ -26,3 +26,9 @@ type Reaction struct {
 	Reaction  ReactionEnum `bson:"reaction" json:"reaction"`
 	CreatedAt time.Time    `bson:"createdAt" json:"createdAt"`
 }
+
+type ReactionResponse struct {
+	Parent   string `json:"parent"`
+	Likes    int    `json:"likes"`
+	Dislikes int    `json:"dislikes"`
+}
