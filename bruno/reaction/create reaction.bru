@@ -5,19 +5,15 @@ meta {
 }
 
 post {
-  url: {{host}}/reaction/create
+  url: {{API_URL}}/reaction/create
   body: json
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{access_token}}
+  auth: inherit
 }
 
 body:json {
   {
     "type": "question",
-    "parent": "2grP2kIuY6lq2Z1Y4xZ6Q2Z1Y4x",
+    "parent": "2ztbYFtW23r9u5g3WpfmDGQcs7S",
     "reaction": "like"
   }
 }

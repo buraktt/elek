@@ -21,9 +21,9 @@ type repository struct {
 func NewRepository(db *mongo.Database) Repository {
 	collection := db.Collection("reactions")
 	index := mongo.IndexModel{
-		Keys: bson.M{
-			"user":   1,
-			"parent": 1,
+		Keys: bson.D{
+			{Key: "user", Value: 1},
+			{Key: "parent", Value: 1},
 		},
 		Options: options.Index().SetUnique(true),
 	}
