@@ -6,7 +6,6 @@ struct Reaction: Encodable {
     let reaction: String
 }
 
-struct EmptyResponse: Decodable {}
 
 class ApiService {
     static let shared = ApiService()
