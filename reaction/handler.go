@@ -21,9 +21,9 @@ func NewHandler(service Service, userService user.Service, questionService quest
 }
 
 type CreateReactionRequest struct {
-	Type     Type         `json:"type"`
-	Parent   string       `json:"parent"`
-	Reaction ReactionEnum `json:"reaction"`
+	Type     string `json:"type"`
+	Parent   string `json:"parent"`
+	Reaction string `json:"reaction"`
 }
 
 func (h *Handler) CreateReaction(w http.ResponseWriter, r *http.Request) {
@@ -40,7 +40,7 @@ func (h *Handler) CreateReaction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	reactionResponse, err := h.service.CreateReaction(r.Context(), userId, req.Type, req.Parent, req.Reaction)
+	reactionResponse, err := h.service.CreateReaction(r.Context(), userId, Type(req.Type), req.Parent, ReactionEnum(req.Reaction))
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return

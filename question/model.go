@@ -55,16 +55,24 @@ type NextQuestionChoice struct {
 	Label string `json:"label"`
 }
 
+type ReactionEnum string
+
+const (
+	ReactionLike    ReactionEnum = "like"
+	ReactionDislike ReactionEnum = "dislike"
+)
+
 type MyQuestion struct {
-	ID        string    `bson:"_id" json:"id"`
-	Label     string    `bson:"label" json:"label"`
-	Category  string    `bson:"category" json:"category"`
-	CreatedAt time.Time `bson:"createdAt" json:"createdAt"`
-	Choices   []Choice  `bson:"choices" json:"choices"`
-	Votes     int       `bson:"votes" json:"votes"`
-	Likes     int       `bson:"likes" json:"likes"`
-	Dislikes  int       `bson:"dislikes" json:"dislikes"`
-	Skips     int       `bson:"skips" json:"skips"`
-	CreatedBy string    `bson:"createdBy" json:"createdBy"`
-	Choice    string    `bson:"choice,omitempty" json:"choice,omitempty"`
+	ID        string          `bson:"_id" json:"id"`
+	Label     string          `bson:"label" json:"label"`
+	Category  string          `bson:"category" json:"category"`
+	CreatedAt time.Time       `bson:"createdAt" json:"createdAt"`
+	Choices   []Choice        `bson:"choices" json:"choices"`
+	Votes     int             `bson:"votes" json:"votes"`
+	Likes     int             `bson:"likes" json:"likes"`
+	Dislikes  int             `bson:"dislikes" json:"dislikes"`
+	Skips     int             `bson:"skips" json:"skips"`
+	CreatedBy string          `bson:"createdBy" json:"createdBy"`
+	Choice    string          `bson:"choice,omitempty" json:"choice,omitempty"`
+	Reaction  *ReactionEnum   `bson:"reaction,omitempty" json:"reaction,omitempty"`
 }
