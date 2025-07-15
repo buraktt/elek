@@ -35,6 +35,11 @@ struct ContentView: View {
                     showRegistrationDetail = false
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .didFailToRefreshToken)) { _ in
+                isLoggedIn = false
+                userStore.user = nil
+                TokenStorage.shared.clearTokens()
+            }
         }
     }
 

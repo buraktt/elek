@@ -201,7 +201,7 @@ class ApiService {
         guard let refreshToken = TokenStorage.shared.getRefreshToken(),
               let url = URL(string: Config.apiUrl + "/user/refreshAccessToken") else {
             isRefreshing = false
-            completion(false)
+            handleRefreshFailure(completion: completion)
             return
         }
 
@@ -217,22 +217,38 @@ class ApiService {
                 self.isRefreshing = false
 
                 if error != nil {
-                    completion(false)
+                    self.handleRefreshFailure(completion: completion)
                     return
                 }
 
-                guard let data = data,
-                      let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
-                      let accessToken = json["accessToken"] as? String else {
-                    completion(false)
-                    return
-                }
+                if let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) {
+                    guard let data = data,
+                          let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                          let accessToken = json["accessToken"] as? String else {
+                        self.handleRefreshFailure(completion: completion)
+                        return
+                    }
 
-                TokenStorage.shared.storeTokens(accessToken: accessToken, refreshToken: refreshToken)
-                self.requestsToRetry.forEach { $0() }
-                self.requestsToRetry.removeAll()
-                completion(true)
+                    if let newRefreshToken = json["refreshToken"] as? String {
+                        TokenStorage.shared.storeTokens(accessToken: accessToken, refreshToken: newRefreshToken)
+                    } else {
+                        TokenStorage.shared.storeTokens(accessToken: accessToken, refreshToken: refreshToken)
+                    }
+
+                    self.requestsToRetry.forEach { $0() }
+                    self.requestsToRetry.removeAll()
+                    completion(true)
+                } else {
+                    self.handleRefreshFailure(completion: completion)
+                }
             }
         }.resume()
+    }
+
+    private func handleRefreshFailure(completion: @escaping (Bool) -> Void) {
+        self.requestsToRetry.removeAll()
+        TokenStorage.shared.clearTokens()
+        NotificationCenter.default.post(name: .didFailToRefreshToken, object: nil)
+        completion(false)
     }
 }
