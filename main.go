@@ -6,6 +6,7 @@ import (
 	"elek/api/database"
 	"elek/api/identity"
 	"elek/api/question"
+	"elek/api/reaction"
 	"elek/api/user"
 	"elek/api/vote"
 	"fmt"
@@ -34,6 +35,7 @@ func main() {
 	categoryRepository := category.NewRepository(db)
 	questionRepository := question.NewRepository(db)
 	voteRepository := vote.NewRepository(db)
+	reactionRepository := reaction.NewRepository(db)
 
 	identityService := identity.NewService(identityRepository)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
@@ -42,11 +44,13 @@ func main() {
 	categoryService := category.NewService(categoryRepository)
 	voteService := vote.NewService(voteRepository)
 	questionService := question.NewService(questionRepository, userRepository)
+	reactionService := reaction.NewService(reactionRepository)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
 	questionHandler := question.NewHandler(questionService)
 	voteHandler := vote.NewHandler(voteService)
+	reactionHandler := reaction.NewHandler(reactionService)
 
 	mux := http.NewServeMux()
 
@@ -62,6 +66,9 @@ func main() {
 	mux.HandleFunc("/category/listCategories", auth.WithAuth(categoryHandler.ListAllActive))
 	mux.HandleFunc("/vote/saveVote", auth.WithAuth(voteHandler.SaveVote))
 	mux.HandleFunc("/vote/getMyVotes", auth.WithAuth(voteHandler.GetMyVotes))
+
+	mux.HandleFunc("/reaction/create", auth.WithAuth(reactionHandler.CreateReaction))
+	mux.HandleFunc("/reaction/remove/", auth.WithAuth(reactionHandler.DeleteReaction))
 
 	port := os.Getenv("PORT")
 	if port == "" {

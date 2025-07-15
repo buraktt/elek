@@ -1,0 +1,19 @@
+meta {
+  name: create reaction
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{API_URL}}/reaction/create
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "type": "question",
+    "parent": "2ztbYFtW23r9u5g3WpfmDGQcs7S",
+    "reaction": "like"
+  }
+}
