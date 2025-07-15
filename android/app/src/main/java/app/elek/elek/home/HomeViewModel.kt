@@ -54,6 +54,13 @@ class HomeViewModel(private val userRepository: UserRepository) : ViewModel() {
         fetchUser()
     }
 
+    fun onLogoutClicked() {
+        viewModelScope.launch {
+            userRepository.clearTokens()
+            _uiState.value = HomeUiState.LoggedOut
+        }
+    }
+
     private fun fetchUser() {
         viewModelScope.launch {
             _uiState.value = HomeUiState.Loading
@@ -79,4 +86,5 @@ sealed class HomeUiState {
     object Loading : HomeUiState()
     data class Success(val user: User) : HomeUiState()
     data class Error(val message: String) : HomeUiState()
+    object LoggedOut : HomeUiState()
 }
