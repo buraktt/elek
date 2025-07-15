@@ -48,7 +48,7 @@ class PasswordViewModel(private val dataStore: DataStore<Preferences>) : ViewMod
         viewModelScope.launch {
             _uiState.value = PasswordUiState.Loading
             try {
-                val response = client.post("http://localhost:8080/user/loginWithEmail") {
+                val response = client.post("http://10.0.2.2:8080/user/loginWithEmail") {
                     contentType(ContentType.Application.Json)
                     setBody(LoginWithEmailRequest(email, password))
                 }

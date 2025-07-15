@@ -37,7 +37,7 @@ class LoginViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.value = LoginUiState.Loading
             try {
-                val response = client.post("http://localhost:8080/user/register") {
+                val response = client.post("http://10.0.2.2:8080/user/register") {
                     contentType(ContentType.Application.Json)
                     setBody(RegisterEmailRequest(email))
                 }
