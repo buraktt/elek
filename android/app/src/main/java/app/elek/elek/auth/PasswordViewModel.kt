@@ -1,13 +1,8 @@
 package app.elek.elek.auth
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.elek.elek.user.domain.repository.UserRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -23,15 +18,13 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "auth")
-
 @Serializable
 data class LoginWithEmailRequest(val email: String, val password: String)
 
 @Serializable
 data class AuthResponse(val accessToken: String, val refreshToken: String)
 
-class PasswordViewModel(private val dataStore: DataStore<Preferences>) : ViewModel() {
+class PasswordViewModel(private val userRepository: UserRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PasswordUiState>(PasswordUiState.Idle)
     val uiState = _uiState.asStateFlow()
@@ -66,15 +59,7 @@ class PasswordViewModel(private val dataStore: DataStore<Preferences>) : ViewMod
     }
 
     private suspend fun saveTokens(authResponse: AuthResponse) {
-        dataStore.edit { preferences ->
-            preferences[ACCESS_TOKEN] = authResponse.accessToken
-            preferences[REFRESH_TOKEN] = authResponse.refreshToken
-        }
-    }
-
-    companion object {
-        private val ACCESS_TOKEN = stringPreferencesKey("access_token")
-        private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        userRepository.saveTokens(authResponse)
     }
 }
 

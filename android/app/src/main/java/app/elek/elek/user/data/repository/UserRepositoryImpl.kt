@@ -1,0 +1,37 @@
+package app.elek.elek.user.data.repository
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import app.elek.elek.auth.AuthResponse
+import app.elek.elek.user.domain.repository.UserRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class UserRepositoryImpl(private val dataStore: DataStore<Preferences>) : UserRepository {
+
+    override suspend fun saveTokens(authResponse: AuthResponse) {
+        dataStore.edit { preferences ->
+            preferences[ACCESS_TOKEN] = authResponse.accessToken
+            preferences[REFRESH_TOKEN] = authResponse.refreshToken
+        }
+    }
+
+    override fun getAccessToken(): Flow<String?> {
+        return dataStore.data.map { preferences ->
+            preferences[ACCESS_TOKEN]
+        }
+    }
+
+    override fun getRefreshToken(): Flow<String?> {
+        return dataStore.data.map { preferences ->
+            preferences[REFRESH_TOKEN]
+        }
+    }
+
+    companion object {
+        private val ACCESS_TOKEN = stringPreferencesKey("access_token")
+        private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+    }
+}
