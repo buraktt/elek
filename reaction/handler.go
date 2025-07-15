@@ -38,15 +38,12 @@ func (h *Handler) CreateReaction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	reaction, err := h.service.CreateReaction(r.Context(), userId, req.Type, req.Parent, req.Reaction)
+	err = h.service.CreateReaction(r.Context(), userId, req.Type, req.Parent, req.Reaction)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(reaction)
 }
 
 func (h *Handler) DeleteReaction(w http.ResponseWriter, r *http.Request) {
