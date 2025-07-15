@@ -1,5 +1,13 @@
 import Foundation
 
+struct Reaction: Encodable {
+    let type = "question"
+    let parent: String
+    let reaction: String
+}
+
+struct EmptyResponse: Decodable {}
+
 class ApiService {
     static let shared = ApiService()
     private var isRefreshing = false
@@ -67,6 +75,23 @@ class ApiService {
             endpoint += "?before=\(before)"
         }
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func createReaction(questionId: String, reaction: String, completion: @escaping (Result<Void, Error>) -> Void) {
+        let reactionBody = Reaction(parent: questionId, reaction: reaction)
+        guard let body = try? JSONEncoder().encode(reactionBody) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+
+        request(endpoint: "/reaction/create", method: "POST", body: body) { (result: Result<EmptyResponse, Error>) in
+            switch result {
+            case .success:
+                completion(.success(()))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
     }
 
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {

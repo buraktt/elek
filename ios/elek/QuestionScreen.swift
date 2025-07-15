@@ -46,8 +46,28 @@ struct QuestionScreen: View {
                     Spacer()
                     HStack {
                         Image(systemName: "hand.thumbsup.fill")
+                            .onTapGesture {
+                                ApiService.shared.createReaction(questionId: question.id, reaction: "like") { result in
+                                    switch result {
+                                    case .success:
+                                        loadQuestion()
+                                    case .failure(let error):
+                                        self.errorMessage = error.localizedDescription
+                                    }
+                                }
+                            }
                         Text("\(question.likes ?? 0)")
                         Image(systemName: "hand.thumbsdown.fill")
+                            .onTapGesture {
+                                ApiService.shared.createReaction(questionId: question.id, reaction: "dislike") { result in
+                                    switch result {
+                                    case .success:
+                                        loadQuestion()
+                                    case .failure(let error):
+                                        self.errorMessage = error.localizedDescription
+                                    }
+                                }
+                            }
                         Text("\(question.dislikes ?? 0)")
                     }
                     .padding()
