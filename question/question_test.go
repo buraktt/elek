@@ -8,13 +8,14 @@ import (
 )
 
 type mockRepository struct {
-	GetQuestionFunc     func(ctx context.Context, id string) (*Question, error)
-	GetMyQuestionFunc   func(ctx context.Context, id string, userId string) (*MyQuestion, error)
-	GetNextQuestionFunc func(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error)
-	IncrementLikesFunc  func(ctx context.Context, id string) error
-	DecrementLikesFunc  func(ctx context.Context, id string) error
+	GetQuestionFunc       func(ctx context.Context, id string) (*Question, error)
+	GetMyQuestionFunc     func(ctx context.Context, id string, userId string) (*MyQuestion, error)
+	GetNextQuestionFunc   func(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error)
+	IncrementLikesFunc    func(ctx context.Context, id string) error
+	DecrementLikesFunc    func(ctx context.Context, id string) error
 	IncrementDislikesFunc func(ctx context.Context, id string) error
 	DecrementDislikesFunc func(ctx context.Context, id string) error
+	GetQuestionByIDFunc   func(ctx context.Context, id string) (*Question, error)
 }
 
 func (m *mockRepository) GetQuestion(ctx context.Context, id string) (*Question, error) {
@@ -43,6 +44,10 @@ func (m *mockRepository) IncrementDislikes(ctx context.Context, id string) error
 
 func (m *mockRepository) DecrementDislikes(ctx context.Context, id string) error {
 	return m.DecrementDislikesFunc(ctx, id)
+}
+
+func (m *mockRepository) GetQuestionByID(ctx context.Context, id string) (*Question, error) {
+	return m.GetQuestionByIDFunc(ctx, id)
 }
 
 func TestService_GetQuestion(t *testing.T) {

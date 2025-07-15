@@ -16,6 +16,7 @@ type Repository interface {
 	DecrementLikes(ctx context.Context, id string) error
 	IncrementDislikes(ctx context.Context, id string) error
 	DecrementDislikes(ctx context.Context, id string) error
+	GetQuestionByID(ctx context.Context, id string) (*Question, error)
 }
 
 type repository struct {
@@ -128,6 +129,15 @@ func (r *repository) IncrementDislikes(ctx context.Context, id string) error {
 func (r *repository) DecrementDislikes(ctx context.Context, id string) error {
 	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}})
 	return err
+}
+
+func (r *repository) GetQuestionByID(ctx context.Context, id string) (*Question, error) {
+	var question Question
+	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&question)
+	if err != nil {
+		return nil, err
+	}
+	return &question, nil
 }
 
 func (r *repository) GetNextQuestion(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error) {

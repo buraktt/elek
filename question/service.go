@@ -15,6 +15,7 @@ type Service interface {
 	DecrementLikes(ctx context.Context, id string) error
 	IncrementDislikes(ctx context.Context, id string) error
 	DecrementDislikes(ctx context.Context, id string) error
+	GetQuestionByID(ctx context.Context, id string) (*Question, error)
 }
 
 type service struct {
@@ -114,4 +115,8 @@ func (s *service) IncrementDislikes(ctx context.Context, id string) error {
 
 func (s *service) DecrementDislikes(ctx context.Context, id string) error {
 	return s.repo.DecrementDislikes(ctx, id)
+}
+
+func (s *service) GetQuestionByID(ctx context.Context, id string) (*Question, error) {
+	return s.repo.GetQuestionByID(ctx, id)
 }
