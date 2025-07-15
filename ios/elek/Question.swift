@@ -10,6 +10,7 @@ struct Question: Codable, Identifiable {
     var likes: Int?
     var dislikes: Int?
     let choice: String?
+    var reaction: String?
 }
 
 struct Choice: Codable, Identifiable {
