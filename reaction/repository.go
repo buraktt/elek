@@ -5,6 +5,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository interface {
@@ -18,8 +19,22 @@ type repository struct {
 }
 
 func NewRepository(db *mongo.Database) Repository {
+	collection := db.Collection("reactions")
+	index := mongo.IndexModel{
+		Keys: bson.M{
+			"user":   1,
+			"parent": 1,
+		},
+		Options: options.Index().SetUnique(true),
+	}
+
+	_, err := collection.Indexes().CreateOne(context.Background(), index)
+	if err != nil {
+		panic(err)
+	}
+
 	return &repository{
-		collection: db.Collection("reactions"),
+		collection: collection,
 	}
 }
 
