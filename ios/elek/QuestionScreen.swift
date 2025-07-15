@@ -46,8 +46,40 @@ struct QuestionScreen: View {
                     Spacer()
                     HStack {
                         Image(systemName: "hand.thumbsup.fill")
+                            .onTapGesture {
+                                print("Like button tapped")
+                                ApiService.shared.createReaction(questionId: questionId, reaction: "like") { result in
+                                    switch result {
+                                    case .success(let updatedQuestion):
+                                        DispatchQueue.main.async {
+                                            print("Updated likes: \(updatedQuestion.likes), Updated dislikes: \(updatedQuestion.dislikes)")
+                                            self.question?.likes = updatedQuestion.likes
+                                            self.question?.dislikes = updatedQuestion.dislikes
+                                        }
+                                    case .failure(let error):
+                                        print("Error: \(error.localizedDescription)")
+                                        self.errorMessage = error.localizedDescription
+                                    }
+                                }
+                            }
                         Text("\(question.likes ?? 0)")
                         Image(systemName: "hand.thumbsdown.fill")
+                            .onTapGesture {
+                                print("Dislike button tapped")
+                                ApiService.shared.createReaction(questionId: questionId, reaction: "dislike") { result in
+                                    switch result {
+                                    case .success(let updatedQuestion):
+                                        DispatchQueue.main.async {
+                                            print("Updated likes: \(updatedQuestion.likes), Updated dislikes: \(updatedQuestion.dislikes)")
+                                            self.question?.likes = updatedQuestion.likes
+                                            self.question?.dislikes = updatedQuestion.dislikes
+                                        }
+                                    case .failure(let error):
+                                        print("Error: \(error.localizedDescription)")
+                                        self.errorMessage = error.localizedDescription
+                                    }
+                                }
+                            }
                         Text("\(question.dislikes ?? 0)")
                     }
                     .padding()
