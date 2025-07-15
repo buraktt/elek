@@ -17,10 +17,10 @@ type Service interface {
 	GetMe(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error)
 	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error)
-	IncrementLikes(id string) error
-	DecrementLikes(id string) error
-	IncrementDislikes(id string) error
-	DecrementDislikes(id string) error
+	IncrementLikes(id string) (*User, error)
+	DecrementLikes(id string) (*User, error)
+	IncrementDislikes(id string) (*User, error)
+	DecrementDislikes(id string) (*User, error)
 }
 
 type service struct {
@@ -240,18 +240,18 @@ func isEmailValid(email string) bool {
 	return emailRegex.MatchString(email)
 }
 
-func (s *service) IncrementLikes(id string) error {
+func (s *service) IncrementLikes(id string) (*User, error) {
 	return s.userRepository.IncrementLikes(id)
 }
 
-func (s *service) DecrementLikes(id string) error {
+func (s *service) DecrementLikes(id string) (*User, error) {
 	return s.userRepository.DecrementLikes(id)
 }
 
-func (s *service) IncrementDislikes(id string) error {
+func (s *service) IncrementDislikes(id string) (*User, error) {
 	return s.userRepository.IncrementDislikes(id)
 }
 
-func (s *service) DecrementDislikes(id string) error {
+func (s *service) DecrementDislikes(id string) (*User, error) {
 	return s.userRepository.DecrementDislikes(id)
 }

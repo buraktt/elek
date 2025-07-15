@@ -39,21 +39,33 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 		return nil, err
 	}
 
+	var likes, dislikes int
+
 	if result.UpsertedCount > 0 {
 		// created
 		if reactionType == TypeQuestion {
+			var q *question.Question
 			if reactionEnum == ReactionLike {
-				err = s.questionService.IncrementLikes(ctx, parent)
+				q, err = s.questionService.IncrementLikes(ctx, parent)
 			} else {
-				err = s.questionService.IncrementDislikes(ctx, parent)
+				q, err = s.questionService.IncrementDislikes(ctx, parent)
+			}
+			if err == nil {
+				likes = q.Likes
+				dislikes = q.Dislikes
 			}
 		}
 
 		if reactionType == TypeUser {
+			var u *user.User
 			if reactionEnum == ReactionLike {
-				err = s.userService.IncrementLikes(parent)
+				u, err = s.userService.IncrementLikes(parent)
 			} else {
-				err = s.userService.IncrementDislikes(parent)
+				u, err = s.userService.IncrementDislikes(parent)
+			}
+			if err == nil {
+				likes = u.Likes
+				dislikes = u.Dislikes
 			}
 		}
 	}
@@ -62,28 +74,48 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 		// updated
 		if reactionType == TypeQuestion {
 			if reactionEnum == ReactionLike {
-				err = s.questionService.IncrementLikes(ctx, parent)
+				_, err = s.questionService.IncrementLikes(ctx, parent)
 				if err == nil {
-					err = s.questionService.DecrementDislikes(ctx, parent)
+					var q *question.Question
+					q, err = s.questionService.DecrementDislikes(ctx, parent)
+					if err == nil {
+						likes = q.Likes
+						dislikes = q.Dislikes
+					}
 				}
 			} else {
-				err = s.questionService.IncrementDislikes(ctx, parent)
+				_, err = s.questionService.IncrementDislikes(ctx, parent)
 				if err == nil {
-					err = s.questionService.DecrementLikes(ctx, parent)
+					var q *question.Question
+					q, err = s.questionService.DecrementLikes(ctx, parent)
+					if err == nil {
+						likes = q.Likes
+						dislikes = q.Dislikes
+					}
 				}
 			}
 		}
 
 		if reactionType == TypeUser {
 			if reactionEnum == ReactionLike {
-				err = s.userService.IncrementLikes(parent)
+				_, err = s.userService.IncrementLikes(parent)
 				if err == nil {
-					err = s.userService.DecrementDislikes(parent)
+					var u *user.User
+					u, err = s.userService.DecrementDislikes(parent)
+					if err == nil {
+						likes = u.Likes
+						dislikes = u.Dislikes
+					}
 				}
 			} else {
-				err = s.userService.IncrementDislikes(parent)
+				_, err = s.userService.IncrementDislikes(parent)
 				if err == nil {
-					err = s.userService.DecrementLikes(parent)
+					var u *user.User
+					u, err = s.userService.DecrementLikes(parent)
+					if err == nil {
+						likes = u.Likes
+						dislikes = u.Dislikes
+					}
 				}
 			}
 		}
@@ -93,31 +125,11 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 		return nil, err
 	}
 
-	if reactionType == TypeQuestion {
-		question, err := s.questionService.GetQuestionByID(ctx, parent)
-		if err != nil {
-			return nil, err
-		}
-		return &ReactionResponse{
-			Parent:   parent,
-			Likes:    question.Likes,
-			Dislikes: question.Dislikes,
-		}, nil
-	}
-
-	if reactionType == TypeUser {
-		user, err := s.userService.GetMe(parent)
-		if err != nil {
-			return nil, err
-		}
-		return &ReactionResponse{
-			Parent:   parent,
-			Likes:    user.Likes,
-			Dislikes: user.Dislikes,
-		}, nil
-	}
-
-	return nil, errors.New("invalid reaction type")
+	return &ReactionResponse{
+		Parent:   parent,
+		Likes:    likes,
+		Dislikes: dislikes,
+	}, nil
 }
 
 func (s *service) DeleteReaction(ctx context.Context, userId string, id string) error {
@@ -137,16 +149,20 @@ func (s *service) DeleteReaction(ctx context.Context, userId string, id string) 
 
 	if reaction.Type == TypeQuestion {
 		if reaction.Reaction == ReactionLike {
-			return s.questionService.DecrementLikes(ctx, reaction.Parent)
+			_, err = s.questionService.DecrementLikes(ctx, reaction.Parent)
+		} else {
+			_, err = s.questionService.DecrementDislikes(ctx, reaction.Parent)
 		}
-		return s.questionService.DecrementDislikes(ctx, reaction.Parent)
+		return err
 	}
 
 	if reaction.Type == TypeUser {
 		if reaction.Reaction == ReactionLike {
-			return s.userService.DecrementLikes(reaction.Parent)
+			_, err = s.userService.DecrementLikes(reaction.Parent)
+		} else {
+			_, err = s.userService.DecrementDislikes(reaction.Parent)
 		}
-		return s.userService.DecrementDislikes(reaction.Parent)
+		return err
 	}
 
 	return nil

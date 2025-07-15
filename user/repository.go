@@ -15,10 +15,10 @@ type Repository interface {
 	FindByID(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategory) (User, error)
 	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error)
-	IncrementLikes(id string) error
-	DecrementLikes(id string) error
-	IncrementDislikes(id string) error
-	DecrementDislikes(id string) error
+	IncrementLikes(id string) (*User, error)
+	DecrementLikes(id string) (*User, error)
+	IncrementDislikes(id string) (*User, error)
+	DecrementDislikes(id string) (*User, error)
 }
 
 type repository struct {
@@ -71,24 +71,32 @@ func (r *repository) UpdateCategories(userId string, finalCategories []UserCateg
 	return updatedUser, nil
 }
 
-func (r *repository) IncrementLikes(id string) error {
-	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}})
-	return err
+func (r *repository) IncrementLikes(id string) (*User, error) {
+	var user User
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}}, opts).Decode(&user)
+	return &user, err
 }
 
-func (r *repository) DecrementLikes(id string) error {
-	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}})
-	return err
+func (r *repository) DecrementLikes(id string) (*User, error) {
+	var user User
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}}, opts).Decode(&user)
+	return &user, err
 }
 
-func (r *repository) IncrementDislikes(id string) error {
-	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}})
-	return err
+func (r *repository) IncrementDislikes(id string) (*User, error) {
+	var user User
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}}, opts).Decode(&user)
+	return &user, err
 }
 
-func (r *repository) DecrementDislikes(id string) error {
-	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}})
-	return err
+func (r *repository) DecrementDislikes(id string) (*User, error) {
+	var user User
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}}, opts).Decode(&user)
+	return &user, err
 }
 
 func (r *repository) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error) {
