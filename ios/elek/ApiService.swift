@@ -1,11 +1,22 @@
 import Foundation
 
 struct Reaction: Encodable {
-    let type = "question"
+    let type: String
     let parent: String
     let reaction: String
+    
+    init(parent: String, reaction: String) {
+        self.type = "question"
+        self.parent = parent
+        self.reaction = reaction
+    }
 }
 
+struct ReactionResponse: Decodable {
+    let parent: String
+    let likes: Int
+    let dislikes: Int
+}
 
 class ApiService {
     static let shared = ApiService()
@@ -83,7 +94,15 @@ class ApiService {
             return
         }
 
-        request(endpoint: "/reaction/create", method: "POST", body: body, completion: completion)
+        request(endpoint: "/reaction/create", method: "POST", body: body) { (result: Result<ReactionResponse, Error>) in
+            switch result {
+            case .success(let response):
+                // After successful reaction, fetch the updated question
+                self.getQuestion(questionId: questionId, completion: completion)
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
     }
 
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {

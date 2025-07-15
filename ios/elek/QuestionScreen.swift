@@ -47,12 +47,17 @@ struct QuestionScreen: View {
                     HStack {
                         Image(systemName: "hand.thumbsup.fill")
                             .onTapGesture {
-                                ApiService.shared.createReaction(questionId: question.id, reaction: "like") { result in
+                                print("Like button tapped")
+                                ApiService.shared.createReaction(questionId: questionId, reaction: "like") { result in
                                     switch result {
                                     case .success(let updatedQuestion):
-                                        self.question?.likes = updatedQuestion.likes
-                                        self.question?.dislikes = updatedQuestion.dislikes
+                                        DispatchQueue.main.async {
+                                            print("Updated likes: \(updatedQuestion.likes), Updated dislikes: \(updatedQuestion.dislikes)")
+                                            self.question?.likes = updatedQuestion.likes
+                                            self.question?.dislikes = updatedQuestion.dislikes
+                                        }
                                     case .failure(let error):
+                                        print("Error: \(error.localizedDescription)")
                                         self.errorMessage = error.localizedDescription
                                     }
                                 }
@@ -60,12 +65,17 @@ struct QuestionScreen: View {
                         Text("\(question.likes ?? 0)")
                         Image(systemName: "hand.thumbsdown.fill")
                             .onTapGesture {
-                                ApiService.shared.createReaction(questionId: question.id, reaction: "dislike") { result in
+                                print("Dislike button tapped")
+                                ApiService.shared.createReaction(questionId: questionId, reaction: "dislike") { result in
                                     switch result {
                                     case .success(let updatedQuestion):
-                                        self.question?.likes = updatedQuestion.likes
-                                        self.question?.dislikes = updatedQuestion.dislikes
+                                        DispatchQueue.main.async {
+                                            print("Updated likes: \(updatedQuestion.likes), Updated dislikes: \(updatedQuestion.dislikes)")
+                                            self.question?.likes = updatedQuestion.likes
+                                            self.question?.dislikes = updatedQuestion.dislikes
+                                        }
                                     case .failure(let error):
+                                        print("Error: \(error.localizedDescription)")
                                         self.errorMessage = error.localizedDescription
                                     }
                                 }
