@@ -35,6 +35,7 @@ data class Category(
 
 class HomeViewModel(
     private val userRepository: UserRepository,
+    private val apiService: ApiService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -55,8 +56,6 @@ class HomeViewModel(
         viewModelScope.launch {
             _uiState.value = HomeUiState.Loading
             try {
-                val accessToken = userRepository.getAccessToken().first()
-                val apiService = ApiService(accessToken)
                 val response = apiService.client.get("user/me")
 
                 if (response.status.value in 200..299) {

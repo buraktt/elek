@@ -1,9 +1,11 @@
 package app.elek.elek.user.data.repository
 
+import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
 import app.elek.elek.api.ApiService
 import app.elek.elek.auth.AuthResponse
 import app.elek.elek.user.domain.repository.UserRepository
@@ -12,33 +14,39 @@ import app.elek.elek.user.dto.UpdateUserInfoBody
 import app.elek.elek.user.dto.User
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class UserRepositoryImpl(private val dataStore: DataStore<Preferences>) : UserRepository {
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+
+class UserRepositoryImpl(
+    private val context: Context,
+) : UserRepository {
+    private val apiService: ApiService by lazy {
+        ApiService(this)
+    }
 
     override suspend fun saveTokens(authResponse: AuthResponse) {
-        dataStore.edit { preferences ->
+        context.dataStore.edit { preferences ->
             preferences[ACCESS_TOKEN] = authResponse.accessToken
             preferences[REFRESH_TOKEN] = authResponse.refreshToken
         }
     }
 
     override fun getAccessToken(): Flow<String?> {
-        return dataStore.data.map { preferences ->
+        return context.dataStore.data.map { preferences ->
             preferences[ACCESS_TOKEN]
         }
     }
 
     override fun getRefreshToken(): Flow<String?> {
-        return dataStore.data.map { preferences ->
+        return context.dataStore.data.map { preferences ->
             preferences[REFRESH_TOKEN]
         }
     }
 
     override suspend fun clearTokens() {
-        dataStore.edit { preferences ->
+        context.dataStore.edit { preferences ->
             preferences.remove(ACCESS_TOKEN)
             preferences.remove(REFRESH_TOKEN)
         }
@@ -49,13 +57,11 @@ class UserRepositoryImpl(private val dataStore: DataStore<Preferences>) : UserRe
     }
 
     override suspend fun getMe(): User? {
-        val token = getAccessToken().first()
-        return ApiService(token).client.get("/user/me").body()
+        return apiService.client.get("/user/me").body()
     }
 
     override suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {
-        val token = getAccessToken().first()
-        return ApiService(token).updateCategories(updateCategoriesDto)
+        apiService.updateCategories(updateCategoriesDto)
     }
 
     companion object {

@@ -19,7 +19,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class UpdateInfoViewModel(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val apiService: ApiService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UpdateInfoUiState>(UpdateInfoUiState.Idle)
@@ -29,8 +30,6 @@ class UpdateInfoViewModel(
         viewModelScope.launch {
             _uiState.value = UpdateInfoUiState.Loading
             try {
-                val accessToken = userRepository.getAccessToken().first()
-                val apiService = ApiService(accessToken)
                 val body = UpdateUserInfoBody(name, birthdate, orientation)
                 val jsonBody = Json.encodeToString(body)
                 val response = apiService.client.post("user/updateInfo") {

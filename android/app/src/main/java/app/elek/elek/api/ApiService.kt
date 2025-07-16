@@ -17,7 +17,11 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-class ApiService(private val authToken: String? = null) {
+import app.elek.elek.user.domain.repository.UserRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+
+class ApiService(private val userRepository: UserRepository) {
 
     val client = HttpClient(CIO) {
         install(ContentNegotiation) {
@@ -29,8 +33,10 @@ class ApiService(private val authToken: String? = null) {
         }
         defaultRequest {
             url(BuildConfig.API_URL)
-            authToken?.let { token ->
-                header("Authorization", "Bearer $token")
+            runBlocking {
+                userRepository.getAccessToken().first()?.let { token ->
+                    header("Authorization", "Bearer $token")
+                }
             }
         }
     }

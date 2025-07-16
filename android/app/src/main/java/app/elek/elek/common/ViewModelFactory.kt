@@ -3,8 +3,12 @@ package app.elek.elek.common
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import app.elek.elek.api.ApiService
+import app.elek.elek.auth.LoginViewModel
+import app.elek.elek.auth.PasswordViewModel
 import app.elek.elek.bottom_nav.CategoriesViewModel
+import app.elek.elek.home.HomeViewModel
 import app.elek.elek.user.domain.repository.UserRepository
+import app.elek.elek.user.update_info.UpdateInfoViewModel
 
 class ViewModelFactory(
     private val userRepository: UserRepository,
@@ -14,6 +18,18 @@ class ViewModelFactory(
         return when {
             modelClass.isAssignableFrom(CategoriesViewModel::class.java) -> {
                 CategoriesViewModel(userRepository, apiService) as T
+            }
+            modelClass.isAssignableFrom(LoginViewModel::class.java) -> {
+                LoginViewModel(apiService) as T
+            }
+            modelClass.isAssignableFrom(PasswordViewModel::class.java) -> {
+                PasswordViewModel(userRepository, apiService) as T
+            }
+            modelClass.isAssignableFrom(HomeViewModel::class.java) -> {
+                HomeViewModel(userRepository, apiService) as T
+            }
+            modelClass.isAssignableFrom(UpdateInfoViewModel::class.java) -> {
+                UpdateInfoViewModel(userRepository, apiService) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class")
         }
