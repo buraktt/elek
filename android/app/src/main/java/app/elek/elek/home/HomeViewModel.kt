@@ -31,7 +31,6 @@ data class User(
 data class Category(
     val id: String,
     val isActive: Boolean,
-    val lastQuestionId: String
 )
 
 class HomeViewModel(
