@@ -1,0 +1,23 @@
+meta {
+  name: create comment
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{host}}/comment/create
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "type": "question",
+    "parent": "000000000000000000000000",
+    "text": "This is a comment"
+  }
+}

@@ -9,6 +9,7 @@ import (
 	"elek/api/reaction"
 	"elek/api/user"
 	"elek/api/vote"
+	"elek/api/comment"
 	"fmt"
 	"log"
 	"net/http"
@@ -69,6 +70,12 @@ func main() {
 
 	mux.HandleFunc("/reaction/create", auth.WithAuth(reactionHandler.CreateReaction))
 	mux.HandleFunc("/reaction/remove/", auth.WithAuth(reactionHandler.DeleteReaction))
+
+	commentRepository := comment.NewRepository(db)
+	commentService := comment.NewService(commentRepository)
+	commentHandler := comment.NewHandler(commentService)
+	mux.HandleFunc("/comment/create", auth.WithAuth(commentHandler.Create))
+	mux.HandleFunc("/comment/", auth.WithAuth(commentHandler.List))
 
 	port := os.Getenv("PORT")
 	if port == "" {
