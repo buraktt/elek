@@ -1,6 +1,6 @@
 [versions]
 agp = "8.3.1"
-kotlin = "1.9.0"
+kotlin = "1.9.10"
 coreKtx = "1.10.1"
 junit = "4.13.2"
 junitVersion = "1.1.5"
@@ -13,9 +13,12 @@ ktor = "2.3.4"
 datastore = "1.0.0"
 navigationCompose = "2.7.4"
 lifecycleViewmodelCompose = "2.6.2"
-kotlinxSerialization = "1.9.0"
+kotlinxSerialization = "1.9.10"
+materialCompose = "1.0.0"
 
 [libraries]
+androidx-material = { group = "androidx.compose.material", name = "material", version.ref = "materialCompose" }
+androidx-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "materialCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
