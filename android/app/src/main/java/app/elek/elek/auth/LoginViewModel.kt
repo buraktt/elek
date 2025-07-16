@@ -1,6 +1,7 @@
 package app.elek.elek.auth
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import app.elek.elek.api.ApiService
 import io.ktor.client.request.post
@@ -16,7 +17,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RegisterEmailRequest(val email: String)
 
-class LoginViewModel(private val apiService: ApiService = ApiService()) : ViewModel() {
+class LoginViewModel(private val apiService: ApiService) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Idle)
     val uiState = _uiState.asStateFlow()

@@ -24,7 +24,7 @@ data class AuthResponse(val accessToken: String, val refreshToken: String)
 
 class PasswordViewModel(
     private val userRepository: UserRepository,
-    private val apiService: ApiService = ApiService()
+    private val apiService: ApiService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PasswordUiState>(PasswordUiState.Idle)

@@ -1,24 +1,16 @@
 package app.elek.elek
 
-import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStore
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -28,7 +20,6 @@ import app.elek.elek.auth.LoginScreen
 import app.elek.elek.auth.LoginViewModel
 import app.elek.elek.auth.PasswordScreen
 import app.elek.elek.auth.PasswordViewModel
-import app.elek.elek.api.ApiService
 import app.elek.elek.bottom_nav.CategoriesScreen
 import app.elek.elek.bottom_nav.CategoriesViewModel
 import app.elek.elek.bottom_nav.ProfileScreen
@@ -38,30 +29,30 @@ import app.elek.elek.home.HomeScreen
 import app.elek.elek.home.HomeUiState
 import app.elek.elek.home.HomeViewModel
 import app.elek.elek.ui.components.BottomNavigationBar
-import app.elek.elek.user.data.repository.UserRepositoryImpl
-import app.elek.elek.user.domain.repository.UserRepository
 import app.elek.elek.user.update_info.UpdateInfoScreen
 import app.elek.elek.user.update_info.UpdateInfoViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "auth")
-
 class MainActivity : ComponentActivity() {
+
+    private lateinit var appContainer: app.elek.elek.common.AppContainer
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appContainer = (application as ElekApplication).container
         setContent {
-            ElekApp()
+            ElekApp(appContainer)
         }
     }
 }
 
 @Composable
-fun ElekApp() {
+fun ElekApp(appContainer: app.elek.elek.common.AppContainer) {
     val navController = rememberNavController()
-    val context = LocalContext.current
-    val userRepository: UserRepository = UserRepositoryImpl(context.dataStore)
-    val apiService = ApiService()
+    val userRepository = appContainer.userRepository
+    val apiService = appContainer.apiService
+    val viewModelFactory = ViewModelFactory(userRepository, apiService)
     val startDestination = runBlocking {
         if (userRepository.getRefreshToken().first().isNullOrEmpty()) {
             "login"
@@ -72,7 +63,7 @@ fun ElekApp() {
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
-            val loginViewModel: LoginViewModel = viewModel()
+            val loginViewModel: LoginViewModel = viewModel(factory = viewModelFactory)
             LoginScreen(
                 viewModel = loginViewModel,
                 onEmailSubmitSuccess = { email ->
@@ -81,13 +72,7 @@ fun ElekApp() {
             )
         }
         composable("password/{email}") { backStackEntry ->
-            val passwordViewModel: PasswordViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return PasswordViewModel(userRepository) as T
-                    }
-                }
-            )
+            val passwordViewModel: PasswordViewModel = viewModel(factory = viewModelFactory)
             PasswordScreen(
                 viewModel = passwordViewModel,
                 email = backStackEntry.arguments?.getString("email") ?: "",
@@ -100,8 +85,7 @@ fun ElekApp() {
         }
         composable("main") {
             MainScreen(
-                userRepository = userRepository,
-                apiService = apiService,
+                viewModelFactory = viewModelFactory,
                 navController = navController,
                 onLogout = {
                     navController.navigate("login") {
@@ -111,13 +95,7 @@ fun ElekApp() {
             )
         }
         composable("update_info") {
-            val updateInfoViewModel: UpdateInfoViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return UpdateInfoViewModel(userRepository) as T
-                    }
-                }
-            )
+            val updateInfoViewModel: UpdateInfoViewModel = viewModel(factory = viewModelFactory)
             UpdateInfoScreen(
                 viewModel = updateInfoViewModel,
                 onUpdateSuccess = {
@@ -132,8 +110,7 @@ fun ElekApp() {
 
 @Composable
 fun MainScreen(
-    userRepository: UserRepository,
-    apiService: ApiService,
+    viewModelFactory: ViewModelFactory,
     navController: NavHostController,
     onLogout: () -> Unit
 ) {
@@ -145,8 +122,7 @@ fun MainScreen(
             BottomNavGraph(
                 bottomNavController = bottomNavController,
                 navController = navController,
-                userRepository = userRepository,
-                apiService = apiService,
+                viewModelFactory = viewModelFactory,
                 onLogout = onLogout
             )
         }
@@ -157,21 +133,14 @@ fun MainScreen(
 fun BottomNavGraph(
     bottomNavController: NavHostController,
     navController: NavHostController,
-    userRepository: UserRepository,
-    apiService: ApiService,
+    viewModelFactory: ViewModelFactory,
     onLogout: () -> Unit
 ) {
     NavHost(navController = bottomNavController, startDestination = "home") {
         composable("home") {
-            val homeViewModel: HomeViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return HomeViewModel(userRepository) as T
-                    }
-                }
-            )
-            val state = homeViewModel.uiState.collectAsState().value
-            if (state is HomeUiState.Success && !state.user.registrationCompleted) {
+            val homeViewModel: HomeViewModel = viewModel(factory = viewModelFactory)
+            val state by homeViewModel.uiState.collectAsState()
+            if (state is HomeUiState.Success && !(state as HomeUiState.Success).user.registrationCompleted) {
                 LaunchedEffect(Unit) {
                     navController.navigate("update_info") {
                         popUpTo("home") { inclusive = true }
@@ -184,9 +153,7 @@ fun BottomNavGraph(
             )
         }
         composable("categories") {
-            val categoriesViewModel: CategoriesViewModel = viewModel(
-                factory = ViewModelFactory(userRepository, apiService)
-            )
+            val categoriesViewModel: CategoriesViewModel = viewModel(factory = viewModelFactory)
             CategoriesScreen(viewModel = categoriesViewModel)
         }
         composable("questions") {
