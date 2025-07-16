@@ -19,6 +19,7 @@ type Comment struct {
 	Type      Type      `bson:"type" json:"type"`
 	Parent    string    `bson:"parent" json:"parent"`
 	Text      string    `bson:"text" json:"text"`
+	Choice    string    `bson:"choice,omitempty" json:"choice,omitempty"`
 	CreatedBy string    `bson:"createdBy" json:"createdBy"`
 	Likes     int       `bson:"likes" json:"likes"`
 	Dislikes  int       `bson:"dislikes" json:"dislikes"`

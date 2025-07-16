@@ -17,6 +17,7 @@ type Question struct {
 	Skips             int              `bson:"skips" json:"skips"`
 	Likes             int              `bson:"likes" json:"likes"`
 	Dislikes          int              `bson:"dislikes" json:"dislikes"`
+	Comments          int              `bson:"comments" json:"comments"`
 	CreatedAt         time.Time        `bson:"createdAt" json:"createdAt"`
 	CreatedBy         string           `bson:"createdBy" json:"createdBy"`
 	UpdatedAt         time.Time        `bson:"updatedAt" json:"updatedAt"`

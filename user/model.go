@@ -31,6 +31,7 @@ type User struct {
 	SetupCompleted        bool           `bson:"setupCompleted" json:"setupCompleted"`
 	Likes                 int            `bson:"likes" json:"likes"`
 	Dislikes              int            `bson:"dislikes" json:"dislikes"`
+	Comments              int            `bson:"comments" json:"comments"`
 	CreatedAt             time.Time      `bson:"createdAt" json:"-"`
 	UpdatedAt             time.Time      `bson:"updatedAt" json:"-"`
 }

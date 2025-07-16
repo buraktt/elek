@@ -11,10 +11,11 @@ import (
 type Repository interface {
 	Create(ctx context.Context, comment *Comment) error
 	List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error)
+	IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error
 }
 
 type repository struct {
-	collection *mongo.Collection
+	db *mongo.Database
 }
 
 func NewRepository(db *mongo.Database) Repository {
@@ -32,12 +33,33 @@ func NewRepository(db *mongo.Database) Repository {
 	}
 
 	return &repository{
-		collection: collection,
+		db: db,
 	}
 }
 
 func (r *repository) Create(ctx context.Context, comment *Comment) error {
-	_, err := r.collection.InsertOne(ctx, comment)
+	_, err := r.db.Collection("comments").InsertOne(ctx, comment)
+	return err
+}
+
+func (r *repository) IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error {
+	var collectionName string
+	switch commentType {
+	case UserType:
+		collectionName = "users"
+	case QuestionType:
+		collectionName = "questions"
+	case CommentType:
+		collectionName = "comments"
+	default:
+		return nil
+	}
+
+	_, err := r.db.Collection(collectionName).UpdateOne(
+		ctx,
+		bson.M{"_id": parentId},
+		bson.M{"$inc": bson.M{"comments": 1}},
+	)
 	return err
 }
 
@@ -56,7 +78,7 @@ func (r *repository) List(ctx context.Context, commentType Type, parent string, 
 		query["_id"] = bson.M{"$lt": before}
 	}
 
-	cursor, err := r.collection.Find(ctx, query, opts)
+	cursor, err := r.db.Collection("comments").Find(ctx, query, opts)
 	if err != nil {
 		return nil, err
 	}
