@@ -27,6 +27,7 @@ import app.elek.elek.bottom_nav.CategoriesScreen
 import app.elek.elek.bottom_nav.CategoriesViewModel
 import app.elek.elek.bottom_nav.ProfileScreen
 import app.elek.elek.bottom_nav.QuestionsScreen
+import app.elek.elek.bottom_nav.QuestionsViewModel
 import app.elek.elek.common.ViewModelFactory
 import app.elek.elek.home.HomeScreen
 import app.elek.elek.home.HomeUiState
@@ -208,7 +209,13 @@ fun BottomNavGraph(
             CategoriesScreen(viewModel = categoriesViewModel)
         }
         composable("questions") {
-            QuestionsScreen()
+            val questionsViewModel: QuestionsViewModel = viewModel(factory = viewModelFactory)
+            QuestionsScreen(
+                viewModel = questionsViewModel,
+                onQuestionClick = { questionId ->
+                    navController.navigate("question/$questionId")
+                }
+            )
         }
         composable("profile") {
             ProfileScreen()

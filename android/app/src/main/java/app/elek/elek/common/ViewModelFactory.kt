@@ -39,6 +39,9 @@ class ViewModelFactory(
             modelClass.isAssignableFrom(QuestionViewModel::class.java) -> {
                 QuestionViewModel(apiService) as T
             }
+            modelClass.isAssignableFrom(app.elek.elek.bottom_nav.QuestionsViewModel::class.java) -> {
+                app.elek.elek.bottom_nav.QuestionsViewModel(apiService) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class")
         }
     }
