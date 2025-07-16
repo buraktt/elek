@@ -58,7 +58,7 @@ fun QuestionsScreen(
             LaunchedEffect(listState) {
                 snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
                     .filter { index ->
-                        index != null && index >= uiState.votes.size - 1 && !uiState.isLoading && !uiState.endOfList
+                        index != null && index >= uiState.votes.size - 5 && !uiState.isLoading && !uiState.endOfList
                     }
                     .collect {
                         viewModel.loadMoreVotes()
