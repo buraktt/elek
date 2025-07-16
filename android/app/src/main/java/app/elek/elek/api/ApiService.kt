@@ -53,6 +53,7 @@ class ApiService(private val userRepository: UserRepository) {
     }
 
     suspend fun getNextQuestion(): app.elek.elek.answer.Question {
+        println("Fetching next question from /question/getNextQuestion")
         return client.get("/question/getNextQuestion").body()
     }
 }

@@ -18,6 +18,9 @@ class AnswerViewModel(private val apiService: ApiService) : ViewModel() {
     private val _uiState = MutableStateFlow<AnswerUiState>(AnswerUiState.Loading)
     val uiState: StateFlow<AnswerUiState> = _uiState
 
+    // Track the selected choice
+    private var selectedChoice: Choice? = null
+
     init {
         getNextQuestion()
     }
@@ -27,19 +30,25 @@ class AnswerViewModel(private val apiService: ApiService) : ViewModel() {
             _uiState.value = AnswerUiState.Loading
             try {
                 val question = apiService.getNextQuestion()
+                android.util.Log.d("AnswerViewModel", "Fetched question: $question")
                 _uiState.value = AnswerUiState.Success(question)
             } catch (e: Exception) {
+                android.util.Log.e("AnswerViewModel", "Error fetching question", e)
                 _uiState.value = AnswerUiState.Error("Failed to load question")
             }
         }
     }
 
-    fun onChoiceSelected(choice: String) {
-        // TODO: Handle choice selection
+    fun onChoiceSelected(choice: Choice) {
+        selectedChoice = choice
+        android.util.Log.d("AnswerViewModel", "Selected choice: $choice")
     }
 
     fun onSubmit() {
-        // TODO: Handle submit
+        // TODO: Handle submit with selectedChoice
+        selectedChoice?.let { choice ->
+            // Handle submission with the choice
+        }
     }
 
     fun onSkip() {

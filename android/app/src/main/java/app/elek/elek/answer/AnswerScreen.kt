@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,13 +27,23 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AnswerScreen(
     question: Question,
-    onChoiceSelected: (String) -> Unit,
+    onChoiceSelected: (Choice) -> Unit,
     onSubmit: () -> Unit,
-    onSkip: () -> Unit
+    onSkip: () -> Unit,
+    onClose: () -> Unit // Added close callback
 ) {
-    var selectedChoice by remember { mutableStateOf<String?>(null) }
+    var selectedChoice by remember { mutableStateOf<Choice?>(null) }
 
     Column(modifier = Modifier.padding(16.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Spacer(modifier = Modifier.weight(1f))
+            IconButton(onClick = onClose) {
+                androidx.compose.material3.Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = "Close"
+                )
+            }
+        }
         Text(text = question.category, style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(8.dp))
         Text(text = question.label, style = MaterialTheme.typography.bodyLarge)
@@ -57,7 +70,7 @@ fun AnswerScreen(
                     }
                 )
                 Text(
-                    text = choice,
+                    text = choice.label,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(start = 16.dp)
                 )

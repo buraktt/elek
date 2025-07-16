@@ -123,7 +123,8 @@ fun ElekApp(appContainer: app.elek.elek.common.AppContainer) {
                         question = state.question,
                         onChoiceSelected = { /*TODO*/ },
                         onSubmit = { /*TODO*/ },
-                        onSkip = { answerViewModel.onSkip() }
+                        onSkip = { answerViewModel.onSkip() },
+                        onClose = { /* TODO: handle close, e.g. navController.popBackStack() */ }
                     )
                 }
 
