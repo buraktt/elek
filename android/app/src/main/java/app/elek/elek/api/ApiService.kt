@@ -51,4 +51,9 @@ class ApiService(private val userRepository: UserRepository) {
             setBody(updateCategoriesDto)
         }
     }
+
+    suspend fun getNextQuestion(): app.elek.elek.answer.Question {
+        println("Fetching next question from /question/getNextQuestion")
+        return client.get("/question/getNextQuestion").body()
+    }
 }
