@@ -36,14 +36,39 @@ class QuestionViewModel(
     fun createReaction(questionId: String, reaction: String) {
         viewModelScope.launch {
             try {
-                val request = CreateReactionRequest(
-                    type = "question",
-                    parent = questionId,
-                    reaction = reaction
-                )
-                val updatedQuestion = apiService.createReaction(request)
-                if (updatedQuestion != null) {
-                    _uiState.value = QuestionUiState.Success(updatedQuestion)
+                val currentState = _uiState.value
+                if (currentState is QuestionUiState.Success) {
+                    val request = CreateReactionRequest(
+                        type = "question",
+                        parent = questionId,
+                        reaction = reaction
+                    )
+                    val updatedQuestion = apiService.createReaction(request)
+                    if (updatedQuestion != null) {
+                        _uiState.value = QuestionUiState.Success(updatedQuestion)
+                    } else {
+                        // if response is null, update question manually
+                        val currentQuestion = currentState.question
+                        val newReaction = if (currentQuestion.reaction == reaction) null else reaction
+
+                        val newLikes = when {
+                            newReaction == "like" && currentQuestion.reaction != "like" -> (currentQuestion.likes ?: 0) + 1
+                            newReaction != "like" && currentQuestion.reaction == "like" -> (currentQuestion.likes ?: 0) - 1
+                            else -> currentQuestion.likes ?: 0
+                        }
+                        val newDislikes = when {
+                            newReaction == "dislike" && currentQuestion.reaction != "dislike" -> (currentQuestion.dislikes ?: 0) + 1
+                            newReaction != "dislike" && currentQuestion.reaction == "dislike" -> (currentQuestion.dislikes ?: 0) - 1
+                            else -> currentQuestion.dislikes ?: 0
+                        }
+
+                        val questionWithNewReaction = currentQuestion.copy(
+                            reaction = newReaction,
+                            likes = newLikes,
+                            dislikes = newDislikes
+                        )
+                        _uiState.value = QuestionUiState.Success(questionWithNewReaction)
+                    }
                 }
             } catch (e: Exception) {
                 // Optionally handle the error, e.g., show a toast
