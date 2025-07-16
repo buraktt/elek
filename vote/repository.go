@@ -157,7 +157,10 @@ func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVo
 
 	// build pipeline ensuring each stage has exactly one field
 	pipeline := mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}}}},
+		bson.D{{Key: "$match", Value: bson.D{
+			{Key: "user", Value: userId},
+			{Key: "choice", Value: bson.D{{Key: "$ne", Value: ""}}},
+		}}},
 	}
 	if before != "" {
 		pipeline = append(pipeline,
