@@ -24,6 +24,7 @@ type Comment struct {
 	Likes     int       `bson:"likes" json:"likes"`
 	Dislikes  int       `bson:"dislikes" json:"dislikes"`
 	CreatedAt time.Time `bson:"createdAt" json:"createdAt"`
+	Comments  int       `bson:"comments" json:"comments"`
 }
 
 func (c *Comment) BeforeCreate() {
