@@ -50,7 +50,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
-	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/comments/"), "/")
+	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/comment/"), "/")
 	if len(parts) != 2 {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_URL", "Invalid URL")
 		return

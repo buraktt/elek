@@ -5,15 +5,7 @@ meta {
 }
 
 get {
-  url: {{host}}/comment/question/000000000000000000000000
+  url: {{API_URL}}/comment/question/000000000000000000000000
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{access_token}}
-}
-
-query {
-  before:
+  auth: inherit
 }

@@ -5,19 +5,15 @@ meta {
 }
 
 post {
-  url: {{host}}/comment/create
+  url: {{API_URL}}/comment/create
   body: json
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{access_token}}
+  auth: inherit
 }
 
 body:json {
   {
     "type": "question",
-    "parent": "000000000000000000000000",
-    "text": "This is a comment"
+    "parent": "001u7CP80MpFZN1nY3B5",
+    "text": "This is a comment 2"
   }
 }
