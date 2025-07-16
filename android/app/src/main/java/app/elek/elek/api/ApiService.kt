@@ -69,4 +69,11 @@ class ApiService(private val userRepository: UserRepository) {
     suspend fun getQuestion(id: String): app.elek.elek.answer.Question {
         return client.get("/question/$id").body()
     }
+
+    suspend fun createReaction(request: app.elek.elek.api.dto.CreateReactionRequest): app.elek.elek.answer.Question? {
+        return client.post("/reaction/create") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
 }

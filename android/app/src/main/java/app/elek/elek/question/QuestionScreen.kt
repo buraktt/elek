@@ -1,8 +1,13 @@
 package app.elek.elek.question
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +38,11 @@ fun QuestionScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
             is QuestionUiState.Success -> {
-                QuestionContent(question = state.question)
+                QuestionContent(
+                    question = state.question,
+                    viewModel = viewModel,
+                    questionId = questionId
+                )
             }
             is QuestionUiState.Error -> {
                 Text(
@@ -47,7 +56,31 @@ fun QuestionScreen(
 }
 
 @Composable
-fun QuestionContent(question: Question) {
+fun ReactionButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    count: Int,
+    isHighlighted: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+fun QuestionContent(question: Question, viewModel: QuestionViewModel, questionId: String) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -59,18 +92,18 @@ fun QuestionContent(question: Question) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary
         )
-        
+
         Spacer(modifier = Modifier.height(8.dp))
-        
+
         // Question Label
         Text(
             text = question.label,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
-        
+
         Spacer(modifier = Modifier.height(24.dp))
-        
+
         // Choices
         question.choices.forEach { choice ->
             val percentage = if ((question.votes ?: 0) > 0) {
@@ -78,7 +111,7 @@ fun QuestionContent(question: Question) {
             } else {
                 0f
             }
-            
+
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -87,7 +120,7 @@ fun QuestionContent(question: Question) {
                     Text(text = choice.label)
                     Text(text = "${choice.votes ?: 0} votes (${String.format("%.1f", percentage)}%)")
                 }
-                
+
                 // Progress bar
                 Box(
                     modifier = Modifier
@@ -104,18 +137,29 @@ fun QuestionContent(question: Question) {
                 }
             }
         }
-        
+
         Spacer(modifier = Modifier.height(24.dp))
-        
+
         // Stats
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             StatItem("Votes", question.votes ?: 0)
             StatItem("Skips", question.skips ?: 0)
-            StatItem("Likes", question.likes ?: 0)
-            StatItem("Dislikes", question.dislikes ?: 0)
+            ReactionButton(
+                icon = Icons.Default.ThumbUp,
+                count = question.likes ?: 0,
+                isHighlighted = question.reaction == "like",
+                onClick = { viewModel.createReaction(questionId, "like") }
+            )
+            ReactionButton(
+                icon = Icons.Default.ThumbDown,
+                count = question.dislikes ?: 0,
+                isHighlighted = question.reaction == "dislike",
+                onClick = { viewModel.createReaction(questionId, "dislike") }
+            )
         }
     }
 }
