@@ -77,4 +77,14 @@ class ApiService(private val userRepository: UserRepository) {
             setBody(request)
         }.body()
     }
+
+    suspend fun getMyVotes(before: String? = null): List<app.elek.elek.bottom_nav.MyVote> {
+        return client.get("/vote/getMyVotes") {
+            if (before != null) {
+                url {
+                    parameters.append("before", before)
+                }
+            }
+        }.body()
+    }
 }
