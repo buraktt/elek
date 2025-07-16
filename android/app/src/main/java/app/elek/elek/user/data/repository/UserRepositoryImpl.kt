@@ -65,6 +65,7 @@ class UserRepositoryImpl(
     }
 
     override suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {
+        android.util.Log.d("UserRepositoryImpl", "Updating categories: $updateCategoriesDto")
         apiService.updateCategories(updateCategoriesDto)
     }
 
