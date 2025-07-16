@@ -13,7 +13,7 @@ data class QuestionsUiState(
     val votes: List<MyVote> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val endOfList: Boolean = false
+    val canLoadMore: Boolean = true
 )
 
 class QuestionsViewModel(private val apiService: ApiService) : ViewModel() {
@@ -26,23 +26,41 @@ class QuestionsViewModel(private val apiService: ApiService) : ViewModel() {
     }
 
     fun loadMoreVotes() {
-        if (_uiState.value.isLoading || _uiState.value.endOfList) return
+        if (_uiState.value.isLoading || !_uiState.value.canLoadMore) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             try {
                 val before = _uiState.value.votes.lastOrNull()?.id
                 val newVotes = apiService.getMyVotes(before)
+
+                // Only mark as can't load more if we got less than the page size (10)
+                val reachedEnd = newVotes.size < 10
+
+                if (newVotes.isEmpty()) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            canLoadMore = false
+                        )
+                    }
+                    return@launch
+                }
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        votes = it.votes + newVotes,
-                        endOfList = newVotes.isEmpty()
+                        votes = if (before == null) newVotes else it.votes + newVotes,
+                        canLoadMore = !reachedEnd
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
             }
         }
+    }
+
+    fun onScrollToEnd() {
+        loadMoreVotes()
     }
 }

@@ -10,5 +10,5 @@ data class MyVote(
     val choiceId: String?,
     val createdAt: String,
     val question: String,
-    val choice: String
+    val choice: String?
 )

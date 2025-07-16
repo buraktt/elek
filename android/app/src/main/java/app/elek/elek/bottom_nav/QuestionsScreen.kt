@@ -58,7 +58,7 @@ fun QuestionsScreen(
             LaunchedEffect(listState) {
                 snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
                     .filter { index ->
-                        index != null && index >= uiState.votes.size - 5 && !uiState.isLoading && !uiState.endOfList
+                        index != null && index >= uiState.votes.size - 5 && !uiState.isLoading && uiState.canLoadMore
                     }
                     .collect {
                         viewModel.loadMoreVotes()
@@ -85,6 +85,6 @@ fun QuestionItem(vote: MyVote, onClick: () -> Unit) {
             .padding(16.dp)
     ) {
         Text(text = vote.question, style = MaterialTheme.typography.headlineSmall)
-        Text(text = vote.choice, style = MaterialTheme.typography.bodyLarge)
+        Text(text = vote.choice ?: "", style = MaterialTheme.typography.bodyLarge)
     }
 }
