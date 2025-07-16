@@ -7,7 +7,7 @@ data class MyVote(
     val id: String,
     val category: String,
     val questionId: String,
-    val choiceId: String,
+    val choiceId: String?,
     val createdAt: String,
     val question: String,
     val choice: String

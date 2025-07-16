@@ -17,11 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import app.elek.elek.common.ViewModelFactory
+import kotlinx.coroutines.flow.filter
 
 @Composable
 fun QuestionsScreen(
@@ -55,10 +55,14 @@ fun QuestionsScreen(
                 }
             }
 
-            if (!listState.canScrollForward) {
-                LaunchedEffect(Unit) {
-                    viewModel.loadMoreVotes()
-                }
+            LaunchedEffect(listState) {
+                snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+                    .filter { index ->
+                        index != null && index >= uiState.votes.size - 1 && !uiState.isLoading && !uiState.endOfList
+                    }
+                    .collect {
+                        viewModel.loadMoreVotes()
+                    }
             }
         }
 
