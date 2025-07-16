@@ -8,6 +8,7 @@ import app.elek.elek.auth.PasswordViewModel
 import app.elek.elek.bottom_nav.CategoriesViewModel
 import app.elek.elek.home.HomeViewModel
 import app.elek.elek.user.domain.repository.UserRepository
+import app.elek.elek.answer.AnswerViewModel
 import app.elek.elek.user.update_info.UpdateInfoViewModel
 
 class ViewModelFactory(
@@ -30,6 +31,9 @@ class ViewModelFactory(
             }
             modelClass.isAssignableFrom(UpdateInfoViewModel::class.java) -> {
                 UpdateInfoViewModel(userRepository, apiService) as T
+            }
+            modelClass.isAssignableFrom(AnswerViewModel::class.java) -> {
+                AnswerViewModel(apiService) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class")
         }
