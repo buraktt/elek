@@ -23,6 +23,7 @@ type CreateCommentRequest struct {
 	Type   Type   `json:"type"`
 	Parent string `json:"parent"`
 	Text   string `json:"text"`
+	Choice string `json:"choice"`
 }
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
@@ -38,7 +39,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	comment, err := h.service.Create(r.Context(), req.Type, req.Parent, req.Text, userId)
+	comment, err := h.service.Create(r.Context(), req.Type, req.Parent, req.Text, userId, req.Choice)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
 		return

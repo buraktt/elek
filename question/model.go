@@ -17,6 +17,7 @@ type Question struct {
 	Skips             int              `bson:"skips" json:"skips"`
 	Likes             int              `bson:"likes" json:"likes"`
 	Dislikes          int              `bson:"dislikes" json:"dislikes"`
+	Comments          int              `bson:"comments" json:"comments"`
 	CreatedAt         time.Time        `bson:"createdAt" json:"createdAt"`
 	CreatedBy         string           `bson:"createdBy" json:"createdBy"`
 	UpdatedAt         time.Time        `bson:"updatedAt" json:"updatedAt"`
@@ -65,6 +66,7 @@ type MyQuestion struct {
 	Likes     int       `bson:"likes" json:"likes"`
 	Dislikes  int       `bson:"dislikes" json:"dislikes"`
 	Skips     int       `bson:"skips" json:"skips"`
+	Comments  int       `bson:"comments" json:"comments"`
 	CreatedBy string    `bson:"createdBy" json:"createdBy"`
 	Choice    string    `bson:"choice,omitempty" json:"choice,omitempty"`
 	Reaction  string    `bson:"reaction,omitempty" json:"reaction,omitempty"`
