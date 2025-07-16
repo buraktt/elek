@@ -18,8 +18,21 @@ type repository struct {
 }
 
 func NewRepository(db *mongo.Database) Repository {
+	collection := db.Collection("comments")
+	indexModel := mongo.IndexModel{
+		Keys: bson.D{
+			{Key: "type", Value: 1},
+			{Key: "parent", Value: 1},
+			{Key: "createdBy", Value: 1},
+		},
+	}
+	_, err := collection.Indexes().CreateOne(context.Background(), indexModel)
+	if err != nil {
+		panic(err)
+	}
+
 	return &repository{
-		collection: db.Collection("comments"),
+		collection: collection,
 	}
 }
 
