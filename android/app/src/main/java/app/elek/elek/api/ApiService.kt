@@ -10,7 +10,7 @@ import io.ktor.client.call.body
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.put
+import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -46,7 +46,7 @@ class ApiService(private val userRepository: UserRepository) {
     }
 
     suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {
-        client.put("/user/updateCategories") {
+        client.post("/user/updateCategories") {
             contentType(ContentType.Application.Json)
             setBody(updateCategoriesDto)
         }

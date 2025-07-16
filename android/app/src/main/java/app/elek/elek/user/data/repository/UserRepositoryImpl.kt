@@ -57,10 +57,15 @@ class UserRepositoryImpl(
     }
 
     override suspend fun getMe(): User? {
-        return apiService.client.get("/user/me").body()
+        return try {
+            apiService.client.get("/user/me").body()
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {
+        android.util.Log.d("UserRepositoryImpl", "Updating categories: $updateCategoriesDto")
         apiService.updateCategories(updateCategoriesDto)
     }
 

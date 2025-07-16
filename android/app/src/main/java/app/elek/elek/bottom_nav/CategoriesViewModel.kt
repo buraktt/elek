@@ -51,10 +51,8 @@ class CategoriesViewModel(
 
     fun onSaveClick() {
         viewModelScope.launch {
-            val updatedCategories = _allCategories.value.map {
-                it.copy(isActive = it.isActive ?: false)
-            }
-            userRepository.updateCategories(UpdateCategoriesDto(updatedCategories))
+            val selectedCategories = _allCategories.value.filter { it.isActive == true }
+            userRepository.updateCategories(UpdateCategoriesDto(selectedCategories))
             loadData()
         }
     }
