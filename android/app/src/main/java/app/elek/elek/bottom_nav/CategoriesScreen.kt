@@ -48,6 +48,6 @@ fun CategoryRow(category: Category, onCategorySelected: (Category, Boolean) -> U
             checked = category.isActive ?: false,
             onCheckedChange = { onCategorySelected(category, it) }
         )
-        Text(text = category.name)
+        Text(text = category.id)
     }
 }

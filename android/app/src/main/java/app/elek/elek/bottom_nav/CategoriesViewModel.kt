@@ -28,7 +28,7 @@ class CategoriesViewModel(
 
     private fun loadData() {
         viewModelScope.launch {
-            val user = userRepository.getUser()
+            val user = userRepository.getMe()
             _userCategories.value = user?.categories ?: emptyList()
 
             val all = apiService.listCategories()

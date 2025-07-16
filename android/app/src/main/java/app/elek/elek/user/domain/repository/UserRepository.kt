@@ -12,6 +12,6 @@ interface UserRepository {
     fun getRefreshToken(): Flow<String?>
     suspend fun clearTokens()
     suspend fun updateUserInfo(body: UpdateUserInfoBody)
-    suspend fun getUser(): User?
+    suspend fun getMe(): User?
     suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto)
 }

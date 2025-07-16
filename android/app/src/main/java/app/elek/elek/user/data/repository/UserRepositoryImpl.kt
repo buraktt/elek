@@ -48,9 +48,9 @@ class UserRepositoryImpl(private val dataStore: DataStore<Preferences>) : UserRe
         // No-op
     }
 
-    override suspend fun getUser(): User? {
+    override suspend fun getMe(): User? {
         val token = getAccessToken().first()
-        return ApiService(token).client.get("/user").body()
+        return ApiService(token).client.get("/user/me").body()
     }
 
     override suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {
