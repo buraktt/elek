@@ -9,10 +9,14 @@ import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class UpdateInfoViewModel(
     private val userRepository: UserRepository
@@ -27,8 +31,11 @@ class UpdateInfoViewModel(
             try {
                 val accessToken = userRepository.getAccessToken().first()
                 val apiService = ApiService(accessToken)
+                val body = UpdateUserInfoBody(name, birthdate, orientation)
+                val jsonBody = Json.encodeToString(body)
                 val response = apiService.client.post("user/updateInfo") {
-                    setBody(UpdateUserInfoBody(name, birthdate, orientation))
+                    contentType(ContentType.Application.Json)
+                    setBody(jsonBody)
                 }
 
                 if (response.status.value in 200..299) {
