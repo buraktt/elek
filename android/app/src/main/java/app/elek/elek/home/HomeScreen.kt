@@ -9,7 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel, onLogout: () -> Unit) {
+fun HomeScreen(viewModel: HomeViewModel, onLogout: () -> Unit, onAnswer: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
 
     when (val state = uiState) {
@@ -22,6 +22,9 @@ fun HomeScreen(viewModel: HomeViewModel, onLogout: () -> Unit) {
                 Text("Welcome, ${state.user.name}!")
                 Button(onClick = { viewModel.onLogoutClicked() }) {
                     Text("Logout")
+                }
+                Button(onClick = onAnswer) {
+                    Text("Answer")
                 }
             }
         }

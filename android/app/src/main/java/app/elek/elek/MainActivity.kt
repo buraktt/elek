@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -29,6 +30,9 @@ import app.elek.elek.home.HomeScreen
 import app.elek.elek.home.HomeUiState
 import app.elek.elek.home.HomeViewModel
 import app.elek.elek.ui.components.BottomNavigationBar
+import app.elek.elek.answer.AnswerScreen
+import app.elek.elek.answer.AnswerUiState
+import app.elek.elek.answer.AnswerViewModel
 import app.elek.elek.user.update_info.UpdateInfoScreen
 import app.elek.elek.user.update_info.UpdateInfoViewModel
 import kotlinx.coroutines.flow.first
@@ -105,6 +109,29 @@ fun ElekApp(appContainer: app.elek.elek.common.AppContainer) {
                 }
             )
         }
+        composable("answer") {
+            val answerViewModel: AnswerViewModel = viewModel(factory = viewModelFactory)
+            val uiState by answerViewModel.uiState.collectAsState()
+
+            when (val state = uiState) {
+                is AnswerUiState.Loading -> {
+                    Text("Loading...")
+                }
+
+                is AnswerUiState.Success -> {
+                    AnswerScreen(
+                        question = state.question,
+                        onChoiceSelected = { /*TODO*/ },
+                        onSubmit = { /*TODO*/ },
+                        onSkip = { answerViewModel.onSkip() }
+                    )
+                }
+
+                is AnswerUiState.Error -> {
+                    Text(state.message)
+                }
+            }
+        }
     }
 }
 
@@ -149,7 +176,8 @@ fun BottomNavGraph(
             }
             HomeScreen(
                 viewModel = homeViewModel,
-                onLogout = onLogout
+                onLogout = onLogout,
+                onAnswer = { navController.navigate("answer") }
             )
         }
         composable("categories") {
