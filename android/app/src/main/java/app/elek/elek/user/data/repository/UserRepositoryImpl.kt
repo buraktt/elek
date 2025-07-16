@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.elek.elek.auth.AuthResponse
 import app.elek.elek.user.domain.repository.UserRepository
+import app.elek.elek.user.dto.UpdateUserInfoBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -35,6 +36,10 @@ class UserRepositoryImpl(private val dataStore: DataStore<Preferences>) : UserRe
             preferences.remove(ACCESS_TOKEN)
             preferences.remove(REFRESH_TOKEN)
         }
+    }
+
+    override suspend fun updateUserInfo(body: UpdateUserInfoBody) {
+        // No-op
     }
 
     companion object {
