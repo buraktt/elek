@@ -16,6 +16,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import app.elek.elek.api.dto.ReactionResponse
 
 import app.elek.elek.user.domain.repository.UserRepository
 import app.elek.elek.api.dto.SaveVoteRequest
@@ -70,7 +71,7 @@ class ApiService(private val userRepository: UserRepository) {
         return client.get("/question/$id").body()
     }
 
-    suspend fun createReaction(request: app.elek.elek.api.dto.CreateReactionRequest): app.elek.elek.answer.Question? {
+    suspend fun createReaction(request: app.elek.elek.api.dto.CreateReactionRequest): ReactionResponse? {
         return client.post("/reaction/create") {
             contentType(ContentType.Application.Json)
             setBody(request)
