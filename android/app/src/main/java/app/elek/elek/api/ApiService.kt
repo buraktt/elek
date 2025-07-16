@@ -4,8 +4,16 @@ import app.elek.elek.BuildConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import app.elek.elek.user.dto.Category
+import app.elek.elek.user.dto.UpdateCategoriesDto
+import io.ktor.client.call.body
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -24,6 +32,17 @@ class ApiService(private val authToken: String? = null) {
             authToken?.let { token ->
                 header("Authorization", "Bearer $token")
             }
+        }
+    }
+
+    suspend fun listCategories(): List<Category> {
+        return client.get("/category/listCategories").body()
+    }
+
+    suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {
+        client.put("/user/updateCategories") {
+            contentType(ContentType.Application.Json)
+            setBody(updateCategoriesDto)
         }
     }
 }

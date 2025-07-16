@@ -28,9 +28,12 @@ import app.elek.elek.auth.LoginScreen
 import app.elek.elek.auth.LoginViewModel
 import app.elek.elek.auth.PasswordScreen
 import app.elek.elek.auth.PasswordViewModel
+import app.elek.elek.api.ApiService
 import app.elek.elek.bottom_nav.CategoriesScreen
+import app.elek.elek.bottom_nav.CategoriesViewModel
 import app.elek.elek.bottom_nav.ProfileScreen
 import app.elek.elek.bottom_nav.QuestionsScreen
+import app.elek.elek.common.ViewModelFactory
 import app.elek.elek.home.HomeScreen
 import app.elek.elek.home.HomeUiState
 import app.elek.elek.home.HomeViewModel
@@ -58,6 +61,7 @@ fun ElekApp() {
     val navController = rememberNavController()
     val context = LocalContext.current
     val userRepository: UserRepository = UserRepositoryImpl(context.dataStore)
+    val apiService = ApiService()
     val startDestination = runBlocking {
         if (userRepository.getRefreshToken().first().isNullOrEmpty()) {
             "login"
@@ -97,6 +101,7 @@ fun ElekApp() {
         composable("main") {
             MainScreen(
                 userRepository = userRepository,
+                apiService = apiService,
                 navController = navController,
                 onLogout = {
                     navController.navigate("login") {
@@ -128,6 +133,7 @@ fun ElekApp() {
 @Composable
 fun MainScreen(
     userRepository: UserRepository,
+    apiService: ApiService,
     navController: NavHostController,
     onLogout: () -> Unit
 ) {
@@ -140,6 +146,7 @@ fun MainScreen(
                 bottomNavController = bottomNavController,
                 navController = navController,
                 userRepository = userRepository,
+                apiService = apiService,
                 onLogout = onLogout
             )
         }
@@ -151,6 +158,7 @@ fun BottomNavGraph(
     bottomNavController: NavHostController,
     navController: NavHostController,
     userRepository: UserRepository,
+    apiService: ApiService,
     onLogout: () -> Unit
 ) {
     NavHost(navController = bottomNavController, startDestination = "home") {
@@ -176,7 +184,10 @@ fun BottomNavGraph(
             )
         }
         composable("categories") {
-            CategoriesScreen()
+            val categoriesViewModel: CategoriesViewModel = viewModel(
+                factory = ViewModelFactory(userRepository, apiService)
+            )
+            CategoriesScreen(viewModel = categoriesViewModel)
         }
         composable("questions") {
             QuestionsScreen()
