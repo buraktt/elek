@@ -18,8 +18,10 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 import app.elek.elek.user.domain.repository.UserRepository
+import app.elek.elek.api.dto.SaveVoteRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.Serializable
 
 class ApiService(private val userRepository: UserRepository) {
 
@@ -55,5 +57,16 @@ class ApiService(private val userRepository: UserRepository) {
     suspend fun getNextQuestion(): app.elek.elek.answer.Question {
         println("Fetching next question from /question/getNextQuestion")
         return client.get("/question/getNextQuestion").body()
+    }
+
+    suspend fun saveVote(request: SaveVoteRequest) {
+        client.post("/vote/saveVote") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+    }
+
+    suspend fun getQuestion(id: String): app.elek.elek.answer.Question {
+        return client.get("/question/$id").body()
     }
 }

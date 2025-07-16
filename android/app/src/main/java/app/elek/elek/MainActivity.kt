@@ -17,6 +17,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.NavType
 import app.elek.elek.auth.LoginScreen
 import app.elek.elek.auth.LoginViewModel
 import app.elek.elek.auth.PasswordScreen
@@ -30,6 +32,8 @@ import app.elek.elek.home.HomeScreen
 import app.elek.elek.home.HomeUiState
 import app.elek.elek.home.HomeViewModel
 import app.elek.elek.ui.components.BottomNavigationBar
+import app.elek.elek.question.QuestionScreen
+import app.elek.elek.question.QuestionViewModel
 import app.elek.elek.answer.AnswerScreen
 import app.elek.elek.answer.AnswerUiState
 import app.elek.elek.answer.AnswerViewModel
@@ -121,8 +125,8 @@ fun ElekApp(appContainer: app.elek.elek.common.AppContainer) {
                 is AnswerUiState.Success -> {
                     AnswerScreen(
                         question = state.question,
-                        onChoiceSelected = { /*TODO*/ },
-                        onSubmit = { /*TODO*/ },
+                        onChoiceSelected = { answerViewModel.onChoiceSelected(it) },
+                        onSubmit = { answerViewModel.onSubmit() },
                         onSkip = { answerViewModel.onSkip() },
                         onClose = { navController.popBackStack() }
                     )
@@ -131,7 +135,25 @@ fun ElekApp(appContainer: app.elek.elek.common.AppContainer) {
                 is AnswerUiState.Error -> {
                     Text(state.message)
                 }
+
+                is AnswerUiState.Submitted -> {
+                    LaunchedEffect(Unit) {
+                        navController.navigate("question/${state.questionId}") {
+                            popUpTo("answer") { inclusive = true }
+                        }
+                    }
+                    Text("") // Placeholder while navigating
+                }
             }
+        }
+        
+        composable(
+            route = "question/{questionId}",
+            arguments = listOf(navArgument("questionId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val questionId = backStackEntry.arguments?.getString("questionId") ?: return@composable
+            val questionViewModel: QuestionViewModel = viewModel(factory = viewModelFactory)
+            QuestionScreen(viewModel = questionViewModel, questionId = questionId)
         }
     }
 }
