@@ -6,6 +6,7 @@ import (
 	"elek/api/category"
 	"elek/api/comment"
 	"elek/api/database"
+	"elek/api/email"
 	"elek/api/identity"
 	"elek/api/question"
 	"elek/api/queue"
@@ -61,6 +62,11 @@ func main() {
 	questionHandler := question.NewHandler(questionService)
 	voteHandler := vote.NewHandler(voteService)
 	reactionHandler := reaction.NewHandler(reactionService, userService, questionService)
+
+	// email
+	emailSvc := email.NewMailjetService()
+	consumer := queue.NewConsumer(awsSession, emailSvc)
+	go consumer.Consume()
 
 	mux := http.NewServeMux()
 
