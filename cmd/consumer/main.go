@@ -20,7 +20,10 @@ func main() {
 		log.Fatal(err)
 	}
 
-	emailSvc := email.NewMailjetService()
+	emailSvc, err := email.NewSesService()
+	if err != nil {
+		log.Fatal(err)
+	}
 	consumer := queue.NewConsumer(awsSession, emailSvc)
 	consumer.Consume()
 }
