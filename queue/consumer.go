@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/sqs"
 )
@@ -31,16 +32,25 @@ func NewConsumer(sess *session.Session, emailSvc email.Service) *Consumer {
 }
 
 func (c *Consumer) Consume() {
+	log.Println("Starting consumer...")
 	for {
+		log.Println("Waiting for messages...")
 		output, err := c.sqsSvc.ReceiveMessage(&sqs.ReceiveMessageInput{
-			QueueUrl: &c.queueURL,
+			QueueUrl:        &c.queueURL,
+			WaitTimeSeconds: aws.Int64(20),
 		})
 		if err != nil {
 			log.Println("Error receiving message:", err)
 			continue
 		}
 
+		if len(output.Messages) == 0 {
+			log.Println("No messages received.")
+			continue
+		}
+
 		for _, message := range output.Messages {
+			log.Println("Received message:", *message.Body)
 			var messageBody map[string]interface{}
 			err := json.Unmarshal([]byte(*message.Body), &messageBody)
 			if err != nil {
