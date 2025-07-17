@@ -2,11 +2,14 @@ package main
 
 import (
 	"elek/api/auth"
+	"elek/api/aws"
 	"elek/api/category"
 	"elek/api/comment"
 	"elek/api/database"
+	"elek/api/email"
 	"elek/api/identity"
 	"elek/api/question"
+	"elek/api/queue"
 	"elek/api/reaction"
 	"elek/api/user"
 	"elek/api/vote"
@@ -38,7 +41,14 @@ func main() {
 	voteRepository := vote.NewRepository(db)
 	reactionRepository := reaction.NewRepository(db)
 
-	identityService := identity.NewService(identityRepository)
+	awsSession, err := aws.NewSession()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	publisher := queue.NewPublisher(awsSession)
+
+	identityService := identity.NewService(identityRepository, publisher)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
 	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService)
@@ -52,6 +62,11 @@ func main() {
 	questionHandler := question.NewHandler(questionService)
 	voteHandler := vote.NewHandler(voteService)
 	reactionHandler := reaction.NewHandler(reactionService, userService, questionService)
+
+	// email
+	emailSvc := email.NewMailjetService()
+	consumer := queue.NewConsumer(awsSession, emailSvc)
+	go consumer.Consume()
 
 	mux := http.NewServeMux()
 
