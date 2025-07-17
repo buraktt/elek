@@ -1,7 +1,10 @@
 package identity
 
 import (
+	"elek/api/queue"
+	"encoding/json"
 	"log"
+	"os"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -15,11 +18,13 @@ type Service interface {
 
 type service struct {
 	repository Repository
+	publisher  *queue.Publisher
 }
 
-func NewService(repository Repository) Service {
+func NewService(repository Repository, publisher *queue.Publisher) Service {
 	return &service{
 		repository: repository,
+		publisher:  publisher,
 	}
 }
 
@@ -37,7 +42,30 @@ func (s *service) Create(identity, userID, password string) error {
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
-	return s.repository.Create(identityModel)
+
+	err = s.repository.Create(identityModel)
+	if err != nil {
+		return err
+	}
+
+	from := os.Getenv("MAILJET_DEFAULT_FROM_EMAIL")
+	fromName := os.Getenv("MAILJET_DEFAULT_FROM_NAME")
+
+	message := map[string]string{
+		"task":     "sendEmail",
+		"to":       identity,
+		"subject":  "Welcome to Elek",
+		"body":     "Thank you for registering with Elek! We're excited to have you on board. Here is your password: " + password,
+		"from":     from,
+		"fromName": fromName,
+	}
+
+	messageBytes, err := json.Marshal(message)
+	if err != nil {
+		return err
+	}
+
+	return s.publisher.Publish(string(messageBytes))
 }
 
 func (s *service) FindByIdentity(identity string) (*Identity, error) {

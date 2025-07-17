@@ -2,6 +2,7 @@ package main
 
 import (
 	"elek/api/aws"
+	"elek/api/email"
 	"elek/api/queue"
 	"log"
 
@@ -19,6 +20,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	consumer := queue.NewConsumer(awsSession)
+	emailSvc := email.NewMailjetService()
+	consumer := queue.NewConsumer(awsSession, emailSvc)
 	consumer.Consume()
 }
