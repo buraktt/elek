@@ -64,7 +64,10 @@ func main() {
 	reactionHandler := reaction.NewHandler(reactionService, userService, questionService)
 
 	// email
-	emailSvc := email.NewMailjetService()
+	emailSvc, err := email.NewSesService()
+	if err != nil {
+		log.Fatal(err)
+	}
 	consumer := queue.NewConsumer(awsSession, emailSvc)
 	go consumer.Consume()
 
