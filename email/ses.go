@@ -32,12 +32,12 @@ func (s *sesService) Send(to, subject, body, from, fromName string) error {
 			ToAddresses: []string{to},
 		},
 		Content: &types.EmailContent{
-			Simple: &types.SimpleEmail{
-				Subject: &types.EmailContent{
+			Simple: &types.Message{
+				Subject: &types.Content{
 					Data: aws.String(subject),
 				},
-				Body: &types.EmailBody{
-					Html: &types.EmailContent{
+				Body: &types.Body{
+					Html: &types.Content{
 						Data: aws.String(body),
 					},
 				},
