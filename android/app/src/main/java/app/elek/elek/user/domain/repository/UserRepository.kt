@@ -7,6 +7,7 @@ import app.elek.elek.user.dto.User
 import kotlinx.coroutines.flow.Flow
 
 interface UserRepository {
+    val onTokenRefreshed: Flow<Unit>
     suspend fun saveTokens(authResponse: AuthResponse)
     fun getAccessToken(): Flow<String?>
     fun getRefreshToken(): Flow<String?>

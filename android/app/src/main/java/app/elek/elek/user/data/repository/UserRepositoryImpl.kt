@@ -15,6 +15,8 @@ import app.elek.elek.user.dto.User
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -22,6 +24,10 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 class UserRepositoryImpl(
     private val context: Context,
 ) : UserRepository {
+
+    private val _onTokenRefreshed = MutableSharedFlow<Unit>()
+    override val onTokenRefreshed = _onTokenRefreshed.asSharedFlow()
+
     private val apiService: ApiService by lazy {
         ApiService(this)
     }
@@ -31,6 +37,7 @@ class UserRepositoryImpl(
             preferences[ACCESS_TOKEN] = authResponse.accessToken
             preferences[REFRESH_TOKEN] = authResponse.refreshToken
         }
+        _onTokenRefreshed.emit(Unit)
     }
 
     override fun getAccessToken(): Flow<String?> {
