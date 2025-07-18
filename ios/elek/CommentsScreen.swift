@@ -26,18 +26,20 @@ struct CommentsScreen: View {
                             .font(.caption)
                             .foregroundColor(.gray)
                         Spacer()
-                        Button(action: {
-                            react(to: comment, with: "like")
-                        }) {
-                            Image(systemName: "hand.thumbsup.fill")
+                        HStack {
+                            Button(action: {
+                                react(to: comment, with: "like")
+                            }) {
+                                Image(systemName: "hand.thumbsup.fill")
+                            }
+                            Text("\(comment.likes)")
+                            Button(action: {
+                                react(to: comment, with: "dislike")
+                            }) {
+                                Image(systemName: "hand.thumbsdown.fill")
+                            }
+                            Text("\(comment.dislikes)")
                         }
-                        Text("\(comment.likes)")
-                        Button(action: {
-                            react(to: comment, with: "dislike")
-                        }) {
-                            Image(systemName: "hand.thumbsdown.fill")
-                        }
-                        Text("\(comment.dislikes)")
                     }
                 }
                 .onAppear {
