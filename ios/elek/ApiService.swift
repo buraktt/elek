@@ -105,6 +105,14 @@ class ApiService {
         }
     }
 
+    func getComments(type: String, parent: String, before: String?, completion: @escaping (Result<[Comment], Error>) -> Void) {
+        var endpoint = "/comment/\(type)/\(parent)"
+        if let before = before {
+            endpoint += "?before=\(before)"
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))
@@ -155,15 +163,16 @@ class ApiService {
                             do {
                                 let decodedObject = try JSONDecoder().decode(T.self, from: data)
                                 completion(.success(decodedObject))
-                            } catch DecodingError.keyNotFound(let key, _) {
-                                completion(.failure(NSError(domain: "ApiService", code: 0,
-                                                             userInfo: [NSLocalizedDescriptionKey: "Missing required field: \(key.stringValue)"])))
-                            } catch DecodingError.valueNotFound(_, let context) {
-                                completion(.failure(NSError(domain: "ApiService", code: 0,
-                                                             userInfo: [NSLocalizedDescriptionKey: "Missing value: \(context.debugDescription)"])))
-                            } catch DecodingError.typeMismatch(_, let context) {
-                                completion(.failure(NSError(domain: "ApiService", code: 0,
-                                                             userInfo: [NSLocalizedDescriptionKey: "Invalid type for field: \(context.debugDescription)"])))
+                            } catch let error as DecodingError {
+                                if case .valueNotFound = error {
+                                    if let emptyArray = [] as? T {
+                                        completion(.success(emptyArray))
+                                    } else {
+                                        completion(.failure(error))
+                                    }
+                                } else {
+                                    completion(.failure(error))
+                                }
                             } catch {
                                 completion(.failure(NSError(domain: "ApiService", code: 0,
                                                              userInfo: [NSLocalizedDescriptionKey: "Failed to decode response: \(error.localizedDescription)"])))
