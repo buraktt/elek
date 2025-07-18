@@ -26,9 +26,17 @@ struct CommentsScreen: View {
                             .font(.caption)
                             .foregroundColor(.gray)
                         Spacer()
-                        Image(systemName: "hand.thumbsup.fill")
+                        Button(action: {
+                            react(to: comment, with: "like")
+                        }) {
+                            Image(systemName: "hand.thumbsup.fill")
+                        }
                         Text("\(comment.likes)")
-                        Image(systemName: "hand.thumbsdown.fill")
+                        Button(action: {
+                            react(to: comment, with: "dislike")
+                        }) {
+                            Image(systemName: "hand.thumbsdown.fill")
+                        }
                         Text("\(comment.dislikes)")
                     }
                 }
@@ -89,6 +97,20 @@ struct CommentsScreen: View {
             case .success(let newComment):
                 comments.insert(newComment, at: 0)
                 newCommentText = ""
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func react(to comment: Comment, with reaction: String) {
+        ApiService.shared.createCommentReaction(type: comment.type, parent: comment.id, reaction: reaction) { result in
+            switch result {
+            case .success(let response):
+                if let index = self.comments.firstIndex(where: { $0.id == response.parent }) {
+                    self.comments[index].likes = response.likes
+                    self.comments[index].dislikes = response.dislikes
+                }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }

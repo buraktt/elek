@@ -4,9 +4,9 @@ struct Reaction: Encodable {
     let type: String
     let parent: String
     let reaction: String
-    
-    init(parent: String, reaction: String) {
-        self.type = "question"
+
+    init(type: String, parent: String, reaction: String) {
+        self.type = type
         self.parent = parent
         self.reaction = reaction
     }
@@ -88,7 +88,7 @@ class ApiService {
     }
 
     func createReaction(questionId: String, reaction: String, completion: @escaping (Result<Question, Error>) -> Void) {
-        let reactionBody = Reaction(parent: questionId, reaction: reaction)
+        let reactionBody = Reaction(type: "question", parent: questionId, reaction: reaction)
         guard let body = try? JSONEncoder().encode(reactionBody) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
@@ -103,6 +103,16 @@ class ApiService {
                 completion(.failure(error))
             }
         }
+    }
+
+    func createCommentReaction(type: String, parent: String, reaction: String, completion: @escaping (Result<ReactionResponse, Error>) -> Void) {
+        let reactionBody = Reaction(type: type, parent: parent, reaction: reaction)
+        guard let body = try? JSONEncoder().encode(reactionBody) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+
+        request(endpoint: "/reaction/create", method: "POST", body: body, completion: completion)
     }
 
     func getComments(type: String, parent: String, before: String?, completion: @escaping (Result<[Comment], Error>) -> Void) {
