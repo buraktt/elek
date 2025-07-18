@@ -95,7 +95,7 @@ struct CommentsScreen: View {
         isSending = true
         errorMessage = nil
 
-        ApiService.shared.createComment(type: "question", parent: "001u7COv1OUCV83gVyLZ", text: newCommentText) { result in
+        ApiService.shared.createComment(type: "question", parent: parent, text: newCommentText) { result in
             isSending = false
             switch result {
             case .success(let newComment):
