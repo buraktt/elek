@@ -111,7 +111,7 @@ struct CommentsScreen: View {
         ApiService.shared.createReaction(type: "comment", parent: comment.id, reaction: reaction) { result in
             switch result {
             case .success(let response):
-                if let index = self.comments.firstIndex(where: { $0.id == response.parent }) {
+                if let response = response, let index = self.comments.firstIndex(where: { $0.id == response.parent }) {
                     self.comments[index].likes = response.likes
                     self.comments[index].dislikes = response.dislikes
                 }

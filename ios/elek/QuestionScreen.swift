@@ -52,9 +52,11 @@ struct QuestionScreen: View {
                                 ApiService.shared.createReaction(type: "question", parent: questionId, reaction: "like") { result in
                                     switch result {
                                     case .success(let response):
-                                        self.question?.likes = response.likes
-                                        self.question?.dislikes = response.dislikes
-                                        self.question?.reaction = "like"
+                                        if let response = response {
+                                            self.question?.likes = response.likes
+                                            self.question?.dislikes = response.dislikes
+                                            self.question?.reaction = "like"
+                                        }
                                     case .failure(let error):
                                         self.errorMessage = error.localizedDescription
                                     }
@@ -68,9 +70,11 @@ struct QuestionScreen: View {
                                 ApiService.shared.createReaction(type: "question", parent: questionId, reaction: "dislike") { result in
                                     switch result {
                                     case .success(let response):
-                                        self.question?.likes = response.likes
-                                        self.question?.dislikes = response.dislikes
-                                        self.question?.reaction = "dislike"
+                                        if let response = response {
+                                            self.question?.likes = response.likes
+                                            self.question?.dislikes = response.dislikes
+                                            self.question?.reaction = "dislike"
+                                        }
                                     case .failure(let error):
                                         self.errorMessage = error.localizedDescription
                                     }

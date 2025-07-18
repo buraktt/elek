@@ -87,14 +87,25 @@ class ApiService {
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    func createReaction(type: String, parent: String, reaction: String, completion: @escaping (Result<ReactionResponse, Error>) -> Void) {
+    func createReaction(type: String, parent: String, reaction: String, completion: @escaping (Result<ReactionResponse?, Error>) -> Void) {
         let reactionBody = Reaction(type: type, parent: parent, reaction: reaction)
         guard let body = try? JSONEncoder().encode(reactionBody) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
         }
 
-        request(endpoint: "/reaction/create", method: "POST", body: body, completion: completion)
+        request(endpoint: "/reaction/create", method: "POST", body: body) { (result: Result<ReactionResponse, Error>) in
+            switch result {
+            case .success(let response):
+                completion(.success(response))
+            case .failure(let error):
+                if (error as NSError).code == 0 {
+                    completion(.success(nil))
+                } else {
+                    completion(.failure(error))
+                }
+            }
+        }
     }
 
 
