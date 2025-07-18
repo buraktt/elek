@@ -131,6 +131,7 @@ func (r *repository) GetMyQuestion(ctx context.Context, id string, userId string
 					{Key: "createdBy", Value: 1},
 					{Key: "choice", Value: "$vote.choice"},
 					{Key: "reaction", Value: 1},
+					{Key: "comments", Value: 1},
 				}},
 		},
 	}
