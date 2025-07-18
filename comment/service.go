@@ -12,6 +12,10 @@ import (
 type Service interface {
 	Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error)
 	List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error)
+	IncrementLikes(ctx context.Context, id string) (*Comment, error)
+	IncrementDislikes(ctx context.Context, id string) (*Comment, error)
+	DecrementLikes(ctx context.Context, id string) (*Comment, error)
+	DecrementDislikes(ctx context.Context, id string) (*Comment, error)
 }
 
 type service struct {
@@ -68,4 +72,20 @@ func (s *service) Create(ctx context.Context, commentType Type, parent string, t
 
 func (s *service) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
 	return s.repo.List(ctx, commentType, parent, before, limit)
+}
+
+func (s *service) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
+	return s.repo.IncrementLikes(ctx, id)
+}
+
+func (s *service) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
+	return s.repo.IncrementDislikes(ctx, id)
+}
+
+func (s *service) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
+	return s.repo.DecrementLikes(ctx, id)
+}
+
+func (s *service) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
+	return s.repo.DecrementDislikes(ctx, id)
 }

@@ -12,6 +12,10 @@ type Repository interface {
 	Create(ctx context.Context, comment *Comment) error
 	List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error)
 	IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error
+	IncrementLikes(ctx context.Context, id string) (*Comment, error)
+	IncrementDislikes(ctx context.Context, id string) (*Comment, error)
+	DecrementLikes(ctx context.Context, id string) (*Comment, error)
+	DecrementDislikes(ctx context.Context, id string) (*Comment, error)
 }
 
 type repository struct {
@@ -86,4 +90,35 @@ func (r *repository) List(ctx context.Context, commentType Type, parent string, 
 		return nil, err
 	}
 	return comments, nil
+}
+
+func (r *repository) updateReactionCount(ctx context.Context, id string, field string, value int) (*Comment, error) {
+	var comment Comment
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	err := r.db.Collection("comments").FindOneAndUpdate(
+		ctx,
+		bson.M{"_id": id},
+		bson.M{"$inc": bson.M{field: value}},
+		opts,
+	).Decode(&comment)
+	if err != nil {
+		return nil, err
+	}
+	return &comment, nil
+}
+
+func (r *repository) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
+	return r.updateReactionCount(ctx, id, "likes", 1)
+}
+
+func (r *repository) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
+	return r.updateReactionCount(ctx, id, "dislikes", 1)
+}
+
+func (r *repository) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
+	return r.updateReactionCount(ctx, id, "likes", -1)
+}
+
+func (r *repository) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
+	return r.updateReactionCount(ctx, id, "dislikes", -1)
 }

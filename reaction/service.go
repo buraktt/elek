@@ -2,6 +2,7 @@ package reaction
 
 import (
 	"context"
+	"elek/api/comment"
 	"elek/api/question"
 	"elek/api/user"
 	"errors"
@@ -16,13 +17,15 @@ type service struct {
 	repository      Repository
 	userService     user.Service
 	questionService question.Service
+	commentService  comment.Service
 }
 
-func NewService(repository Repository, userService user.Service, questionService question.Service) Service {
+func NewService(repository Repository, userService user.Service, questionService question.Service, commentService comment.Service) Service {
 	return &service{
 		repository:      repository,
 		userService:     userService,
 		questionService: questionService,
+		commentService:  commentService,
 	}
 }
 
@@ -66,6 +69,19 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 			if err == nil {
 				likes = u.Likes
 				dislikes = u.Dislikes
+			}
+		}
+
+		if reactionType == TypeComment {
+			var c *comment.Comment
+			if reactionEnum == ReactionLike {
+				c, err = s.commentService.IncrementLikes(ctx, parent)
+			} else {
+				c, err = s.commentService.IncrementDislikes(ctx, parent)
+			}
+			if err == nil {
+				likes = c.Likes
+				dislikes = c.Dislikes
 			}
 		}
 	}
@@ -124,6 +140,30 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 				}
 			}
 		}
+
+		if reactionType == TypeComment {
+			if reactionEnum == ReactionLike {
+				_, err = s.commentService.IncrementLikes(ctx, parent)
+				if err == nil {
+					var c *comment.Comment
+					c, err = s.commentService.DecrementDislikes(ctx, parent)
+					if err == nil {
+						likes = c.Likes
+						dislikes = c.Dislikes
+					}
+				}
+			} else {
+				_, err = s.commentService.IncrementDislikes(ctx, parent)
+				if err == nil {
+					var c *comment.Comment
+					c, err = s.commentService.DecrementLikes(ctx, parent)
+					if err == nil {
+						likes = c.Likes
+						dislikes = c.Dislikes
+					}
+				}
+			}
+		}
 	}
 
 	if err != nil {
@@ -166,6 +206,15 @@ func (s *service) DeleteReaction(ctx context.Context, userId string, id string) 
 			_, err = s.userService.DecrementLikes(reaction.Parent)
 		} else {
 			_, err = s.userService.DecrementDislikes(reaction.Parent)
+		}
+		return err
+	}
+
+	if reaction.Type == TypeComment {
+		if reaction.Reaction == ReactionLike {
+			_, err = s.commentService.DecrementLikes(ctx, reaction.Parent)
+		} else {
+			_, err = s.commentService.DecrementDislikes(ctx, reaction.Parent)
 		}
 		return err
 	}

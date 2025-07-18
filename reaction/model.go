@@ -9,6 +9,7 @@ type Type string
 const (
 	TypeQuestion Type = "question"
 	TypeUser     Type = "user"
+	TypeComment  Type = "comment"
 )
 
 type ReactionEnum string

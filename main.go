@@ -55,13 +55,16 @@ func main() {
 	categoryService := category.NewService(categoryRepository)
 	voteService := vote.NewService(voteRepository)
 	questionService := question.NewService(questionRepository, userRepository)
-	reactionService := reaction.NewService(reactionRepository, userService, questionService)
+	commentRepository := comment.NewRepository(db)
+	commentService := comment.NewService(commentRepository, voteRepository)
+	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
 	questionHandler := question.NewHandler(questionService)
 	voteHandler := vote.NewHandler(voteService)
-	reactionHandler := reaction.NewHandler(reactionService, userService, questionService)
+	reactionHandler := reaction.NewHandler(reactionService, userService, questionService, commentService)
+	commentHandler := comment.NewHandler(commentService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -89,9 +92,6 @@ func main() {
 	mux.HandleFunc("/reaction/create", auth.WithAuth(reactionHandler.CreateReaction))
 	mux.HandleFunc("/reaction/remove/", auth.WithAuth(reactionHandler.DeleteReaction))
 
-	commentRepository := comment.NewRepository(db)
-	commentService := comment.NewService(commentRepository, voteRepository)
-	commentHandler := comment.NewHandler(commentService)
 	mux.HandleFunc("/comment/create", auth.WithAuth(commentHandler.Create))
 	mux.HandleFunc("/comment/", auth.WithAuth(commentHandler.List))
 
