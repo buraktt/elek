@@ -33,7 +33,7 @@ struct AnswerScreen: View {
                         }) {
                             HStack {
                                 Text(choice.label)
-                                Spacer()
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 if self.selectedChoiceId == choice.id {
                                     Image(systemName: "checkmark.circle.fill")
                                 } else {

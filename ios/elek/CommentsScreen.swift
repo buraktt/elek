@@ -26,10 +26,22 @@ struct CommentsScreen: View {
                             .font(.caption)
                             .foregroundColor(.gray)
                         Spacer()
-                        Image(systemName: "hand.thumbsup.fill")
-                        Text("\(comment.likes)")
-                        Image(systemName: "hand.thumbsdown.fill")
-                        Text("\(comment.dislikes)")
+                        HStack {
+                            Button(action: {
+                                react(to: comment, with: "like")
+                            }) {
+                                Image(systemName: "hand.thumbsup.fill")
+                            }
+                            .buttonStyle(.borderless)
+                            Text("\(comment.likes)")
+                            Button(action: {
+                                react(to: comment, with: "dislike")
+                            }) {
+                                Image(systemName: "hand.thumbsdown.fill")
+                            }
+                            .buttonStyle(.borderless)
+                            Text("\(comment.dislikes)")
+                        }
                     }
                 }
                 .onAppear {
@@ -83,12 +95,26 @@ struct CommentsScreen: View {
         isSending = true
         errorMessage = nil
 
-        ApiService.shared.createComment(type: "question", parent: "001u7COv1OUCV83gVyLZ", text: newCommentText) { result in
+        ApiService.shared.createComment(type: "question", parent: parent, text: newCommentText) { result in
             isSending = false
             switch result {
             case .success(let newComment):
                 comments.insert(newComment, at: 0)
                 newCommentText = ""
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func react(to comment: Comment, with reaction: String) {
+        ApiService.shared.createReaction(type: "comment", parent: comment.id, reaction: reaction) { result in
+            switch result {
+            case .success(let response):
+                if let response = response, let index = self.comments.firstIndex(where: { $0.id == response.parent }) {
+                    self.comments[index].likes = response.likes
+                    self.comments[index].dislikes = response.dislikes
+                }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }

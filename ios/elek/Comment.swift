@@ -6,8 +6,8 @@ struct Comment: Codable, Identifiable {
     let parent: String
     let text: String
     let createdBy: String
-    let likes: Int
-    let dislikes: Int
+    var likes: Int
+    var dislikes: Int
     let createdAt: String
     let comments: Int
 }
