@@ -2,6 +2,7 @@ package reaction
 
 import (
 	"context"
+	"elek/api/comment"
 	"elek/api/question"
 	"elek/api/user"
 	"errors"
