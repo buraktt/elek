@@ -104,7 +104,7 @@ struct CommentsScreen: View {
     }
 
     private func react(to comment: Comment, with reaction: String) {
-        ApiService.shared.createCommentReaction(type: comment.type, parent: comment.id, reaction: reaction) { result in
+        ApiService.shared.createReaction(type: "comment", parent: comment.id, reaction: reaction) { result in
             switch result {
             case .success(let response):
                 if let index = self.comments.firstIndex(where: { $0.id == response.parent }) {

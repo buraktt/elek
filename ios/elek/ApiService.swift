@@ -87,25 +87,7 @@ class ApiService {
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    func createReaction(questionId: String, reaction: String, completion: @escaping (Result<Question, Error>) -> Void) {
-        let reactionBody = Reaction(type: "question", parent: questionId, reaction: reaction)
-        guard let body = try? JSONEncoder().encode(reactionBody) else {
-            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
-            return
-        }
-
-        request(endpoint: "/reaction/create", method: "POST", body: body) { (result: Result<ReactionResponse, Error>) in
-            switch result {
-            case .success(let response):
-                // After successful reaction, fetch the updated question
-                self.getQuestion(questionId: questionId, completion: completion)
-            case .failure(let error):
-                completion(.failure(error))
-            }
-        }
-    }
-
-    func createCommentReaction(type: String, parent: String, reaction: String, completion: @escaping (Result<ReactionResponse, Error>) -> Void) {
+    func createReaction(type: String, parent: String, reaction: String, completion: @escaping (Result<ReactionResponse, Error>) -> Void) {
         let reactionBody = Reaction(type: type, parent: parent, reaction: reaction)
         guard let body = try? JSONEncoder().encode(reactionBody) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
@@ -114,6 +96,7 @@ class ApiService {
 
         request(endpoint: "/reaction/create", method: "POST", body: body, completion: completion)
     }
+
 
     func getComments(type: String, parent: String, before: String?, completion: @escaping (Result<[Comment], Error>) -> Void) {
         var endpoint = "/comment/\(type)/\(parent)"

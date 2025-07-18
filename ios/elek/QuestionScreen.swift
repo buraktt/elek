@@ -49,16 +49,13 @@ struct QuestionScreen: View {
                             .foregroundColor(question.reaction == "like" ? .blue : .primary)
                             .onTapGesture {
                                 print("Like button tapped")
-                                ApiService.shared.createReaction(questionId: questionId, reaction: "like") { result in
+                                ApiService.shared.createReaction(type: "question", parent: questionId, reaction: "like") { result in
                                     switch result {
-                                    case .success(let updatedQuestion):
-                                        DispatchQueue.main.async {
-                                            self.question?.likes = updatedQuestion.likes
-                                            self.question?.dislikes = updatedQuestion.dislikes
-                                            self.question?.reaction = "like"
-                                        }
+                                    case .success(let response):
+                                        self.question?.likes = response.likes
+                                        self.question?.dislikes = response.dislikes
+                                        self.question?.reaction = "like"
                                     case .failure(let error):
-                                        print("Error: \(error.localizedDescription)")
                                         self.errorMessage = error.localizedDescription
                                     }
                                 }
@@ -68,16 +65,13 @@ struct QuestionScreen: View {
                             .foregroundColor(question.reaction == "dislike" ? .blue : .primary)
                             .onTapGesture {
                                 print("Dislike button tapped")
-                                ApiService.shared.createReaction(questionId: questionId, reaction: "dislike") { result in
+                                ApiService.shared.createReaction(type: "question", parent: questionId, reaction: "dislike") { result in
                                     switch result {
-                                    case .success(let updatedQuestion):
-                                        DispatchQueue.main.async {
-                                            self.question?.likes = updatedQuestion.likes
-                                            self.question?.dislikes = updatedQuestion.dislikes
-                                            self.question?.reaction = "dislike"
-                                        }
+                                    case .success(let response):
+                                        self.question?.likes = response.likes
+                                        self.question?.dislikes = response.dislikes
+                                        self.question?.reaction = "dislike"
                                     case .failure(let error):
-                                        print("Error: \(error.localizedDescription)")
                                         self.errorMessage = error.localizedDescription
                                     }
                                 }
