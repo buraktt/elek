@@ -69,6 +69,19 @@ class UserRepositoryImpl(
         apiService.updateCategories(updateCategoriesDto)
     }
 
+    override suspend fun refreshAccessToken(refreshToken: String): AuthResponse? {
+        return try {
+            apiService.refreshToken(refreshToken)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun logout() {
+        clearTokens()
+        // todo navigate to login screen
+    }
+
     companion object {
         private val ACCESS_TOKEN = stringPreferencesKey("access_token")
         private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")

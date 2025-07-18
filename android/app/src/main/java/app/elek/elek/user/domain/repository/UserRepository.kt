@@ -14,4 +14,6 @@ interface UserRepository {
     suspend fun updateUserInfo(body: UpdateUserInfoBody)
     suspend fun getMe(): User?
     suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto)
+    suspend fun refreshAccessToken(refreshToken: String): AuthResponse?
+    suspend fun logout()
 }
