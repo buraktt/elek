@@ -42,7 +42,7 @@ func (h *Handler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
 
 	question, err := h.service.GetNextQuestion(r.Context(), userId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
 
