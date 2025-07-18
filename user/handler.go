@@ -42,7 +42,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		case ErrInvalidEmail:
 			error_response.Write(w, http.StatusBadRequest, "INVALID_EMAIL", "Invalid email address")
 		default:
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		}
 		return
 	}
@@ -80,7 +80,7 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		case ErrInvalidOrientation:
 			error_response.Write(w, http.StatusBadRequest, "INVALID_ORIENTATION", "Invalid orientation")
 		default:
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		}
 		return
 	}
@@ -111,7 +111,7 @@ func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 		case ErrInvalidCredentials:
 			error_response.Write(w, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Invalid credentials")
 		default:
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		}
 		return
 	}
@@ -165,7 +165,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 
 	user, err := h.service.GetMe(userId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
 
@@ -193,7 +193,7 @@ func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := h.service.UpdateCategories(userId, req.Categories)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
 

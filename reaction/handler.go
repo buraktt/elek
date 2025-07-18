@@ -42,7 +42,7 @@ func (h *Handler) CreateReaction(w http.ResponseWriter, r *http.Request) {
 
 	reactionResponse, err := h.service.CreateReaction(r.Context(), userId, Type(req.Type), req.Parent, ReactionEnum(req.Reaction))
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
 
@@ -65,7 +65,7 @@ func (h *Handler) DeleteReaction(w http.ResponseWriter, r *http.Request) {
 			error_response.Write(w, http.StatusForbidden, "FORBIDDEN", "User is not the owner of the reaction")
 			return
 		}
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Internal server error")
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
 
