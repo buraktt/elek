@@ -113,6 +113,15 @@ class ApiService {
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func createComment(type: String, parent: String, text: String, completion: @escaping (Result<Comment, Error>) -> Void) {
+        let commentData = ["type": type, "parent": parent, "text": text]
+        guard let body = try? JSONSerialization.data(withJSONObject: commentData) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/comment/create", method: "POST", body: body, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))

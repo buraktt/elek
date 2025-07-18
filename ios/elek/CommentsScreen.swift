@@ -8,38 +8,49 @@ struct CommentsScreen: View {
     @State private var errorMessage: String?
     @State private var isLoading = false
     @State private var canLoadMore = true
+    @State private var newCommentText = ""
+    @State private var isSending = false
 
     var body: some View {
         VStack {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
-            } else {
-                List(comments) { comment in
-                    VStack(alignment: .leading) {
-                        Text(comment.text)
-                            .font(.body)
-                        HStack {
-                            Text(comment.createdBy)
-                                .font(.caption)
-                                .foregroundColor(.gray)
-                            Spacer()
-                            Image(systemName: "hand.thumbsup.fill")
-                            Text("\(comment.likes)")
-                            Image(systemName: "hand.thumbsdown.fill")
-                            Text("\(comment.dislikes)")
-                        }
-                    }
-                    .onAppear {
-                        if self.canLoadMore && !self.isLoading && comment.id == self.comments.last?.id {
-                            loadComments()
-                        }
+            }
+            List(comments) { comment in
+                VStack(alignment: .leading) {
+                    Text(comment.text)
+                        .font(.body)
+                    HStack {
+                        Text(comment.createdBy)
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                        Spacer()
+                        Image(systemName: "hand.thumbsup.fill")
+                        Text("\(comment.likes)")
+                        Image(systemName: "hand.thumbsdown.fill")
+                        Text("\(comment.dislikes)")
                     }
                 }
-                if isLoading {
-                    ProgressView()
+                .onAppear {
+                    if self.canLoadMore && !self.isLoading && comment.id == self.comments.last?.id {
+                        loadComments()
+                    }
                 }
             }
+            if isLoading {
+                ProgressView()
+            }
+            HStack {
+                TextEditor(text: $newCommentText)
+                    .frame(minHeight: 30, maxHeight: 100)
+                    .border(Color.gray, width: 1)
+                Button(action: sendComment) {
+                    Text("Send")
+                }
+                .disabled(newCommentText.isEmpty || isSending)
+            }
+            .padding()
         }
         .onAppear(perform: loadComments)
         .navigationTitle("Comments")
@@ -58,6 +69,26 @@ struct CommentsScreen: View {
                 } else {
                     comments.append(contentsOf: newComments)
                 }
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func sendComment() {
+        guard !newCommentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+
+        isSending = true
+        errorMessage = nil
+
+        ApiService.shared.createComment(type: "question", parent: "001u7COv1OUCV83gVyLZ", text: newCommentText) { result in
+            isSending = false
+            switch result {
+            case .success(let newComment):
+                comments.insert(newComment, at: 0)
+                newCommentText = ""
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }
