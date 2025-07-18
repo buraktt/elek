@@ -32,12 +32,14 @@ struct CommentsScreen: View {
                             }) {
                                 Image(systemName: "hand.thumbsup.fill")
                             }
+                            .buttonStyle(.borderless)
                             Text("\(comment.likes)")
                             Button(action: {
                                 react(to: comment, with: "dislike")
                             }) {
                                 Image(systemName: "hand.thumbsdown.fill")
                             }
+                            .buttonStyle(.borderless)
                             Text("\(comment.dislikes)")
                         }
                     }
