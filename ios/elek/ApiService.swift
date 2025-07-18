@@ -105,6 +105,14 @@ class ApiService {
         }
     }
 
+    func getComments(type: String, parent: String, before: String?, completion: @escaping (Result<[Comment], Error>) -> Void) {
+        var endpoint = "/comment/\(type)/\(parent)"
+        if let before = before {
+            endpoint += "?before=\(before)"
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))

@@ -87,6 +87,16 @@ struct QuestionScreen: View {
                     .padding()
                     .background(Color.gray.opacity(0.2))
                     .cornerRadius(10)
+
+                    NavigationLink(destination: CommentsScreen(type: "question", parent: questionId)) {
+                        HStack {
+                            Image(systemName: "text.bubble.fill")
+                            Text("\(question.comments ?? 0)")
+                        }
+                        .padding()
+                        .background(Color.gray.opacity(0.2))
+                        .cornerRadius(10)
+                    }
                 }
                 .padding()
             } else if let errorMessage = errorMessage {
