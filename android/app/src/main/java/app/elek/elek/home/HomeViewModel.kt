@@ -43,11 +43,6 @@ class HomeViewModel(
 
     init {
         fetchUser()
-        viewModelScope.launch {
-            userRepository.onTokenRefreshed.collect {
-                fetchUser()
-            }
-        }
     }
 
     fun onLogoutClicked() {
