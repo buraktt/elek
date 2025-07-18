@@ -2,6 +2,7 @@ package comment
 
 import (
 	"context"
+	"elek/api/vote"
 	"errors"
 	"log"
 
@@ -9,23 +10,33 @@ import (
 )
 
 type Service interface {
-	Create(ctx context.Context, commentType Type, parent string, text string, createdBy string, choice string) (*Comment, error)
+	Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error)
 	List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error)
 }
 
 type service struct {
-	repo Repository
+	repo     Repository
+	voteRepo vote.Repository
 }
 
-func NewService(repo Repository) Service {
+func NewService(repo Repository, voteRepo vote.Repository) Service {
 	return &service{
-		repo: repo,
+		repo:     repo,
+		voteRepo: voteRepo,
 	}
 }
 
-func (s *service) Create(ctx context.Context, commentType Type, parent string, text string, createdBy string, choice string) (*Comment, error) {
-	if commentType == QuestionType && choice == "" {
-		return nil, errors.New("choice is required for question comments")
+func (s *service) Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error) {
+	choice := ""
+	if commentType == QuestionType {
+		vote, err := s.voteRepo.FindByUserAndQuestion(createdBy, parent)
+		if err != nil {
+			return nil, err
+		}
+		if vote == nil || vote.Choice == "" {
+			return nil, errors.New("user has not voted on this question")
+		}
+		choice = vote.Choice
 	}
 
 	p := bluemonday.UGCPolicy()

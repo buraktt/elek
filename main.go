@@ -90,7 +90,7 @@ func main() {
 	mux.HandleFunc("/reaction/remove/", auth.WithAuth(reactionHandler.DeleteReaction))
 
 	commentRepository := comment.NewRepository(db)
-	commentService := comment.NewService(commentRepository)
+	commentService := comment.NewService(commentRepository, voteRepository)
 	commentHandler := comment.NewHandler(commentService)
 	mux.HandleFunc("/comment/create", auth.WithAuth(commentHandler.Create))
 	mux.HandleFunc("/comment/", auth.WithAuth(commentHandler.List))
