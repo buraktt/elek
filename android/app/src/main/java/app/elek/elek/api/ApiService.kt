@@ -11,7 +11,7 @@ import app.elek.elek.user.dto.Category
 import app.elek.elek.user.dto.UpdateCategoriesDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -25,7 +25,7 @@ import kotlinx.serialization.json.Json
 
 class ApiService(private val userRepository: UserRepository) {
 
-    val client = HttpClient(CIO) {
+    val client = HttpClient(Android) {
         install(ContentNegotiation) {
             json(Json {
                 prettyPrint = true
