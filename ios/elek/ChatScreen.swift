@@ -8,7 +8,7 @@ struct ChatScreen: View {
         NavigationView {
             List {
                 ForEach(viewModel.chats) { chat in
-                    NavigationLink(destination: ChatDetailScreen(chatId: chat.id)) {
+                    NavigationLink(destination: ChatDetailScreen(chatId: chat.id).environmentObject(userStore)) {
                         VStack(alignment: .leading) {
                             HStack {
                                 Text(chat.participants.first(where: { $0.userId != userStore.user?.id })?.name ?? "Unknown User")
