@@ -10,7 +10,7 @@ import (
 )
 
 func TestGetChat_Service(t *testing.T) {
-	mockRepo := new(MockRepository)
+	mockRepo := NewMockRepository().(*MockRepository)
 	s := NewService(mockRepo)
 
 	userID := "user1"

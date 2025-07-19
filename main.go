@@ -15,6 +15,7 @@ import (
 	"elek/api/reaction"
 	"elek/api/user"
 	"elek/api/vote"
+	"elek/api/blocked_user"
 	"fmt"
 	"log"
 	"net/http"
@@ -48,6 +49,7 @@ func main() {
 	voteRepository := vote.NewRepository(db)
 	reactionRepository := reaction.NewRepository(db)
 	chatRepository := chat.NewRepository(db)
+	blockedUserRepository := blocked_user.NewRepository(db)
 
 	awsSession, err := aws.NewSession()
 	if err != nil {
@@ -67,6 +69,7 @@ func main() {
 	commentService := comment.NewService(commentRepository, voteRepository)
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
+	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
@@ -76,6 +79,7 @@ func main() {
 	reactionHandler := reaction.NewHandler(reactionService, userService, questionService, commentService)
 	commentHandler := comment.NewHandler(commentService)
 	chatHandler := chat.NewHandler(chatService)
+	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -112,6 +116,9 @@ func main() {
 	mux.HandleFunc("/chat/{id}/messages", auth.WithAuth(chatHandler.GetMessages))
 	mux.HandleFunc("/chat/{id}/messages/create", auth.WithAuth(chatHandler.CreateMessage))
 	mux.HandleFunc("/chat/{id}/view", auth.WithAuth(chatHandler.UpdateLastViewedAt))
+
+	mux.HandleFunc("/user/block", auth.WithAuth(blockedUserHandler.BlockUser))
+	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
 
 	port := os.Getenv("PORT")
 	if port == "" {

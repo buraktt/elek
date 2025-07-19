@@ -1,0 +1,17 @@
+meta {
+  name: unblock user
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{API_URL}}/user/unblock
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "blockedUserId": "some-user-id"
+  }
+}
