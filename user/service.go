@@ -35,10 +35,10 @@ type service struct {
 	identityService     identity.Service
 	refreshTokenService identity.RefreshTokenService
 	imageService        image.Service
-	s3Service           s3.Service
+	s3Service           *s3.Service
 }
 
-func NewService(userRepository Repository, categoryRepository category.Repository, identityService identity.Service, refreshTokenService identity.RefreshTokenService, imageService image.Service, s3Service s3.Service) Service {
+func NewService(userRepository Repository, categoryRepository category.Repository, identityService identity.Service, refreshTokenService identity.RefreshTokenService, imageService image.Service, s3Service *s3.Service) Service {
 	return &service{
 		userRepository:      userRepository,
 		categoryRepository:  categoryRepository,

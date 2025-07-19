@@ -80,8 +80,6 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
-	s3Service := s3.NewService(s3Session, os.Getenv("S3_BUCKET_NAME"))
-	imageService := image.NewService(imageRepository)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
