@@ -93,6 +93,22 @@ type CreateMessageRequest struct {
 	Content string `json:"content"`
 }
 
+func (h *Handler) GetChats(w http.ResponseWriter, r *http.Request) {
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		return
+	}
+
+	chats, err := h.service.GetChats(r.Context(), userId)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not get chats")
+		return
+	}
+
+	json.NewEncoder(w).Encode(chats)
+}
+
 func (h *Handler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/messages/create")

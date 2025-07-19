@@ -7,10 +7,11 @@ import (
 )
 
 type Chat struct {
-	ID           string    `bson:"_id,omitempty" json:"id"`
-	Participants []string  `bson:"participants" json:"participants"`
-	CreatedAt    time.Time `bson:"createdAt" json:"createdAt"`
-	UpdatedAt    time.Time `bson:"updatedAt" json:"updatedAt"`
+	ID            string    `bson:"_id,omitempty" json:"id"`
+	Participants  []string  `bson:"participants" json:"participants"`
+	CreatedAt     time.Time `bson:"createdAt" json:"createdAt"`
+	UpdatedAt     time.Time `bson:"updatedAt" json:"updatedAt"`
+	LastMessageID *string   `bson:"lastMessageId,omitempty" json:"lastMessageId,omitempty"`
 }
 
 type Message struct {

@@ -5,6 +5,7 @@ import "context"
 type Service interface {
 	CreateChat(ctx context.Context, participants []string) (*Chat, error)
 	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
+	GetChats(ctx context.Context, userID string) ([]Chat, error)
 	GetMessages(ctx context.Context, chatID string) ([]Message, error)
 	CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error)
 }
@@ -34,6 +35,10 @@ func (s *service) GetChat(ctx context.Context, id string, userID string) (*Chat,
 	return s.repo.GetChat(ctx, id, userID)
 }
 
+
+func (s *service) GetChats(ctx context.Context, userID string) ([]Chat, error) {
+	return s.repo.GetChats(ctx, userID)
+}
 
 func (s *service) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
 	return s.repo.GetMessages(ctx, chatID)

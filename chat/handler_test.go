@@ -36,6 +36,14 @@ func (m *MockChatService) GetChat(ctx context.Context, id string, userID string)
 	return args.Get(0).(*chat.Chat), args.Error(1)
 }
 
+func (m *MockChatService) GetChats(ctx context.Context, userID string) ([]chat.Chat, error) {
+	args := m.Called(ctx, userID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]chat.Chat), args.Error(1)
+}
+
 func (m *MockChatService) GetMessages(ctx context.Context, chatID string) ([]chat.Message, error) {
 	args := m.Called(ctx, chatID)
 	if args.Get(0) == nil {
@@ -97,6 +105,30 @@ func TestGetMessages_NotFound(t *testing.T) {
 	err = json.NewDecoder(rr.Body).Decode(&resp)
 	assert.NoError(t, err)
 	assert.Equal(t, "not_found", resp.Code)
+}
+
+func TestGetChats(t *testing.T) {
+	service := new(MockChatService)
+	handler := chat.NewHandler(service)
+
+	req, err := http.NewRequest("GET", "/chats", nil)
+	assert.NoError(t, err)
+
+	ctx := context.WithValue(req.Context(), "userId", "user1")
+	req = req.WithContext(ctx)
+
+	chats := []chat.Chat{{ID: "123"}, {ID: "456"}}
+	service.On("GetChats", mock.Anything, "user1").Return(chats, nil)
+
+	rr := httptest.NewRecorder()
+	handler.GetChats(rr, req)
+
+	assert.Equal(t, http.StatusOK, rr.Code)
+
+	var resp []chat.Chat
+	err = json.NewDecoder(rr.Body).Decode(&resp)
+	assert.NoError(t, err)
+	assert.Equal(t, chats, resp)
 }
 
 func TestCreateMessage_NotFound(t *testing.T) {

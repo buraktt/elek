@@ -100,6 +100,7 @@ func main() {
 	mux.HandleFunc("/comment/", auth.WithAuth(commentHandler.List))
 
 	mux.HandleFunc("/chat/create", auth.WithAuth(chatHandler.CreateChat))
+	mux.HandleFunc("/chats", auth.WithAuth(chatHandler.GetChats))
 	mux.HandleFunc("/chat/", auth.WithAuth(chatHandler.GetChat))
 	mux.HandleFunc("/chat/{id}/messages", auth.WithAuth(chatHandler.GetMessages))
 	mux.HandleFunc("/chat/{id}/messages/create", auth.WithAuth(chatHandler.CreateMessage))
