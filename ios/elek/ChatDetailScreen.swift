@@ -46,7 +46,7 @@ struct ChatDetailScreen: View {
                 }
                 .coordinateSpace(name: "scroll")
                 .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                    if value > -20 {
+                    if value < geometry.size.height - 200 {
                         viewModel.fetchMoreMessages()
                     }
                 }
