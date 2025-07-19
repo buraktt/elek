@@ -14,6 +14,9 @@ struct ChatDetailScreen: View {
     var body: some View {
         VStack {
             ScrollView {
+                GeometryReader { geometry in
+                    Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: geometry.frame(in: .named("scroll")).minY)
+                }
                 VStack {
                     ForEach(viewModel.messages.sorted(by: { $0.createdAt > $1.createdAt })) { message in
                         HStack {
@@ -32,15 +35,18 @@ struct ChatDetailScreen: View {
                                 Spacer()
                             }
                         }
-                        .onAppear {
-                            viewModel.loadMoreContentIfNeeded(currentItem: message)
-                        }
                         .rotationEffect(.degrees(180))
                         .scaleEffect(x: -1, y: 1, anchor: .center)
                     }
                 }
                 if viewModel.isLoading {
                     ProgressView()
+                }
+            }
+            .coordinateSpace(name: "scroll")
+            .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
+                if value > -20 {
+                    viewModel.fetchMoreMessages()
                 }
             }
             .onAppear {
