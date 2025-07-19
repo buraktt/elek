@@ -62,7 +62,7 @@ func (m *MockChatService) CreateMessage(ctx context.Context, chatID, senderID, c
 	return args.Get(0).(*Message), args.Error(1)
 }
 
-func (m *MockChatService) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
+func (m *MockChatService) UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error {
 	args := m.Called(ctx, chatID, userID)
 	return args.Error(0)
 }
@@ -137,7 +137,7 @@ func TestGetChats(t *testing.T) {
 	assert.Equal(t, chats, resp)
 }
 
-func TestUpdateLastViewed(t *testing.T) {
+func TestUpdateLastViewedAt(t *testing.T) {
 	service := new(MockChatService)
 	handler := NewHandler(service)
 
@@ -147,10 +147,10 @@ func TestUpdateLastViewed(t *testing.T) {
 	ctx := context.WithValue(req.Context(), "userId", "user1")
 	req = req.WithContext(ctx)
 
-	service.On("UpdateLastViewed", mock.Anything, "123", "user1").Return(nil)
+	service.On("UpdateLastViewedAt", mock.Anything, "123", "user1").Return(nil)
 
 	rr := httptest.NewRecorder()
-	handler.UpdateLastViewed(rr, req)
+	handler.UpdateLastViewedAt(rr, req)
 
 	assert.Equal(t, http.StatusNoContent, rr.Code)
 }
@@ -170,8 +170,8 @@ func TestCreateChat(t *testing.T) {
 	chat := &Chat{
 		ID: "123",
 		Participants: []Participant{
-			{UserID: "user1", LastViewed: &now},
-			{UserID: "user2", LastViewed: nil},
+			{UserID: "user1", LastViewedAt: &now},
+			{UserID: "user2", LastViewedAt: nil},
 		},
 	}
 	service.On("CreateChat", mock.Anything, []string{"user2", "user1"}).Return(chat, nil)
@@ -190,10 +190,10 @@ func TestCreateChat(t *testing.T) {
 		return resp.Participants[i].UserID < resp.Participants[j].UserID
 	})
 	assert.Equal(t, "user1", resp.Participants[0].UserID)
-	assert.NotNil(t, resp.Participants[0].LastViewed)
-	assert.WithinDuration(t, now, *resp.Participants[0].LastViewed, 2*time.Second)
+	assert.NotNil(t, resp.Participants[0].LastViewedAt)
+	assert.WithinDuration(t, now, *resp.Participants[0].LastViewedAt, 2*time.Second)
 	assert.Equal(t, "user2", resp.Participants[1].UserID)
-	assert.Nil(t, resp.Participants[1].LastViewed)
+	assert.Nil(t, resp.Participants[1].LastViewedAt)
 }
 
 func TestCreateMessage_NotFound(t *testing.T) {

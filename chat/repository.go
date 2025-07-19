@@ -109,11 +109,11 @@ func (r *Repository) GetChats(ctx context.Context, userID string, before *string
 	return chats, nil
 }
 
-func (r *Repository) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
+func (r *Repository) UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error {
 	_, err := r.db.Collection("chats").UpdateOne(
 		ctx,
 		bson.M{"_id": chatID, "participants.userId": userID},
-		bson.M{"$set": bson.M{"participants.$.lastViewed": time.Now()}},
+		bson.M{"$set": bson.M{"participants.$.lastViewedAt": time.Now()}},
 	)
 	return err
 }

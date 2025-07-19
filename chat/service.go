@@ -11,7 +11,7 @@ type Service interface {
 	GetChats(ctx context.Context, userID string, before *string) ([]Chat, error)
 	GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error)
 	CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error)
-	UpdateLastViewed(ctx context.Context, chatID string, userID string) error
+	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
 }
 
 type service struct {
@@ -29,14 +29,14 @@ func (s *service) CreateChat(ctx context.Context, participantIDs []string) (*Cha
 	currentUserID, _ := ctx.Value("userId").(string)
 
 	for _, pID := range participantIDs {
-		var lastViewed *time.Time
+		var lastViewedAt *time.Time
 		if pID == currentUserID {
 			now := time.Now()
-			lastViewed = &now
+			lastViewedAt = &now
 		}
 		participants = append(participants, Participant{
-			UserID:     pID,
-			LastViewed: lastViewed,
+			UserID:       pID,
+			LastViewedAt: lastViewedAt,
 		})
 	}
 
@@ -54,7 +54,6 @@ func (s *service) GetChat(ctx context.Context, id string, userID string) (*Chat,
 	return s.repo.GetChat(ctx, id, userID)
 }
 
-
 func (s *service) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
 	chats, err := s.repo.GetChats(ctx, userID, before)
 	if err != nil {
@@ -64,7 +63,7 @@ func (s *service) GetChats(ctx context.Context, userID string, before *string) (
 	for i, chat := range chats {
 		for j, p := range chat.Participants {
 			if p.UserID != userID {
-				chats[i].Participants[j].LastViewed = nil
+				chats[i].Participants[j].LastViewedAt = nil
 			}
 		}
 	}
@@ -76,8 +75,8 @@ func (s *service) GetMessages(ctx context.Context, chatID string, before *string
 	return s.repo.GetMessages(ctx, chatID, before)
 }
 
-func (s *service) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
-	return s.repo.UpdateLastViewed(ctx, chatID, userID)
+func (s *service) UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error {
+	return s.repo.UpdateLastViewedAt(ctx, chatID, userID)
 }
 
 func (s *service) CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error) {
