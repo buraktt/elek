@@ -3,6 +3,7 @@ package main
 import (
 	"elek/api/auth"
 	"elek/api/aws"
+	"elek/api/blocked_user"
 	"elek/api/cache"
 	"elek/api/category"
 	"elek/api/chat"
@@ -13,9 +14,9 @@ import (
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
+	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
-	"elek/api/blocked_user"
 	"elek/api/image"
 	"fmt"
 	"log"
@@ -32,6 +33,11 @@ func main() {
 	}
 
 	redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	s3Session, err := aws.NewSession(os.Getenv("S3_ENDPOINT"), os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY"), os.Getenv("S3_REGION"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -53,7 +59,7 @@ func main() {
 	blockedUserRepository := blocked_user.NewRepository(db)
 	imageRepository := image.NewRepository(db)
 
-	awsSession, err := aws.NewSession()
+	awsSession, err := aws.NewSession("", os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"), os.Getenv("AWS_REGION"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -72,6 +78,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
+	s3Service := s3.NewService(s3Session, os.Getenv("S3_BUCKET_NAME"))
 	imageService := image.NewService(imageRepository)
 	_ = cache.NewRedisService(redisClient)
 
@@ -83,6 +90,7 @@ func main() {
 	commentHandler := comment.NewHandler(commentService)
 	chatHandler := chat.NewHandler(chatService)
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
+	s3Handler := s3.NewHandler(s3Service)
 	imageHandler := image.NewHandler(imageService)
 
 	// email
@@ -124,6 +132,8 @@ func main() {
 	mux.HandleFunc("/user/block", auth.WithAuth(blockedUserHandler.BlockUser))
 	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
 
+	mux.HandleFunc("/s3/upload", auth.WithAuth(s3Handler.GetSignedUploadURL))
+	mux.HandleFunc("/s3/download", auth.WithAuth(s3Handler.GetSignedDownloadURL))
 	mux.HandleFunc("/image/create", auth.WithAuth(imageHandler.CreateImage))
 	mux.HandleFunc("/image/", auth.WithAuth(imageHandler.GetImage))
 
