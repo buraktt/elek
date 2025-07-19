@@ -3,11 +3,16 @@ package user
 import (
 	"elek/api/category"
 	"elek/api/identity"
+	"elek/api/image"
+	"elek/api/s3"
 	"errors"
+	"fmt"
 	"log"
 	"regexp"
 	"sync"
 	"time"
+
+	"github.com/segmentio/ksuid"
 )
 
 type Service interface {
@@ -21,6 +26,7 @@ type Service interface {
 	DecrementLikes(id string) (*User, error)
 	IncrementDislikes(id string) (*User, error)
 	DecrementDislikes(id string) (*User, error)
+	UploadImage(userId string) (string, string, error)
 }
 
 type service struct {
@@ -28,14 +34,18 @@ type service struct {
 	categoryRepository  category.Repository
 	identityService     identity.Service
 	refreshTokenService identity.RefreshTokenService
+	imageService        image.Service
+	s3Service           *s3.Service
 }
 
-func NewService(userRepository Repository, categoryRepository category.Repository, identityService identity.Service, refreshTokenService identity.RefreshTokenService) Service {
+func NewService(userRepository Repository, categoryRepository category.Repository, identityService identity.Service, refreshTokenService identity.RefreshTokenService, imageService image.Service, s3Service *s3.Service) Service {
 	return &service{
 		userRepository:      userRepository,
 		categoryRepository:  categoryRepository,
 		identityService:     identityService,
 		refreshTokenService: refreshTokenService,
+		imageService:        imageService,
+		s3Service:           s3Service,
 	}
 }
 
@@ -254,4 +264,21 @@ func (s *service) IncrementDislikes(id string) (*User, error) {
 
 func (s *service) DecrementDislikes(id string) (*User, error) {
 	return s.userRepository.DecrementDislikes(id)
+}
+
+func (s *service) UploadImage(userId string) (string, string, error) {
+	imageId := ksuid.New().String()
+	key := fmt.Sprintf("user/%s/%s.jpg", userId, imageId)
+
+	image, err := s.imageService.CreateImage(userId, key)
+	if err != nil {
+		return "", "", err
+	}
+
+	signedUrl, err := s.s3Service.GetSignedUploadURL(key)
+	if err != nil {
+		return "", "", err
+	}
+
+	return image.ID, signedUrl, nil
 }
