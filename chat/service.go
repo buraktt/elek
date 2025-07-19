@@ -26,10 +26,16 @@ func NewService(repo *Repository) Service {
 
 func (s *service) CreateChat(ctx context.Context, participantIDs []string) (*Chat, error) {
 	var participants []Participant
+	currentUserID, _ := ctx.Value("userId").(string)
+
 	for _, pID := range participantIDs {
+		lastViewed := time.Time{}
+		if pID == currentUserID {
+			lastViewed = time.Now()
+		}
 		participants = append(participants, Participant{
 			UserID:     pID,
-			LastViewed: time.Time{},
+			LastViewed: lastViewed,
 		})
 	}
 

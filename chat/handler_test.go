@@ -1,14 +1,16 @@
-package chat_test
+package chat
 
 import (
 	"bytes"
 	"context"
-	"elek/api/chat"
-	"elek/api/error_response"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"testing"
+	"time"
+
+	"elek/api/error_response"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -18,22 +20,46 @@ type MockChatService struct {
 	mock.Mock
 }
 
-var _ chat.Service = (*MockChatService)(nil)
+var _ Service = (*MockChatService)(nil)
 
-func (m *MockChatService) CreateChat(ctx context.Context, participants []string) (*chat.Chat, error) {
-	args := m.Called(ctx, participants)
+func (m *MockChatService) CreateChat(ctx context.Context, participantIDs []string) (*Chat, error) {
+	args := m.Called(ctx, participantIDs)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*chat.Chat), args.Error(1)
+	return args.Get(0).(*Chat), args.Error(1)
 }
 
-func (m *MockChatService) GetChat(ctx context.Context, id string, userID string) (*chat.Chat, error) {
+func (m *MockChatService) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
 	args := m.Called(ctx, id, userID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*chat.Chat), args.Error(1)
+	return args.Get(0).(*Chat), args.Error(1)
+}
+
+func (m *MockChatService) GetChats(ctx context.Context, userID string) ([]Chat, error) {
+	args := m.Called(ctx, userID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]Chat), args.Error(1)
+}
+
+func (m *MockChatService) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
+	args := m.Called(ctx, chatID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]Message), args.Error(1)
+}
+
+func (m *MockChatService) CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error) {
+	args := m.Called(ctx, chatID, senderID, content)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*Message), args.Error(1)
 }
 
 func (m *MockChatService) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
@@ -41,34 +67,9 @@ func (m *MockChatService) UpdateLastViewed(ctx context.Context, chatID string, u
 	return args.Error(0)
 }
 
-func (m *MockChatService) GetChats(ctx context.Context, userID string) ([]chat.Chat, error) {
-	args := m.Called(ctx, userID)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).([]chat.Chat), args.Error(1)
-}
-
-func (m *MockChatService) GetMessages(ctx context.Context, chatID string) ([]chat.Message, error) {
-	args := m.Called(ctx, chatID)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).([]chat.Message), args.Error(1)
-}
-
-func (m *MockChatService) CreateMessage(ctx context.Context, chatID, senderID, content string) (*chat.Message, error) {
-	args := m.Called(ctx, chatID, senderID, content)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).(*chat.Message), args.Error(1)
-}
-
-
 func TestGetChat_NotFound(t *testing.T) {
 	service := new(MockChatService)
-	handler := chat.NewHandler(service)
+	handler := NewHandler(service)
 
 	req, err := http.NewRequest("GET", "/chat/123", nil)
 	assert.NoError(t, err)
@@ -91,7 +92,7 @@ func TestGetChat_NotFound(t *testing.T) {
 
 func TestGetMessages_NotFound(t *testing.T) {
 	service := new(MockChatService)
-	handler := chat.NewHandler(service)
+	handler := NewHandler(service)
 
 	req, err := http.NewRequest("GET", "/chat/123/messages", nil)
 	assert.NoError(t, err)
@@ -114,7 +115,7 @@ func TestGetMessages_NotFound(t *testing.T) {
 
 func TestGetChats(t *testing.T) {
 	service := new(MockChatService)
-	handler := chat.NewHandler(service)
+	handler := NewHandler(service)
 
 	req, err := http.NewRequest("GET", "/chats", nil)
 	assert.NoError(t, err)
@@ -122,7 +123,7 @@ func TestGetChats(t *testing.T) {
 	ctx := context.WithValue(req.Context(), "userId", "user1")
 	req = req.WithContext(ctx)
 
-	chats := []chat.Chat{{ID: "123"}, {ID: "456"}}
+	chats := []Chat{{ID: "123"}, {ID: "456"}}
 	service.On("GetChats", mock.Anything, "user1").Return(chats, nil)
 
 	rr := httptest.NewRecorder()
@@ -130,7 +131,7 @@ func TestGetChats(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 
-	var resp []chat.Chat
+	var resp []Chat
 	err = json.NewDecoder(rr.Body).Decode(&resp)
 	assert.NoError(t, err)
 	assert.Equal(t, chats, resp)
@@ -138,7 +139,7 @@ func TestGetChats(t *testing.T) {
 
 func TestUpdateLastViewed(t *testing.T) {
 	service := new(MockChatService)
-	handler := chat.NewHandler(service)
+	handler := NewHandler(service)
 
 	req, err := http.NewRequest("PUT", "/chat/123/view", nil)
 	assert.NoError(t, err)
@@ -154,11 +155,50 @@ func TestUpdateLastViewed(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, rr.Code)
 }
 
+func TestCreateChat(t *testing.T) {
+	service := new(MockChatService)
+	handler := NewHandler(service)
+
+	body, _ := json.Marshal(CreateChatRequest{Participants: []string{"user2"}})
+	req, err := http.NewRequest("POST", "/chat/create", bytes.NewBuffer(body))
+	assert.NoError(t, err)
+
+	ctx := context.WithValue(req.Context(), "userId", "user1")
+	req = req.WithContext(ctx)
+
+	chat := &Chat{
+		ID: "123",
+		Participants: []Participant{
+			{UserID: "user1", LastViewed: time.Now()},
+			{UserID: "user2", LastViewed: time.Time{}},
+		},
+	}
+	service.On("CreateChat", mock.Anything, []string{"user2", "user1"}).Return(chat, nil)
+
+	rr := httptest.NewRecorder()
+	handler.CreateChat(rr, req)
+
+	assert.Equal(t, http.StatusCreated, rr.Code)
+
+	var resp Chat
+	err = json.NewDecoder(rr.Body).Decode(&resp)
+	assert.NoError(t, err)
+	assert.Equal(t, chat.ID, resp.ID)
+	assert.Len(t, resp.Participants, 2)
+	sort.Slice(resp.Participants, func(i, j int) bool {
+		return resp.Participants[i].UserID < resp.Participants[j].UserID
+	})
+	assert.Equal(t, "user1", resp.Participants[0].UserID)
+	assert.WithinDuration(t, time.Now(), resp.Participants[0].LastViewed, 2*time.Second)
+	assert.Equal(t, "user2", resp.Participants[1].UserID)
+	assert.True(t, resp.Participants[1].LastViewed.IsZero())
+}
+
 func TestCreateMessage_NotFound(t *testing.T) {
 	service := new(MockChatService)
-	handler := chat.NewHandler(service)
+	handler := NewHandler(service)
 
-	body, _ := json.Marshal(chat.CreateMessageRequest{Content: "hello"})
+	body, _ := json.Marshal(CreateMessageRequest{Content: "hello"})
 	req, err := http.NewRequest("POST", "/chat/123/messages/create", bytes.NewBuffer(body))
 	assert.NoError(t, err)
 
