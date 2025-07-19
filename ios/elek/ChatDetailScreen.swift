@@ -112,7 +112,7 @@ class ChatDetailViewModel: ObservableObject {
             self.isLoading = false
             switch result {
             case .success(let newMessages):
-                self.messages.insert(contentsOf: newMessages.reversed(), at: 0)
+                self.messages.insert(contentsOf: newMessages, at: 0)
                 self.canLoadMore = newMessages.count == 20
             case .failure(let error):
                 print("Error fetching messages: \(error)")
