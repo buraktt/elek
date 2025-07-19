@@ -3,6 +3,7 @@ package main
 import (
 	"elek/api/auth"
 	"elek/api/aws"
+	"elek/api/cache"
 	"elek/api/category"
 	"elek/api/chat"
 	"elek/api/comment"
@@ -26,6 +27,11 @@ func main() {
 	err := godotenv.Load()
 	if err != nil {
 		log.Fatal("Error loading .env file")
+	}
+
+	redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	client, err := database.Connect()
@@ -61,6 +67,7 @@ func main() {
 	commentService := comment.NewService(commentRepository, voteRepository)
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
+	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
