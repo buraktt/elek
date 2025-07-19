@@ -13,6 +13,7 @@ import (
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
+	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
 	"elek/api/blocked_user"
@@ -70,6 +71,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
+	s3Service := s3.NewService(awsSession, os.Getenv("AWS_S3_BUCKET"))
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
@@ -80,6 +82,7 @@ func main() {
 	commentHandler := comment.NewHandler(commentService)
 	chatHandler := chat.NewHandler(chatService)
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
+	s3Handler := s3.NewHandler(s3Service)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -119,6 +122,9 @@ func main() {
 
 	mux.HandleFunc("/user/block", auth.WithAuth(blockedUserHandler.BlockUser))
 	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
+
+	mux.HandleFunc("/s3/upload", auth.WithAuth(s3Handler.GetSignedUploadURL))
+	mux.HandleFunc("/s3/download", auth.WithAuth(s3Handler.GetSignedDownloadURL))
 
 	port := os.Getenv("PORT")
 	if port == "" {
