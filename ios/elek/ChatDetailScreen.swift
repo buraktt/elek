@@ -1,0 +1,126 @@
+import SwiftUI
+
+struct ChatDetailScreen: View {
+    let chatId: String
+    @StateObject private var viewModel: ChatDetailViewModel
+    @EnvironmentObject var userStore: UserStore
+    @State private var messageContent = ""
+
+    init(chatId: String) {
+        self.chatId = chatId
+        _viewModel = StateObject(wrappedValue: ChatDetailViewModel(chatId: chatId))
+    }
+
+    var body: some View {
+        VStack {
+            List {
+                ForEach(viewModel.messages) { message in
+                    HStack {
+                        if message.senderId == userStore.user?.id {
+                            Spacer()
+                            Text(message.content)
+                                .padding()
+                                .background(Color.blue)
+                                .foregroundColor(.white)
+                                .cornerRadius(10)
+                        } else {
+                            Text(message.content)
+                                .padding()
+                                .background(Color(UIColor.systemGray5))
+                                .cornerRadius(10)
+                            Spacer()
+                        }
+                    }
+                    .onAppear {
+                        viewModel.loadMoreContentIfNeeded(currentItem: message)
+                    }
+                }
+                if viewModel.isLoading {
+                    ProgressView()
+                }
+            }
+            .onAppear {
+                viewModel.fetchMessages()
+            }
+
+            HStack {
+                TextField("Enter message", text: $messageContent)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                Button(action: {
+                    viewModel.createMessage(content: messageContent)
+                    messageContent = ""
+                }) {
+                    Text("Send")
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("Chat")
+    }
+}
+
+class ChatDetailViewModel: ObservableObject {
+    @Published var messages = [Message]()
+    @Published var isLoading = false
+    private var canLoadMore = true
+    private let chatId: String
+
+    init(chatId: String) {
+        self.chatId = chatId
+    }
+
+    func fetchMessages() {
+        guard !isLoading, canLoadMore else { return }
+        isLoading = true
+
+        ApiService.shared.getMessages(chatId: chatId, before: nil) { result in
+            self.isLoading = false
+            switch result {
+            case .success(let newMessages):
+                self.messages = newMessages
+                self.canLoadMore = newMessages.count == 20
+            case .failure(let error):
+                print("Error fetching messages: \(error)")
+            }
+        }
+    }
+
+    func loadMoreContentIfNeeded(currentItem item: Message?) {
+        guard let item = item else {
+            fetchMoreMessages()
+            return
+        }
+
+        let thresholdIndex = messages.index(messages.endIndex, offsetBy: -5)
+        if messages.firstIndex(where: { $0.id == item.id }) == thresholdIndex {
+            fetchMoreMessages()
+        }
+    }
+
+    private func fetchMoreMessages() {
+        guard !isLoading, canLoadMore else { return }
+        isLoading = true
+
+        ApiService.shared.getMessages(chatId: chatId, before: messages.last?.createdAt) { result in
+            self.isLoading = false
+            switch result {
+            case .success(let newMessages):
+                self.messages.append(contentsOf: newMessages)
+                self.canLoadMore = newMessages.count == 20
+            case .failure(let error):
+                print("Error fetching messages: \(error)")
+            }
+        }
+    }
+
+    func createMessage(content: String) {
+        ApiService.shared.createMessage(chatId: chatId, content: content) { result in
+            switch result {
+            case .success(let message):
+                self.messages.insert(message, at: 0)
+            case .failure(let error):
+                print("Error creating message: \(error)")
+            }
+        }
+    }
+}
