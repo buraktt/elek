@@ -47,7 +47,7 @@ func (r *Repository) GetMessages(ctx context.Context, chatID string) ([]Message,
 
 func (r *Repository) GetChats(ctx context.Context, userID string) ([]Chat, error) {
 	pipeline := mongo.Pipeline{
-		{{"$match", bson.M{"participants": userID}}},
+		{{"$match", bson.M{"participants.userId": userID}}},
 		{{"$sort", bson.M{"updatedAt": -1}}},
 		{{"$lookup", bson.M{
 			"from":         "messages",
