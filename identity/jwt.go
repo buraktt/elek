@@ -9,6 +9,8 @@ import (
 	"github.com/golang-jwt/jwt"
 )
 
+var accessTokenExpiresIn = time.Minute * 60 * 5
+
 func GenerateAccessToken(userID string) (string, error) {
 	privateKeyString := os.Getenv("JWT_PRIVATE_KEY")
 	if privateKeyString == "" {
@@ -27,7 +29,7 @@ func GenerateAccessToken(userID string) (string, error) {
 
 	token := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{
 		"sub": userID,
-		"exp": time.Now().Add(time.Minute * 5).Unix(),
+		"exp": time.Now().Add(accessTokenExpiresIn).Unix(),
 	})
 
 	return token.SignedString(privateKey)
