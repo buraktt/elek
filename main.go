@@ -36,6 +36,11 @@ func main() {
 		log.Fatal(err)
 	}
 
+	s3Session, err := aws.NewS3Session(os.Getenv("AWS_ENDPOINT"))
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	client, err := database.Connect()
 	if err != nil {
 		log.Fatal(err)
@@ -71,7 +76,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
-	s3Service := s3.NewService(awsSession, os.Getenv("AWS_S3_BUCKET"))
+	s3Service := s3.NewService(s3Session, os.Getenv("AWS_S3_BUCKET"))
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
