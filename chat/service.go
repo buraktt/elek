@@ -8,7 +8,7 @@ import (
 type Service interface {
 	CreateChat(ctx context.Context, participantIDs []string) (*Chat, error)
 	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
-	GetChats(ctx context.Context, userID string) ([]Chat, error)
+	GetChats(ctx context.Context, userID string, before *string) ([]Chat, error)
 	GetMessages(ctx context.Context, chatID string) ([]Message, error)
 	CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error)
 	UpdateLastViewed(ctx context.Context, chatID string, userID string) error
@@ -29,9 +29,10 @@ func (s *service) CreateChat(ctx context.Context, participantIDs []string) (*Cha
 	currentUserID, _ := ctx.Value("userId").(string)
 
 	for _, pID := range participantIDs {
-		lastViewed := time.Time{}
+		var lastViewed *time.Time
 		if pID == currentUserID {
-			lastViewed = time.Now()
+			now := time.Now()
+			lastViewed = &now
 		}
 		participants = append(participants, Participant{
 			UserID:     pID,
@@ -54,8 +55,21 @@ func (s *service) GetChat(ctx context.Context, id string, userID string) (*Chat,
 }
 
 
-func (s *service) GetChats(ctx context.Context, userID string) ([]Chat, error) {
-	return s.repo.GetChats(ctx, userID)
+func (s *service) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
+	chats, err := s.repo.GetChats(ctx, userID, before)
+	if err != nil {
+		return nil, err
+	}
+
+	for i, chat := range chats {
+		for j, p := range chat.Participants {
+			if p.UserID != userID {
+				chats[i].Participants[j].LastViewed = nil
+			}
+		}
+	}
+
+	return chats, nil
 }
 
 func (s *service) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
