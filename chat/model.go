@@ -7,9 +7,9 @@ import (
 )
 
 type Participant struct {
-	UserID     string     `bson:"userId" json:"userId"`
-	Name       string     `bson:"name" json:"name"`
-	LastViewed *time.Time `bson:"lastViewed,omitempty" json:"lastViewed,omitempty"`
+	UserID       string     `bson:"userId" json:"userId"`
+	Name         string     `bson:"name" json:"name"`
+	LastViewedAt *time.Time `bson:"lastViewedAt,omitempty" json:"lastViewedAt,omitempty"`
 }
 
 type Chat struct {

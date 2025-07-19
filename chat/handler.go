@@ -80,7 +80,12 @@ func (h *Handler) GetMessages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	messages, err := h.service.GetMessages(r.Context(), chatID)
+	var before *string
+	if beforeStr := r.URL.Query().Get("before"); beforeStr != "" {
+		before = &beforeStr
+	}
+
+	messages, err := h.service.GetMessages(r.Context(), chatID, before)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not get messages")
 		return
@@ -114,7 +119,7 @@ func (h *Handler) GetChats(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(chats)
 }
 
-func (h *Handler) UpdateLastViewed(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) UpdateLastViewedAt(w http.ResponseWriter, r *http.Request) {
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/view")
 
@@ -124,7 +129,7 @@ func (h *Handler) UpdateLastViewed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.service.UpdateLastViewed(r.Context(), chatID, userId)
+	err := h.service.UpdateLastViewedAt(r.Context(), chatID, userId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not update last viewed")
 		return

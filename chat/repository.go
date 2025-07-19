@@ -6,6 +6,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository struct {
@@ -33,9 +34,17 @@ func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Ch
 	return &chat, nil
 }
 
-func (r *Repository) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
+func (r *Repository) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
 	var messages []Message
-	cursor, err := r.db.Collection("messages").Find(ctx, bson.M{"chatId": chatID})
+
+	filter := bson.M{"chatId": chatID}
+	if before != nil {
+		filter["_id"] = bson.M{"$lt": *before}
+	}
+
+	opts := options.Find().SetSort(bson.M{"createdAt": -1}).SetLimit(20)
+
+	cursor, err := r.db.Collection("messages").Find(ctx, filter, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -100,11 +109,11 @@ func (r *Repository) GetChats(ctx context.Context, userID string, before *string
 	return chats, nil
 }
 
-func (r *Repository) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
+func (r *Repository) UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error {
 	_, err := r.db.Collection("chats").UpdateOne(
 		ctx,
 		bson.M{"_id": chatID, "participants.userId": userID},
-		bson.M{"$set": bson.M{"participants.$.lastViewed": time.Now()}},
+		bson.M{"$set": bson.M{"participants.$.lastViewedAt": time.Now()}},
 	)
 	return err
 }
