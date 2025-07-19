@@ -3,6 +3,7 @@ package main
 import (
 	"elek/api/auth"
 	"elek/api/aws"
+	"elek/api/blocked_user"
 	"elek/api/cache"
 	"elek/api/category"
 	"elek/api/chat"
@@ -16,7 +17,6 @@ import (
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
-	"elek/api/blocked_user"
 	"fmt"
 	"log"
 	"net/http"
@@ -36,7 +36,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	s3Session, err := aws.NewS3Session(os.Getenv("AWS_ENDPOINT"))
+	s3Session, err := aws.NewSession(os.Getenv("S3_ENDPOINT"), os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY"), os.Getenv("S3_REGION"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func main() {
 	chatRepository := chat.NewRepository(db)
 	blockedUserRepository := blocked_user.NewRepository(db)
 
-	awsSession, err := aws.NewSession()
+	awsSession, err := aws.NewSession("", os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"), os.Getenv("AWS_REGION"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
-	s3Service := s3.NewService(s3Session, os.Getenv("AWS_S3_BUCKET"))
+	s3Service := s3.NewService(s3Session, os.Getenv("S3_BUCKET_NAME"))
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
