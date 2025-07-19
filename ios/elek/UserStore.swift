@@ -1,8 +1,13 @@
 import Foundation
 
 class UserStore: ObservableObject {
+    static let shared = UserStore()
     @Published var user: User?
     @Published var registrationCompleted = false
+
+    private init() {
+        fetchUser()
+    }
 
     func fetchUser() {
         ApiService.shared.fetchUser { [weak self] result in

@@ -90,7 +90,7 @@ struct ChatDetailScreen: View {
                 }
             }
             .onAppear {
-                viewModel.fetchMessages()
+                viewModel.fetchChat()
             }
             .rotationEffect(.degrees(180))
             .scaleEffect(x: -1, y: 1, anchor: .center)
@@ -116,17 +116,57 @@ class ChatDetailViewModel: ObservableObject {
     @Published var messages = [Message]()
     @Published var isLoading = false
     @Published var canLoadMore = true
+    @Published var chat: Chat?
     private let chatId: String
+    private let userStore = UserStore.shared
 
     init(chatId: String) {
         self.chatId = chatId
     }
 
-    func fetchMessages() {
-        guard !isLoading, canLoadMore else { 
-            return 
+    func fetchChat() {
+        isLoading = true
+        ApiService.shared.getChat(chatId: chatId) { result in
+            switch result {
+            case .success(let chat):
+                self.chat = chat
+                self.fetchMessages()
+                self.markAsViewedIfNeeded(chat: chat)
+            case .failure(let error):
+                print("Error fetching chat: \(error)")
+                self.isLoading = false
+            }
         }
-        
+    }
+
+    private func markAsViewedIfNeeded(chat: Chat) {
+        guard let currentUser = userStore.user,
+              let participant = chat.participants.first(where: { $0.userId == currentUser.id }) else {
+            return
+        }
+
+        let lastViewedAt = participant.lastViewedAt?.iso8601withFractionalSeconds
+        let lastMessageCreatedAt = chat.lastMessage?.createdAt.iso8601withFractionalSeconds
+
+        if lastViewedAt == nil || (lastMessageCreatedAt != nil && lastViewedAt! < lastMessageCreatedAt!) {
+            ApiService.shared.viewChat(chatId: chatId) { result in
+                switch result {
+                case .success:
+                    if let index = self.chat?.participants.firstIndex(where: { $0.userId == currentUser.id }) {
+                        self.chat?.participants[index].lastViewedAt = Date().iso8601withFractionalSeconds
+                    }
+                case .failure(let error):
+                    print("Error marking chat as viewed: \(error)")
+                }
+            }
+        }
+    }
+
+    func fetchMessages() {
+        guard !isLoading, canLoadMore else {
+            return
+        }
+
         isLoading = true
 
         ApiService.shared.getMessages(chatId: chatId, before: nil) { result in

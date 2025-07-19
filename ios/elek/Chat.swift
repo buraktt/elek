@@ -2,11 +2,10 @@ import Foundation
 
 struct Chat: Codable, Identifiable {
     let id: String
-    let participants: [Participant]
+    var participants: [Participant]
     let createdAt: String
     let updatedAt: String
-    let lastMessageId: String?
-    let lastMessageContent: String?
+    let lastMessage: Message?
 }
 
 struct Participant: Codable, Identifiable {
