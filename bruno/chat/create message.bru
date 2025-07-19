@@ -1,0 +1,17 @@
+meta {
+  name: create message
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{API_URL}}/chat/30501vHPP7W4N4MtlqXTNSkA58F/messages/create
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "content": "kelle paca"
+  }
+}
