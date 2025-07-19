@@ -111,7 +111,7 @@ class ChatDetailViewModel: ObservableObject {
         }
     }
 
-    private func fetchMoreMessages() {
+    func fetchMoreMessages() {
         guard !isLoading, canLoadMore else { return }
         isLoading = true
 
