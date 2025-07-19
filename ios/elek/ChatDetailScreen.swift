@@ -13,26 +13,30 @@ struct ChatDetailScreen: View {
 
     var body: some View {
         VStack {
-            List {
-                ForEach(viewModel.messages) { message in
-                    HStack {
-                        if message.senderId == userStore.user?.id {
-                            Spacer()
-                            Text(message.content)
-                                .padding()
-                                .background(Color.blue)
-                                .foregroundColor(.white)
-                                .cornerRadius(10)
-                        } else {
-                            Text(message.content)
-                                .padding()
-                                .background(Color(UIColor.systemGray5))
-                                .cornerRadius(10)
-                            Spacer()
+            ScrollView {
+                VStack {
+                    ForEach(viewModel.messages) { message in
+                        HStack {
+                            if message.senderId == userStore.user?.id {
+                                Spacer()
+                                Text(message.content)
+                                    .padding()
+                                    .background(Color.blue)
+                                    .foregroundColor(.white)
+                                    .cornerRadius(10)
+                            } else {
+                                Text(message.content)
+                                    .padding()
+                                    .background(Color(UIColor.systemGray5))
+                                    .cornerRadius(10)
+                                Spacer()
+                            }
                         }
-                    }
-                    .onAppear {
-                        viewModel.loadMoreContentIfNeeded(currentItem: message)
+                        .onAppear {
+                            viewModel.loadMoreContentIfNeeded(currentItem: message)
+                        }
+                        .rotationEffect(.degrees(180))
+                        .scaleEffect(x: -1, y: 1, anchor: .center)
                     }
                 }
                 if viewModel.isLoading {
@@ -42,6 +46,9 @@ struct ChatDetailScreen: View {
             .onAppear {
                 viewModel.fetchMessages()
             }
+            .rotationEffect(.degrees(180))
+            .scaleEffect(x: -1, y: 1, anchor: .center)
+
 
             HStack {
                 TextField("Enter message", text: $messageContent)
@@ -77,7 +84,7 @@ class ChatDetailViewModel: ObservableObject {
             self.isLoading = false
             switch result {
             case .success(let newMessages):
-                self.messages = newMessages
+                self.messages = newMessages.reversed()
                 self.canLoadMore = newMessages.count == 20
             case .failure(let error):
                 print("Error fetching messages: \(error)")
@@ -101,11 +108,11 @@ class ChatDetailViewModel: ObservableObject {
         guard !isLoading, canLoadMore else { return }
         isLoading = true
 
-        ApiService.shared.getMessages(chatId: chatId, before: messages.last?.createdAt) { result in
+        ApiService.shared.getMessages(chatId: chatId, before: messages.first?.createdAt) { result in
             self.isLoading = false
             switch result {
             case .success(let newMessages):
-                self.messages.append(contentsOf: newMessages)
+                self.messages.insert(contentsOf: newMessages.reversed(), at: 0)
                 self.canLoadMore = newMessages.count == 20
             case .failure(let error):
                 print("Error fetching messages: \(error)")
