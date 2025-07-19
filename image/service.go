@@ -1,0 +1,44 @@
+package image
+
+import "time"
+
+type Service interface {
+	CreateImage(createdBy string, path string) (*Image, error)
+	GetImage(id string) (*Image, error)
+	UpdateImage(id string, isUploaded bool, uploadedAt *time.Time) error
+}
+
+type service struct {
+	repository Repository
+}
+
+func NewService(repository Repository) Service {
+	return &service{
+		repository: repository,
+	}
+}
+
+func (s *service) CreateImage(createdBy string, path string) (*Image, error) {
+	image := &Image{
+		CreatedBy: createdBy,
+		Path:      path,
+	}
+	return s.repository.Create(image)
+}
+
+func (s *service) GetImage(id string) (*Image, error) {
+	return s.repository.FindByID(id)
+}
+
+func (s *service) UpdateImage(id string, isUploaded bool, uploadedAt *time.Time) error {
+	image, err := s.repository.FindByID(id)
+	if err != nil {
+		return err
+	}
+	if image == nil {
+		return nil
+	}
+	image.IsUploaded = isUploaded
+	image.UploadedAt = uploadedAt
+	return s.repository.Update(image)
+}

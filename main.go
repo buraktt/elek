@@ -17,6 +17,7 @@ import (
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
+	"elek/api/image"
 	"fmt"
 	"log"
 	"net/http"
@@ -56,6 +57,7 @@ func main() {
 	reactionRepository := reaction.NewRepository(db)
 	chatRepository := chat.NewRepository(db)
 	blockedUserRepository := blocked_user.NewRepository(db)
+	imageRepository := image.NewRepository(db)
 
 	awsSession, err := aws.NewSession("", os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"), os.Getenv("AWS_REGION"))
 	if err != nil {
@@ -77,6 +79,7 @@ func main() {
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	s3Service := s3.NewService(s3Session, os.Getenv("S3_BUCKET_NAME"))
+	imageService := image.NewService(imageRepository)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
@@ -88,6 +91,7 @@ func main() {
 	chatHandler := chat.NewHandler(chatService)
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
 	s3Handler := s3.NewHandler(s3Service)
+	imageHandler := image.NewHandler(imageService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -130,6 +134,8 @@ func main() {
 
 	mux.HandleFunc("/s3/upload", auth.WithAuth(s3Handler.GetSignedUploadURL))
 	mux.HandleFunc("/s3/download", auth.WithAuth(s3Handler.GetSignedDownloadURL))
+	mux.HandleFunc("/image/create", auth.WithAuth(imageHandler.CreateImage))
+	mux.HandleFunc("/image/", auth.WithAuth(imageHandler.GetImage))
 
 	port := os.Getenv("PORT")
 	if port == "" {
