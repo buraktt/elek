@@ -124,11 +124,9 @@ class ChatDetailViewModel: ObservableObject {
 
     func fetchMessages() {
         guard !isLoading, canLoadMore else { 
-            print("Skipping fetchMessages: isLoading=\(isLoading), canLoadMore=\(canLoadMore)")
             return 
         }
         
-        print("Fetching initial messages...")
         isLoading = true
 
         ApiService.shared.getMessages(chatId: chatId, before: nil) { result in
@@ -137,19 +135,12 @@ class ChatDetailViewModel: ObservableObject {
             case .success(let newMessages):
                 if newMessages.isEmpty {
                     self.canLoadMore = false
-                    print("No messages to load")
                 } else {
-                    print("Received \(newMessages.count) initial messages:")
-                    for message in newMessages {
-                        print("Initial message - ID: \(message.id), date: \(message.createdAt)")
-                    }
-                    
                     self.messages = newMessages
                     self.canLoadMore = newMessages.count == 20
-                    print("Initial load complete. Total messages: \(self.messages.count), can load more: \(self.canLoadMore)")
                 }
-            case .failure(let error):
-                print("Error fetching messages: \(error)")
+            case .failure(_):
+                break
             }
         }
     }
@@ -169,60 +160,37 @@ class ChatDetailViewModel: ObservableObject {
 
     func fetchMoreMessages() {
         guard !isLoading, canLoadMore else { 
-            print("Skipping fetchMoreMessages: isLoading=\(isLoading), canLoadMore=\(canLoadMore)")
             return 
         }
         
-        print("Fetching more messages...")
         isLoading = true
 
-        // Debug message state before fetching
-        print("Current message count: \(messages.count)")
+        // Remove unused variable warning
+        _ = Set(messages.map { $0.id })
         
-        // Track existing message IDs to detect duplicates
-        let existingMessageIds = Set(messages.map { $0.id })
-        
-        // Get the oldest message by checking creation dates
         let oldestMessageId = messages
             .sorted(by: { $0.getCreationDate() < $1.getCreationDate() })
             .first?.id
-            
-        print("Using oldest message ID: \(oldestMessageId ?? "nil")")
         
-        // If we don't have any messages yet, or couldn't determine the oldest, 
-        // fetch without a 'before' param
         ApiService.shared.getMessages(chatId: chatId, before: oldestMessageId) { result in
             self.isLoading = false
             switch result {
             case .success(let newMessages):
                 if newMessages.isEmpty {
                     self.canLoadMore = false
-                    print("No more messages to load")
                 } else {
-                    // Log the new messages
-                    print("Received \(newMessages.count) new messages:")
-                    for message in newMessages {
-                        print("New message - ID: \(message.id), date: \(message.createdAt)")
-                    }
-                    
-                    // Filter out duplicates before adding
                     let existingIds = Set(self.messages.map { $0.id })
                     let uniqueNewMessages = newMessages.filter { !existingIds.contains($0.id) }
-                    
                     if uniqueNewMessages.isEmpty {
-                        print("All received messages were duplicates!")
                         self.canLoadMore = false
                     } else {
                         self.messages.append(contentsOf: uniqueNewMessages)
-                        print("Added \(uniqueNewMessages.count) unique messages")
                         self.canLoadMore = newMessages.count == 20
-                        self.removeDuplicateMessages() // Extra safety check
+                        self.removeDuplicateMessages()
                     }
-                    
-                    print("Total messages now: \(self.messages.count), can load more: \(self.canLoadMore)")
                 }
-            case .failure(let error):
-                print("Error fetching messages: \(error)")
+            case .failure(_):
+                break
             }
         }
     }
@@ -232,11 +200,9 @@ class ChatDetailViewModel: ObservableObject {
             return
         }
         
-        print("Creating new message: \(content)")
         ApiService.shared.createMessage(chatId: chatId, content: content) { result in
             switch result {
             case .success(let message):
-                print("Successfully created message with ID: \(message.id)")
                 self.messages.append(message)
             case .failure(let error):
                 print("Error creating message: \(error)")
@@ -248,7 +214,6 @@ class ChatDetailViewModel: ObservableObject {
     private func removeDuplicateMessages() {
         let messageSet = Set(messages)
         if messageSet.count < messages.count {
-            print("Removed \(messages.count - messageSet.count) duplicate messages")
             messages = Array(messageSet)
         }
     }
