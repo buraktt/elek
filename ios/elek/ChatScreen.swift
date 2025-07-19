@@ -46,11 +46,17 @@ struct ChatScreen: View {
     }
 
     private func isUnread(chat: Chat) -> Bool {
-        guard let currentUserParticipant = chat.participants.first(where: { $0.userId == userStore.user?.id }),
-              let lastViewedAtString = currentUserParticipant.lastViewedAt,
-              let lastViewedAt = Formatter.iso8601.date(from: lastViewedAtString),
-              let updatedAt = Formatter.iso8601.date(from: chat.updatedAt) else {
+        guard let currentUserParticipant = chat.participants.first(where: { $0.userId == userStore.user?.id }) else {
             return false
+        }
+        // If lastViewedAt does not exist, treat as unread
+        guard let lastViewedAtString = currentUserParticipant.lastViewedAt, !lastViewedAtString.isEmpty else {
+            return true
+        }
+        guard let lastViewedAt = Formatter.iso8601.date(from: lastViewedAtString),
+              let updatedAt = Formatter.iso8601.date(from: chat.updatedAt) else {
+            // If lastViewedAt is invalid, treat as unread
+            return true
         }
         return lastViewedAt < updatedAt
     }
