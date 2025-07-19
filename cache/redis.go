@@ -2,6 +2,8 @@ package cache
 
 import (
 	"context"
+	"errors"
+	"log"
 	"time"
 
 	"github.com/go-redis/redis/v8"
@@ -29,14 +31,18 @@ func (s *redisService) Set(ctx context.Context, key string, value interface{}, e
 }
 
 func NewRedisClient(addr string) (*redis.Client, error) {
-	rdb := redis.NewClient(&redis.Options{
-		Addr: addr,
-	})
+	opt, _ := redis.ParseURL(addr)
+	if opt == nil {
+		return nil, errors.New("invalid Redis URL")
+	}
+	rdb := redis.NewClient(opt)
 
 	_, err := rdb.Ping(context.Background()).Result()
 	if err != nil {
 		return nil, err
 	}
+
+	log.Default().Printf("Connected to Redis at %s", opt.Addr)
 
 	return rdb, nil
 }
