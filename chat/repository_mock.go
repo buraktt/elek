@@ -10,6 +10,10 @@ type MockRepository struct {
 	mock.Mock
 }
 
+func NewMockRepository() RepositoryInterface {
+	return &MockRepository{}
+}
+
 func (m *MockRepository) CreateChat(ctx context.Context, chat *Chat) error {
 	args := m.Called(ctx, chat)
 	return args.Error(0)

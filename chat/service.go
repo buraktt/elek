@@ -14,11 +14,20 @@ type Service interface {
 	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
 }
 
-type service struct {
-	repo *Repository
+type RepositoryInterface interface {
+	CreateChat(ctx context.Context, chat *Chat) error
+	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
+	GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error)
+	GetChats(ctx context.Context, userID string, before *string) ([]Chat, error)
+	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
+	CreateMessage(ctx context.Context, message *Message) error
 }
 
-func NewService(repo *Repository) Service {
+type service struct {
+	repo RepositoryInterface
+}
+
+func NewService(repo RepositoryInterface) Service {
 	return &service{
 		repo: repo,
 	}

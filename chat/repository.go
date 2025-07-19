@@ -13,7 +13,7 @@ type Repository struct {
 	db *mongo.Database
 }
 
-func NewRepository(db *mongo.Database) *Repository {
+func NewRepository(db *mongo.Database) RepositoryInterface {
 	return &Repository{
 		db: db,
 	}
