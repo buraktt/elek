@@ -15,8 +15,27 @@ struct ChatDetailScreen: View {
         VStack {
             GeometryReader { geometry in
                 ScrollView {
-                    VStack {
-                        ForEach(viewModel.messages.sorted(by: { $0.createdAt > $1.createdAt })) { message in
+                    if viewModel.isLoading && viewModel.messages.isEmpty {
+                        ProgressView()
+                            .padding()
+                            .rotationEffect(.degrees(180))
+                            .scaleEffect(x: -1, y: 1, anchor: .center)
+                    }
+                    
+                    LazyVStack {
+                        if viewModel.messages.isEmpty {
+                            if viewModel.isLoading {
+                                ProgressView()
+                                    .padding()
+                            } else {
+                                Text("No messages yet")
+                                    .foregroundColor(.gray)
+                                    .padding()
+                                    .rotationEffect(.degrees(180))
+                                    .scaleEffect(x: -1, y: 1, anchor: .center)
+                            }
+                        } else {
+                            ForEach(viewModel.messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })) { message in
                             HStack {
                                 if message.senderId == userStore.user?.id {
                                     Spacer()
@@ -35,18 +54,37 @@ struct ChatDetailScreen: View {
                             }
                             .rotationEffect(.degrees(180))
                             .scaleEffect(x: -1, y: 1, anchor: .center)
+                            .id(message.id) // Add id for scrolling
+                            .onAppear {
+                                // Find the message with the oldest date in the current list
+                                if !viewModel.messages.isEmpty {
+                                    let sortedMessages = viewModel.messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+                                    if sortedMessages.count > 3 && message.id == sortedMessages[sortedMessages.count - 3].id {
+                                        print("Near oldest messages - triggering load more")
+                                        viewModel.fetchMoreMessages()
+                                    }
+                                }
+                            }
+                            }
                         }
                     }
                     .background(GeometryReader {
                         Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
                     })
+                    .padding(.bottom, 20) // Add padding to help with scroll detection
+                    
                     if viewModel.isLoading {
                         ProgressView()
+                            .padding()
+                            .rotationEffect(.degrees(180))
+                            .scaleEffect(x: -1, y: 1, anchor: .center)
                     }
                 }
                 .coordinateSpace(name: "scroll")
                 .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                    if value < geometry.size.height - 200 {
+                    // Only trigger load on significant scroll up (to older messages)
+                    if value > 100 && !viewModel.isLoading && viewModel.canLoadMore {
+                        print("Scroll trigger: value=\(value), loading more messages")
                         viewModel.fetchMoreMessages()
                     }
                 }
@@ -77,7 +115,7 @@ struct ChatDetailScreen: View {
 class ChatDetailViewModel: ObservableObject {
     @Published var messages = [Message]()
     @Published var isLoading = false
-    private var canLoadMore = true
+    @Published var canLoadMore = true
     private let chatId: String
 
     init(chatId: String) {
@@ -85,17 +123,24 @@ class ChatDetailViewModel: ObservableObject {
     }
 
     func fetchMessages() {
-        guard !isLoading, canLoadMore else { return }
+        guard !isLoading, canLoadMore else { 
+            return 
+        }
+        
         isLoading = true
 
         ApiService.shared.getMessages(chatId: chatId, before: nil) { result in
             self.isLoading = false
             switch result {
             case .success(let newMessages):
-                self.messages = newMessages
-                self.canLoadMore = newMessages.count == 20
-            case .failure(let error):
-                print("Error fetching messages: \(error)")
+                if newMessages.isEmpty {
+                    self.canLoadMore = false
+                } else {
+                    self.messages = newMessages
+                    self.canLoadMore = newMessages.count == 20
+                }
+            case .failure(_):
+                break
             }
         }
     }
@@ -114,23 +159,47 @@ class ChatDetailViewModel: ObservableObject {
     }
 
     func fetchMoreMessages() {
-        guard !isLoading, canLoadMore else { return }
+        guard !isLoading, canLoadMore else { 
+            return 
+        }
+        
         isLoading = true
 
-        let before = messages.sorted(by: { $0.createdAt < $1.createdAt }).first?.id
-        ApiService.shared.getMessages(chatId: chatId, before: before) { result in
+        // Remove unused variable warning
+        _ = Set(messages.map { $0.id })
+        
+        let oldestMessageId = messages
+            .sorted(by: { $0.getCreationDate() < $1.getCreationDate() })
+            .first?.id
+        
+        ApiService.shared.getMessages(chatId: chatId, before: oldestMessageId) { result in
             self.isLoading = false
             switch result {
             case .success(let newMessages):
-                self.messages.append(contentsOf: newMessages)
-                self.canLoadMore = newMessages.count == 20
-            case .failure(let error):
-                print("Error fetching messages: \(error)")
+                if newMessages.isEmpty {
+                    self.canLoadMore = false
+                } else {
+                    let existingIds = Set(self.messages.map { $0.id })
+                    let uniqueNewMessages = newMessages.filter { !existingIds.contains($0.id) }
+                    if uniqueNewMessages.isEmpty {
+                        self.canLoadMore = false
+                    } else {
+                        self.messages.append(contentsOf: uniqueNewMessages)
+                        self.canLoadMore = newMessages.count == 20
+                        self.removeDuplicateMessages()
+                    }
+                }
+            case .failure(_):
+                break
             }
         }
     }
 
     func createMessage(content: String) {
+        guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+        
         ApiService.shared.createMessage(chatId: chatId, content: content) { result in
             switch result {
             case .success(let message):
@@ -138,6 +207,14 @@ class ChatDetailViewModel: ObservableObject {
             case .failure(let error):
                 print("Error creating message: \(error)")
             }
+        }
+    }
+    
+    // Helper to remove duplicate messages
+    private func removeDuplicateMessages() {
+        let messageSet = Set(messages)
+        if messageSet.count < messages.count {
+            messages = Array(messageSet)
         }
     }
 }
