@@ -27,7 +27,7 @@ func GenerateAccessToken(userID string) (string, error) {
 
 	token := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{
 		"sub": userID,
-		"exp": time.Now().Add(time.Hour * 24).Unix(),
+		"exp": time.Now().Add(time.Minute * 5).Unix(),
 	})
 
 	return token.SignedString(privateKey)

@@ -51,3 +51,8 @@ type MeResponse struct {
 	RegistrationCompleted bool             `json:"registrationCompleted"`
 	SetupCompleted        bool             `json:"setupCompleted"`
 }
+
+type LoginWithEmailResponse struct {
+	AccessToken  string `json:"accessToken"`
+	RefreshToken string `json:"refreshToken"`
+}

@@ -2,6 +2,7 @@ package user
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"time"
 
@@ -88,11 +89,6 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(resp)
 }
 
-type LoginWithEmailResponse struct {
-	AccessToken  string `json:"accessToken"`
-	RefreshToken string `json:"refreshToken"`
-}
-
 func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
@@ -132,6 +128,7 @@ type RefreshAccessTokenResponse struct {
 }
 
 func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
+	log.Println("Refreshing access token")
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
