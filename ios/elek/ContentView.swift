@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var userStore = UserStore()
+    @StateObject private var userStore = UserStore.shared
     @State private var showRegistrationDetail = false
     @State private var isLoggedIn = false
 

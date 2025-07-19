@@ -1,6 +1,8 @@
 import Foundation
 
 class UserStore: ObservableObject {
+    static let shared = UserStore()
+
     @Published var user: User?
     @Published var registrationCompleted = false
 

@@ -125,6 +125,6 @@ struct LoginScreen_Previews: PreviewProvider {
 struct Landing_Previews: PreviewProvider {
     static var previews: some View {
         LoginScreen(showRegistrationDetail: .constant(false), onLoginSuccess: {})
-            .environmentObject(UserStore())
+            .environmentObject(UserStore.shared)
     }
 }

@@ -20,15 +20,6 @@ struct Message: Codable, Identifiable, Equatable, Hashable {
     
     // Helper method for date comparison
     func getCreationDate() -> Date {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        
-        if let date = formatter.date(from: createdAt) {
-            return date
-        }
-        
-        // Try without fractional seconds if first attempt fails
-        let simpleFormatter = ISO8601DateFormatter()
-        return simpleFormatter.date(from: createdAt) ?? Date.distantPast
+        return createdAt.iso8601withFractionalSeconds ?? Date.distantPast
     }
 }

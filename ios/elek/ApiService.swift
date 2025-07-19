@@ -134,6 +134,14 @@ class ApiService {
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func getChat(chatId: String, completion: @escaping (Result<Chat, Error>) -> Void) {
+        request(endpoint: "/chat/\(chatId)", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func viewChat(chatId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        request(endpoint: "/chat/\(chatId)/view", method: "POST", body: Optional<Data>.none, completion: completion)
+    }
+
     func getMessages(chatId: String, before: String?, completion: @escaping (Result<[Message], Error>) -> Void) {
         var endpoint = "/chat/\(chatId)/messages"
         if let before = before {
