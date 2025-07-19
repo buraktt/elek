@@ -7,16 +7,18 @@ import (
 )
 
 type Participant struct {
-	UserID     string    `bson:"userId" json:"userId"`
-	LastViewed time.Time `bson:"lastViewed" json:"lastViewed"`
+	UserID     string     `bson:"userId" json:"userId"`
+	Name       string     `bson:"name" json:"name"`
+	LastViewed *time.Time `bson:"lastViewed,omitempty" json:"lastViewed,omitempty"`
 }
 
 type Chat struct {
-	ID            string        `bson:"_id,omitempty" json:"id"`
-	Participants  []Participant `bson:"participants" json:"participants"`
-	CreatedAt     time.Time     `bson:"createdAt" json:"createdAt"`
-	UpdatedAt     time.Time     `bson:"updatedAt" json:"updatedAt"`
-	LastMessageID *string       `bson:"lastMessageId,omitempty" json:"lastMessageId,omitempty"`
+	ID                 string        `bson:"_id,omitempty" json:"id"`
+	Participants       []Participant `bson:"participants" json:"participants"`
+	CreatedAt          time.Time     `bson:"createdAt" json:"createdAt"`
+	UpdatedAt          time.Time     `bson:"updatedAt" json:"updatedAt"`
+	LastMessageID      *string       `bson:"lastMessageId,omitempty" json:"lastMessageId,omitempty"`
+	LastMessageContent string        `bson:"lastMessageContent,omitempty" json:"lastMessageContent,omitempty"`
 }
 
 type Message struct {

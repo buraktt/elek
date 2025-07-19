@@ -100,7 +100,12 @@ func (h *Handler) GetChats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	chats, err := h.service.GetChats(r.Context(), userId)
+	var before *string
+	if beforeStr := r.URL.Query().Get("before"); beforeStr != "" {
+		before = &beforeStr
+	}
+
+	chats, err := h.service.GetChats(r.Context(), userId, before)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not get chats")
 		return

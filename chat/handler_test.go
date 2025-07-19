@@ -38,8 +38,8 @@ func (m *MockChatService) GetChat(ctx context.Context, id string, userID string)
 	return args.Get(0).(*Chat), args.Error(1)
 }
 
-func (m *MockChatService) GetChats(ctx context.Context, userID string) ([]Chat, error) {
-	args := m.Called(ctx, userID)
+func (m *MockChatService) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
+	args := m.Called(ctx, userID, before)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
@@ -124,7 +124,7 @@ func TestGetChats(t *testing.T) {
 	req = req.WithContext(ctx)
 
 	chats := []Chat{{ID: "123"}, {ID: "456"}}
-	service.On("GetChats", mock.Anything, "user1").Return(chats, nil)
+	service.On("GetChats", mock.Anything, "user1", (*string)(nil)).Return(chats, nil)
 
 	rr := httptest.NewRecorder()
 	handler.GetChats(rr, req)
@@ -166,11 +166,12 @@ func TestCreateChat(t *testing.T) {
 	ctx := context.WithValue(req.Context(), "userId", "user1")
 	req = req.WithContext(ctx)
 
+	now := time.Now()
 	chat := &Chat{
 		ID: "123",
 		Participants: []Participant{
-			{UserID: "user1", LastViewed: time.Now()},
-			{UserID: "user2", LastViewed: time.Time{}},
+			{UserID: "user1", LastViewed: &now},
+			{UserID: "user2", LastViewed: nil},
 		},
 	}
 	service.On("CreateChat", mock.Anything, []string{"user2", "user1"}).Return(chat, nil)
@@ -189,9 +190,10 @@ func TestCreateChat(t *testing.T) {
 		return resp.Participants[i].UserID < resp.Participants[j].UserID
 	})
 	assert.Equal(t, "user1", resp.Participants[0].UserID)
-	assert.WithinDuration(t, time.Now(), resp.Participants[0].LastViewed, 2*time.Second)
+	assert.NotNil(t, resp.Participants[0].LastViewed)
+	assert.WithinDuration(t, now, *resp.Participants[0].LastViewed, 2*time.Second)
 	assert.Equal(t, "user2", resp.Participants[1].UserID)
-	assert.True(t, resp.Participants[1].LastViewed.IsZero())
+	assert.Nil(t, resp.Participants[1].LastViewed)
 }
 
 func TestCreateMessage_NotFound(t *testing.T) {
