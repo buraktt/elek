@@ -33,13 +33,12 @@ struct HomeScreen: View {
                         Label("My Questions", systemImage: "questionmark.circle")
                     }
             }
-            .navigationTitle("Elek")
             .navigationBarItems(trailing:
                 HStack {
                     Button(action: {
                         self.showAnswerScreen = true
                     }) {
-                        Text("Answer")
+                        Text("Vote")
                     }
                     Button(action: {
                         TokenStorage.shared.clearTokens()
