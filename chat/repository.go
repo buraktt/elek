@@ -52,31 +52,31 @@ func (r *Repository) GetChats(ctx context.Context, userID string, before *string
 	}
 
 	pipeline := mongo.Pipeline{
-		{{"$match", matchStage}},
-		{{"$sort", bson.M{"updatedAt": -1}}},
-		{{"$limit", 20}},
-		{{"$lookup", bson.M{
+		{{Key: "$match", Value: matchStage}},
+		{{Key: "$sort", Value: bson.M{"updatedAt": -1}}},
+		{{Key: "$limit", Value: 20}},
+		{{Key: "$lookup", Value: bson.M{
 			"from":         "messages",
 			"localField":   "lastMessageId",
 			"foreignField": "_id",
 			"as":           "lastMessage",
 		}}},
-		{{"$unwind", bson.M{"path": "$lastMessage", "preserveNullAndEmptyArrays": true}}},
-		{{"$addFields", bson.M{
+		{{Key: "$unwind", Value: bson.M{"path": "$lastMessage", "preserveNullAndEmptyArrays": true}}},
+		{{Key: "$addFields", Value: bson.M{
 			"lastMessageContent": "$lastMessage.content",
 		}}},
-		{{"$unwind", "$participants"}},
-		{{"$lookup", bson.M{
+		{{Key: "$unwind", Value: "$participants"}},
+		{{Key: "$lookup", Value: bson.M{
 			"from":         "users",
 			"localField":   "participants.userId",
 			"foreignField": "_id",
 			"as":           "userDetails",
 		}}},
-		{{"$unwind", "$userDetails"}},
-		{{"$addFields", bson.M{
+		{{Key: "$unwind", Value: "$userDetails"}},
+		{{Key: "$addFields", Value: bson.M{
 			"participants.name": "$userDetails.name",
 		}}},
-		{{"$group", bson.M{
+		{{Key: "$group", Value: bson.M{
 			"_id":                "$_id",
 			"participants":       bson.M{"$push": "$participants"},
 			"createdAt":          bson.M{"$first": "$createdAt"},
@@ -84,7 +84,7 @@ func (r *Repository) GetChats(ctx context.Context, userID string, before *string
 			"lastMessageId":      bson.M{"$first": "$lastMessageId"},
 			"lastMessageContent": bson.M{"$first": "$lastMessageContent"},
 		}}},
-		{{"$sort", bson.M{"updatedAt": -1}}},
+		{{Key: "$sort", Value: bson.M{"updatedAt": -1}}},
 	}
 
 	cursor, err := r.db.Collection("chats").Aggregate(ctx, pipeline)
