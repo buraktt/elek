@@ -2,10 +2,12 @@ package blocked_user
 
 import (
 	"context"
+	"time"
 
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository interface {
@@ -19,8 +21,18 @@ type repository struct {
 }
 
 func NewRepository(db *mongo.Database) Repository {
+	collection := db.Collection("blocked_users")
+	indexModel := mongo.IndexModel{
+		Keys: bson.M{
+			"userId":        1,
+			"blockedUserId": 1,
+		},
+		Options: options.Index().SetUnique(true),
+	}
+	_, _ = collection.Indexes().CreateOne(context.Background(), indexModel)
+
 	return &repository{
-		collection: db.Collection("blocked_users"),
+		collection: collection,
 	}
 }
 
@@ -29,6 +41,7 @@ func (r *repository) BlockUser(userID, blockedUserID string) error {
 		ID:            ksuid.New().String(),
 		UserID:        userID,
 		BlockedUserID: blockedUserID,
+		CreatedAt:     time.Now(),
 	})
 	return err
 }
