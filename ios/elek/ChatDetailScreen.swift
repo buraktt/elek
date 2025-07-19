@@ -98,8 +98,9 @@ class ChatDetailViewModel: ObservableObject {
             return
         }
 
-        let thresholdIndex = messages.index(messages.endIndex, offsetBy: -5)
-        if messages.firstIndex(where: { $0.id == item.id }) == thresholdIndex {
+        let sortedMessages = messages.sorted(by: { $0.createdAt < $1.createdAt })
+        let thresholdIndex = sortedMessages.index(sortedMessages.startIndex, offsetBy: 5)
+        if sortedMessages.firstIndex(where: { $0.id == item.id }) == thresholdIndex {
             fetchMoreMessages()
         }
     }
