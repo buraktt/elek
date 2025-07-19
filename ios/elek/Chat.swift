@@ -5,12 +5,14 @@ struct Chat: Codable, Identifiable {
     var participants: [Participant]
     let createdAt: String
     let updatedAt: String
-    let lastMessage: Message?
+    let lastMessageId: String?
+    let lastMessageContent: String?
+    let lastMessageCreatedAt: String?
 }
 
 struct Participant: Codable, Identifiable {
     var id: String { userId }
     let userId: String
     let name: String
-    let lastViewedAt: String?
+    var lastViewedAt: String?
 }

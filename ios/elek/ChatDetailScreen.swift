@@ -146,7 +146,7 @@ class ChatDetailViewModel: ObservableObject {
         }
 
         let lastViewedAt = participant.lastViewedAt?.iso8601withFractionalSeconds
-        let lastMessageCreatedAt = chat.lastMessage?.createdAt.iso8601withFractionalSeconds
+        let lastMessageCreatedAt = chat.lastMessageCreatedAt?.iso8601withFractionalSeconds
 
         if lastViewedAt == nil || (lastMessageCreatedAt != nil && lastViewedAt! < lastMessageCreatedAt!) {
             ApiService.shared.viewChat(chatId: chatId) { result in
