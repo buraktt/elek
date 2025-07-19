@@ -16,6 +16,7 @@ import (
 	"elek/api/user"
 	"elek/api/vote"
 	"elek/api/blocked_user"
+	"elek/api/image"
 	"fmt"
 	"log"
 	"net/http"
@@ -50,6 +51,7 @@ func main() {
 	reactionRepository := reaction.NewRepository(db)
 	chatRepository := chat.NewRepository(db)
 	blockedUserRepository := blocked_user.NewRepository(db)
+	imageRepository := image.NewRepository(db)
 
 	awsSession, err := aws.NewSession()
 	if err != nil {
@@ -70,6 +72,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
+	imageService := image.NewService(imageRepository)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
@@ -80,6 +83,7 @@ func main() {
 	commentHandler := comment.NewHandler(commentService)
 	chatHandler := chat.NewHandler(chatService)
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
+	imageHandler := image.NewHandler(imageService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -119,6 +123,9 @@ func main() {
 
 	mux.HandleFunc("/user/block", auth.WithAuth(blockedUserHandler.BlockUser))
 	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
+
+	mux.HandleFunc("/image/create", auth.WithAuth(imageHandler.CreateImage))
+	mux.HandleFunc("/image/", auth.WithAuth(imageHandler.GetImage))
 
 	port := os.Getenv("PORT")
 	if port == "" {

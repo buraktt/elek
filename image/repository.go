@@ -1,0 +1,57 @@
+package image
+
+import (
+	"context"
+	"time"
+
+	"github.com/segmentio/ksuid"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+)
+
+type Repository interface {
+	Create(image *Image) (*Image, error)
+	FindByID(id string) (*Image, error)
+	Update(image *Image) error
+}
+
+type repository struct {
+	collection *mongo.Collection
+}
+
+func NewRepository(db *mongo.Database) Repository {
+	return &repository{
+		collection: db.Collection("images"),
+	}
+}
+
+func (r *repository) Create(image *Image) (*Image, error) {
+	image.ID = ksuid.New().String()
+	image.CreatedAt = time.Now()
+	_, err := r.collection.InsertOne(context.Background(), image)
+	if err != nil {
+		return nil, err
+	}
+	return image, nil
+}
+
+func (r *repository) FindByID(id string) (*Image, error) {
+	var image Image
+	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&image)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &image, nil
+}
+
+func (r *repository) Update(image *Image) error {
+	_, err := r.collection.UpdateOne(
+		context.Background(),
+		bson.M{"_id": image.ID},
+		bson.M{"$set": image},
+	)
+	return err
+}
