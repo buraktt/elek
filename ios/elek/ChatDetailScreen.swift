@@ -13,40 +13,42 @@ struct ChatDetailScreen: View {
 
     var body: some View {
         VStack {
-            ScrollView {
-                GeometryReader { geometry in
-                    Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: geometry.frame(in: .named("scroll")).minY)
-                }
-                VStack {
-                    ForEach(viewModel.messages.sorted(by: { $0.createdAt > $1.createdAt })) { message in
-                        HStack {
-                            if message.senderId == userStore.user?.id {
-                                Spacer()
-                                Text(message.content)
-                                    .padding()
-                                    .background(Color.blue)
-                                    .foregroundColor(.white)
-                                    .cornerRadius(10)
-                            } else {
-                                Text(message.content)
-                                    .padding()
-                                    .background(Color(UIColor.systemGray5))
-                                    .cornerRadius(10)
-                                Spacer()
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack {
+                        ForEach(viewModel.messages.sorted(by: { $0.createdAt > $1.createdAt })) { message in
+                            HStack {
+                                if message.senderId == userStore.user?.id {
+                                    Spacer()
+                                    Text(message.content)
+                                        .padding()
+                                        .background(Color.blue)
+                                        .foregroundColor(.white)
+                                        .cornerRadius(10)
+                                } else {
+                                    Text(message.content)
+                                        .padding()
+                                        .background(Color(UIColor.systemGray5))
+                                        .cornerRadius(10)
+                                    Spacer()
+                                }
                             }
+                            .rotationEffect(.degrees(180))
+                            .scaleEffect(x: -1, y: 1, anchor: .center)
                         }
-                        .rotationEffect(.degrees(180))
-                        .scaleEffect(x: -1, y: 1, anchor: .center)
+                    }
+                    .background(GeometryReader {
+                        Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
+                    })
+                    if viewModel.isLoading {
+                        ProgressView()
                     }
                 }
-                if viewModel.isLoading {
-                    ProgressView()
-                }
-            }
-            .coordinateSpace(name: "scroll")
-            .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                if value > -20 {
-                    viewModel.fetchMoreMessages()
+                .coordinateSpace(name: "scroll")
+                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
+                    if value > -20 {
+                        viewModel.fetchMoreMessages()
+                    }
                 }
             }
             .onAppear {
