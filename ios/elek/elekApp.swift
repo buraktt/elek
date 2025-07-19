@@ -12,6 +12,7 @@ struct elekApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(UserStore.shared)
         }
     }
 }
