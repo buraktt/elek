@@ -108,7 +108,7 @@ class ChatDetailViewModel: ObservableObject {
         guard !isLoading, canLoadMore else { return }
         isLoading = true
 
-        let before = messages.sorted(by: { $0.createdAt < $1.createdAt }).first?.createdAt
+        let before = messages.sorted(by: { $0.createdAt < $1.createdAt }).first?.id
         ApiService.shared.getMessages(chatId: chatId, before: before) { result in
             self.isLoading = false
             switch result {
