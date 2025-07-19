@@ -90,7 +90,7 @@ struct ChatDetailScreen: View {
                 }
             }
             .onAppear {
-                viewModel.fetchChat()
+                viewModel.fetchChatAndMessages()
             }
             .rotationEffect(.degrees(180))
             .scaleEffect(x: -1, y: 1, anchor: .center)
@@ -124,29 +124,54 @@ class ChatDetailViewModel: ObservableObject {
         self.chatId = chatId
     }
 
-    func fetchChat() {
+    func fetchChatAndMessages() {
         isLoading = true
+
+        let group = DispatchGroup()
+
+        group.enter()
         ApiService.shared.getChat(chatId: chatId) { result in
             switch result {
             case .success(let chat):
                 self.chat = chat
-                self.fetchMessages()
-                self.markAsViewedIfNeeded(chat: chat)
             case .failure(let error):
                 print("Error fetching chat: \(error)")
-                self.isLoading = false
             }
+            group.leave()
+        }
+
+        group.enter()
+        ApiService.shared.getMessages(chatId: chatId, before: nil) { result in
+            switch result {
+            case .success(let newMessages):
+                if newMessages.isEmpty {
+                    self.canLoadMore = false
+                } else {
+                    self.messages = newMessages
+                    self.canLoadMore = newMessages.count == 20
+                }
+            case .failure(_):
+                break
+            }
+            group.leave()
+        }
+
+        group.notify(queue: .main) {
+            self.isLoading = false
+            self.markAsViewedIfNeeded()
         }
     }
 
-    private func markAsViewedIfNeeded(chat: Chat) {
+    private func markAsViewedIfNeeded() {
         guard let currentUser = userStore.user,
-              let participant = chat.participants.first(where: { $0.userId == currentUser.id }) else {
+              let chat = self.chat,
+              let participant = chat.participants.first(where: { $0.userId == currentUser.id }),
+              let lastMessage = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() }).first else {
             return
         }
 
         let lastViewedAt = participant.lastViewedAt?.iso8601withFractionalSeconds
-        let lastMessageCreatedAt = chat.lastMessageCreatedAt?.iso8601withFractionalSeconds
+        let lastMessageCreatedAt = lastMessage.createdAt.iso8601withFractionalSeconds
 
         if lastViewedAt == nil || (lastMessageCreatedAt != nil && lastViewedAt! < lastMessageCreatedAt!) {
             ApiService.shared.viewChat(chatId: chatId) { result in
@@ -162,28 +187,6 @@ class ChatDetailViewModel: ObservableObject {
         }
     }
 
-    func fetchMessages() {
-        guard !isLoading, canLoadMore else {
-            return
-        }
-
-        isLoading = true
-
-        ApiService.shared.getMessages(chatId: chatId, before: nil) { result in
-            self.isLoading = false
-            switch result {
-            case .success(let newMessages):
-                if newMessages.isEmpty {
-                    self.canLoadMore = false
-                } else {
-                    self.messages = newMessages
-                    self.canLoadMore = newMessages.count == 20
-                }
-            case .failure(_):
-                break
-            }
-        }
-    }
 
     func loadMoreContentIfNeeded(currentItem item: Message?) {
         guard let item = item else {

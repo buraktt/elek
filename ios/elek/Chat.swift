@@ -7,7 +7,6 @@ struct Chat: Codable, Identifiable {
     let updatedAt: String
     let lastMessageId: String?
     let lastMessageContent: String?
-    let lastMessageCreatedAt: String?
 }
 
 struct Participant: Codable, Identifiable {
