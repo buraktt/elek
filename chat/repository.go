@@ -26,11 +26,61 @@ func (r *Repository) CreateChat(ctx context.Context, chat *Chat) error {
 }
 
 func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
-	var chat Chat
-	err := r.db.Collection("chats").FindOne(ctx, bson.M{"_id": id, "participants.userId": userID}).Decode(&chat)
+	pipeline := mongo.Pipeline{
+		{{Key: "$match", Value: bson.M{"_id": id, "participants.userId": userID}}},
+		{{Key: "$lookup", Value: bson.M{
+			"from":         "messages",
+			"localField":   "lastMessageId",
+			"foreignField": "_id",
+			"as":           "lastMessage",
+		}}},
+		{{Key: "$unwind", Value: bson.M{"path": "$lastMessage", "preserveNullAndEmptyArrays": true}}},
+		{{Key: "$addFields", Value: bson.M{
+			"lastMessageContent": "$lastMessage.content",
+		}}},
+		{{Key: "$unwind", Value: "$participants"}},
+		{{Key: "$lookup", Value: bson.M{
+			"from":         "users",
+			"localField":   "participants.userId",
+			"foreignField": "_id",
+			"as":           "userDetails",
+		}}},
+		{{Key: "$unwind", Value: "$userDetails"}},
+		{{Key: "$addFields", Value: bson.M{
+			"participants.name": "$userDetails.name",
+		}}},
+		{{Key: "$group", Value: bson.M{
+			"_id":                "$_id",
+			"participants":       bson.M{"$push": "$participants"},
+			"createdAt":          bson.M{"$first": "$createdAt"},
+			"updatedAt":          bson.M{"$first": "$updatedAt"},
+			"lastMessageId":      bson.M{"$first": "$lastMessageId"},
+			"lastMessageContent": bson.M{"$first": "$lastMessageContent"},
+		}}},
+	}
+
+	cursor, err := r.db.Collection("chats").Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
+
+	var chats []Chat
+	if err = cursor.All(ctx, &chats); err != nil {
+		return nil, err
+	}
+
+	if len(chats) == 0 {
+		return nil, mongo.ErrNoDocuments
+	}
+
+	chat := chats[0]
+
+	for i, p := range chat.Participants {
+		if p.UserID != userID {
+			chat.Participants[i].LastViewedAt = nil
+		}
+	}
+
 	return &chat, nil
 }
 
