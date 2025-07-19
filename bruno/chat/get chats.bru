@@ -1,0 +1,11 @@
+meta {
+  name: get chats
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{API_URL}}/chats
+  body: json
+  auth: inherit
+}
