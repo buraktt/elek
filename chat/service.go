@@ -1,13 +1,17 @@
 package chat
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 type Service interface {
-	CreateChat(ctx context.Context, participants []string) (*Chat, error)
+	CreateChat(ctx context.Context, participantIDs []string) (*Chat, error)
 	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
 	GetChats(ctx context.Context, userID string) ([]Chat, error)
 	GetMessages(ctx context.Context, chatID string) ([]Message, error)
 	CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error)
+	UpdateLastViewed(ctx context.Context, chatID string, userID string) error
 }
 
 type service struct {
@@ -20,7 +24,15 @@ func NewService(repo *Repository) Service {
 	}
 }
 
-func (s *service) CreateChat(ctx context.Context, participants []string) (*Chat, error) {
+func (s *service) CreateChat(ctx context.Context, participantIDs []string) (*Chat, error) {
+	var participants []Participant
+	for _, pID := range participantIDs {
+		participants = append(participants, Participant{
+			UserID:     pID,
+			LastViewed: time.Time{},
+		})
+	}
+
 	chat := &Chat{
 		Participants: participants,
 	}
@@ -42,6 +54,10 @@ func (s *service) GetChats(ctx context.Context, userID string) ([]Chat, error) {
 
 func (s *service) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
 	return s.repo.GetMessages(ctx, chatID)
+}
+
+func (s *service) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
+	return s.repo.UpdateLastViewed(ctx, chatID, userID)
 }
 
 func (s *service) CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error) {

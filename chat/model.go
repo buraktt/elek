@@ -6,12 +6,17 @@ import (
 	"github.com/segmentio/ksuid"
 )
 
+type Participant struct {
+	UserID     string    `bson:"userId" json:"userId"`
+	LastViewed time.Time `bson:"lastViewed" json:"lastViewed"`
+}
+
 type Chat struct {
-	ID            string    `bson:"_id,omitempty" json:"id"`
-	Participants  []string  `bson:"participants" json:"participants"`
-	CreatedAt     time.Time `bson:"createdAt" json:"createdAt"`
-	UpdatedAt     time.Time `bson:"updatedAt" json:"updatedAt"`
-	LastMessageID *string   `bson:"lastMessageId,omitempty" json:"lastMessageId,omitempty"`
+	ID            string        `bson:"_id,omitempty" json:"id"`
+	Participants  []Participant `bson:"participants" json:"participants"`
+	CreatedAt     time.Time     `bson:"createdAt" json:"createdAt"`
+	UpdatedAt     time.Time     `bson:"updatedAt" json:"updatedAt"`
+	LastMessageID *string       `bson:"lastMessageId,omitempty" json:"lastMessageId,omitempty"`
 }
 
 type Message struct {

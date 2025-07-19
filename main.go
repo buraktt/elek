@@ -104,6 +104,7 @@ func main() {
 	mux.HandleFunc("/chat/", auth.WithAuth(chatHandler.GetChat))
 	mux.HandleFunc("/chat/{id}/messages", auth.WithAuth(chatHandler.GetMessages))
 	mux.HandleFunc("/chat/{id}/messages/create", auth.WithAuth(chatHandler.CreateMessage))
+	mux.HandleFunc("/chat/{id}/view", auth.WithAuth(chatHandler.UpdateLastViewed))
 
 	port := os.Getenv("PORT")
 	if port == "" {

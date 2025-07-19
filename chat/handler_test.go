@@ -36,6 +36,11 @@ func (m *MockChatService) GetChat(ctx context.Context, id string, userID string)
 	return args.Get(0).(*chat.Chat), args.Error(1)
 }
 
+func (m *MockChatService) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
+	args := m.Called(ctx, chatID, userID)
+	return args.Error(0)
+}
+
 func (m *MockChatService) GetChats(ctx context.Context, userID string) ([]chat.Chat, error) {
 	args := m.Called(ctx, userID)
 	if args.Get(0) == nil {
@@ -129,6 +134,24 @@ func TestGetChats(t *testing.T) {
 	err = json.NewDecoder(rr.Body).Decode(&resp)
 	assert.NoError(t, err)
 	assert.Equal(t, chats, resp)
+}
+
+func TestUpdateLastViewed(t *testing.T) {
+	service := new(MockChatService)
+	handler := chat.NewHandler(service)
+
+	req, err := http.NewRequest("PUT", "/chat/123/view", nil)
+	assert.NoError(t, err)
+
+	ctx := context.WithValue(req.Context(), "userId", "user1")
+	req = req.WithContext(ctx)
+
+	service.On("UpdateLastViewed", mock.Anything, "123", "user1").Return(nil)
+
+	rr := httptest.NewRecorder()
+	handler.UpdateLastViewed(rr, req)
+
+	assert.Equal(t, http.StatusNoContent, rr.Code)
 }
 
 func TestCreateMessage_NotFound(t *testing.T) {

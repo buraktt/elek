@@ -2,6 +2,7 @@ package chat
 
 import (
 	"context"
+	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -68,6 +69,15 @@ func (r *Repository) GetChats(ctx context.Context, userID string) ([]Chat, error
 	}
 
 	return chats, nil
+}
+
+func (r *Repository) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {
+	_, err := r.db.Collection("chats").UpdateOne(
+		ctx,
+		bson.M{"_id": chatID, "participants.userId": userID},
+		bson.M{"$set": bson.M{"participants.$.lastViewed": time.Now()}},
+	)
+	return err
 }
 
 func (r *Repository) CreateMessage(ctx context.Context, message *Message) error {
