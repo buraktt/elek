@@ -33,7 +33,7 @@ struct ChatDetailScreen: View {
                             }
                         }
                         .onAppear {
-                            viewModel.loadMoreContentIfNeeded(currentItem: message, messages: viewModel.messages.sorted(by: { $0.createdAt > $1.createdAt }))
+                            viewModel.loadMoreContentIfNeeded(currentItem: message)
                         }
                         .rotationEffect(.degrees(180))
                         .scaleEffect(x: -1, y: 1, anchor: .center)
@@ -92,7 +92,7 @@ class ChatDetailViewModel: ObservableObject {
         }
     }
 
-    func loadMoreContentIfNeeded(currentItem item: Message?, messages: [Message]) {
+    func loadMoreContentIfNeeded(currentItem item: Message?) {
         guard let item = item else {
             fetchMoreMessages()
             return
