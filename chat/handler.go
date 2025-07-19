@@ -80,7 +80,12 @@ func (h *Handler) GetMessages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	messages, err := h.service.GetMessages(r.Context(), chatID)
+	var before *string
+	if beforeStr := r.URL.Query().Get("before"); beforeStr != "" {
+		before = &beforeStr
+	}
+
+	messages, err := h.service.GetMessages(r.Context(), chatID, before)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not get messages")
 		return

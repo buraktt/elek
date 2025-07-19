@@ -9,7 +9,7 @@ type Service interface {
 	CreateChat(ctx context.Context, participantIDs []string) (*Chat, error)
 	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
 	GetChats(ctx context.Context, userID string, before *string) ([]Chat, error)
-	GetMessages(ctx context.Context, chatID string) ([]Message, error)
+	GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error)
 	CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error)
 	UpdateLastViewed(ctx context.Context, chatID string, userID string) error
 }
@@ -72,8 +72,8 @@ func (s *service) GetChats(ctx context.Context, userID string, before *string) (
 	return chats, nil
 }
 
-func (s *service) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
-	return s.repo.GetMessages(ctx, chatID)
+func (s *service) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
+	return s.repo.GetMessages(ctx, chatID, before)
 }
 
 func (s *service) UpdateLastViewed(ctx context.Context, chatID string, userID string) error {

@@ -46,8 +46,8 @@ func (m *MockChatService) GetChats(ctx context.Context, userID string, before *s
 	return args.Get(0).([]Chat), args.Error(1)
 }
 
-func (m *MockChatService) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
-	args := m.Called(ctx, chatID)
+func (m *MockChatService) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
+	args := m.Called(ctx, chatID, before)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}

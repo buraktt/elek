@@ -6,6 +6,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository struct {
@@ -33,9 +34,17 @@ func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Ch
 	return &chat, nil
 }
 
-func (r *Repository) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
+func (r *Repository) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
 	var messages []Message
-	cursor, err := r.db.Collection("messages").Find(ctx, bson.M{"chatId": chatID})
+
+	filter := bson.M{"chatId": chatID}
+	if before != nil {
+		filter["_id"] = bson.M{"$lt": *before}
+	}
+
+	opts := options.Find().SetSort(bson.M{"createdAt": -1}).SetLimit(20)
+
+	cursor, err := r.db.Collection("messages").Find(ctx, filter, opts)
 	if err != nil {
 		return nil, err
 	}
