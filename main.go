@@ -3,6 +3,7 @@ package main
 import (
 	"elek/api/auth"
 	"elek/api/aws"
+	"elek/api/chat"
 	"elek/api/category"
 	"elek/api/comment"
 	"elek/api/database"
@@ -40,6 +41,7 @@ func main() {
 	questionRepository := question.NewRepository(db)
 	voteRepository := vote.NewRepository(db)
 	reactionRepository := reaction.NewRepository(db)
+	chatRepository := chat.NewRepository(db)
 
 	awsSession, err := aws.NewSession()
 	if err != nil {
@@ -58,6 +60,7 @@ func main() {
 	commentRepository := comment.NewRepository(db)
 	commentService := comment.NewService(commentRepository, voteRepository)
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
+	chatService := chat.NewService(chatRepository)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
@@ -65,6 +68,7 @@ func main() {
 	voteHandler := vote.NewHandler(voteService)
 	reactionHandler := reaction.NewHandler(reactionService, userService, questionService, commentService)
 	commentHandler := comment.NewHandler(commentService)
+	chatHandler := chat.NewHandler(chatService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -94,6 +98,11 @@ func main() {
 
 	mux.HandleFunc("/comment/create", auth.WithAuth(commentHandler.Create))
 	mux.HandleFunc("/comment/", auth.WithAuth(commentHandler.List))
+
+	mux.HandleFunc("/chat/create", auth.WithAuth(chatHandler.CreateChat))
+	mux.HandleFunc("/chat/", auth.WithAuth(chatHandler.GetChat))
+	mux.HandleFunc("/chat/{id}/messages", auth.WithAuth(chatHandler.GetMessages))
+	mux.HandleFunc("/chat/{id}/messages/create", auth.WithAuth(chatHandler.CreateMessage))
 
 	port := os.Getenv("PORT")
 	if port == "" {

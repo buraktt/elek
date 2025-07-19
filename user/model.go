@@ -32,6 +32,7 @@ type User struct {
 	Likes                 int            `bson:"likes" json:"likes"`
 	Dislikes              int            `bson:"dislikes" json:"dislikes"`
 	Comments              int            `bson:"comments" json:"comments"`
+	Chats                 []string       `bson:"chats" json:"chats"`
 	CreatedAt             time.Time      `bson:"createdAt" json:"-"`
 	UpdatedAt             time.Time      `bson:"updatedAt" json:"-"`
 }

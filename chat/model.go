@@ -1,0 +1,33 @@
+package chat
+
+import (
+	"time"
+
+	"github.com/segmentio/ksuid"
+)
+
+type Chat struct {
+	ID           string    `bson:"_id,omitempty" json:"id"`
+	Participants []string  `bson:"participants" json:"participants"`
+	CreatedAt    time.Time `bson:"createdAt" json:"createdAt"`
+	UpdatedAt    time.Time `bson:"updatedAt" json:"updatedAt"`
+}
+
+type Message struct {
+	ID        string    `bson:"_id,omitempty" json:"id"`
+	ChatID    string    `bson:"chatId" json:"chatId"`
+	SenderID  string    `bson:"senderId" json:"senderId"`
+	Content   string    `bson:"content" json:"content"`
+	CreatedAt time.Time `bson:"createdAt" json:"createdAt"`
+}
+
+func (c *Chat) BeforeCreate() {
+	c.ID = ksuid.New().String()
+	c.CreatedAt = time.Now()
+	c.UpdatedAt = time.Now()
+}
+
+func (m *Message) BeforeCreate() {
+	m.ID = ksuid.New().String()
+	m.CreatedAt = time.Now()
+}
