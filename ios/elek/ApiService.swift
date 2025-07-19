@@ -126,6 +126,14 @@ class ApiService {
         request(endpoint: "/comment/create", method: "POST", body: body, completion: completion)
     }
 
+    func getChats(before: String?, completion: @escaping (Result<[Chat], Error>) -> Void) {
+        var endpoint = "/chats"
+        if let before = before {
+            endpoint += "?before=\(before)"
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))

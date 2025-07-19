@@ -1,13 +1,123 @@
 import SwiftUI
 
 struct ChatScreen: View {
+    @StateObject private var viewModel = ChatViewModel()
+    @EnvironmentObject var userStore: UserStore
+
     var body: some View {
-        Text("Chat Screen")
+        NavigationView {
+            List {
+                ForEach(viewModel.chats) { chat in
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text(chat.participants.first(where: { $0.userId != userStore.user?.id })?.name ?? "Unknown User")
+                                .font(.headline)
+                            Spacer()
+                            Text(formatDate(chat.updatedAt))
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                        }
+                        HStack {
+                            Text(chat.lastMessageContent ?? "")
+                                .font(.subheadline)
+                                .foregroundColor(.gray)
+                                .lineLimit(1)
+                            Spacer()
+                            if isUnread(chat: chat) {
+                                Circle()
+                                    .foregroundColor(.blue)
+                                    .frame(width: 10, height: 10)
+                            }
+                        }
+                    }
+                    .onAppear {
+                        viewModel.loadMoreContentIfNeeded(currentItem: chat)
+                    }
+                }
+                if viewModel.isLoading {
+                    ProgressView()
+                }
+            }
+            .navigationTitle("Chats")
+            .onAppear {
+                viewModel.fetchChats()
+            }
+        }
+    }
+
+    private func isUnread(chat: Chat) -> Bool {
+        guard let currentUserParticipant = chat.participants.first(where: { $0.userId == userStore.user?.id }),
+              let lastViewedAtString = currentUserParticipant.lastViewedAt,
+              let lastViewedAt = Formatter.iso8601.date(from: lastViewedAtString),
+              let updatedAt = Formatter.iso8601.date(from: chat.updatedAt) else {
+            return false
+        }
+        return lastViewedAt < updatedAt
+    }
+
+    private func formatDate(_ dateString: String) -> String {
+        guard let date = Formatter.iso8601.date(from: dateString) else { return "" }
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
     }
 }
 
-struct ChatScreen_Previews: PreviewProvider {
-    static var previews: some View {
-        ChatScreen()
+class ChatViewModel: ObservableObject {
+    @Published var chats = [Chat]()
+    @Published var isLoading = false
+    private var canLoadMore = true
+
+    func fetchChats() {
+        guard !isLoading, canLoadMore else { return }
+        isLoading = true
+
+        ApiService.shared.getChats(before: nil) { result in
+            self.isLoading = false
+            switch result {
+            case .success(let newChats):
+                self.chats = newChats
+                self.canLoadMore = newChats.count == 20
+            case .failure(let error):
+                print("Error fetching chats: \(error)")
+            }
+        }
     }
+
+    func loadMoreContentIfNeeded(currentItem item: Chat?) {
+        guard let item = item else {
+            fetchMoreChats()
+            return
+        }
+
+        let thresholdIndex = chats.index(chats.endIndex, offsetBy: -5)
+        if chats.firstIndex(where: { $0.id == item.id }) == thresholdIndex {
+            fetchMoreChats()
+        }
+    }
+
+    private func fetchMoreChats() {
+        guard !isLoading, canLoadMore else { return }
+        isLoading = true
+
+        ApiService.shared.getChats(before: chats.last?.createdAt) { result in
+            self.isLoading = false
+            switch result {
+            case .success(let newChats):
+                self.chats.append(contentsOf: newChats)
+                self.canLoadMore = newChats.count == 20
+            case .failure(let error):
+                print("Error fetching chats: \(error)")
+            }
+        }
+    }
+}
+
+extension Formatter {
+    static let iso8601: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
 }
