@@ -8,25 +8,27 @@ struct ChatScreen: View {
         NavigationView {
             List {
                 ForEach(viewModel.chats) { chat in
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Text(chat.participants.first(where: { $0.userId != userStore.user?.id })?.name ?? "Unknown User")
-                                .font(.headline)
-                            Spacer()
-                            Text(formatDate(chat.updatedAt))
-                                .font(.caption)
-                                .foregroundColor(.gray)
-                        }
-                        HStack {
-                            Text(chat.lastMessageContent ?? "")
-                                .font(.subheadline)
-                                .foregroundColor(.gray)
-                                .lineLimit(1)
-                            Spacer()
-                            if isUnread(chat: chat) {
-                                Circle()
-                                    .foregroundColor(.blue)
-                                    .frame(width: 10, height: 10)
+                    NavigationLink(destination: ChatDetailScreen(chatId: chat.id).environmentObject(userStore)) {
+                        VStack(alignment: .leading) {
+                            HStack {
+                                Text(chat.participants.first(where: { $0.userId != userStore.user?.id })?.name ?? "Unknown User")
+                                    .font(.headline)
+                                Spacer()
+                                Text(formatDate(chat.updatedAt))
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                            }
+                            HStack {
+                                Text(chat.lastMessageContent ?? "")
+                                    .font(.subheadline)
+                                    .foregroundColor(.gray)
+                                    .lineLimit(1)
+                                Spacer()
+                                if isUnread(chat: chat) {
+                                    Circle()
+                                        .foregroundColor(.blue)
+                                        .frame(width: 10, height: 10)
+                                }
                             }
                         }
                     }

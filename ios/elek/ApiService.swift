@@ -134,6 +134,23 @@ class ApiService {
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func getMessages(chatId: String, before: String?, completion: @escaping (Result<[Message], Error>) -> Void) {
+        var endpoint = "/chat/\(chatId)/messages"
+        if let before = before {
+            endpoint += "?before=\(before)"
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func createMessage(chatId: String, content: String, completion: @escaping (Result<Message, Error>) -> Void) {
+        let body = ["content": content]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/chat/\(chatId)/messages/create", method: "POST", body: bodyData, completion: completion)
+    }
+
     private func request<T: Decodable>(endpoint: String, method: String, body: Data?, completion: @escaping (Result<T, Error>) -> Void) {
         guard let url = URL(string: Config.apiUrl + endpoint) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL"])))
