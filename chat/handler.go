@@ -8,10 +8,10 @@ import (
 )
 
 type Handler struct {
-	service *Service
+	service Service
 }
 
-func NewHandler(service *Service) *Handler {
+func NewHandler(service Service) *Handler {
 	return &Handler{
 		service: service,
 	}
@@ -48,7 +48,14 @@ func (h *Handler) CreateChat(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) GetChat(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/chat/")
-	chat, err := h.service.GetChat(r.Context(), id)
+
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		return
+	}
+
+	chat, err := h.service.GetChat(r.Context(), id, userId)
 	if err != nil {
 		error_response.Write(w, http.StatusNotFound, "not_found", "chat not found")
 		return
@@ -60,6 +67,18 @@ func (h *Handler) GetChat(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetMessages(w http.ResponseWriter, r *http.Request) {
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/messages")
+
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		return
+	}
+
+	_, err := h.service.GetChat(r.Context(), chatID, userId)
+	if err != nil {
+		error_response.Write(w, http.StatusNotFound, "not_found", "chat not found")
+		return
+	}
 
 	messages, err := h.service.GetMessages(r.Context(), chatID)
 	if err != nil {
@@ -76,7 +95,7 @@ type CreateMessageRequest struct {
 
 func (h *Handler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
-	chatID = strings.TrimSuffix(chatID, "/messages")
+	chatID = strings.TrimSuffix(chatID, "/messages/create")
 
 	var req CreateMessageRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -87,6 +106,12 @@ func (h *Handler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
 		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		return
+	}
+
+	_, err := h.service.GetChat(r.Context(), chatID, userId)
+	if err != nil {
+		error_response.Write(w, http.StatusNotFound, "not_found", "chat not found")
 		return
 	}
 

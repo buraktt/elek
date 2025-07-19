@@ -23,9 +23,9 @@ func (r *Repository) CreateChat(ctx context.Context, chat *Chat) error {
 	return err
 }
 
-func (r *Repository) GetChat(ctx context.Context, id string) (*Chat, error) {
+func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
 	var chat Chat
-	err := r.db.Collection("chats").FindOne(ctx, bson.M{"_id": id}).Decode(&chat)
+	err := r.db.Collection("chats").FindOne(ctx, bson.M{"_id": id, "participants": userID}).Decode(&chat)
 	if err != nil {
 		return nil, err
 	}

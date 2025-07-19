@@ -2,17 +2,24 @@ package chat
 
 import "context"
 
-type Service struct {
+type Service interface {
+	CreateChat(ctx context.Context, participants []string) (*Chat, error)
+	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
+	GetMessages(ctx context.Context, chatID string) ([]Message, error)
+	CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error)
+}
+
+type service struct {
 	repo *Repository
 }
 
-func NewService(repo *Repository) *Service {
-	return &Service{
+func NewService(repo *Repository) Service {
+	return &service{
 		repo: repo,
 	}
 }
 
-func (s *Service) CreateChat(ctx context.Context, participants []string) (*Chat, error) {
+func (s *service) CreateChat(ctx context.Context, participants []string) (*Chat, error) {
 	chat := &Chat{
 		Participants: participants,
 	}
@@ -23,15 +30,16 @@ func (s *Service) CreateChat(ctx context.Context, participants []string) (*Chat,
 	return chat, nil
 }
 
-func (s *Service) GetChat(ctx context.Context, id string) (*Chat, error) {
-	return s.repo.GetChat(ctx, id)
+func (s *service) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
+	return s.repo.GetChat(ctx, id, userID)
 }
 
-func (s *Service) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
+
+func (s *service) GetMessages(ctx context.Context, chatID string) ([]Message, error) {
 	return s.repo.GetMessages(ctx, chatID)
 }
 
-func (s *Service) CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error) {
+func (s *service) CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error) {
 	message := &Message{
 		ChatID:   chatID,
 		SenderID: senderID,
