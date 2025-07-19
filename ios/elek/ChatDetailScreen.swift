@@ -15,7 +15,7 @@ struct ChatDetailScreen: View {
         VStack {
             ScrollView {
                 VStack {
-                    ForEach(viewModel.messages) { message in
+                    ForEach(viewModel.messages.sorted(by: { $0.createdAt > $1.createdAt })) { message in
                         HStack {
                             if message.senderId == userStore.user?.id {
                                 Spacer()
@@ -84,7 +84,7 @@ class ChatDetailViewModel: ObservableObject {
             self.isLoading = false
             switch result {
             case .success(let newMessages):
-                self.messages = newMessages.reversed()
+                self.messages = newMessages
                 self.canLoadMore = newMessages.count == 20
             case .failure(let error):
                 print("Error fetching messages: \(error)")
@@ -112,7 +112,7 @@ class ChatDetailViewModel: ObservableObject {
             self.isLoading = false
             switch result {
             case .success(let newMessages):
-                self.messages.insert(contentsOf: newMessages, at: 0)
+                self.messages.append(contentsOf: newMessages)
                 self.canLoadMore = newMessages.count == 20
             case .failure(let error):
                 print("Error fetching messages: \(error)")
@@ -124,7 +124,7 @@ class ChatDetailViewModel: ObservableObject {
         ApiService.shared.createMessage(chatId: chatId, content: content) { result in
             switch result {
             case .success(let message):
-                self.messages.insert(message, at: 0)
+                self.messages.append(message)
             case .failure(let error):
                 print("Error creating message: \(error)")
             }
