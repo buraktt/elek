@@ -108,7 +108,7 @@ class ChatDetailViewModel: ObservableObject {
         guard !isLoading, canLoadMore else { return }
         isLoading = true
 
-        ApiService.shared.getMessages(chatId: chatId, before: messages.first?.createdAt) { result in
+        ApiService.shared.getMessages(chatId: chatId, before: messages.last?.createdAt) { result in
             self.isLoading = false
             switch result {
             case .success(let newMessages):
