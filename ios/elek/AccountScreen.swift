@@ -118,30 +118,32 @@ struct AccountScreen: View {
     }
 
     private func uploadImage(_ image: UIImage) {
-        guard let imageData = image.jpegData(compressionQuality: 0.8) else { return }
+        processImage(image) { [self] imageData in
+            guard let imageData = imageData else { return }
 
-        ApiService.shared.startUpload { result in
-            switch result {
-            case .success(let response):
-                guard let url = URL(string: response.signedUrl) else { return }
-                ApiService.shared.uploadImage(to: url, with: imageData) { result in
-                    switch result {
-                    case .success:
-                        ApiService.shared.finalizeUpload(imageId: response.id) { result in
-                            switch result {
-                            case .success(let response):
-                                self.userStore.user?.profileImage = response.profileImage
-                                self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
-                            case .failure(let error):
-                                print("Error finalizing upload: \(error)")
+            ApiService.shared.startUpload { result in
+                switch result {
+                case .success(let response):
+                    guard let url = URL(string: response.signedUrl) else { return }
+                    ApiService.shared.uploadImage(to: url, with: imageData) { result in
+                        switch result {
+                        case .success:
+                            ApiService.shared.finalizeUpload(imageId: response.id) { result in
+                                switch result {
+                                case .success(let response):
+                                    self.userStore.user?.profileImage = response.profileImage
+                                    self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
+                                case .failure(let error):
+                                    print("Error finalizing upload: \(error)")
+                                }
                             }
+                        case .failure(let error):
+                            print("Error uploading image: \(error)")
                         }
-                    case .failure(let error):
-                        print("Error uploading image: \(error)")
                     }
+                case .failure(let error):
+                    print("Error starting upload: \(error)")
                 }
-            case .failure(let error):
-                print("Error starting upload: \(error)")
             }
         }
     }
@@ -155,6 +157,28 @@ struct AccountScreen: View {
             return ageComponents.year
         }
         return nil
+    }
+
+    private func processImage(_ image: UIImage, completion: @escaping (Data?) -> Void) {
+        let minResolution: CGFloat = 1000
+        if image.size.width < minResolution || image.size.height < minResolution {
+            print("Image resolution is too low")
+            completion(nil)
+            return
+        }
+
+        let maxResolution: CGFloat = 2500
+        var processedImage = image
+        if image.size.width > maxResolution || image.size.height > maxResolution {
+            let scale = maxResolution / max(image.size.width, image.size.height)
+            let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            UIGraphicsBeginImageContext(newSize)
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+            processedImage = UIGraphicsGetImageFromCurrentImageContext() ?? image
+            UIGraphicsEndImageContext()
+        }
+
+        completion(processedImage.jpegData(compressionQuality: 0.8))
     }
 }
 
