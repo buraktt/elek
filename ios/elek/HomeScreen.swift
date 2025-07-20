@@ -14,9 +14,9 @@ struct HomeScreen: View {
                         Label("Home", systemImage: "house")
                     }
 
-                ProfileScreen()
+                AccountScreen(isLoggedIn: $isLoggedIn)
                     .tabItem {
-                        Label("Profile", systemImage: "person")
+                        Label("Account", systemImage: "person.circle")
                     }
 
                 ChatScreen()
