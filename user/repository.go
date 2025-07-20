@@ -13,7 +13,6 @@ import (
 type Repository interface {
 	Create(user *User) (string, error)
 	FindByID(id string) (*User, error)
-	Update(user *User) (*User, error)
 	UpdateCategories(userId string, categories []UserCategory) (User, error)
 	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error)
 	FindAndUpdate(userId string, updates bson.M) (*User, error)
@@ -54,16 +53,6 @@ func (r *repository) FindByID(id string) (*User, error) {
 		return nil, err
 	}
 	return &user, nil
-}
-
-func (r *repository) Update(user *User) (*User, error) {
-	user.UpdatedAt = time.Now()
-	updates := bson.M{
-		"profileImage":       user.ProfileImage,
-		"isProfileImageSafe": user.IsProfileImageSafe,
-		"updatedAt":          user.UpdatedAt,
-	}
-	return r.FindAndUpdate(user.ID, updates)
 }
 
 func (r *repository) UpdateCategories(userId string, finalCategories []UserCategory) (User, error) {
