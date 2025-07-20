@@ -108,8 +108,8 @@ struct AccountScreen: View {
                     case .success:
                         ApiService.shared.finalizeUpload(imageId: response.id) { result in
                             switch result {
-                            case .success(let user):
-                                self.userStore.user = user
+                            case .success:
+                                self.userStore.fetchUser()
                             case .failure(let error):
                                 print("Error finalizing upload: \(error)")
                             }

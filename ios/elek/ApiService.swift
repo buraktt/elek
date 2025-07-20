@@ -332,7 +332,7 @@ class ApiService {
         }.resume()
     }
 
-    func finalizeUpload(imageId: String, completion: @escaping (Result<User, Error>) -> Void) {
+    func finalizeUpload(imageId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
         let body = ["imageId": imageId]
         guard let bodyData = try? JSONEncoder().encode(body) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
