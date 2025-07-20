@@ -9,11 +9,9 @@ struct ProfileImageView: View {
             if let image = image {
                 Image(uiImage: image)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
             } else {
                 Image(systemName: "person.circle")
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
             }
         }
         .onAppear(perform: loadImage)

@@ -17,12 +17,10 @@ struct HomeScreen: View {
 
                 AccountScreen(isLoggedIn: $isLoggedIn)
                     .tabItem {
-                        if let user = userStore.user {
-                            ProfileImageView(imageUrl: user.imageUrl)
-                                .frame(width: 24, height: 24)
-                                .clipShape(Circle())
-                        } else {
-                            Label("Account", systemImage: "person.circle")
+                        Label {
+                            Text("Account")
+                        } icon: {
+                            TabIconView(imageUrl: userStore.user?.imageUrl)
                         }
                     }
 
