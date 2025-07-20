@@ -271,7 +271,7 @@ func (s *service) UploadImage(userId string) (string, string, error) {
 	imageId := ksuid.New().String()
 	key := fmt.Sprintf("user/%s/%s.jpg", userId, imageId)
 
-	image, err := s.imageService.CreateImage(userId, key)
+	image, err := s.imageService.CreateImage(imageId, userId, key)
 	if err != nil {
 		return "", "", err
 	}

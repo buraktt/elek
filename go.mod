@@ -2,42 +2,11 @@ module elek/api
 
 go 1.24.2
 
-replace elek/api/auth => ./auth
-
-replace elek/api/aws => ./aws
-
-replace elek/api/category => ./category
-
-replace elek/api/chat => ./chat
-
-replace elek/api/comment => ./comment
-
-replace elek/api/database => ./database
-
-replace elek/api/email => ./email
-
-replace elek/api/error_response => ./error_response
-
-replace elek/api/identity => ./identity
-
-replace elek/api/question => ./question
-
-replace elek/api/queue => ./queue
-
-replace elek/api/reaction => ./reaction
-
-replace elek/api/cache => ./cache
-
-replace elek/api/user => ./user
-
-replace elek/api/vote => ./vote
-
 require (
 	github.com/aws/aws-sdk-go v1.55.7
 	github.com/aws/aws-sdk-go-v2 v1.36.5
 	github.com/aws/aws-sdk-go-v2/config v1.29.17
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.46.0
-	github.com/go-chi/chi/v5 v5.2.2
 	github.com/go-redis/redis/v8 v8.11.5
 	github.com/golang-jwt/jwt v3.2.2+incompatible
 	github.com/joho/godotenv v1.5.1

@@ -1,0 +1,11 @@
+meta {
+  name: upload image
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{API_URL}}/user/uploadImage
+  body: json
+  auth: inherit
+}

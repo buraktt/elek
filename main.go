@@ -11,13 +11,13 @@ import (
 	"elek/api/database"
 	"elek/api/email"
 	"elek/api/identity"
+	"elek/api/image"
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
-	"elek/api/image"
 	"fmt"
 	"log"
 	"net/http"
@@ -90,8 +90,6 @@ func main() {
 	commentHandler := comment.NewHandler(commentService)
 	chatHandler := chat.NewHandler(chatService)
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
-	s3Handler := s3.NewHandler(s3Service)
-	imageHandler := image.NewHandler(imageService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -133,11 +131,6 @@ func main() {
 
 	mux.HandleFunc("/user/block", auth.WithAuth(blockedUserHandler.BlockUser))
 	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
-
-	mux.HandleFunc("/s3/upload", auth.WithAuth(s3Handler.GetSignedUploadURL))
-	mux.HandleFunc("/s3/download", auth.WithAuth(s3Handler.GetSignedDownloadURL))
-	mux.HandleFunc("/image/create", auth.WithAuth(imageHandler.CreateImage))
-	mux.HandleFunc("/image/", auth.WithAuth(imageHandler.GetImage))
 
 	port := os.Getenv("PORT")
 	if port == "" {

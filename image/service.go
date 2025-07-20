@@ -1,9 +1,13 @@
 package image
 
-import "time"
+import (
+	"time"
+
+	"github.com/segmentio/ksuid"
+)
 
 type Service interface {
-	CreateImage(createdBy string, path string) (*Image, error)
+	CreateImage(imageId string, createdBy string, path string) (*Image, error)
 	GetImage(id string) (*Image, error)
 	UpdateImage(id string, isUploaded bool, uploadedAt *time.Time) error
 }
@@ -18,8 +22,12 @@ func NewService(repository Repository) Service {
 	}
 }
 
-func (s *service) CreateImage(createdBy string, path string) (*Image, error) {
+func (s *service) CreateImage(imageId string, createdBy string, path string) (*Image, error) {
+	if imageId == "" {
+		imageId = ksuid.New().String()
+	}
 	image := &Image{
+		ID:        imageId,
 		CreatedBy: createdBy,
 		Path:      path,
 	}

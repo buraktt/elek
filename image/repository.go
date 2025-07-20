@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -26,7 +25,6 @@ func NewRepository(db *mongo.Database) Repository {
 }
 
 func (r *repository) Create(image *Image) (*Image, error) {
-	image.ID = ksuid.New().String()
 	image.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(context.Background(), image)
 	if err != nil {
