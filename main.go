@@ -17,6 +17,7 @@ import (
 	"elek/api/reaction"
 	"elek/api/s3"
 	"elek/api/user"
+	user_handler "elek/api/user/handler"
 	"elek/api/vote"
 	"fmt"
 	"log"
@@ -82,7 +83,7 @@ func main() {
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	_ = cache.NewRedisService(redisClient)
 
-	userHandler := user.NewHandler(userService)
+	userHandler := user_handler.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
 	questionHandler := question.NewHandler(questionService)
 	voteHandler := vote.NewHandler(voteService)
