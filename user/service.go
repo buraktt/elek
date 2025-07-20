@@ -30,6 +30,7 @@ type Service interface {
 	DecrementDislikes(id string) (*User, error)
 	UploadImage(userId string) (string, string, error)
 	FinalizeUploadImage(userId, imageId string) (string, bool, error)
+	RemoveProfileImage(userId string) error
 }
 
 type service struct {
@@ -304,4 +305,13 @@ func (s *service) FinalizeUploadImage(userId, imageId string) (string, bool, err
 	}
 
 	return os.Getenv("S3_PUBLIC_URL") + "/" + image.Path, image.IsSafe, nil
+}
+
+func (s *service) RemoveProfileImage(userId string) error {
+	_, err := s.userRepository.FindAndUpdate(userId, bson.M{
+		"profileImage":       nil,
+		"isProfileImageSafe": false,
+	})
+
+	return err
 }

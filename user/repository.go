@@ -20,6 +20,7 @@ type Repository interface {
 	DecrementLikes(id string) (*User, error)
 	IncrementDislikes(id string) (*User, error)
 	DecrementDislikes(id string) (*User, error)
+	RemoveProfileImage(userId string) error
 }
 
 type repository struct {
@@ -68,6 +69,14 @@ func (r *repository) UpdateCategories(userId string, finalCategories []UserCateg
 		return User{}, mongo.ErrNoDocuments
 	}
 	return *updatedUser, nil
+}
+
+func (r *repository) RemoveProfileImage(userId string) error {
+	_, err := r.FindAndUpdate(userId, bson.M{
+		"profileImage":       nil,
+		"isProfileImageSafe": false,
+	})
+	return err
 }
 
 func (r *repository) FindAndUpdate(userId string, updates bson.M) (*User, error) {
