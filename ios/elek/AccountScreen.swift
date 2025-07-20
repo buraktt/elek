@@ -76,7 +76,7 @@ struct AccountScreen: View {
             }
             .navigationTitle("Account")
             .actionSheet(isPresented: $showingActionSheet) {
-                ActionSheet(title: Text("Select Photo"), message: nil, buttons: [
+                var buttons: [ActionSheet.Button] = [
                     .default(Text("Take Photo")) {
                         self.sourceType = .camera
                         self.showingImagePicker = true
@@ -84,12 +84,18 @@ struct AccountScreen: View {
                     .default(Text("Select from Library")) {
                         self.sourceType = .photoLibrary
                         self.showingImagePicker = true
-                    },
-                    .destructive(Text("Remove Photo")) {
+                    }
+                ]
+
+                if userStore.user?.profileImage != nil {
+                    buttons.append(.destructive(Text("Remove Photo")) {
                         self.removeImage()
-                    },
-                    .cancel()
-                ])
+                    })
+                }
+
+                buttons.append(.cancel())
+
+                return ActionSheet(title: Text("Select Photo"), message: nil, buttons: buttons)
             }
             .sheet(isPresented: $showingImagePicker) {
                 ImagePicker(sourceType: self.sourceType) { image in
