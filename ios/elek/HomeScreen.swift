@@ -9,35 +9,48 @@ struct HomeScreen: View {
 
     var body: some View {
         NavigationView {
-            TabView {
-                HomeContentView(isLoggedIn: $isLoggedIn)
-                    .tabItem {
-                        Label("Home", systemImage: "house")
-                    }
+            ZStack {
+                TabView {
+                    HomeContentView(isLoggedIn: $isLoggedIn)
+                        .tabItem {
+                            Label("Home", systemImage: "house")
+                        }
 
-                AccountScreen(isLoggedIn: $isLoggedIn)
-                    .tabItem {
-                                Image(systemName: "person.circle")
-                                 Label("Account", systemImage: "person.circle")
-                    }
+                    AccountScreen(isLoggedIn: $isLoggedIn)
+                        .tabItem {
+                            Image(systemName: "person.circle")
+                            Label("Account", systemImage: "person.circle")
+                        }
 
-                ChatScreen()
-                    .tabItem {
-                        Label("Chat", systemImage: "bubble.left.and.bubble.right")
-                    }
+                    ChatScreen()
+                        .tabItem {
+                            Label("Chat", systemImage: "bubble.left.and.bubble.right")
+                        }
 
-                MyQuestionsScreen()
-                    .tabItem {
-                        Label("My Questions", systemImage: "questionmark.circle")
-                    }
-            }
-            .navigationBarItems(trailing:
-                HStack {
+                    MyQuestionsScreen()
+                        .tabItem {
+                            Label("My Questions", systemImage: "questionmark.circle")
+                        }
+                }
+
+                VStack {
+                    Spacer()
                     Button(action: {
                         self.showAnswerScreen = true
                     }) {
-                        Text("Vote")
+                        Image(systemName: "plus")
+                            .font(.largeTitle)
+                            .foregroundColor(.white)
+                            .padding()
+                            .background(Color.blue)
+                            .clipShape(Circle())
+                            .shadow(radius: 10)
                     }
+                    .padding(.bottom, 20)
+                }
+            }
+            .navigationBarItems(trailing:
+                HStack {
                     Button(action: {
                         TokenStorage.shared.clearTokens()
                         isLoggedIn = false
