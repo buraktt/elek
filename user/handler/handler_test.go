@@ -1,4 +1,4 @@
-package user
+package user_handler
 
 import (
 	"bytes"
@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"elek/api/user"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
@@ -31,27 +32,27 @@ func (m *MockUserService) RefreshAccessToken(refreshToken string) (string, error
 	return args.String(0), args.Error(1)
 }
 
-func (m *MockUserService) GetMe(id string) (*User, error) {
+func (m *MockUserService) GetMe(id string) (*user.User, error) {
 	args := m.Called(id)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*User), args.Error(1)
+	return args.Get(0).(*user.User), args.Error(1)
 }
 
-func (m *MockUserService) UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error) {
+func (m *MockUserService) UpdateCategories(userId string, categories []user.UserCategoryInput) (user.MeResponse, error) {
 	args := m.Called(userId, categories)
-	return args.Get(0).(MeResponse), args.Error(1)
+	return args.Get(0).(user.MeResponse), args.Error(1)
 }
 
-func (m *MockUserService) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
+func (m *MockUserService) UpdateInfo(userId, name string, birthdate time.Time, orientation user.Orientation) (user.MeResponse, error) {
 	args := m.Called(userId, name, birthdate, orientation)
-	return args.Get(0).(MeResponse), args.Error(1)
+	return args.Get(0).(user.MeResponse), args.Error(1)
 }
 
-func (m *MockUserService) IncrementLikes(id string) (*User, error) {
+func (m *MockUserService) IncrementLikes(id string) (*user.User, error) {
 	args := m.Called(id)
-	return args.Get(0).(*User), args.Error(1)
+	return args.Get(0).(*user.User), args.Error(1)
 }
 
 func (m *MockUserService) DecrementLikes(id string) (*User, error) {
