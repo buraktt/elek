@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/segmentio/ksuid"
+	"go.mongodb.org/mongo-driver/bson"
 )
 
 type Service interface {
@@ -292,14 +293,12 @@ func (s *service) FinalizeUploadImage(userId, imageId string) (string, bool, err
 		return "", false, err
 	}
 
-	user, err := s.userRepository.FindByID(userId)
-	if err != nil {
-		return "", false, err
+	updates := bson.M{
+		"profileImage":       image.Path,
+		"isProfileImageSafe": image.IsSafe,
 	}
 
-	user.ProfileImage = image.Path
-	user.IsProfileImageSafe = image.IsSafe
-	_, err = s.userRepository.Update(user)
+	_, err = s.userRepository.FindAndUpdate(userId, updates)
 	if err != nil {
 		return "", false, err
 	}
