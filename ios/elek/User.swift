@@ -8,7 +8,7 @@ struct User: Codable, Equatable {
     let orientation: String?
     let registrationCompleted: Bool
     let setupCompleted: Bool
-    let categories: [UserCategory]?
+    var categories: [UserCategory]?
     let profileImageUrl: String?
     var profileImage: String?
     var isProfileImageSafe: Bool?
