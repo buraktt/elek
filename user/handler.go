@@ -89,6 +89,31 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(resp)
 }
 
+type FinalizeUploadImageRequest struct {
+	ImageId string `json:"imageId"`
+}
+
+func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
+		return
+	}
+
+	var req FinalizeUploadImageRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
+		return
+	}
+
+	err := h.service.FinalizeUploadImage(req.ImageId)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
 func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")

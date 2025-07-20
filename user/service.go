@@ -27,6 +27,7 @@ type Service interface {
 	IncrementDislikes(id string) (*User, error)
 	DecrementDislikes(id string) (*User, error)
 	UploadImage(userId string) (string, string, error)
+	FinalizeUploadImage(imageId string) error
 }
 
 type service struct {
@@ -281,4 +282,9 @@ func (s *service) UploadImage(userId string) (string, string, error) {
 	}
 
 	return image.ID, signedUrl, nil
+}
+
+func (s *service) FinalizeUploadImage(imageId string) error {
+	now := time.Now()
+	return s.imageService.UpdateImage(imageId, true, &now)
 }

@@ -1,6 +1,7 @@
 package user
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -73,6 +74,11 @@ func (m *MockUserService) UploadImage(userId string) (string, string, error) {
 	return args.String(0), args.String(1), args.Error(2)
 }
 
+func (m *MockUserService) FinalizeUploadImage(imageId string) error {
+	args := m.Called(imageId)
+	return args.Error(0)
+}
+
 func TestUploadImage(t *testing.T) {
 	mockService := new(MockUserService)
 	handler := NewHandler(mockService)
@@ -90,5 +96,25 @@ func TestUploadImage(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 	assert.JSONEq(t, `{"id":"456","signedUrl":"http://signed.url"}`, rr.Body.String())
+	mockService.AssertExpectations(t)
+}
+
+func TestFinalizeUploadImage(t *testing.T) {
+	mockService := new(MockUserService)
+	handler := NewHandler(mockService)
+
+	rr := httptest.NewRecorder()
+	reqBody := []byte(`{"imageId":"456"}`)
+	req, err := http.NewRequest("POST", "/user/finalizeUploadImage", bytes.NewBuffer(reqBody))
+	assert.NoError(t, err)
+
+	ctx := context.WithValue(req.Context(), "userId", "123")
+	req = req.WithContext(ctx)
+
+	mockService.On("FinalizeUploadImage", "456").Return(nil)
+
+	handler.FinalizeUploadImage(rr, req)
+
+	assert.Equal(t, http.StatusOK, rr.Code)
 	mockService.AssertExpectations(t)
 }
