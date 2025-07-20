@@ -85,6 +85,9 @@ struct AccountScreen: View {
                         self.sourceType = .photoLibrary
                         self.showingImagePicker = true
                     },
+                    .destructive(Text("Remove Photo")) {
+                        self.removeImage()
+                    },
                     .cancel()
                 ])
             }
@@ -92,6 +95,18 @@ struct AccountScreen: View {
                 ImagePicker(sourceType: self.sourceType) { image in
                     self.uploadImage(image)
                 }
+            }
+        }
+    }
+
+    private func removeImage() {
+        ApiService.shared.removeProfileImage { result in
+            switch result {
+            case .success:
+                self.userStore.user?.profileImage = nil
+                self.userStore.user?.isProfileImageSafe = true
+            case .failure(let error):
+                print("Error removing image: \(error)")
             }
         }
     }

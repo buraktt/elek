@@ -340,6 +340,10 @@ class ApiService {
         }
         request(endpoint: "/user/finalizeUploadImage", method: "POST", body: bodyData, completion: completion)
     }
+
+    func removeProfileImage(completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        request(endpoint: "/user/removeProfileImage", method: "POST", body: Optional<Data>.none, completion: completion)
+    }
 }
 
 struct UploadResponse: Decodable {
