@@ -2,40 +2,40 @@ import Foundation
 
 struct LocalizedStrings {
     struct Login {
-        static let welcome = "Welcome to Elek"
-        static let emailPlaceholder = "Email"
-        static let loginRegisterButton = "Login / Register"
-        static let emptyEmailError = "Email cannot be empty."
-        static let invalidResponseError = "Invalid response from server."
-        static let unknownError = "An unknown error occurred."
+        static let welcome = "elek"
+        static let emailPlaceholder = "e-posta"
+        static let loginRegisterButton = "gir / katıl"
+        static let emptyEmailError = "e-posta boş olamaz."
+        static let invalidResponseError = "sunucudan beklenmeyen bır yanıt geldi."
+        static let unknownError = "bilinmeyen yanlışlık oluştu."
     }
 
     struct Home {
-        static let homeTab = "Home"
-        static let accountTab = "Account"
-        static let chatTab = "Chat"
-        static let myQuestionsTab = "My Questions"
-        static let logoutButton = "Logout"
-        static let welcomeUser = "Welcome, %@"
-        static let loggedIn = "you're logged in"
+        static let homeTab = "akış"
+        static let accountTab = "ben"
+        static let chatTab = "söyleşiler"
+        static let myQuestionsTab = "yanıtlarım"
+        static let logoutButton = "çıkış"
+        static let welcomeUser = "hoşgeldin, %@"
+        static let loggedIn = "oturum açıldı"
     }
 
     struct Account {
-        static let accountTitle = "Account"
+        static let accountTitle = "ben"
         static let age = "Age: %d"
-        static let categories = "Categories"
-        static let changePassword = "Change Password"
-        static let deleteAccount = "Delete Account"
-        static let logout = "Logout"
-        static let selectPhoto = "Select Photo"
-        static let takePhoto = "Take Photo"
-        static let selectFromLibrary = "Select from Library"
-        static let removePhoto = "Remove Photo"
-        static let imageResolutionTooLow = "Image resolution is too low"
+        static let categories = "soru kümeleri"
+        static let changePassword = "parolayı değiştir"
+        static let deleteAccount = "üyeliği sonlandır"
+        static let logout = "çıkış"
+        static let selectPhoto = "fotoğraf seç"
+        static let takePhoto = "fotoğraf çek"
+        static let selectFromLibrary = "arşivden seç"
+        static let removePhoto = "bunu sil"
+        static let imageResolutionTooLow = "çok küçük bir fotoğraf seçtin."
     }
 
     struct CategorySelection {
-        static let categoriesTitle = "Categories"
+        static let categoriesTitle = "soru kümeleri"
     }
 
     struct ChangePassword {
@@ -48,41 +48,41 @@ struct LocalizedStrings {
 
     struct RegistrationDetail {
         static let completeRegistration = "Complete your registration"
-        static let namePlaceholder = "Name"
-        static let birthday = "Birthday"
+        static let namePlaceholder = "kullanıcı adı"
+        static let birthday = "doğum günü"
         static let orientation = "Orientation"
         static let submit = "Submit"
     }
 
     struct MyQuestions {
-        static let myVotedQuestionsTitle = "My Voted Questions"
+        static let myVotedQuestionsTitle = "sorularım"
     }
 
     struct Question {
-        static let votes = "%d votes"
-        static let answer = "Answer"
+        static let votes = "%d oy"
+        static let answer = "yanıt"
     }
 
     struct Comments {
-        static let commentsTitle = "Comments"
+        static let commentsTitle = "yorum"
         static let send = "Send"
     }
 
     struct Answer {
-        static let skip = "Skip"
+        static let skip = "ötele"
         static let submit = "Submit"
         static let noQuestionAvailable = "No question available."
     }
 
     struct Chat {
-        static let unknownUser = "Unknown User"
-        static let chatsTitle = "Chats"
+        static let unknownUser = "yokoğluyok"
+        static let chatsTitle = "söyleşiler"
     }
 
     struct ChatDetail {
         static let noMessagesYet = "No messages yet"
         static let enterMessage = "Enter message"
         static let send = "Send"
-        static let chatTitle = "Chat"
+        static let chatTitle = "söyleş"
     }
 }
