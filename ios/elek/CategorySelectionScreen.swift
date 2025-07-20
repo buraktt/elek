@@ -8,10 +8,9 @@ struct CategorySelectionScreen: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        NavigationView {
-            VStack {
-                if isLoading {
-                    ProgressView()
+        VStack {
+            if isLoading {
+                ProgressView()
                 } else if let errorMessage = errorMessage {
                     Text(errorMessage)
                         .foregroundColor(.red)
@@ -46,7 +45,6 @@ struct CategorySelectionScreen: View {
                     self.selectedCategories = Set(categories.filter { $0.isActive }.map { $0.id })
                 }
             }
-        }
     }
 
     private func loadData() {

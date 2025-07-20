@@ -59,7 +59,7 @@ struct LocalizedStrings {
     }
 
     struct MyQuestions {
-        static let myVotedQuestionsTitle = "sorularım"
+        static let myVotedQuestionsTitle = "yanıtlarım"
     }
 
     struct Question {
@@ -69,12 +69,12 @@ struct LocalizedStrings {
 
     struct Comments {
         static let commentsTitle = "yorum"
-        static let send = "Send"
+        static let send = "gönder"
     }
 
     struct Answer {
         static let skip = "ötele"
-        static let submit = "Submit"
+        static let submit = "hadi"
         static let noQuestionAvailable = "No question available."
     }
 
