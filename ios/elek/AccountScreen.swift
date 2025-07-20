@@ -11,7 +11,7 @@ struct AccountScreen: View {
         NavigationView {
             VStack {
                 ZStack(alignment: .bottomTrailing) {
-                    if let profileImageUrl = userStore.user?.profileImageUrl, let url = URL(string: profileImageUrl) {
+                    if let profileImage = userStore.user?.profileImage, let url = URL(string: profileImage) {
                         AsyncImage(url: url) { image in
                             image.resizable()
                         } placeholder: {
@@ -108,8 +108,9 @@ struct AccountScreen: View {
                     case .success:
                         ApiService.shared.finalizeUpload(imageId: response.id) { result in
                             switch result {
-                            case .success:
-                                self.userStore.fetchUser()
+                            case .success(let response):
+                                self.userStore.user?.profileImage = response.profileImage
+                                self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
                             case .failure(let error):
                                 print("Error finalizing upload: \(error)")
                             }

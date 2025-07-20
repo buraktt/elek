@@ -10,6 +10,8 @@ struct User: Codable, Equatable {
     let setupCompleted: Bool
     let categories: [UserCategory]?
     let profileImageUrl: String?
+    var profileImage: String?
+    var isProfileImageSafe: Bool?
     
     static func == (lhs: User, rhs: User) -> Bool {
         lhs.id == rhs.id &&
@@ -19,6 +21,8 @@ struct User: Codable, Equatable {
         lhs.registrationCompleted == rhs.registrationCompleted &&
         lhs.setupCompleted == rhs.setupCompleted &&
         lhs.profileImageUrl == rhs.profileImageUrl &&
+        lhs.profileImage == rhs.profileImage &&
+        lhs.isProfileImageSafe == rhs.isProfileImageSafe &&
         lhs.categories?.count == rhs.categories?.count &&
         (lhs.categories ?? []).elementsEqual(rhs.categories ?? [], by: { cat1, cat2 in
             cat1.id == cat2.id
