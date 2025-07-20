@@ -82,7 +82,7 @@ struct AccountScreen: View {
                         self.showingImagePicker = true
                     },
                     .default(Text("Select from Library")) {
-                        self.sourceType =.photoLibrary
+                        self.sourceType = .photoLibrary
                         self.showingImagePicker = true
                     }
                 ]
