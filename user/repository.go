@@ -16,6 +16,7 @@ type Repository interface {
 	Update(user *User) (*User, error)
 	UpdateCategories(userId string, categories []UserCategory) (User, error)
 	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error)
+	FindAndUpdate(userId string, updates bson.M) (*User, error)
 	IncrementLikes(id string) (*User, error)
 	DecrementLikes(id string) (*User, error)
 	IncrementDislikes(id string) (*User, error)
@@ -57,28 +58,42 @@ func (r *repository) FindByID(id string) (*User, error) {
 
 func (r *repository) Update(user *User) (*User, error) {
 	user.UpdatedAt = time.Now()
-	_, err := r.collection.UpdateOne(context.Background(), bson.M{"_id": user.ID}, bson.M{"$set": user})
-	if err != nil {
-		return nil, err
+	updates := bson.M{
+		"profileImage":       user.ProfileImage,
+		"isProfileImageSafe": user.IsProfileImageSafe,
+		"updatedAt":          user.UpdatedAt,
 	}
-	return user, nil
+	return r.FindAndUpdate(user.ID, updates)
 }
 
 func (r *repository) UpdateCategories(userId string, finalCategories []UserCategory) (User, error) {
-	var updatedUser User
-	err := r.collection.FindOneAndUpdate(context.Background(),
-		bson.M{"_id": userId},
-		bson.M{"$set": bson.M{"categories": finalCategories, "updatedAt": time.Now()}},
-		options.FindOneAndUpdate().SetReturnDocument(options.After),
-	).Decode(&updatedUser)
-
+	updates := bson.M{
+		"categories": finalCategories,
+		"updatedAt":  time.Now(),
+	}
+	updatedUser, err := r.FindAndUpdate(userId, updates)
 	if err != nil {
 		return User{}, err
 	}
 	if updatedUser.ID == "" {
 		return User{}, mongo.ErrNoDocuments
 	}
-	return updatedUser, nil
+	return *updatedUser, nil
+}
+
+func (r *repository) FindAndUpdate(userId string, updates bson.M) (*User, error) {
+	var user User
+	err := r.collection.FindOneAndUpdate(context.Background(),
+		bson.M{"_id": userId},
+		bson.M{"$set": updates},
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
+	).Decode(&user)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &user, nil
 }
 
 func (r *repository) IncrementLikes(id string) (*User, error) {
@@ -110,24 +125,20 @@ func (r *repository) DecrementDislikes(id string) (*User, error) {
 }
 
 func (r *repository) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error) {
-	var updatedUser User
-	err := r.collection.FindOneAndUpdate(context.Background(),
-		bson.M{"_id": userId},
-		bson.M{"$set": bson.M{
-			"name":                  name,
-			"birthdate":             birthdate,
-			"orientation":           orientation,
-			"registrationCompleted": true,
-			"updatedAt":             time.Now(),
-		}},
-		options.FindOneAndUpdate().SetReturnDocument(options.After),
-	).Decode(&updatedUser)
+	updates := bson.M{
+		"name":                  name,
+		"birthdate":             birthdate,
+		"orientation":           orientation,
+		"registrationCompleted": true,
+		"updatedAt":             time.Now(),
+	}
 
+	updatedUser, err := r.FindAndUpdate(userId, updates)
 	if err != nil {
 		return User{}, err
 	}
 	if updatedUser.ID == "" {
 		return User{}, mongo.ErrNoDocuments
 	}
-	return updatedUser, nil
+	return *updatedUser, nil
 }
