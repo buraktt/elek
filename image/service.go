@@ -1,7 +1,6 @@
 package image
 
 import (
-	"errors"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -40,17 +39,10 @@ func (s *service) GetImage(id string) (*Image, error) {
 }
 
 func (s *service) UpdateImage(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
-	image, err := s.repository.FindByID(id)
-	if err != nil {
-		return nil, err
+	image := &Image{
+		ID:         id,
+		IsUploaded: isUploaded,
+		UploadedAt: uploadedAt,
 	}
-	if image == nil {
-		return nil, nil
-	}
-	if image.CreatedBy != userId {
-		return nil, errors.New("user does not have permission to update this image")
-	}
-	image.IsUploaded = isUploaded
-	image.UploadedAt = uploadedAt
 	return s.repository.Update(userId, image)
 }
