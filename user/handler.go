@@ -10,15 +10,6 @@ import (
 	"elek/api/error_response"
 )
 
-type RegisterRequest struct {
-	Email string `json:"email"`
-}
-
-type LoginWithEmailRequest struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
-}
-
 type Handler struct {
 	service Service
 }
@@ -87,7 +78,11 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	json.NewEncoder(w).Encode(UpdateInfoResponse{
+		Name:        resp.Name,
+		Birthdate:   resp.Birthdate,
+		Orientation: resp.Orientation,
+	})
 }
 
 func (h *Handler) RemoveProfileImage(w http.ResponseWriter, r *http.Request) {
@@ -105,15 +100,6 @@ func (h *Handler) RemoveProfileImage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusOK)
-}
-
-type FinalizeUploadImageRequest struct {
-	ImageId string `json:"imageId"`
-}
-
-type FinalizeUploadImageResponse struct {
-	ProfileImage       string `json:"profileImage"`
-	IsProfileImageSafe bool   `json:"isProfileImageSafe"`
 }
 
 func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
@@ -195,14 +181,6 @@ func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-type RefreshAccessTokenRequest struct {
-	RefreshToken string `json:"refreshToken"`
-}
-
-type RefreshAccessTokenResponse struct {
-	AccessToken string `json:"accessToken"`
-}
-
 func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 	log.Println("Refreshing access token")
 	if r.Method != http.MethodPost {
@@ -269,15 +247,6 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		ProfileImage:          profileImage,
 		IsProfileImageSafe:    user.IsProfileImageSafe,
 	})
-}
-
-type UpdateCategoriesRequest struct {
-	Categories []UserCategoryInput `json:"categories"`
-}
-
-type UploadImageResponse struct {
-	Id        string `json:"id"`
-	SignedUrl string `json:"signedUrl"`
 }
 
 func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
