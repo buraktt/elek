@@ -1,0 +1,17 @@
+meta {
+  name: finalize image upload
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{API_URL}}/user/finalizeUploadImage
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+  "imageId": "307uQ4I7iV0GceLcosAO3U5uA9t"
+  }
+}
