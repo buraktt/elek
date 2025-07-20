@@ -269,6 +269,16 @@ func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var meCategories []MeUserCategory
+	for _, c := range resp.Categories {
+		meCategories = append(meCategories, MeUserCategory{
+			UserCategoryBase: UserCategoryBase{
+				ID:       c.ID,
+				IsActive: c.IsActive,
+			},
+		})
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	json.NewEncoder(w).Encode(meCategories)
 }

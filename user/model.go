@@ -98,6 +98,10 @@ type UpdateCategoriesRequest struct {
 	Categories []UserCategoryInput `json:"categories"`
 }
 
+type UpdateCategoriesResponse struct {
+	Categories []MeUserCategory `json:"categories"`
+}
+
 type UploadImageResponse struct {
 	Id        string `json:"id"`
 	SignedUrl string `json:"signedUrl"`
