@@ -82,7 +82,7 @@ struct AccountScreen: View {
                         self.showingImagePicker = true
                     },
                     .default(Text("Select from Library")) {
-                        self.sourceType = .photoLibrary
+                        self.sourceType =.photoLibrary
                         self.showingImagePicker = true
                     }
                 ]
@@ -122,27 +122,28 @@ struct AccountScreen: View {
             guard let imageData = imageData else { return }
 
             ApiService.shared.startUpload { result in
-            switch result {
-            case .success(let response):
-                guard let url = URL(string: response.signedUrl) else { return }
-                ApiService.shared.uploadImage(to: url, with: imageData) { result in
-                    switch result {
-                    case .success:
-                        ApiService.shared.finalizeUpload(imageId: response.id) { result in
-                            switch result {
-                            case .success(let response):
-                                self.userStore.user?.profileImage = response.profileImage
-                                self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
-                            case .failure(let error):
-                                print("Error finalizing upload: \(error)")
+                switch result {
+                case .success(let response):
+                    guard let url = URL(string: response.signedUrl) else { return }
+                    ApiService.shared.uploadImage(to: url, with: imageData) { result in
+                        switch result {
+                        case .success:
+                            ApiService.shared.finalizeUpload(imageId: response.id) { result in
+                                switch result {
+                                case .success(let response):
+                                    self.userStore.user?.profileImage = response.profileImage
+                                    self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
+                                case .failure(let error):
+                                    print("Error finalizing upload: \(error)")
+                                }
                             }
+                        case .failure(let error):
+                            print("Error uploading image: \(error)")
                         }
-                    case .failure(let error):
-                        print("Error uploading image: \(error)")
                     }
+                case .failure(let error):
+                    print("Error starting upload: \(error)")
                 }
-            case .failure(let error):
-                print("Error starting upload: \(error)")
             }
         }
     }
