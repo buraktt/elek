@@ -93,6 +93,10 @@ type FinalizeUploadImageRequest struct {
 	ImageId string `json:"imageId"`
 }
 
+type FinalizeUploadImageResponse struct {
+	SignedUrl string `json:"signedUrl"`
+}
+
 func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
@@ -105,13 +109,16 @@ func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.service.FinalizeUploadImage(req.ImageId)
+	signedUrl, err := h.service.FinalizeUploadImage(req.ImageId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(FinalizeUploadImageResponse{
+		SignedUrl: signedUrl,
+	})
 }
 
 func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {

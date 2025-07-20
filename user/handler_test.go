@@ -74,9 +74,9 @@ func (m *MockUserService) UploadImage(userId string) (string, string, error) {
 	return args.String(0), args.String(1), args.Error(2)
 }
 
-func (m *MockUserService) FinalizeUploadImage(imageId string) error {
+func (m *MockUserService) FinalizeUploadImage(imageId string) (string, error) {
 	args := m.Called(imageId)
-	return args.Error(0)
+	return args.String(0), args.Error(1)
 }
 
 func TestUploadImage(t *testing.T) {
@@ -111,10 +111,11 @@ func TestFinalizeUploadImage(t *testing.T) {
 	ctx := context.WithValue(req.Context(), "userId", "123")
 	req = req.WithContext(ctx)
 
-	mockService.On("FinalizeUploadImage", "456").Return(nil)
+	mockService.On("FinalizeUploadImage", "456").Return("http://signed.download.url", nil)
 
 	handler.FinalizeUploadImage(rr, req)
 
 	assert.Equal(t, http.StatusOK, rr.Code)
+	assert.JSONEq(t, `{"signedUrl":"http://signed.download.url"}`, rr.Body.String())
 	mockService.AssertExpectations(t)
 }
