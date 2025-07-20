@@ -6,38 +6,70 @@ struct HomeScreen: View {
     @State private var showAnswerScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
+    @State private var selectedTab = 0
 
     var body: some View {
         NavigationView {
-            TabView {
-                HomeContentView(isLoggedIn: $isLoggedIn)
-                    .tabItem {
-                        Label("Home", systemImage: "house")
-                    }
+            ZStack {
+                TabView(selection: $selectedTab) {
+                    HomeContentView(isLoggedIn: $isLoggedIn)
+                        .tabItem {
+                            Label("Home", systemImage: "house")
+                        }
+                        .tag(0)
 
-                AccountScreen(isLoggedIn: $isLoggedIn)
-                    .tabItem {
-                                Image(systemName: "person.circle")
-                                 Label("Account", systemImage: "person.circle")
-                    }
+                    AccountScreen(isLoggedIn: $isLoggedIn)
+                        .tabItem {
+                            Image(systemName: "person.circle")
+                            Label("Account", systemImage: "person.circle")
+                        }
+                        .tag(1)
 
-                ChatScreen()
-                    .tabItem {
-                        Label("Chat", systemImage: "bubble.left.and.bubble.right")
-                    }
+                    // Spacer tab
+                    Color.clear
+                        .tabItem {
+                            // Empty label for spacing
+                            Label("", systemImage: "")
+                        }
+                        .tag(2)
+                        .disabled(true)
 
-                MyQuestionsScreen()
-                    .tabItem {
-                        Label("My Questions", systemImage: "questionmark.circle")
+                    ChatScreen()
+                        .tabItem {
+                            Label("Chat", systemImage: "bubble.left.and.bubble.right")
+                        }
+                        .tag(3)
+
+                    MyQuestionsScreen()
+                        .tabItem {
+                            Label("My Questions", systemImage: "questionmark.circle")
+                        }
+                        .tag(4)
+                }
+                .onChange(of: selectedTab) { _, newValue in
+                    if newValue == 2 {
+                        selectedTab = 1 // or 3, whichever you prefer as fallback
                     }
-            }
-            .navigationBarItems(trailing:
-                HStack {
+                }
+
+                VStack {
+                    Spacer()
                     Button(action: {
                         self.showAnswerScreen = true
                     }) {
-                        Text("Vote")
+                        Image(systemName: "plus")
+                            .font(.largeTitle)
+                            .foregroundColor(.white)
+                            .padding()
+                            .background(Color.blue)
+                            .clipShape(Circle())
+                            .shadow(radius: 10)
                     }
+                    .padding(.bottom, 0)
+                }
+            }
+            .navigationBarItems(trailing:
+                HStack {
                     Button(action: {
                         TokenStorage.shared.clearTokens()
                         isLoggedIn = false
