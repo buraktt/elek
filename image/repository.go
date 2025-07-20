@@ -6,12 +6,13 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository interface {
 	Create(image *Image) (*Image, error)
 	FindByID(id string) (*Image, error)
-	Update(image *Image) (*Image, error)
+	Update(userId string, image *Image) (*Image, error)
 }
 
 type repository struct {
@@ -45,12 +46,14 @@ func (r *repository) FindByID(id string) (*Image, error) {
 	return &image, nil
 }
 
-func (r *repository) Update(image *Image) (*Image, error) {
+func (r *repository) Update(userId string, image *Image) (*Image, error) {
 	var updatedImage Image
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(
 		context.Background(),
-		bson.M{"_id": image.ID},
+		bson.M{"_id": image.ID, "createdBy": userId},
 		bson.M{"$set": image},
+		opts,
 	).Decode(&updatedImage)
 	if err != nil {
 		return nil, err
