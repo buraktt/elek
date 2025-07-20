@@ -21,11 +21,13 @@ struct HomeScreen: View {
                             Image(systemName: "person.circle")
                             Label("Account", systemImage: "person.circle")
                         }
+                        .padding(.trailing, 20)
 
                     ChatScreen()
                         .tabItem {
                             Label("Chat", systemImage: "bubble.left.and.bubble.right")
                         }
+                        .padding(.leading, 20)
 
                     MyQuestionsScreen()
                         .tabItem {
