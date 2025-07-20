@@ -31,20 +31,15 @@ struct CategorySelectionScreen: View {
                     }
                 }
 
+            }
+            .navigationTitle("Categories")
+            .navigationBarItems(trailing:
                 Button(action: {
                     submitSelection()
                 }) {
-                    Text("Submit")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(Color.blue)
-                        .cornerRadius(10)
+                    Image(systemName: "checkmark")
                 }
-                .padding()
-            }
-            .navigationTitle("Categories")
+            )
             .onAppear(perform: loadData)
             .onReceive(userStore.$user) { user in
                 if let user = user, let categories = user.categories {

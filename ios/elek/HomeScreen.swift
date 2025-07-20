@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
+    @EnvironmentObject var userStore: UserStore
     @State private var showAnswerScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
@@ -16,7 +17,13 @@ struct HomeScreen: View {
 
                 AccountScreen(isLoggedIn: $isLoggedIn)
                     .tabItem {
-                        Label("Account", systemImage: "person.circle")
+                        if let user = userStore.user {
+                            ProfileImageView(imageUrl: user.imageUrl)
+                                .frame(width: 24, height: 24)
+                                .clipShape(Circle())
+                        } else {
+                            Label("Account", systemImage: "person.circle")
+                        }
                     }
 
                 ChatScreen()
@@ -24,10 +31,6 @@ struct HomeScreen: View {
                         Label("Chat", systemImage: "bubble.left.and.bubble.right")
                     }
 
-                CategorySelectionScreen()
-                    .tabItem {
-                        Label("Categories", systemImage: "list.bullet")
-                    }
                 MyQuestionsScreen()
                     .tabItem {
                         Label("My Questions", systemImage: "questionmark.circle")
