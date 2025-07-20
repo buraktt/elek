@@ -286,12 +286,7 @@ func (s *service) UploadImage(userId string) (string, string, error) {
 
 func (s *service) FinalizeUploadImage(imageId string) (string, error) {
 	now := time.Now()
-	err := s.imageService.UpdateImage(imageId, true, &now)
-	if err != nil {
-		return "", err
-	}
-
-	image, err := s.imageService.GetImage(imageId)
+	image, err := s.imageService.UpdateImage(imageId, true, &now)
 	if err != nil {
 		return "", err
 	}

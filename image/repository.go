@@ -11,7 +11,7 @@ import (
 type Repository interface {
 	Create(image *Image) (*Image, error)
 	FindByID(id string) (*Image, error)
-	Update(image *Image) error
+	Update(image *Image) (*Image, error)
 }
 
 type repository struct {
@@ -45,11 +45,15 @@ func (r *repository) FindByID(id string) (*Image, error) {
 	return &image, nil
 }
 
-func (r *repository) Update(image *Image) error {
-	_, err := r.collection.UpdateOne(
+func (r *repository) Update(image *Image) (*Image, error) {
+	var updatedImage Image
+	err := r.collection.FindOneAndUpdate(
 		context.Background(),
 		bson.M{"_id": image.ID},
 		bson.M{"$set": image},
-	)
-	return err
+	).Decode(&updatedImage)
+	if err != nil {
+		return nil, err
+	}
+	return &updatedImage, nil
 }
