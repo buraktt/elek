@@ -17,11 +17,8 @@ struct HomeScreen: View {
 
                 AccountScreen(isLoggedIn: $isLoggedIn)
                     .tabItem {
-                        Label {
-                            Text("Account")
-                        } icon: {
-                            TabIconView(imageUrl: userStore.user?.imageUrl)
-                        }
+                                Image(systemName: "person.circle")
+                                 Label("Account", systemImage: "person.circle")
                     }
 
                 ChatScreen()
