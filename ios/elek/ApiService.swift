@@ -41,7 +41,7 @@ class ApiService {
         request(endpoint: "/category/listCategories", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    func updateCategories(categories: [UserCategory], completion: @escaping (Result<User, Error>) -> Void) {
+    func updateCategories(categories: [UserCategory], completion: @escaping (Result<[UserCategory], Error>) -> Void) {
         let requestBody = ["categories": categories]
         guard let body = try? JSONEncoder().encode(requestBody) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
