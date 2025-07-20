@@ -6,6 +6,7 @@ struct AccountScreen: View {
     @State private var showingImagePicker = false
     @State private var sourceType: UIImagePickerController.SourceType = .photoLibrary
     @State private var showingActionSheet = false
+    @State private var showingLogoutAlert = false
 
     var body: some View {
         NavigationView {
@@ -65,12 +66,22 @@ struct AccountScreen: View {
                         Text(LocalizedStrings.Account.deleteAccount)
                     }
                     Button(action: {
-                        TokenStorage.shared.clearTokens()
-                        isLoggedIn = false
-                        userStore.user = nil
+                        showingLogoutAlert = true
                     }) {
                         Text(LocalizedStrings.Account.logout)
                             .foregroundColor(.red)
+                    }
+                    .alert(isPresented: $showingLogoutAlert) {
+                        Alert(
+                            title: Text(LocalizedStrings.Account.logoutConfirmationTitle),
+                            message: Text(LocalizedStrings.Account.logoutConfirmationMessage),
+                            primaryButton: .destructive(Text(LocalizedStrings.Account.logoutConfirm)) {
+                                TokenStorage.shared.clearTokens()
+                                isLoggedIn = false
+                                userStore.user = nil
+                            },
+                            secondaryButton: .cancel(Text(LocalizedStrings.Account.logoutCancel))
+                        )
                     }
                 }
             }
