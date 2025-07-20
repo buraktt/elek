@@ -18,17 +18,17 @@ struct AccountScreen: View {
                             Image(systemName: "person.circle.fill")
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: 100, height: 100)
+                                .frame(width: 200, height: 200)
                                 .foregroundColor(.gray)
                         }
-                        .scaledToFit()
-                        .frame(width: 100, height: 100)
+                        .scaledToFill()
+                        .frame(width: 200, height: 200)
                         .clipShape(Circle())
                     } else {
                         Image(systemName: "person.circle.fill")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 100, height: 100)
+                            .frame(width: 200, height: 200)
                             .foregroundColor(.gray)
                     }
 
