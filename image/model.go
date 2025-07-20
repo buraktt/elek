@@ -9,4 +9,5 @@ type Image struct {
 	CreatedAt  time.Time  `bson:"createdAt" json:"createdAt"`
 	UploadedAt *time.Time `bson:"uploadedAt,omitempty" json:"uploadedAt,omitempty"`
 	Path       string     `bson:"path" json:"path"`
+	IsSafe     bool       `bson:"isSafe" json:"isSafe"`
 }

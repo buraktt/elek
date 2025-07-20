@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"regexp"
 	"sync"
 	"time"
@@ -27,7 +28,7 @@ type Service interface {
 	IncrementDislikes(id string) (*User, error)
 	DecrementDislikes(id string) (*User, error)
 	UploadImage(userId string) (string, string, error)
-	FinalizeUploadImage(imageId string) (string, error)
+	FinalizeUploadImage(userId, imageId string) (string, bool, error)
 }
 
 type service struct {
@@ -284,12 +285,24 @@ func (s *service) UploadImage(userId string) (string, string, error) {
 	return image.ID, signedUrl, nil
 }
 
-func (s *service) FinalizeUploadImage(imageId string) (string, error) {
+func (s *service) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
 	now := time.Now()
-	image, err := s.imageService.UpdateImage(imageId, true, &now)
+	image, err := s.imageService.UpdateImage(userId, imageId, true, &now)
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 
-	return s.s3Service.GetSignedDownloadURL(image.Path)
+	user, err := s.userRepository.FindByID(userId)
+	if err != nil {
+		return "", false, err
+	}
+
+	user.ProfileImage = image.Path
+	user.IsProfileImageSafe = image.IsSafe
+	_, err = s.userRepository.Update(user)
+	if err != nil {
+		return "", false, err
+	}
+
+	return os.Getenv("S3_PUBLIC_URL") + "/" + image.Path, image.IsSafe, nil
 }

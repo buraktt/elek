@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"elek/api/error_response"
@@ -94,7 +95,8 @@ type FinalizeUploadImageRequest struct {
 }
 
 type FinalizeUploadImageResponse struct {
-	SignedUrl string `json:"signedUrl"`
+	ProfileImage       string `json:"profileImage"`
+	IsProfileImageSafe bool   `json:"isProfileImageSafe"`
 }
 
 func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
@@ -103,13 +105,15 @@ func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userId := r.Context().Value("userId").(string)
+
 	var req FinalizeUploadImageRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
 	}
 
-	signedUrl, err := h.service.FinalizeUploadImage(req.ImageId)
+	profileImage, isProfileImageSafe, err := h.service.FinalizeUploadImage(userId, req.ImageId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
@@ -117,7 +121,8 @@ func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(FinalizeUploadImageResponse{
-		SignedUrl: signedUrl,
+		ProfileImage:       profileImage,
+		IsProfileImageSafe: isProfileImageSafe,
 	})
 }
 
@@ -220,8 +225,33 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var meCategories []MeUserCategory
+	for _, c := range user.Categories {
+		meCategories = append(meCategories, MeUserCategory{
+			UserCategoryBase: UserCategoryBase{
+				ID:       c.ID,
+				IsActive: c.IsActive,
+			},
+		})
+	}
+
+	var profileImage string
+	if user.ProfileImage != "" {
+		profileImage = os.Getenv("S3_PUBLIC_URL") + "/" + user.ProfileImage
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(user)
+	json.NewEncoder(w).Encode(MeResponse{
+		ID:                    user.ID,
+		Name:                  user.Name,
+		Birthdate:             user.Birthdate,
+		Orientation:           user.Orientation,
+		Categories:            meCategories,
+		RegistrationCompleted: user.RegistrationCompleted,
+		SetupCompleted:        user.SetupCompleted,
+		ProfileImage:          profileImage,
+		IsProfileImageSafe:    user.IsProfileImageSafe,
+	})
 }
 
 type UpdateCategoriesRequest struct {

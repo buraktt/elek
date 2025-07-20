@@ -9,7 +9,7 @@ import (
 type Service interface {
 	CreateImage(imageId string, createdBy string, path string) (*Image, error)
 	GetImage(id string) (*Image, error)
-	UpdateImage(id string, isUploaded bool, uploadedAt *time.Time) (*Image, error)
+	UpdateImage(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error)
 }
 
 type service struct {
@@ -38,15 +38,6 @@ func (s *service) GetImage(id string) (*Image, error) {
 	return s.repository.FindByID(id)
 }
 
-func (s *service) UpdateImage(id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
-	image, err := s.repository.FindByID(id)
-	if err != nil {
-		return nil, err
-	}
-	if image == nil {
-		return nil, nil
-	}
-	image.IsUploaded = isUploaded
-	image.UploadedAt = uploadedAt
-	return s.repository.Update(image)
+func (s *service) UpdateImage(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
+	return s.repository.Update(userId, id, isUploaded, uploadedAt)
 }

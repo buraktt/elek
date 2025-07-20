@@ -35,6 +35,8 @@ type User struct {
 	Chats                 []string       `bson:"chats" json:"chats"`
 	CreatedAt             time.Time      `bson:"createdAt" json:"-"`
 	UpdatedAt             time.Time      `bson:"updatedAt" json:"-"`
+	ProfileImage          string         `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
+	IsProfileImageSafe    bool           `bson:"isProfileImageSafe" json:"isProfileImageSafe"`
 }
 
 type UpdateInfoRequest struct {
@@ -51,6 +53,8 @@ type MeResponse struct {
 	Categories            []MeUserCategory `json:"categories"`
 	RegistrationCompleted bool             `json:"registrationCompleted"`
 	SetupCompleted        bool             `json:"setupCompleted"`
+	ProfileImage          string           `json:"profileImage,omitempty"`
+	IsProfileImageSafe    bool             `json:"isProfileImageSafe"`
 }
 
 type LoginWithEmailResponse struct {
