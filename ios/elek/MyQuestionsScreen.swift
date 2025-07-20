@@ -20,7 +20,7 @@ struct MyQuestionsScreen: View {
                     }
                 }
             }
-            .navigationTitle("My Voted Questions")
+            .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
             .onAppear {
                 viewModel.fetchMyVotedQuestions()
             }

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DeleteAccountScreen: View {
     var body: some View {
-        Text("Delete Account Screen")
+        Text(LocalizedStrings.DeleteAccount.deleteAccountScreenTitle)
     }
 }
 

@@ -28,11 +28,11 @@ struct LoginScreen: View {
                 .font(.system(size: 80))
                 .foregroundColor(.blue)
 
-            Text("Welcome to Elek")
+            Text(LocalizedStrings.Login.welcome)
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            TextField("Email", text: $email)
+            TextField(LocalizedStrings.Login.emailPlaceholder, text: $email)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
                 .padding(.horizontal)
                 .autocapitalization(.none)
@@ -47,7 +47,7 @@ struct LoginScreen: View {
             Button(action: {
                 validateAndRegister()
             }) {
-                Text("Login / Register")
+                Text(LocalizedStrings.Login.loginRegisterButton)
                     .font(.headline)
                     .foregroundColor(.white)
                     .padding()
@@ -66,7 +66,7 @@ struct LoginScreen: View {
 
     func validateAndRegister() {
         if email.isEmpty {
-            errorMessage = "Email cannot be empty."
+            errorMessage = LocalizedStrings.Login.emptyEmailError
             return
         }
 
@@ -91,7 +91,7 @@ struct LoginScreen: View {
 
             guard let httpResponse = response as? HTTPURLResponse else {
                 DispatchQueue.main.async {
-                    self.errorMessage = "Invalid response from server."
+                    self.errorMessage = LocalizedStrings.Login.invalidResponseError
                 }
                 return
             }
@@ -108,7 +108,7 @@ struct LoginScreen: View {
                     }
                 } else {
                     DispatchQueue.main.async {
-                        self.errorMessage = "An unknown error occurred."
+                        self.errorMessage = LocalizedStrings.Login.unknownError
                     }
                 }
             }

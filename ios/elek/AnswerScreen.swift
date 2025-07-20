@@ -53,7 +53,7 @@ struct AnswerScreen: View {
                         Button(action: {
                             self.loadNextQuestion()
                         }) {
-                            Text("Skip")
+                            Text(LocalizedStrings.Answer.skip)
                                 .font(.headline)
                                 .foregroundColor(.blue)
                                 .padding()
@@ -78,7 +78,7 @@ struct AnswerScreen: View {
                                 }
                             }
                         }) {
-                            Text("Submit")
+                            Text(LocalizedStrings.Answer.submit)
                                 .font(.headline)
                                 .foregroundColor(.white)
                                 .padding()
@@ -92,7 +92,7 @@ struct AnswerScreen: View {
                 }
                 .padding()
             } else {
-                Text("No question available.")
+                Text(LocalizedStrings.Answer.noQuestionAvailable)
             }
         }
         .onAppear(perform: loadNextQuestion)

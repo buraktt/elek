@@ -14,14 +14,14 @@ struct HomeScreen: View {
                 TabView(selection: $selectedTab) {
                     HomeContentView(isLoggedIn: $isLoggedIn)
                         .tabItem {
-                            Label("Home", systemImage: "house")
+                            Label(LocalizedStrings.Home.homeTab, systemImage: "house")
                         }
                         .tag(0)
 
                     AccountScreen(isLoggedIn: $isLoggedIn)
                         .tabItem {
                             Image(systemName: "person.circle")
-                            Label("Account", systemImage: "person.circle")
+                            Label(LocalizedStrings.Home.accountTab, systemImage: "person.circle")
                         }
                         .tag(1)
 
@@ -36,13 +36,13 @@ struct HomeScreen: View {
 
                     ChatScreen()
                         .tabItem {
-                            Label("Chat", systemImage: "bubble.left.and.bubble.right")
+                            Label(LocalizedStrings.Home.chatTab, systemImage: "bubble.left.and.bubble.right")
                         }
                         .tag(3)
 
                     MyQuestionsScreen()
                         .tabItem {
-                            Label("My Questions", systemImage: "questionmark.circle")
+                            Label(LocalizedStrings.Home.myQuestionsTab, systemImage: "questionmark.circle")
                         }
                         .tag(4)
                 }
@@ -74,7 +74,7 @@ struct HomeScreen: View {
                         TokenStorage.shared.clearTokens()
                         isLoggedIn = false
                     }) {
-                        Text("Logout")
+                        Text(LocalizedStrings.Home.logoutButton)
                     }
                 }
             )
@@ -101,9 +101,9 @@ struct HomeContentView: View {
     var body: some View {
         VStack {
             if let user = userStore.user {
-                Text("Welcome, \(user.name)")
+                Text(String(format: LocalizedStrings.Home.welcomeUser, user.name))
             } else {
-                Text("you're logged in")
+                Text(LocalizedStrings.Home.loggedIn)
             }
             Spacer()
         }

@@ -11,7 +11,7 @@ struct ChatScreen: View {
                     NavigationLink(destination: ChatDetailScreen(chatId: chat.id)) {
                         VStack(alignment: .leading) {
                             HStack {
-                                Text(chat.participants.first(where: { $0.userId != userStore.user?.id })?.name ?? "Unknown User")
+                                Text(chat.participants.first(where: { $0.userId != userStore.user?.id })?.name ?? LocalizedStrings.Chat.unknownUser)
                                     .font(.headline)
                                 Spacer()
                                 Text(formatDate(chat.updatedAt))
@@ -40,7 +40,7 @@ struct ChatScreen: View {
                     ProgressView()
                 }
             }
-            .navigationTitle("Chats")
+            .navigationTitle(LocalizedStrings.Chat.chatsTitle)
             .onAppear {
                 viewModel.fetchChats()
             }

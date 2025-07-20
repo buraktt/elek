@@ -11,19 +11,19 @@ struct RegistrationDetailScreen: View {
 
     var body: some View {
         VStack {
-            Text("Complete your registration")
+            Text(LocalizedStrings.RegistrationDetail.completeRegistration)
                 .font(.largeTitle)
                 .padding()
 
-            TextField("Name", text: $name)
+            TextField(LocalizedStrings.RegistrationDetail.namePlaceholder, text: $name)
                 .padding()
                 .autocapitalization(.words)
 
-            DatePicker("Birthday", selection: $birthday, displayedComponents: .date)
+            DatePicker(LocalizedStrings.RegistrationDetail.birthday, selection: $birthday, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
                 .padding()
 
-            Picker("Orientation", selection: $orientation) {
+            Picker(LocalizedStrings.RegistrationDetail.orientation, selection: $orientation) {
                 ForEach(orientationOptions, id: \.self) {
                     Text($0)
                 }
@@ -40,7 +40,7 @@ struct RegistrationDetailScreen: View {
             Button(action: {
                 submit()
             }) {
-                Text("Submit")
+                Text(LocalizedStrings.RegistrationDetail.submit)
                     .font(.headline)
                     .foregroundColor(.white)
                     .padding()
