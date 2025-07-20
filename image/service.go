@@ -39,10 +39,5 @@ func (s *service) GetImage(id string) (*Image, error) {
 }
 
 func (s *service) UpdateImage(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
-	image := &Image{
-		ID:         id,
-		IsUploaded: isUploaded,
-		UploadedAt: uploadedAt,
-	}
-	return s.repository.Update(userId, image)
+	return s.repository.Update(userId, id, isUploaded, uploadedAt)
 }
