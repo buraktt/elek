@@ -27,7 +27,7 @@ type Service interface {
 	IncrementDislikes(id string) (*User, error)
 	DecrementDislikes(id string) (*User, error)
 	UploadImage(userId string) (string, string, error)
-	FinalizeUploadImage(imageId string) error
+	FinalizeUploadImage(imageId string) (string, error)
 }
 
 type service struct {
@@ -284,7 +284,17 @@ func (s *service) UploadImage(userId string) (string, string, error) {
 	return image.ID, signedUrl, nil
 }
 
-func (s *service) FinalizeUploadImage(imageId string) error {
+func (s *service) FinalizeUploadImage(imageId string) (string, error) {
 	now := time.Now()
-	return s.imageService.UpdateImage(imageId, true, &now)
+	err := s.imageService.UpdateImage(imageId, true, &now)
+	if err != nil {
+		return "", err
+	}
+
+	image, err := s.imageService.GetImage(imageId)
+	if err != nil {
+		return "", err
+	}
+
+	return s.s3Service.GetSignedDownloadURL(image.Path)
 }
