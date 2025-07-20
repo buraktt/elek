@@ -14,18 +14,14 @@ struct HomeScreen: View {
                 TabView(selection: $selectedTab) {
                     HomeContentView(isLoggedIn: $isLoggedIn)
                         .tabItem {
-                            Label("Home", systemImage: "house")
+                            Label(LocalizedStrings.Home.homeTab, systemImage: "house")
                         }
                         .tag(0)
-
-                    AccountScreen(isLoggedIn: $isLoggedIn)
+                    MyQuestionsScreen()
                         .tabItem {
-                            Image(systemName: "person.circle")
-                            Label("Account", systemImage: "person.circle")
+                            Label(LocalizedStrings.Home.myQuestionsTab, systemImage: "questionmark.circle")
                         }
                         .tag(1)
-
-                    // Spacer tab
                     Color.clear
                         .tabItem {
                             // Empty label for spacing
@@ -33,16 +29,15 @@ struct HomeScreen: View {
                         }
                         .tag(2)
                         .disabled(true)
-
                     ChatScreen()
                         .tabItem {
-                            Label("Chat", systemImage: "bubble.left.and.bubble.right")
+                            Label(LocalizedStrings.Home.chatTab, systemImage: "bubble.left.and.bubble.right")
                         }
                         .tag(3)
-
-                    MyQuestionsScreen()
+                    AccountScreen(isLoggedIn: $isLoggedIn)
                         .tabItem {
-                            Label("My Questions", systemImage: "questionmark.circle")
+                            Image(systemName: "person.circle")
+                            Label(LocalizedStrings.Home.accountTab, systemImage: "person.circle")
                         }
                         .tag(4)
                 }
@@ -68,16 +63,16 @@ struct HomeScreen: View {
                     .padding(.bottom, 0)
                 }
             }
-            .navigationBarItems(trailing:
-                HStack {
-                    Button(action: {
-                        TokenStorage.shared.clearTokens()
-                        isLoggedIn = false
-                    }) {
-                        Text("Logout")
-                    }
-                }
-            )
+            // .navigationBarItems(trailing:
+            //     HStack {
+            //         Button(action: {
+            //             TokenStorage.shared.clearTokens()
+            //             isLoggedIn = false
+            //         }) {
+            //             Text(LocalizedStrings.Home.logoutButton)
+            //         }
+            //     }
+            // )
             .sheet(isPresented: $showAnswerScreen) {
                 AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
             }
@@ -101,9 +96,9 @@ struct HomeContentView: View {
     var body: some View {
         VStack {
             if let user = userStore.user {
-                Text("Welcome, \(user.name)")
+                Text(String(format: LocalizedStrings.Home.welcomeUser, user.name))
             } else {
-                Text("you're logged in")
+                Text(LocalizedStrings.Home.loggedIn)
             }
             Spacer()
         }

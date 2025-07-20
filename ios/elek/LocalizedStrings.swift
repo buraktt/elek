@@ -1,0 +1,88 @@
+import Foundation
+
+struct LocalizedStrings {
+    struct Login {
+        static let welcome = "elek"
+        static let emailPlaceholder = "e-posta"
+        static let loginRegisterButton = "gir / katıl"
+        static let emptyEmailError = "e-posta boş olamaz."
+        static let invalidResponseError = "sunucudan beklenmeyen bır yanıt geldi."
+        static let unknownError = "bilinmeyen yanlışlık oluştu."
+    }
+
+    struct Home {
+        static let homeTab = "akış"
+        static let accountTab = "ben"
+        static let chatTab = "söyleşiler"
+        static let myQuestionsTab = "yanıtlarım"
+        static let logoutButton = "çıkış"
+        static let welcomeUser = "hoşgeldin, %@"
+        static let loggedIn = "oturum açıldı"
+    }
+
+    struct Account {
+        static let accountTitle = "ben"
+        static let age = "Age: %d"
+        static let categories = "soru kümeleri"
+        static let changePassword = "parolayı değiştir"
+        static let deleteAccount = "üyeliği sonlandır"
+        static let logout = "çıkış"
+        static let selectPhoto = "fotoğraf seç"
+        static let takePhoto = "fotoğraf çek"
+        static let selectFromLibrary = "arşivden seç"
+        static let removePhoto = "bunu sil"
+        static let imageResolutionTooLow = "çok küçük bir fotoğraf seçtin."
+    }
+
+    struct CategorySelection {
+        static let categoriesTitle = "soru kümeleri"
+    }
+
+    struct ChangePassword {
+        static let changePasswordScreenTitle = "Change Password Screen"
+    }
+
+    struct DeleteAccount {
+        static let deleteAccountScreenTitle = "Delete Account Screen"
+    }
+
+    struct RegistrationDetail {
+        static let completeRegistration = "Complete your registration"
+        static let namePlaceholder = "kullanıcı adı"
+        static let birthday = "doğum günü"
+        static let orientation = "Orientation"
+        static let submit = "Submit"
+    }
+
+    struct MyQuestions {
+        static let myVotedQuestionsTitle = "sorularım"
+    }
+
+    struct Question {
+        static let votes = "%d oy"
+        static let answer = "yanıt"
+    }
+
+    struct Comments {
+        static let commentsTitle = "yorum"
+        static let send = "Send"
+    }
+
+    struct Answer {
+        static let skip = "ötele"
+        static let submit = "Submit"
+        static let noQuestionAvailable = "No question available."
+    }
+
+    struct Chat {
+        static let unknownUser = "yokoğluyok"
+        static let chatsTitle = "söyleşiler"
+    }
+
+    struct ChatDetail {
+        static let noMessagesYet = "No messages yet"
+        static let enterMessage = "Enter message"
+        static let send = "Send"
+        static let chatTitle = "söyleş"
+    }
+}

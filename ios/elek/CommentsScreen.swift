@@ -58,14 +58,14 @@ struct CommentsScreen: View {
                     .frame(minHeight: 30, maxHeight: 100)
                     .border(Color.gray, width: 1)
                 Button(action: sendComment) {
-                    Text("Send")
+                    Text(LocalizedStrings.Comments.send)
                 }
                 .disabled(newCommentText.isEmpty || isSending)
             }
             .padding()
         }
         .onAppear(perform: loadComments)
-        .navigationTitle("Comments")
+        .navigationTitle(LocalizedStrings.Comments.commentsTitle)
     }
 
     private func loadComments() {

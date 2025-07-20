@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ChangePasswordScreen: View {
     var body: some View {
-        Text("Change Password Screen")
+        Text(LocalizedStrings.ChangePassword.changePasswordScreenTitle)
     }
 }
 

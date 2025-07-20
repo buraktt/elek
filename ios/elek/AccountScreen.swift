@@ -49,53 +49,53 @@ struct AccountScreen: View {
                     Text(user.name)
                         .font(.title)
                     if let birthday = user.birthday, let age = calculateAge(from: birthday) {
-                        Text("Age: \(age)")
+                        Text(String(format: LocalizedStrings.Account.age, age))
                             .font(.subheadline)
                     }
                 }
 
                 List {
                     NavigationLink(destination: CategorySelectionScreen()) {
-                        Text("Categories")
+                        Text(LocalizedStrings.Account.categories)
                     }
                     NavigationLink(destination: ChangePasswordScreen()) {
-                        Text("Change Password")
+                        Text(LocalizedStrings.Account.changePassword)
                     }
                     NavigationLink(destination: DeleteAccountScreen()) {
-                        Text("Delete Account")
+                        Text(LocalizedStrings.Account.deleteAccount)
                     }
                     Button(action: {
                         TokenStorage.shared.clearTokens()
                         isLoggedIn = false
                         userStore.user = nil
                     }) {
-                        Text("Logout")
+                        Text(LocalizedStrings.Account.logout)
                             .foregroundColor(.red)
                     }
                 }
             }
-            .navigationTitle("Account")
+            .navigationTitle(LocalizedStrings.Account.accountTitle)
             .actionSheet(isPresented: $showingActionSheet) {
                 var buttons: [ActionSheet.Button] = [
-                    .default(Text("Take Photo")) {
+                    .default(Text(LocalizedStrings.Account.takePhoto)) {
                         self.sourceType = .camera
                         self.showingImagePicker = true
                     },
-                    .default(Text("Select from Library")) {
+                    .default(Text(LocalizedStrings.Account.selectFromLibrary)) {
                         self.sourceType = .photoLibrary
                         self.showingImagePicker = true
                     }
                 ]
 
                 if userStore.user?.profileImage != nil {
-                    buttons.append(.destructive(Text("Remove Photo")) {
+                    buttons.append(.destructive(Text(LocalizedStrings.Account.removePhoto)) {
                         self.removeImage()
                     })
                 }
 
                 buttons.append(.cancel())
 
-                return ActionSheet(title: Text("Select Photo"), message: nil, buttons: buttons)
+                return ActionSheet(title: Text(LocalizedStrings.Account.selectPhoto), message: nil, buttons: buttons)
             }
             .sheet(isPresented: $showingImagePicker) {
                 ImagePicker(sourceType: self.sourceType) { image in
@@ -162,7 +162,7 @@ struct AccountScreen: View {
     private func processImage(_ image: UIImage, completion: @escaping (Data?) -> Void) {
         let minResolution: CGFloat = 1000
         if image.size.width < minResolution || image.size.height < minResolution {
-            print("Image resolution is too low")
+            print(LocalizedStrings.Account.imageResolutionTooLow)
             completion(nil)
             return
         }

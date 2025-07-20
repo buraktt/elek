@@ -23,7 +23,7 @@ struct QuestionScreen: View {
                             Text(choice.label)
                             Spacer()
                             if (choice.votes ?? 0) > 0 {
-                                Text("\(choice.votes ?? 0) votes")
+                                Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
                                 Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
                             }
                         }
@@ -110,7 +110,7 @@ struct QuestionScreen: View {
             Button(action: {
                 self.showAnswerScreen = true
             }) {
-                Text("Answer")
+                Text(LocalizedStrings.Question.answer)
             }
         )
         .sheet(isPresented: $showAnswerScreen) {

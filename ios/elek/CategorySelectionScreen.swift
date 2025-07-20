@@ -32,7 +32,7 @@ struct CategorySelectionScreen: View {
                 }
 
             }
-            .navigationTitle("Categories")
+            .navigationTitle(LocalizedStrings.CategorySelection.categoriesTitle)
             .navigationBarItems(trailing:
                 Button(action: {
                     submitSelection()

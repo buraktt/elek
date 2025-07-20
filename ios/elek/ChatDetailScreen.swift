@@ -28,7 +28,7 @@ struct ChatDetailScreen: View {
                                 ProgressView()
                                     .padding()
                             } else {
-                                Text("No messages yet")
+                                Text(LocalizedStrings.ChatDetail.noMessagesYet)
                                     .foregroundColor(.gray)
                                     .padding()
                                     .rotationEffect(.degrees(180))
@@ -97,18 +97,18 @@ struct ChatDetailScreen: View {
 
 
             HStack {
-                TextField("Enter message", text: $messageContent)
+                TextField(LocalizedStrings.ChatDetail.enterMessage, text: $messageContent)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                 Button(action: {
                     viewModel.createMessage(content: messageContent)
                     messageContent = ""
                 }) {
-                    Text("Send")
+                    Text(LocalizedStrings.ChatDetail.send)
                 }
             }
             .padding()
         }
-        .navigationTitle("Chat")
+        .navigationTitle(LocalizedStrings.ChatDetail.chatTitle)
     }
 }
 
