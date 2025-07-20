@@ -3,19 +3,48 @@ import SwiftUI
 struct AccountScreen: View {
     @EnvironmentObject var userStore: UserStore
     @Binding var isLoggedIn: Bool
+    @State private var showingImagePicker = false
+    @State private var sourceType: UIImagePickerController.SourceType = .photoLibrary
+    @State private var showingActionSheet = false
 
     var body: some View {
         NavigationView {
             VStack {
-                // Profile Image Placeholder
-                Image(systemName: "person.circle.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 100, height: 100)
-                    .foregroundColor(.gray)
-                    .padding()
+                ZStack(alignment: .bottomTrailing) {
+                    if let profileImageUrl = userStore.user?.profileImageUrl, let url = URL(string: profileImageUrl) {
+                        AsyncImage(url: url) { image in
+                            image.resizable()
+                        } placeholder: {
+                            Image(systemName: "person.circle.fill")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 100, height: 100)
+                                .foregroundColor(.gray)
+                        }
+                        .scaledToFit()
+                        .frame(width: 100, height: 100)
+                        .clipShape(Circle())
+                    } else {
+                        Image(systemName: "person.circle.fill")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 100, height: 100)
+                            .foregroundColor(.gray)
+                    }
 
-                // User's Name and Age
+                    Button(action: {
+                        showingActionSheet = true
+                    }) {
+                        Image(systemName: "pencil.circle.fill")
+                            .resizable()
+                            .frame(width: 30, height: 30)
+                            .foregroundColor(.accentColor)
+                    }
+                    .background(Color.white)
+                    .clipShape(Circle())
+                }
+                .padding()
+
                 if let user = userStore.user {
                     Text(user.name)
                         .font(.title)
@@ -25,7 +54,6 @@ struct AccountScreen: View {
                     }
                 }
 
-                // List with Navigation Links
                 List {
                     NavigationLink(destination: CategorySelectionScreen()) {
                         Text("Categories")
@@ -47,6 +75,52 @@ struct AccountScreen: View {
                 }
             }
             .navigationTitle("Account")
+            .actionSheet(isPresented: $showingActionSheet) {
+                ActionSheet(title: Text("Select Photo"), message: nil, buttons: [
+                    .default(Text("Take Photo")) {
+                        self.sourceType = .camera
+                        self.showingImagePicker = true
+                    },
+                    .default(Text("Select from Library")) {
+                        self.sourceType = .photoLibrary
+                        self.showingImagePicker = true
+                    },
+                    .cancel()
+                ])
+            }
+            .sheet(isPresented: $showingImagePicker) {
+                ImagePicker(sourceType: self.sourceType) { image in
+                    self.uploadImage(image)
+                }
+            }
+        }
+    }
+
+    private func uploadImage(_ image: UIImage) {
+        guard let imageData = image.jpegData(compressionQuality: 0.8) else { return }
+
+        ApiService.shared.startUpload { result in
+            switch result {
+            case .success(let response):
+                guard let url = URL(string: response.signedUrl) else { return }
+                ApiService.shared.uploadImage(to: url, with: imageData) { result in
+                    switch result {
+                    case .success:
+                        ApiService.shared.finalizeUpload(imageId: response.id) { result in
+                            switch result {
+                            case .success(let user):
+                                self.userStore.user = user
+                            case .failure(let error):
+                                print("Error finalizing upload: \(error)")
+                            }
+                        }
+                    case .failure(let error):
+                        print("Error uploading image: \(error)")
+                    }
+                }
+            case .failure(let error):
+                print("Error starting upload: \(error)")
+            }
         }
     }
 
@@ -59,6 +133,39 @@ struct AccountScreen: View {
             return ageComponents.year
         }
         return nil
+    }
+}
+
+struct ImagePicker: UIViewControllerRepresentable {
+    var sourceType: UIImagePickerController.SourceType
+    var completion: (UIImage) -> Void
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = sourceType
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+
+    class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        var parent: ImagePicker
+
+        init(_ parent: ImagePicker) {
+            self.parent = parent
+        }
+
+        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+            if let image = info[.originalImage] as? UIImage {
+                parent.completion(image)
+            }
+            picker.dismiss(animated: true)
+        }
     }
 }
 

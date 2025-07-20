@@ -306,4 +306,43 @@ class ApiService {
         NotificationCenter.default.post(name: .didFailToRefreshToken, object: nil)
         completion(false)
     }
+
+    func startUpload(completion: @escaping (Result<UploadResponse, Error>) -> Void) {
+        request(endpoint: "/user/uploadImage", method: "POST", body: Optional<Data>.none, completion: completion)
+    }
+
+    func uploadImage(to url: URL, with data: Data, completion: @escaping (Result<Void, Error>) -> Void) {
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        request.httpBody = data
+        request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+
+        URLSession.shared.dataTask(with: request) { _, response, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    completion(.failure(error))
+                    return
+                }
+                guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else {
+                    completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Failed to upload image"])))
+                    return
+                }
+                completion(.success(()))
+            }
+        }.resume()
+    }
+
+    func finalizeUpload(imageId: String, completion: @escaping (Result<User, Error>) -> Void) {
+        let body = ["imageId": imageId]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/finalizeUploadImage", method: "POST", body: bodyData, completion: completion)
+    }
+}
+
+struct UploadResponse: Decodable {
+    let id: String
+    let signedUrl: String
 }
