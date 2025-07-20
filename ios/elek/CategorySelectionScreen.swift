@@ -85,8 +85,12 @@ struct CategorySelectionScreen: View {
 
         ApiService.shared.updateCategories(categories: userCategories) { result in
             switch result {
-            case .success(let updatedUser):
-                userStore.user = updatedUser
+            case .success(let updatedCategories):
+                if var user = userStore.user {
+                    var updatedUser = user
+                    updatedUser.categories = updatedCategories
+                    userStore.user = updatedUser
+                }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }
