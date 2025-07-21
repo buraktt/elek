@@ -100,10 +100,11 @@ struct HomeContentView: View {
             } else {
                 Text(LocalizedStrings.Home.loggedIn)
             }
-            Spacer()
-            NavigationLink(destination: ProfileView(userId: "2zmgpvg9eJzOOrYYK49T4qqIBTo")) {
+            NavigationLink(destination: ProfileView(userId: userStore.user?.id ?? "")) {
                 Text("Go to Profile")
             }
+            Spacer()
+
         }
         .onAppear {
             userStore.fetchUser()
