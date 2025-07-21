@@ -79,6 +79,19 @@ func (m *MockUserService) FinalizeUploadImage(userId, imageId string) (string, b
 	return args.String(0), args.Bool(1), args.Error(2)
 }
 
+func (m *MockUserService) RemoveProfileImage(userId string) error {
+	args := m.Called(userId)
+	return args.Error(0)
+}
+
+func (m *MockUserService) GetUser(id string) (*UserResponse, error) {
+	args := m.Called(id)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*UserResponse), args.Error(1)
+}
+
 func TestUploadImage(t *testing.T) {
 	mockService := new(MockUserService)
 	handler := NewHandler(mockService)
