@@ -11,8 +11,40 @@ struct ChatScreen: View {
                     NavigationLink(destination: ChatDetailScreen(chatId: chat.id)) {
                         VStack(alignment: .leading) {
                             HStack {
-                                Text(chat.participants.first(where: { $0.userId != userStore.user?.id })?.name ?? LocalizedStrings.Chat.unknownUser)
-                                    .font(.headline)
+                                if let participant = chat.participants.first(where: { $0.userId != userStore.user?.id }) {
+                                    if let imageUrl = participant.profileImage, let url = URL(string: imageUrl) {
+                                        AsyncImage(url: url) { image in
+                                            image.resizable()
+                                        } placeholder: {
+                                            Image(systemName: "person.circle.fill")
+                                                .resizable()
+                                                .aspectRatio(contentMode: .fit)
+                                                .frame(width: 40, height: 40)
+                                                .foregroundColor(.gray)
+                                        }
+                                        .aspectRatio(contentMode: .fill)
+                                        .frame(width: 40, height: 40)
+                                        .clipShape(Circle())
+                                    } else {
+                                        Image(systemName: "person.circle.fill")
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fit)
+                                            .frame(width: 40, height: 40)
+                                            .foregroundColor(.gray)
+                                    }
+                                    Text(participant.name)
+                                        .font(.headline)
+                                } else {
+                                    Image(systemName: "person.circle.fill")
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fit)
+                                        .frame(width: 40, height: 40)
+                                        .foregroundColor(.gray)
+                                    Text(LocalizedStrings.Chat.unknownUser)
+                                        .font(.headline)
+                                }
+
+
                                 Spacer()
                                 Text(formatDate(chat.updatedAt))
                                     .font(.caption)
