@@ -35,36 +35,50 @@ struct ChatDetailScreen: View {
                                     .scaleEffect(x: -1, y: 1, anchor: .center)
                             }
                         } else {
-                            ForEach(viewModel.messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })) { message in
-                            HStack {
-                                if message.senderId == userStore.user?.id {
-                                    Spacer()
-                                    Text(message.content)
-                                        .padding()
-                                        .background(Color.blue)
-                                        .foregroundColor(.white)
-                                        .cornerRadius(10)
-                                } else {
-                                    Text(message.content)
-                                        .padding()
-                                        .background(Color(UIColor.systemGray5))
-                                        .cornerRadius(10)
-                                    Spacer()
+                            ForEach(viewModel.sortedMessages.indices, id: \.self) { index in
+                                let message = viewModel.sortedMessages[index]
+                                if shouldShowDateHeader(for: index) {
+                                    HeaderView(text: message.getCreationDate().timeAgoDisplay())
                                 }
-                            }
-                            .rotationEffect(.degrees(180))
-                            .scaleEffect(x: -1, y: 1, anchor: .center)
-                            .id(message.id) // Add id for scrolling
-                            .onAppear {
-                                // Find the message with the oldest date in the current list
-                                if !viewModel.messages.isEmpty {
-                                    let sortedMessages = viewModel.messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
-                                    if sortedMessages.count > 3 && message.id == sortedMessages[sortedMessages.count - 3].id {
-                                        print("Near oldest messages - triggering load more")
-                                        viewModel.fetchMoreMessages()
+                                HStack {
+                                    if message.senderId == userStore.user?.id {
+                                        Spacer()
+                                        VStack(alignment: .trailing, spacing: 4) {
+                                            Text(message.content)
+                                                .padding()
+                                                .background(Color.blue)
+                                                .foregroundColor(.white)
+                                                .cornerRadius(10)
+                                            Text(message.getCreationDate().toHourAndMinute())
+                                                .font(.caption2)
+                                                .foregroundColor(.gray)
+                                        }
+                                    } else {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(message.content)
+                                                .padding()
+                                                .background(Color(UIColor.systemGray5))
+                                                .cornerRadius(10)
+                                            Text(message.getCreationDate().toHourAndMinute())
+                                                .font(.caption2)
+                                                .foregroundColor(.gray)
+                                        }
+                                        Spacer()
                                     }
                                 }
-                            }
+                                .padding(.horizontal)
+                                .rotationEffect(.degrees(180))
+                                .scaleEffect(x: -1, y: 1, anchor: .center)
+                                .id(message.id)
+                                .onAppear {
+                                    if !viewModel.messages.isEmpty {
+                                        let sortedMessages = viewModel.messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+                                        if sortedMessages.count > 3 && message.id == sortedMessages[sortedMessages.count - 3].id {
+                                            print("Near oldest messages - triggering load more")
+                                            viewModel.fetchMoreMessages()
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -97,26 +111,87 @@ struct ChatDetailScreen: View {
 
 
             HStack {
-                TextField(LocalizedStrings.ChatDetail.enterMessage, text: $messageContent)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                TextField(LocalizedStrings.ChatDetail.enterMessage, text: $messageContent, axis: .vertical)
+                                   .lineLimit(5)
+                                   .padding(8)
+                                   .background(
+                                       RoundedRectangle(cornerRadius: 20)
+                                           .stroke(Color.gray, lineWidth: 1)
+                                   )
+                                   .onChange(of: messageContent) {
+                                       if messageContent.count > 500 {
+                                           messageContent = String(messageContent.prefix(500))
+                                       }
+                                   }
+
                 Button(action: {
                     viewModel.createMessage(content: messageContent)
                     messageContent = ""
                 }) {
-                    Text(LocalizedStrings.ChatDetail.send)
+                    Image(systemName: "paperplane.fill")
+                        .font(.system(size: 24))
                 }
+                .disabled(messageContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding()
         }
-        .navigationTitle(LocalizedStrings.ChatDetail.chatTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                HStack {
+                    if let participant = viewModel.participant {
+                        if let imageUrl = participant.profileImage, let url = URL(string: imageUrl) {
+                            AsyncImage(url: url) { image in
+                                image.resizable()
+                            } placeholder: {
+                                ProgressView()
+                            }
+                            .frame(width: 30, height: 30)
+                            .clipShape(Circle())
+                        } else {
+                            Image(systemName: "person.circle.fill")
+                                .resizable()
+                                .frame(width: 30, height: 30)
+                                .foregroundColor(.gray)
+                        }
+                        Text(participant.name)
+                            .font(.headline)
+                    } else {
+                        ProgressView()
+                    }
+                }
+            }
+        }
+    }
+
+    private func shouldShowDateHeader(for index: Int) -> Bool {
+        guard index > 0 else { return true }
+        let currentMessage = viewModel.sortedMessages[index]
+        let previousMessage = viewModel.sortedMessages[index - 1]
+        return !Calendar.current.isDate(currentMessage.getCreationDate(), inSameDayAs: previousMessage.getCreationDate())
+    }
+}
+
+struct HeaderView: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .bold()
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding()
+            .rotationEffect(.degrees(180))
+            .scaleEffect(x: -1, y: 1, anchor: .center)
     }
 }
 
 class ChatDetailViewModel: ObservableObject {
     @Published var messages = [Message]()
+    @Published var sortedMessages = [Message]()
     @Published var isLoading = false
     @Published var canLoadMore = true
     @Published var chat: Chat?
+    @Published var participant: Participant?
     private let chatId: String
     private let userStore = UserStore.shared
 
@@ -134,6 +209,9 @@ class ChatDetailViewModel: ObservableObject {
             switch result {
             case .success(let chat):
                 self.chat = chat
+                if let participant = chat.participants.first(where: { $0.userId != self.userStore.user?.id }) {
+                    self.participant = participant
+                }
             case .failure(let error):
                 print("Error fetching chat: \(error)")
             }
@@ -149,6 +227,7 @@ class ChatDetailViewModel: ObservableObject {
                 } else {
                     self.messages = newMessages
                     self.canLoadMore = newMessages.count == 20
+                    self.sortMessages()
                 }
             case .failure(_):
                 break
@@ -230,6 +309,7 @@ class ChatDetailViewModel: ObservableObject {
                         self.messages.append(contentsOf: uniqueNewMessages)
                         self.canLoadMore = newMessages.count == 20
                         self.removeDuplicateMessages()
+                        self.sortMessages()
                     }
                 }
             case .failure(_):
@@ -247,6 +327,7 @@ class ChatDetailViewModel: ObservableObject {
             switch result {
             case .success(let message):
                 self.messages.append(message)
+                self.sortMessages()
             case .failure(let error):
                 print("Error creating message: \(error)")
             }
@@ -259,5 +340,9 @@ class ChatDetailViewModel: ObservableObject {
         if messageSet.count < messages.count {
             messages = Array(messageSet)
         }
+    }
+
+    func sortMessages() {
+        sortedMessages = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
     }
 }
