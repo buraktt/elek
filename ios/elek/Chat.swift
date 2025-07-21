@@ -15,5 +15,4 @@ struct Participant: Codable, Identifiable {
     let name: String
     let profileImage: String?
     var lastViewedAt: String?
-    var user: User?
 }

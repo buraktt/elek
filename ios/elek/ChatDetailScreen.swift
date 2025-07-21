@@ -36,7 +36,7 @@ struct ChatDetailScreen: View {
                             }
                         } else {
                             ForEach(viewModel.groupedMessages.keys.sorted(by: { $0 > $1 }), id: \.self) { dateKey in
-                                Section(header: Text(dateKey).bold().frame(maxWidth: .infinity, alignment: .center).padding().rotationEffect(.degrees(180)).scaleEffect(x: -1, y: 1, anchor: .center)) {
+                                Section(header: HeaderView(text: dateKey)) {
                                     ForEach(viewModel.groupedMessages[dateKey]!.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })) { message in
                                         HStack {
                                             if message.senderId == userStore.user?.id {
@@ -111,18 +111,26 @@ struct ChatDetailScreen: View {
 
 
             HStack {
-                TextEditor(text: $messageContent)
-                    .frame(minHeight: 30, maxHeight: 100)
-                    .padding(4)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color.gray)
-                    )
-                    .onChange(of: messageContent) {
-                        if messageContent.count > 500 {
-                            messageContent = String(messageContent.prefix(500))
+                ZStack(alignment: .topLeading) {
+                    TextEditor(text: $messageContent)
+                        .frame(minHeight: 30, maxHeight: 100)
+                        .padding(4)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.gray)
+                        )
+                        .onChange(of: messageContent) {
+                            if messageContent.count > 500 {
+                                messageContent = String(messageContent.prefix(500))
+                            }
                         }
+                    if messageContent.isEmpty {
+                        Text(LocalizedStrings.ChatDetail.enterMessage)
+                            .foregroundColor(.gray)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 12)
                     }
+                }
 
                 Button(action: {
                     viewModel.createMessage(content: messageContent)
@@ -139,8 +147,8 @@ struct ChatDetailScreen: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack {
-                    if let participant = viewModel.participant, let user = participant.user {
-                        if let imageUrl = user.profileImageUrl, let url = URL(string: imageUrl) {
+                    if let participant = viewModel.participant {
+                        if let imageUrl = participant.profileImage, let url = URL(string: imageUrl) {
                             AsyncImage(url: url) { image in
                                 image.resizable()
                             } placeholder: {
@@ -154,7 +162,7 @@ struct ChatDetailScreen: View {
                                 .frame(width: 30, height: 30)
                                 .foregroundColor(.gray)
                         }
-                        Text(user.name)
+                        Text(participant.name)
                             .font(.headline)
                     } else {
                         ProgressView()
@@ -162,6 +170,19 @@ struct ChatDetailScreen: View {
                 }
             }
         }
+    }
+}
+
+struct HeaderView: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .bold()
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding()
+            .rotationEffect(.degrees(180))
+            .scaleEffect(x: -1, y: 1, anchor: .center)
     }
 }
 
@@ -187,11 +208,10 @@ class ChatDetailViewModel: ObservableObject {
         group.enter()
         ApiService.shared.getChat(chatId: chatId) { result in
             switch result {
-            case .success(var chat):
+            case .success(let chat):
                 self.chat = chat
                 if let participant = chat.participants.first(where: { $0.userId != self.userStore.user?.id }) {
                     self.participant = participant
-                    self.fetchParticipantUser(participantId: participant.userId)
                 }
             case .failure(let error):
                 print("Error fetching chat: \(error)")
@@ -315,20 +335,6 @@ class ChatDetailViewModel: ObservableObject {
         }
     }
     
-    func fetchParticipantUser(participantId: String) {
-        ApiService.shared.getUser(userId: participantId) { result in
-            switch result {
-            case .success(let user):
-                if let index = self.chat?.participants.firstIndex(where: { $0.userId == participantId }) {
-                    self.chat?.participants[index].user = user
-                    self.participant?.user = user
-                }
-            case .failure(let error):
-                print("Error fetching participant user: \(error)")
-            }
-        }
-    }
-
     // Helper to remove duplicate messages
     private func removeDuplicateMessages() {
         let messageSet = Set(messages)
