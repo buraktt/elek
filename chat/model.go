@@ -7,9 +7,12 @@ import (
 )
 
 type Participant struct {
-	UserID       string     `bson:"userId" json:"userId"`
-	Name         string     `bson:"name" json:"name"`
-	LastViewedAt *time.Time `bson:"lastViewedAt,omitempty" json:"lastViewedAt,omitempty"`
+	UserID         string     `bson:"userId" json:"userId"`
+	Name           string     `bson:"name" json:"name"`
+	LastViewedAt   *time.Time `bson:"lastViewedAt,omitempty" json:"lastViewedAt,omitempty"`
+	ProfileImage   *string    `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
+	IsImageSafe    *bool      `bson:"isProfileImageSafe,omitempty" json:"-"`
+	IsProfileImage *bool      `bson:"isProfileImage,omitempty" json:"-"`
 }
 
 type Chat struct {

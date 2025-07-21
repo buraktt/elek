@@ -64,20 +64,7 @@ func (s *service) GetChat(ctx context.Context, id string, userID string) (*Chat,
 }
 
 func (s *service) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
-	chats, err := s.repo.GetChats(ctx, userID, before)
-	if err != nil {
-		return nil, err
-	}
-
-	for i, chat := range chats {
-		for j, p := range chat.Participants {
-			if p.UserID != userID {
-				chats[i].Participants[j].LastViewedAt = nil
-			}
-		}
-	}
-
-	return chats, nil
+	return s.repo.GetChats(ctx, userID, before)
 }
 
 func (s *service) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
