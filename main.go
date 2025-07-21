@@ -110,6 +110,7 @@ func main() {
 	mux.HandleFunc("/user/uploadImage", auth.WithAuth(userHandler.UploadImage))
 	mux.HandleFunc("/user/finalizeUploadImage", auth.WithAuth(userHandler.FinalizeUploadImage))
 	mux.HandleFunc("/user/removeProfileImage", auth.WithAuth(userHandler.RemoveProfileImage))
+	mux.HandleFunc("/user/", auth.WithAuth(userHandler.GetUser))
 	mux.HandleFunc("/question/getNextQuestion", auth.WithAuth(questionHandler.GetNextQuestion))
 	mux.HandleFunc("/question/", auth.WithAuth(questionHandler.GetQuestion))
 	mux.HandleFunc("/category/create", auth.WithAuth(categoryHandler.Create))

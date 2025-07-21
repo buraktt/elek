@@ -106,3 +106,14 @@ type UploadImageResponse struct {
 	Id        string `json:"id"`
 	SignedUrl string `json:"signedUrl"`
 }
+
+type UserResponse struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Age          int    `json:"age"`
+	ProfileImage string `json:"profileImage,omitempty"`
+	Comments     int    `json:"comments"`
+	Likes        int    `json:"likes"`
+	Dislikes     int    `json:"dislikes"`
+	Votes        int    `json:"votes"`
+}

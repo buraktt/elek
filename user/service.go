@@ -31,6 +31,7 @@ type Service interface {
 	UploadImage(userId string) (string, string, error)
 	FinalizeUploadImage(userId, imageId string) (string, bool, error)
 	RemoveProfileImage(userId string) error
+	GetUser(id string) (*UserResponse, error)
 }
 
 type service struct {
@@ -314,4 +315,39 @@ func (s *service) RemoveProfileImage(userId string) error {
 	})
 
 	return err
+}
+
+func (s *service) GetUser(id string) (*UserResponse, error) {
+	user, err := s.userRepository.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if user == nil {
+		return nil, errors.New("user not found")
+	}
+
+	age := 0
+	if user.Birthdate != nil {
+		now := time.Now()
+		age = now.Year() - user.Birthdate.Year()
+		if now.YearDay() < user.Birthdate.YearDay() {
+			age--
+		}
+	}
+
+	var profileImage string
+	if user.ProfileImage != "" && user.IsProfileImageSafe {
+		profileImage = os.Getenv("S3_PUBLIC_URL") + "/" + user.ProfileImage
+	}
+
+	return &UserResponse{
+		ID:           user.ID,
+		Name:         user.Name,
+		Age:          age,
+		ProfileImage: profileImage,
+		Comments:     user.Comments,
+		Likes:        user.Likes,
+		Dislikes:     user.Dislikes,
+		Votes:        user.Comments,
+	}, nil
 }
