@@ -165,10 +165,21 @@ struct ChatDetailScreen: View {
     }
 
     private func shouldShowDateHeader(for index: Int) -> Bool {
-        guard index > 0 else { return true }
-        let currentMessage = viewModel.sortedMessages[index]
-        let previousMessage = viewModel.sortedMessages[index - 1]
-        return !Calendar.current.isDate(currentMessage.getCreationDate(), inSameDayAs: previousMessage.getCreationDate())
+        let sortedMessages = viewModel.sortedMessages
+        guard index < sortedMessages.count else { return false }
+
+        let currentMessage = sortedMessages[index]
+
+        // For the last message in the array (which is the first one displayed), always show the header.
+        if index == sortedMessages.count - 1 {
+            return true
+        }
+
+        // For any other message, compare its date with the date of the "previous" message in the displayed list.
+        // Since the list is inverted, the "previous" message in the display is the "next" message in the array.
+        let previousMessageInDisplay = sortedMessages[index + 1]
+
+        return !Calendar.current.isDate(currentMessage.getCreationDate(), inSameDayAs: previousMessageInDisplay.getCreationDate())
     }
 }
 
