@@ -48,6 +48,26 @@ func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Ch
 		{{Key: "$unwind", Value: "$userDetails"}},
 		{{Key: "$addFields", Value: bson.M{
 			"participants.name": "$userDetails.name",
+			"participants.profileImage": bson.M{
+				"$cond": bson.M{
+					"if": bson.M{
+						"$eq": []any{"$participants.userId", userID},
+					},
+					"then": "$userDetails.profileImage",
+					"else": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$and": []bson.M{
+									{"$ne": []any{"$participants.userId", userID}},
+									{"$eq": []any{"$userDetails.isProfileImageSafe", true}},
+								},
+							},
+							"then": "$userDetails.profileImage",
+							"else": nil,
+						},
+					},
+				},
+			},
 		}}},
 		{{Key: "$group", Value: bson.M{
 			"_id":                "$_id",
@@ -74,12 +94,6 @@ func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Ch
 	}
 
 	chat := chats[0]
-
-	for i, p := range chat.Participants {
-		if p.UserID != userID {
-			chat.Participants[i].LastViewedAt = nil
-		}
-	}
 
 	return &chat, nil
 }
@@ -134,7 +148,26 @@ func (r *Repository) GetChats(ctx context.Context, userID string, before *string
 		{{Key: "$unwind", Value: "$userDetails"}},
 		{{Key: "$addFields", Value: bson.M{
 			"participants.name": "$userDetails.name",
-		}}},
+			"participants.profileImage": bson.M{
+				"$cond": bson.M{
+					"if": bson.M{
+						"$eq": []any{"$participants.userId", userID},
+					},
+					"then": "$userDetails.profileImage",
+					"else": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$and": []bson.M{
+									{"$ne": []any{"$participants.userId", userID}},
+									{"$eq": []any{"$userDetails.isProfileImageSafe", true}},
+								},
+							},
+							"then": "$userDetails.profileImage",
+							"else": nil,
+						},
+					},
+				},
+			}}}},
 		{{Key: "$group", Value: bson.M{
 			"_id":                "$_id",
 			"participants":       bson.M{"$push": "$participants"},
