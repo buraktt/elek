@@ -70,6 +70,7 @@ struct LocalizedStrings {
     struct Comments {
         static let commentsTitle = "yorum"
         static let send = "gönder"
+        static let enterComment = "yorum yaz"
     }
 
     struct Answer {
