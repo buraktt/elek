@@ -127,7 +127,7 @@ struct QuestionScreen: View {
     }
 
     private func loadQuestion() {
-        ApiService.shared.getQuestion(questionId: questionId) { result in
+        ApiService.shared.getQuestion(id: questionId) { result in
             switch result {
             case .success(let question):
                 self.question = question
