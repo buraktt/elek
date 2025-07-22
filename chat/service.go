@@ -64,16 +64,11 @@ func (s *service) GetChat(ctx context.Context, id string, userID string) (*Chat,
 	chat, err := s.repo.GetChat(ctx, id, userID)
 	for j, p := range chat.Participants {
 		if p.UserID != userID {
-			if chat.Participants[j].ProfileImage != nil {
-				url := os.Getenv("S3_PUBLIC_URL") + "/" + *chat.Participants[j].ProfileImage
-				chat.Participants[j].ProfileImage = &url
-			}
 			chat.Participants[j].LastViewedAt = nil
-		} else {
-			if chat.Participants[j].ProfileImage != nil {
-				url := os.Getenv("S3_PUBLIC_URL") + "/" + *chat.Participants[j].ProfileImage
-				chat.Participants[j].ProfileImage = &url
-			}
+		}
+		if chat.Participants[j].ProfileImage != nil {
+			url := os.Getenv("S3_PUBLIC_URL") + "/" + *chat.Participants[j].ProfileImage
+			chat.Participants[j].ProfileImage = &url
 		}
 	}
 	return chat, err
@@ -87,18 +82,11 @@ func (s *service) GetChats(ctx context.Context, userID string, before *string) (
 	for i, chat := range chats {
 		for j, p := range chat.Participants {
 			if p.UserID != userID {
-				if chats[i].Participants[j].ProfileImage != nil && *chats[i].Participants[j].ProfileImage != "" {
-					url := os.Getenv("S3_PUBLIC_URL") + "/" + *chats[i].Participants[j].ProfileImage
-					chats[i].Participants[j].ProfileImage = &url
-				} else {
-					chats[i].Participants[j].ProfileImage = nil
-				}
 				chats[i].Participants[j].LastViewedAt = nil
-			} else {
-				if chats[i].Participants[j].ProfileImage != nil && *chats[i].Participants[j].ProfileImage != "" {
-					url := os.Getenv("S3_PUBLIC_URL") + "/" + *chats[i].Participants[j].ProfileImage
-					chats[i].Participants[j].ProfileImage = &url
-				}
+			}
+			if chats[i].Participants[j].ProfileImage != nil && *chats[i].Participants[j].ProfileImage != "" {
+				url := os.Getenv("S3_PUBLIC_URL") + "/" + *chats[i].Participants[j].ProfileImage
+				chats[i].Participants[j].ProfileImage = &url
 			}
 		}
 	}
