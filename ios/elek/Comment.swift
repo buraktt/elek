@@ -10,4 +10,7 @@ struct Comment: Codable, Identifiable {
     var dislikes: Int
     let createdAt: String
     let comments: Int
+    let name: String
+    let profileImage: String?
+    let choice: String?
 }

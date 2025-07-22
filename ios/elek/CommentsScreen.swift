@@ -10,6 +10,9 @@ struct CommentsScreen: View {
     @State private var canLoadMore = true
     @State private var newCommentText = ""
     @State private var isSending = false
+    @State private var question: Question?
+    @StateObject private var userStore = UserStore()
+
 
     var body: some View {
         VStack {
@@ -19,6 +22,39 @@ struct CommentsScreen: View {
             }
             List(comments) { comment in
                 VStack(alignment: .leading) {
+                    HStack {
+                        if let profileImage = comment.profileImage {
+                            AsyncImage(url: URL(string: profileImage)) { image in
+                                image.resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 40, height: 40)
+                                    .clipShape(Circle())
+                            } placeholder: {
+                                Image(systemName: "person.circle.fill")
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 40, height: 40)
+                                    .clipShape(Circle())
+                            }
+                        } else {
+                            Image(systemName: "person.circle.fill")
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: 40, height: 40)
+                                .clipShape(Circle())
+                        }
+                        Text(comment.name)
+                            .font(.headline)
+                    }
+                    if type == "question" {
+                        if let choiceId = comment.choice, let question = question, let choice = question.choices.first(where: { $0.id == choiceId }) {
+                            Text(choice.label)
+                                .font(.subheadline)
+                                .padding(5)
+                                .background(Color.gray.opacity(0.2))
+                                .cornerRadius(5)
+                        }
+                    }
                     Text(comment.text)
                         .font(.body)
                     HStack {
@@ -44,6 +80,11 @@ struct CommentsScreen: View {
                         }
                     }
                 }
+                .padding()
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(comment.createdBy == userStore.user?.id ? Color.blue : Color.gray, lineWidth: 1)
+                )
                 .onAppear {
                     if self.canLoadMore && !self.isLoading && comment.id == self.comments.last?.id {
                         loadComments()
@@ -75,8 +116,29 @@ struct CommentsScreen: View {
             }
             .padding()
         }
-        .onAppear(perform: loadComments)
+        .onAppear(perform: onAppear)
         .navigationTitle(LocalizedStrings.Comments.commentsTitle)
+    }
+
+    private func onAppear() {
+        loadComments()
+        if type == "question" {
+            loadQuestion()
+        }
+        Task {
+            await userStore.fetchUser()
+        }
+    }
+
+    private func loadQuestion() {
+        ApiService.shared.getQuestion(id: parent) { result in
+            switch result {
+            case .success(let question):
+                self.question = question
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
     }
 
     private func loadComments() {
