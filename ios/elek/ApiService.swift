@@ -58,8 +58,8 @@ class ApiService {
         request(endpoint: "/question/getNextQuestion", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    func getQuestion(questionId: String, completion: @escaping (Result<Question, Error>) -> Void) {
-        request(endpoint: "/question/\(questionId)", method: "GET", body: Optional<Data>.none, completion: completion)
+    func getQuestion(id: String, completion: @escaping (Result<Question, Error>) -> Void) {
+        request(endpoint: "/question/\(id)", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
     func saveVote(questionId: String, categoryId: String, choiceId: String?, completion: @escaping (Result<Void, Error>) -> Void) {
