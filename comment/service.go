@@ -5,6 +5,7 @@ import (
 	"elek/api/vote"
 	"errors"
 	"log"
+	"os"
 
 	"github.com/microcosm-cc/bluemonday"
 )
@@ -71,7 +72,25 @@ func (s *service) Create(ctx context.Context, commentType Type, parent string, t
 }
 
 func (s *service) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
-	return s.repo.List(ctx, commentType, parent, before, limit)
+
+	comments, err := s.repo.List(ctx, commentType, parent, before, limit)
+	if err != nil {
+		return nil, err
+	}
+	if len(comments) == 0 {
+		return nil, nil // No comments found
+	}
+
+	for i, comment := range comments {
+		if comment.ProfileImage != nil && *comment.ProfileImage != "" {
+			url := os.Getenv("S3_PUBLIC_URL") + "/" + *comment.ProfileImage
+			comments[i].ProfileImage = &url
+		} else {
+			comments[i].ProfileImage = nil // Ensure nil if no image
+		}
+	}
+
+	return comments, nil
 }
 
 func (s *service) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
