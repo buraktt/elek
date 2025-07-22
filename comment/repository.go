@@ -68,24 +68,44 @@ func (r *repository) IncrementCommentCount(ctx context.Context, commentType Type
 }
 
 func (r *repository) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
-	var comments []*Comment
-	opts := options.Find().
-		SetSort(bson.D{{Key: "_id", Value: -1}}).
-		SetLimit(int64(limit))
-
-	query := bson.M{
+	matchStage := bson.M{
 		"type":   commentType,
 		"parent": parent,
 	}
-
 	if before != "" {
-		query["_id"] = bson.M{"$lt": before}
+		matchStage["_id"] = bson.M{"$lt": before}
 	}
 
-	cursor, err := r.db.Collection("comments").Find(ctx, query, opts)
+	pipeline := mongo.Pipeline{
+		{{"$match", matchStage}},
+		{{"$sort", bson.D{{Key: "_id", Value: -1}}}},
+		{{"$limit", limit}},
+		{{"$lookup", bson.M{
+			"from":         "users",
+			"localField":   "createdBy",
+			"foreignField": "_id",
+			"as":           "user",
+		}}},
+		{{"$unwind", "$user"}},
+		{{"$addFields", bson.M{
+			"name": "$user.name",
+			"profileImage": bson.M{
+				"$cond": bson.M{
+					"if":   bson.M{"$eq": []interface{}{"$user.isProfileImageSafe", true}},
+					"then": "$user.profileImage",
+					"else": nil,
+				},
+			},
+		}}},
+	}
+
+	cursor, err := r.db.Collection("comments").Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
+	defer cursor.Close(ctx)
+
+	var comments []*Comment
 	if err = cursor.All(ctx, &comments); err != nil {
 		return nil, err
 	}
