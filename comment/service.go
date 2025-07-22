@@ -2,6 +2,7 @@ package comment
 
 import (
 	"context"
+	"elek/api/user"
 	"elek/api/vote"
 	"errors"
 	"log"
@@ -22,12 +23,14 @@ type Service interface {
 type service struct {
 	repo     Repository
 	voteRepo vote.Repository
+	userRepo user.Repository
 }
 
-func NewService(repo Repository, voteRepo vote.Repository) Service {
+func NewService(repo Repository, voteRepo vote.Repository, userRepo user.Repository) Service {
 	return &service{
 		repo:     repo,
 		voteRepo: voteRepo,
+		userRepo: userRepo,
 	}
 }
 
@@ -61,6 +64,19 @@ func (s *service) Create(ctx context.Context, commentType Type, parent string, t
 	err := s.repo.Create(ctx, comment)
 	if err != nil {
 		return nil, err
+	}
+
+	commentUser, err := s.userRepo.FindByID(createdBy)
+	if err != nil {
+		log.Printf("could not find user: %v", err)
+	}
+
+	if commentUser != nil {
+		comment.Name = commentUser.Name
+		if commentUser.ProfileImage != "" {
+			url := os.Getenv("S3_PUBLIC_URL") + "/" + commentUser.ProfileImage
+			comment.ProfileImage = &url
+		}
 	}
 
 	err = s.repo.IncrementCommentCount(ctx, commentType, parent)
