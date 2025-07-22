@@ -54,13 +54,24 @@ struct CommentsScreen: View {
                 ProgressView()
             }
             HStack {
-                TextEditor(text: $newCommentText)
-                    .frame(minHeight: 30, maxHeight: 100)
-                    .border(Color.gray, width: 1)
+                TextField(LocalizedStrings.Comments.enterComment, text: $newCommentText, axis: .vertical)
+                                   .lineLimit(5)
+                                   .padding(8)
+                                   .background(
+                                       RoundedRectangle(cornerRadius: 20)
+                                           .stroke(Color.gray, lineWidth: 1)
+                                   )
+                                   .onChange(of: newCommentText) {
+                                       if newCommentText.count > 500 {
+                                           newCommentText = String(newCommentText.prefix(500))
+                                       }
+                                   }
+
                 Button(action: sendComment) {
-                    Text(LocalizedStrings.Comments.send)
+                    Image(systemName: "paperplane.fill")
+                        .font(.system(size: 24))
                 }
-                .disabled(newCommentText.isEmpty || isSending)
+                .disabled(newCommentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding()
         }
