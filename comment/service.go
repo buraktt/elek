@@ -73,7 +73,10 @@ func (s *service) Create(ctx context.Context, commentType Type, parent string, t
 
 	if commentUser != nil {
 		comment.Name = commentUser.Name
-		comment.ProfileImage = &commentUser.ProfileImage
+		if commentUser.ProfileImage != "" {
+			url := os.Getenv("S3_PUBLIC_URL") + "/" + commentUser.ProfileImage
+			comment.ProfileImage = &url
+		}
 	}
 
 	err = s.repo.IncrementCommentCount(ctx, commentType, parent)
