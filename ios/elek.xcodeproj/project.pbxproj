@@ -45,6 +45,11 @@
 			path = elekUITests;
 			sourceTree = "<group>";
 		};
+		63B71B582E30B6F100935459 /* fonts */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = fonts;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +80,7 @@
 		6391428D2E229D990044B502 = {
 			isa = PBXGroup;
 			children = (
+				63B71B582E30B6F100935459 /* fonts */,
 				639142982E229D990044B502 /* elek */,
 				639142A82E229D9B0044B502 /* elekTests */,
 				639142B22E229D9B0044B502 /* elekUITests */,
@@ -109,6 +115,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				639142982E229D990044B502 /* elek */,
+				63B71B582E30B6F100935459 /* fonts */,
 			);
 			name = elek;
 			packageProductDependencies = (
