@@ -22,7 +22,9 @@ struct MyQuestionsScreen: View {
             }
             .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
             .onAppear {
-                viewModel.fetchMyVotedQuestions()
+                if viewModel.votes.isEmpty {
+                    viewModel.fetchMyVotedQuestions()
+                }
             }
         }
     }
