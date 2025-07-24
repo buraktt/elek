@@ -25,7 +25,7 @@ struct VotersScreen: View {
                     .foregroundColor(.red)
             } else {
                 List(voters) { voter in
-                    NavigationLink(destination: ProfileView(userId: voter.userId)) {
+                    NavigationLink(destination: ProfileView(userId: voter.id)) {
                         HStack {
                             AsyncImage(url: URL(string: voter.profileImage)) { image in
                                 image.resizable()
