@@ -10,15 +10,15 @@ import (
 	"elek/api/error_response"
 )
 
-type Handler struct {
-	service Service
+type UserHandler struct {
+	service UserService
 }
 
-func NewHandler(service Service) *Handler {
-	return &Handler{service: service}
+func NewHandler(service UserService) *UserHandler {
+	return &UserHandler{service: service}
 }
 
-func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -43,7 +43,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -85,7 +85,7 @@ func (h *Handler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) RemoveProfileImage(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) RemoveProfileImage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -102,7 +102,7 @@ func (h *Handler) RemoveProfileImage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -129,7 +129,7 @@ func (h *Handler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -151,7 +151,7 @@ func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -181,7 +181,7 @@ func (h *Handler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 	log.Println("Refreshing access token")
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
@@ -206,7 +206,7 @@ func (h *Handler) RefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -249,7 +249,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -283,7 +283,7 @@ func (h *Handler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(meCategories)
 }
 
-func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
+func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return

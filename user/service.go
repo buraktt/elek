@@ -17,7 +17,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 )
 
-type Service interface {
+type UserService interface {
 	Register(email string) error
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
@@ -34,17 +34,17 @@ type Service interface {
 	GetUser(id string) (*UserResponse, error)
 }
 
-type service struct {
-	userRepository      Repository
+type userService struct {
+	userRepository      UserRepository
 	categoryRepository  category.Repository
-	identityService     identity.Service
+	identityService     identity.IdentityService
 	refreshTokenService identity.RefreshTokenService
-	imageService        image.Service
+	imageService        image.ImageService
 	s3Service           *s3.Service
 }
 
-func NewService(userRepository Repository, categoryRepository category.Repository, identityService identity.Service, refreshTokenService identity.RefreshTokenService, imageService image.Service, s3Service *s3.Service) Service {
-	return &service{
+func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service) UserService {
+	return &userService{
 		userRepository:      userRepository,
 		categoryRepository:  categoryRepository,
 		identityService:     identityService,
@@ -54,7 +54,7 @@ func NewService(userRepository Repository, categoryRepository category.Repositor
 	}
 }
 
-func (s *service) Register(email string) error {
+func (s *userService) Register(email string) error {
 	if !isEmailValid(email) {
 		return ErrInvalidEmail
 	}
@@ -76,7 +76,7 @@ func (s *service) Register(email string) error {
 	return s.identityService.Create(email, userID, "123456")
 }
 
-func (s *service) LoginWithEmail(email, password string) (string, string, error) {
+func (s *userService) LoginWithEmail(email, password string) (string, string, error) {
 	identityResult, err := s.identityService.Login(email, password)
 	if err != nil {
 		return "", "", err
@@ -99,7 +99,7 @@ func (s *service) LoginWithEmail(email, password string) (string, string, error)
 	return accessToken, refreshToken, nil
 }
 
-func (s *service) RefreshAccessToken(refreshToken string) (string, error) {
+func (s *userService) RefreshAccessToken(refreshToken string) (string, error) {
 	userID, err := s.refreshTokenService.Validate(refreshToken)
 	if err != nil {
 		return "", err
@@ -108,11 +108,11 @@ func (s *service) RefreshAccessToken(refreshToken string) (string, error) {
 	return identity.GenerateAccessToken(userID)
 }
 
-func (s *service) GetMe(id string) (*User, error) {
+func (s *userService) GetMe(id string) (*User, error) {
 	return s.userRepository.FindByID(id)
 }
 
-func (s *service) UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error) {
+func (s *userService) UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error) {
 	var user *User
 	var categoryList []category.ListCategory
 	var wg sync.WaitGroup
@@ -209,7 +209,7 @@ func (s *service) UpdateCategories(userId string, categories []UserCategoryInput
 	}, nil
 }
 
-func (s *service) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
+func (s *userService) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
 	now := time.Now()
 	age := now.Year() - birthdate.Year()
 	if now.YearDay() < birthdate.YearDay() {
@@ -255,23 +255,23 @@ func isEmailValid(email string) bool {
 	return emailRegex.MatchString(email)
 }
 
-func (s *service) IncrementLikes(id string) (*User, error) {
+func (s *userService) IncrementLikes(id string) (*User, error) {
 	return s.userRepository.IncrementLikes(id)
 }
 
-func (s *service) DecrementLikes(id string) (*User, error) {
+func (s *userService) DecrementLikes(id string) (*User, error) {
 	return s.userRepository.DecrementLikes(id)
 }
 
-func (s *service) IncrementDislikes(id string) (*User, error) {
+func (s *userService) IncrementDislikes(id string) (*User, error) {
 	return s.userRepository.IncrementDislikes(id)
 }
 
-func (s *service) DecrementDislikes(id string) (*User, error) {
+func (s *userService) DecrementDislikes(id string) (*User, error) {
 	return s.userRepository.DecrementDislikes(id)
 }
 
-func (s *service) UploadImage(userId string) (string, string, error) {
+func (s *userService) UploadImage(userId string) (string, string, error) {
 	imageId := ksuid.New().String()
 	key := fmt.Sprintf("user/%s/%s.jpg", userId, imageId)
 
@@ -288,7 +288,7 @@ func (s *service) UploadImage(userId string) (string, string, error) {
 	return image.ID, signedUrl, nil
 }
 
-func (s *service) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
+func (s *userService) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
 	now := time.Now()
 	image, err := s.imageService.UpdateImage(userId, imageId, true, &now)
 	if err != nil {
@@ -308,7 +308,7 @@ func (s *service) FinalizeUploadImage(userId, imageId string) (string, bool, err
 	return os.Getenv("S3_PUBLIC_URL") + "/" + image.Path, image.IsSafe, nil
 }
 
-func (s *service) RemoveProfileImage(userId string) error {
+func (s *userService) RemoveProfileImage(userId string) error {
 	_, err := s.userRepository.FindAndUpdate(userId, bson.M{
 		"profileImage":       nil,
 		"isProfileImageSafe": false,
@@ -317,7 +317,7 @@ func (s *service) RemoveProfileImage(userId string) error {
 	return err
 }
 
-func (s *service) GetUser(id string) (*UserResponse, error) {
+func (s *userService) GetUser(id string) (*UserResponse, error) {
 	user, err := s.userRepository.FindByID(id)
 	if err != nil {
 		return nil, err

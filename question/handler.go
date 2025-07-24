@@ -8,17 +8,17 @@ import (
 	"elek/api/error_response"
 )
 
-type Handler struct {
-	service Service
+type QuestionHandler struct {
+	service QuestionService
 }
 
-func NewHandler(service Service) *Handler {
-	return &Handler{
+func NewHandler(service QuestionService) *QuestionHandler {
+	return &QuestionHandler{
 		service: service,
 	}
 }
 
-func (h *Handler) GetQuestion(w http.ResponseWriter, r *http.Request) {
+func (h *QuestionHandler) GetQuestion(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/question/")
 	question, err := h.service.GetQuestion(r.Context(), id)
 	if err != nil {
@@ -33,7 +33,7 @@ func (h *Handler) GetQuestion(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(question)
 }
 
-func (h *Handler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
+func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
 	userId := r.Context().Value("userId").(string)
 	if userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")

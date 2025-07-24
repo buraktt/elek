@@ -10,17 +10,17 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type Repository interface {
+type BlockedUserRepository interface {
 	BlockUser(userID, blockedUserID string) error
 	RemoveBlock(userID, blockedUserID string) error
 	IsBlocked(userID, blockedUserID string) (bool, error)
 }
 
-type repository struct {
+type blockedUserRepository struct {
 	collection *mongo.Collection
 }
 
-func NewRepository(db *mongo.Database) Repository {
+func NewRepository(db *mongo.Database) BlockedUserRepository {
 	collection := db.Collection("blocked_users")
 	indexModel := mongo.IndexModel{
 		Keys: bson.M{
@@ -31,12 +31,12 @@ func NewRepository(db *mongo.Database) Repository {
 	}
 	_, _ = collection.Indexes().CreateOne(context.Background(), indexModel)
 
-	return &repository{
+	return &blockedUserRepository{
 		collection: collection,
 	}
 }
 
-func (r *repository) BlockUser(userID, blockedUserID string) error {
+func (r *blockedUserRepository) BlockUser(userID, blockedUserID string) error {
 	_, err := r.collection.InsertOne(context.Background(), BlockedUser{
 		ID:            ksuid.New().String(),
 		UserID:        userID,
@@ -46,7 +46,7 @@ func (r *repository) BlockUser(userID, blockedUserID string) error {
 	return err
 }
 
-func (r *repository) RemoveBlock(userID, blockedUserID string) error {
+func (r *blockedUserRepository) RemoveBlock(userID, blockedUserID string) error {
 	_, err := r.collection.DeleteOne(context.Background(), bson.M{
 		"userId":        userID,
 		"blockedUserId": blockedUserID,
@@ -54,7 +54,7 @@ func (r *repository) RemoveBlock(userID, blockedUserID string) error {
 	return err
 }
 
-func (r *repository) IsBlocked(userID, blockedUserID string) (bool, error) {
+func (r *blockedUserRepository) IsBlocked(userID, blockedUserID string) (bool, error) {
 	count, err := r.collection.CountDocuments(context.Background(), bson.M{
 		"userId":        userID,
 		"blockedUserId": blockedUserID,

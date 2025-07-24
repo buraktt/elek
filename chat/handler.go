@@ -7,12 +7,12 @@ import (
 	"strings"
 )
 
-type Handler struct {
-	service Service
+type ChatHandler struct {
+	service ChatService
 }
 
-func NewHandler(service Service) *Handler {
-	return &Handler{
+func NewHandler(service ChatService) *ChatHandler {
+	return &ChatHandler{
 		service: service,
 	}
 }
@@ -21,7 +21,7 @@ type CreateChatRequest struct {
 	Participants []string `json:"participants"`
 }
 
-func (h *Handler) CreateChat(w http.ResponseWriter, r *http.Request) {
+func (h *ChatHandler) CreateChat(w http.ResponseWriter, r *http.Request) {
 	var req CreateChatRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "invalid_request", "invalid request body")
@@ -46,7 +46,7 @@ func (h *Handler) CreateChat(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(chat)
 }
 
-func (h *Handler) GetChat(w http.ResponseWriter, r *http.Request) {
+func (h *ChatHandler) GetChat(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/chat/")
 
 	userId, ok := r.Context().Value("userId").(string)
@@ -64,7 +64,7 @@ func (h *Handler) GetChat(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(chat)
 }
 
-func (h *Handler) GetMessages(w http.ResponseWriter, r *http.Request) {
+func (h *ChatHandler) GetMessages(w http.ResponseWriter, r *http.Request) {
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/messages")
 
@@ -98,7 +98,7 @@ type CreateMessageRequest struct {
 	Content string `json:"content"`
 }
 
-func (h *Handler) GetChats(w http.ResponseWriter, r *http.Request) {
+func (h *ChatHandler) GetChats(w http.ResponseWriter, r *http.Request) {
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
 		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
@@ -119,7 +119,7 @@ func (h *Handler) GetChats(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(chats)
 }
 
-func (h *Handler) UpdateLastViewedAt(w http.ResponseWriter, r *http.Request) {
+func (h *ChatHandler) UpdateLastViewedAt(w http.ResponseWriter, r *http.Request) {
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/view")
 
@@ -138,7 +138,7 @@ func (h *Handler) UpdateLastViewedAt(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) CreateMessage(w http.ResponseWriter, r *http.Request) {
+func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/messages/create")
 

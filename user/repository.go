@@ -10,7 +10,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type Repository interface {
+type UserRepository interface {
 	Create(user *User) (string, error)
 	FindByID(id string) (*User, error)
 	UpdateCategories(userId string, categories []UserCategory) (User, error)
@@ -23,17 +23,17 @@ type Repository interface {
 	RemoveProfileImage(userId string) error
 }
 
-type repository struct {
+type userRepository struct {
 	collection *mongo.Collection
 }
 
-func NewRepository(db *mongo.Database) Repository {
-	return &repository{
+func NewRepository(db *mongo.Database) UserRepository {
+	return &userRepository{
 		collection: db.Collection("users"),
 	}
 }
 
-func (r *repository) Create(user *User) (string, error) {
+func (r *userRepository) Create(user *User) (string, error) {
 	user.ID = ksuid.New().String()
 	user.CreatedAt = time.Now()
 	user.UpdatedAt = time.Now()
@@ -44,7 +44,7 @@ func (r *repository) Create(user *User) (string, error) {
 	return user.ID, nil
 }
 
-func (r *repository) FindByID(id string) (*User, error) {
+func (r *userRepository) FindByID(id string) (*User, error) {
 	var user User
 	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&user)
 	if err != nil {
@@ -56,7 +56,7 @@ func (r *repository) FindByID(id string) (*User, error) {
 	return &user, nil
 }
 
-func (r *repository) UpdateCategories(userId string, finalCategories []UserCategory) (User, error) {
+func (r *userRepository) UpdateCategories(userId string, finalCategories []UserCategory) (User, error) {
 	updates := bson.M{
 		"categories": finalCategories,
 		"updatedAt":  time.Now(),
@@ -71,7 +71,7 @@ func (r *repository) UpdateCategories(userId string, finalCategories []UserCateg
 	return *updatedUser, nil
 }
 
-func (r *repository) RemoveProfileImage(userId string) error {
+func (r *userRepository) RemoveProfileImage(userId string) error {
 	_, err := r.FindAndUpdate(userId, bson.M{
 		"profileImage":       nil,
 		"isProfileImageSafe": false,
@@ -79,7 +79,7 @@ func (r *repository) RemoveProfileImage(userId string) error {
 	return err
 }
 
-func (r *repository) FindAndUpdate(userId string, updates bson.M) (*User, error) {
+func (r *userRepository) FindAndUpdate(userId string, updates bson.M) (*User, error) {
 	var user User
 	err := r.collection.FindOneAndUpdate(context.Background(),
 		bson.M{"_id": userId},
@@ -94,35 +94,35 @@ func (r *repository) FindAndUpdate(userId string, updates bson.M) (*User, error)
 	return &user, nil
 }
 
-func (r *repository) IncrementLikes(id string) (*User, error) {
+func (r *userRepository) IncrementLikes(id string) (*User, error) {
 	var user User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *repository) DecrementLikes(id string) (*User, error) {
+func (r *userRepository) DecrementLikes(id string) (*User, error) {
 	var user User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *repository) IncrementDislikes(id string) (*User, error) {
+func (r *userRepository) IncrementDislikes(id string) (*User, error) {
 	var user User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *repository) DecrementDislikes(id string) (*User, error) {
+func (r *userRepository) DecrementDislikes(id string) (*User, error) {
 	var user User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *repository) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error) {
+func (r *userRepository) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error) {
 	updates := bson.M{
 		"name":                  name,
 		"birthdate":             birthdate,

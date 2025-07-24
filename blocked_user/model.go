@@ -8,3 +8,7 @@ type BlockedUser struct {
 	BlockedUserID string    `bson:"blockedUserId" json:"blockedUserId"`
 	CreatedAt     time.Time `bson:"createdAt" json:"createdAt"`
 }
+
+type BlockUserRequest struct {
+	BlockedUserID string `json:"blockedUserId"`
+}

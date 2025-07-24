@@ -11,25 +11,25 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type Repository interface {
+type VoteRepository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
 	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
 }
 
-type repository struct {
+type voteRepository struct {
 	collection *mongo.Collection
 	db         *mongo.Database
 }
 
-func NewRepository(db *mongo.Database) Repository {
-	return &repository{
+func NewRepository(db *mongo.Database) VoteRepository {
+	return &voteRepository{
 		collection: db.Collection("votes"),
 		db:         db,
 	}
 }
 
-func (r *repository) SaveVote(userId string, questionId string, categoryId string, choiceId string) error {
+func (r *voteRepository) SaveVote(userId string, questionId string, categoryId string, choiceId string) error {
 	session, err := r.db.Client().StartSession()
 	if err != nil {
 		return err
@@ -139,7 +139,7 @@ func (r *repository) SaveVote(userId string, questionId string, categoryId strin
 	return err
 }
 
-func (r *repository) FindByUserAndQuestion(userId string, questionId string) (*Vote, error) {
+func (r *voteRepository) FindByUserAndQuestion(userId string, questionId string) (*Vote, error) {
 	var vote Vote
 	filter := bson.M{"user": userId, "question": questionId}
 	err := r.collection.FindOne(context.Background(), filter).Decode(&vote)
@@ -152,7 +152,7 @@ func (r *repository) FindByUserAndQuestion(userId string, questionId string) (*V
 	return &vote, nil
 }
 
-func (r *repository) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
+func (r *voteRepository) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
 	var votes []MyVote
 
 	// build pipeline ensuring each stage has exactly one field

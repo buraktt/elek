@@ -6,23 +6,23 @@ import (
 	"github.com/segmentio/ksuid"
 )
 
-type Service interface {
+type ImageService interface {
 	CreateImage(imageId string, createdBy string, path string) (*Image, error)
 	GetImage(id string) (*Image, error)
 	UpdateImage(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error)
 }
 
-type service struct {
-	repository Repository
+type imageService struct {
+	repository ImageRepository
 }
 
-func NewService(repository Repository) Service {
-	return &service{
+func NewService(repository ImageRepository) ImageService {
+	return &imageService{
 		repository: repository,
 	}
 }
 
-func (s *service) CreateImage(imageId string, createdBy string, path string) (*Image, error) {
+func (s *imageService) CreateImage(imageId string, createdBy string, path string) (*Image, error) {
 	if imageId == "" {
 		imageId = ksuid.New().String()
 	}
@@ -34,10 +34,10 @@ func (s *service) CreateImage(imageId string, createdBy string, path string) (*I
 	return s.repository.Create(image)
 }
 
-func (s *service) GetImage(id string) (*Image, error) {
+func (s *imageService) GetImage(id string) (*Image, error) {
 	return s.repository.FindByID(id)
 }
 
-func (s *service) UpdateImage(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
+func (s *imageService) UpdateImage(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
 	return s.repository.Update(userId, id, isUploaded, uploadedAt)
 }

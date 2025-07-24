@@ -9,12 +9,12 @@ import (
 	"elek/api/error_response"
 )
 
-type Handler struct {
-	service Service
+type CommentHandler struct {
+	service CommentService
 }
 
-func NewHandler(service Service) *Handler {
-	return &Handler{
+func NewHandler(service CommentService) *CommentHandler {
+	return &CommentHandler{
 		service: service,
 	}
 }
@@ -25,7 +25,7 @@ type CreateCommentRequest struct {
 	Text   string `json:"text"`
 }
 
-func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
+func (h *CommentHandler) Create(w http.ResponseWriter, r *http.Request) {
 	userId := r.Context().Value("userId").(string)
 	if userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
@@ -49,7 +49,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(comment)
 }
 
-func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
+func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/comment/"), "/")
 	if len(parts) != 2 {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_URL", "Invalid URL")

@@ -8,7 +8,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type Repository interface {
+type CommentRepository interface {
 	Create(ctx context.Context, comment *Comment) error
 	List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error)
 	IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error
@@ -18,11 +18,11 @@ type Repository interface {
 	DecrementDislikes(ctx context.Context, id string) (*Comment, error)
 }
 
-type repository struct {
+type commentRepository struct {
 	db *mongo.Database
 }
 
-func NewRepository(db *mongo.Database) Repository {
+func NewRepository(db *mongo.Database) CommentRepository {
 	collection := db.Collection("comments")
 	indexModel := mongo.IndexModel{
 		Keys: bson.D{
@@ -36,17 +36,17 @@ func NewRepository(db *mongo.Database) Repository {
 		panic(err)
 	}
 
-	return &repository{
+	return &commentRepository{
 		db: db,
 	}
 }
 
-func (r *repository) Create(ctx context.Context, comment *Comment) error {
+func (r *commentRepository) Create(ctx context.Context, comment *Comment) error {
 	_, err := r.db.Collection("comments").InsertOne(ctx, comment)
 	return err
 }
 
-func (r *repository) IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error {
+func (r *commentRepository) IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error {
 	var collectionName string
 	switch commentType {
 	case UserType:
@@ -67,7 +67,7 @@ func (r *repository) IncrementCommentCount(ctx context.Context, commentType Type
 	return err
 }
 
-func (r *repository) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
+func (r *commentRepository) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
 	matchStage := bson.M{
 		"type":   commentType,
 		"parent": parent,
@@ -77,21 +77,21 @@ func (r *repository) List(ctx context.Context, commentType Type, parent string, 
 	}
 
 	pipeline := mongo.Pipeline{
-		{{"$match", matchStage}},
-		{{"$sort", bson.D{{Key: "_id", Value: -1}}}},
-		{{"$limit", limit}},
-		{{"$lookup", bson.M{
+		{{Key: "$match", Value: matchStage}},
+		{{Key: "$sort", Value: bson.D{{Key: "_id", Value: -1}}}},
+		{{Key: "$limit", Value: limit}},
+		{{Key: "$lookup", Value: bson.M{
 			"from":         "users",
 			"localField":   "createdBy",
 			"foreignField": "_id",
 			"as":           "user",
 		}}},
-		{{"$unwind", "$user"}},
-		{{"$addFields", bson.M{
+		{{Key: "$unwind", Value: "$user"}},
+		{{Key: "$addFields", Value: bson.M{
 			"name": "$user.name",
 			"profileImage": bson.M{
 				"$cond": bson.M{
-					"if":   bson.M{"$eq": []interface{}{"$user.isProfileImageSafe", true}},
+					"if":   bson.M{"$eq": []any{"$user.isProfileImageSafe", true}},
 					"then": "$user.profileImage",
 					"else": nil,
 				},
@@ -112,7 +112,7 @@ func (r *repository) List(ctx context.Context, commentType Type, parent string, 
 	return comments, nil
 }
 
-func (r *repository) updateReactionCount(ctx context.Context, id string, field string, value int) (*Comment, error) {
+func (r *commentRepository) updateReactionCount(ctx context.Context, id string, field string, value int) (*Comment, error) {
 	var comment Comment
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.db.Collection("comments").FindOneAndUpdate(
@@ -127,18 +127,18 @@ func (r *repository) updateReactionCount(ctx context.Context, id string, field s
 	return &comment, nil
 }
 
-func (r *repository) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
 	return r.updateReactionCount(ctx, id, "likes", 1)
 }
 
-func (r *repository) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
 	return r.updateReactionCount(ctx, id, "dislikes", 1)
 }
 
-func (r *repository) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
 	return r.updateReactionCount(ctx, id, "likes", -1)
 }
 
-func (r *repository) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
 	return r.updateReactionCount(ctx, id, "dislikes", -1)
 }

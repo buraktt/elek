@@ -10,25 +10,25 @@ import (
 	"github.com/segmentio/ksuid"
 )
 
-type Service interface {
+type IdentityService interface {
 	Create(identity, userID, password string) error
 	FindByIdentity(identity string) (*Identity, error)
 	Login(email, password string) (*Identity, error)
 }
 
-type service struct {
-	repository Repository
+type identityService struct {
+	repository IdentityRepository
 	publisher  *queue.Publisher
 }
 
-func NewService(repository Repository, publisher *queue.Publisher) Service {
-	return &service{
+func NewService(repository IdentityRepository, publisher *queue.Publisher) IdentityService {
+	return &identityService{
 		repository: repository,
 		publisher:  publisher,
 	}
 }
 
-func (s *service) Create(identity, userID, password string) error {
+func (s *identityService) Create(identity, userID, password string) error {
 	hashedPassword, err := HashPassword(password)
 	if err != nil {
 		return err
@@ -68,11 +68,11 @@ func (s *service) Create(identity, userID, password string) error {
 	return s.publisher.Publish(string(messageBytes))
 }
 
-func (s *service) FindByIdentity(identity string) (*Identity, error) {
+func (s *identityService) FindByIdentity(identity string) (*Identity, error) {
 	return s.repository.FindByIdentity(identity)
 }
 
-func (s *service) Login(email, password string) (*Identity, error) {
+func (s *identityService) Login(email, password string) (*Identity, error) {
 	identity, err := s.repository.FindByIdentity(email)
 	if err != nil {
 		return nil, err

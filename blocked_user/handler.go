@@ -7,21 +7,17 @@ import (
 	"elek/api/error_response"
 )
 
-type Handler struct {
-	service Service
+type BlockedUserHandler struct {
+	service BlockedUserService
 }
 
-func NewHandler(service Service) *Handler {
-	return &Handler{
+func NewHandler(service BlockedUserService) *BlockedUserHandler {
+	return &BlockedUserHandler{
 		service: service,
 	}
 }
 
-type BlockUserRequest struct {
-	BlockedUserID string `json:"blockedUserId"`
-}
-
-func (h *Handler) BlockUser(w http.ResponseWriter, r *http.Request) {
+func (h *BlockedUserHandler) BlockUser(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return
@@ -43,7 +39,7 @@ func (h *Handler) BlockUser(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func (h *Handler) RemoveBlock(w http.ResponseWriter, r *http.Request) {
+func (h *BlockedUserHandler) RemoveBlock(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
 		return

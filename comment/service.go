@@ -11,7 +11,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 )
 
-type Service interface {
+type CommentService interface {
 	Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error)
 	List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error)
 	IncrementLikes(ctx context.Context, id string) (*Comment, error)
@@ -20,21 +20,21 @@ type Service interface {
 	DecrementDislikes(ctx context.Context, id string) (*Comment, error)
 }
 
-type service struct {
-	repo     Repository
-	voteRepo vote.Repository
-	userRepo user.Repository
+type commentService struct {
+	repo     CommentRepository
+	voteRepo vote.VoteRepository
+	userRepo user.UserRepository
 }
 
-func NewService(repo Repository, voteRepo vote.Repository, userRepo user.Repository) Service {
-	return &service{
+func NewService(repo CommentRepository, voteRepo vote.VoteRepository, userRepo user.UserRepository) CommentService {
+	return &commentService{
 		repo:     repo,
 		voteRepo: voteRepo,
 		userRepo: userRepo,
 	}
 }
 
-func (s *service) Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error) {
+func (s *commentService) Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error) {
 	choice := ""
 	if commentType == QuestionType {
 		vote, err := s.voteRepo.FindByUserAndQuestion(createdBy, parent)
@@ -87,7 +87,7 @@ func (s *service) Create(ctx context.Context, commentType Type, parent string, t
 	return comment, nil
 }
 
-func (s *service) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
+func (s *commentService) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
 
 	comments, err := s.repo.List(ctx, commentType, parent, before, limit)
 	if err != nil {
@@ -109,18 +109,18 @@ func (s *service) List(ctx context.Context, commentType Type, parent string, bef
 	return comments, nil
 }
 
-func (s *service) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
 	return s.repo.IncrementLikes(ctx, id)
 }
 
-func (s *service) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
 	return s.repo.IncrementDislikes(ctx, id)
 }
 
-func (s *service) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
 	return s.repo.DecrementLikes(ctx, id)
 }
 
-func (s *service) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
 	return s.repo.DecrementDislikes(ctx, id)
 }

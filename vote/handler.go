@@ -7,17 +7,17 @@ import (
 	"elek/api/error_response"
 )
 
-type Handler struct {
-	service Service
+type VoteHandler struct {
+	service VoteService
 }
 
-func NewHandler(service Service) *Handler {
-	return &Handler{
+func NewHandler(service VoteService) *VoteHandler {
+	return &VoteHandler{
 		service: service,
 	}
 }
 
-func (h *Handler) SaveVote(w http.ResponseWriter, r *http.Request) {
+func (h *VoteHandler) SaveVote(w http.ResponseWriter, r *http.Request) {
 	var req SaveVoteRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -40,7 +40,7 @@ func (h *Handler) SaveVote(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func (h *Handler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
+func (h *VoteHandler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")

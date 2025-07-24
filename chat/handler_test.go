@@ -20,7 +20,7 @@ type MockChatService struct {
 	mock.Mock
 }
 
-var _ Service = (*MockChatService)(nil)
+var _ ChatService = (*MockChatService)(nil)
 
 func (m *MockChatService) CreateChat(ctx context.Context, participantIDs []string) (*Chat, error) {
 	args := m.Called(ctx, participantIDs)

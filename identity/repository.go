@@ -8,27 +8,27 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-type Repository interface {
+type IdentityRepository interface {
 	Create(identity *Identity) error
 	FindByIdentity(identity string) (*Identity, error)
 }
 
-type repository struct {
+type identityRepository struct {
 	collection *mongo.Collection
 }
 
-func NewRepository(db *mongo.Database) Repository {
-	return &repository{
+func NewRepository(db *mongo.Database) IdentityRepository {
+	return &identityRepository{
 		collection: db.Collection("identities"),
 	}
 }
 
-func (r *repository) Create(identity *Identity) error {
+func (r *identityRepository) Create(identity *Identity) error {
 	_, err := r.collection.InsertOne(context.Background(), identity)
 	return err
 }
 
-func (r *repository) FindByIdentity(identityValue string) (*Identity, error) {
+func (r *identityRepository) FindByIdentity(identityValue string) (*Identity, error) {
 	var identity Identity
 	log.Printf("Searching for identity: %s", identityValue)
 	err := r.collection.FindOne(context.Background(), bson.M{"identity": identityValue}).Decode(&identity)

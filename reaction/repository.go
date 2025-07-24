@@ -10,17 +10,17 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type Repository interface {
+type ReactionRepository interface {
 	CreateReaction(ctx context.Context, reaction *Reaction) (*Reaction, error)
 	DeleteReaction(ctx context.Context, id string) error
 	GetReaction(ctx context.Context, id string) (*Reaction, error)
 }
 
-type repository struct {
+type reactionRepository struct {
 	collection *mongo.Collection
 }
 
-func NewRepository(db *mongo.Database) Repository {
+func NewRepository(db *mongo.Database) ReactionRepository {
 	collection := db.Collection("reactions")
 	index := mongo.IndexModel{
 		Keys: bson.D{
@@ -35,12 +35,12 @@ func NewRepository(db *mongo.Database) Repository {
 		panic(err)
 	}
 
-	return &repository{
+	return &reactionRepository{
 		collection: collection,
 	}
 }
 
-func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) (*Reaction, error) {
+func (r *reactionRepository) CreateReaction(ctx context.Context, reaction *Reaction) (*Reaction, error) {
 	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.Before)
 	filter := bson.M{"user": reaction.User, "parent": reaction.Parent}
 
@@ -68,12 +68,12 @@ func (r *repository) CreateReaction(ctx context.Context, reaction *Reaction) (*R
 	return &previousReaction, nil
 }
 
-func (r *repository) DeleteReaction(ctx context.Context, id string) error {
+func (r *reactionRepository) DeleteReaction(ctx context.Context, id string) error {
 	_, err := r.collection.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
-func (r *repository) GetReaction(ctx context.Context, id string) (*Reaction, error) {
+func (r *reactionRepository) GetReaction(ctx context.Context, id string) (*Reaction, error) {
 	var reaction Reaction
 	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&reaction)
 	if err != nil {

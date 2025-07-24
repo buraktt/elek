@@ -9,23 +9,32 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type Repository struct {
+type ChatRepository interface {
+	CreateChat(ctx context.Context, chat *Chat) error
+	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
+	GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error)
+	GetChats(ctx context.Context, userID string, before *string) ([]Chat, error)
+	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
+	CreateMessage(ctx context.Context, message *Message) error
+}
+
+type chatRepository struct {
 	db *mongo.Database
 }
 
-func NewRepository(db *mongo.Database) RepositoryInterface {
-	return &Repository{
+func NewRepository(db *mongo.Database) ChatRepository {
+	return &chatRepository{
 		db: db,
 	}
 }
 
-func (r *Repository) CreateChat(ctx context.Context, chat *Chat) error {
+func (r *chatRepository) CreateChat(ctx context.Context, chat *Chat) error {
 	chat.BeforeCreate()
 	_, err := r.db.Collection("chats").InsertOne(ctx, chat)
 	return err
 }
 
-func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
+func (r *chatRepository) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
 	pipeline := mongo.Pipeline{
 		{{Key: "$match", Value: bson.M{"_id": id, "participants.userId": userID}}},
 		{{Key: "$lookup", Value: bson.M{
@@ -98,7 +107,7 @@ func (r *Repository) GetChat(ctx context.Context, id string, userID string) (*Ch
 	return &chat, nil
 }
 
-func (r *Repository) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
+func (r *chatRepository) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
 	var messages []Message
 
 	filter := bson.M{"chatId": chatID}
@@ -118,7 +127,7 @@ func (r *Repository) GetMessages(ctx context.Context, chatID string, before *str
 	return messages, nil
 }
 
-func (r *Repository) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
+func (r *chatRepository) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
 	matchStage := bson.M{"participants.userId": userID}
 	if before != nil {
 		matchStage["_id"] = bson.M{"$lt": before}
@@ -192,7 +201,7 @@ func (r *Repository) GetChats(ctx context.Context, userID string, before *string
 	return chats, nil
 }
 
-func (r *Repository) UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error {
+func (r *chatRepository) UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error {
 	_, err := r.db.Collection("chats").UpdateOne(
 		ctx,
 		bson.M{"_id": chatID, "participants.userId": userID},
@@ -201,7 +210,7 @@ func (r *Repository) UpdateLastViewedAt(ctx context.Context, chatID string, user
 	return err
 }
 
-func (r *Repository) CreateMessage(ctx context.Context, message *Message) error {
+func (r *chatRepository) CreateMessage(ctx context.Context, message *Message) error {
 	message.BeforeCreate()
 	_, err := r.db.Collection("messages").InsertOne(ctx, message)
 	if err != nil {

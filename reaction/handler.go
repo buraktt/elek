@@ -11,12 +11,12 @@ import (
 	"elek/api/user"
 )
 
-type Handler struct {
-	service Service
+type ReactionHandler struct {
+	service ReactionService
 }
 
-func NewHandler(service Service, userService user.Service, questionService question.Service, commentService comment.Service) *Handler {
-	return &Handler{
+func NewHandler(service ReactionService, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService) *ReactionHandler {
+	return &ReactionHandler{
 		service: service,
 	}
 }
@@ -27,7 +27,7 @@ type CreateReactionRequest struct {
 	Reaction string `json:"reaction"`
 }
 
-func (h *Handler) CreateReaction(w http.ResponseWriter, r *http.Request) {
+func (h *ReactionHandler) CreateReaction(w http.ResponseWriter, r *http.Request) {
 	userId := r.Context().Value("userId").(string)
 	if userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
@@ -52,7 +52,7 @@ func (h *Handler) CreateReaction(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(reactionResponse)
 }
 
-func (h *Handler) DeleteReaction(w http.ResponseWriter, r *http.Request) {
+func (h *ReactionHandler) DeleteReaction(w http.ResponseWriter, r *http.Request) {
 	userId := r.Context().Value("userId").(string)
 	if userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")

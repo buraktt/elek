@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-type Service interface {
+type QuestionService interface {
 	GetQuestion(ctx context.Context, id string) (*MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string) (*Question, error)
 	IncrementLikes(ctx context.Context, id string) (*Question, error)
@@ -17,19 +17,19 @@ type Service interface {
 	DecrementDislikes(ctx context.Context, id string) (*Question, error)
 }
 
-type service struct {
-	repo           Repository
-	userRepository user.Repository
+type questionService struct {
+	repo           QuestionRepository
+	userRepository user.UserRepository
 }
 
-func NewService(repo Repository, userRepository user.Repository) Service {
-	return &service{
+func NewService(repo QuestionRepository, userRepository user.UserRepository) QuestionService {
+	return &questionService{
 		repo:           repo,
 		userRepository: userRepository,
 	}
 }
 
-func (s *service) GetQuestion(ctx context.Context, id string) (*MyQuestion, error) {
+func (s *questionService) GetQuestion(ctx context.Context, id string) (*MyQuestion, error) {
 	userId := ctx.Value("userId").(string)
 
 	question, err := s.repo.GetMyQuestion(ctx, id, userId)
@@ -50,7 +50,7 @@ type userCategory struct {
 	LastQuestionId string
 }
 
-func (s *service) GetNextQuestion(ctx context.Context, userId string) (*Question, error) {
+func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*Question, error) {
 	user, err := s.userRepository.FindByID(userId)
 	if err != nil {
 		return nil, err
@@ -73,7 +73,7 @@ func (s *service) GetNextQuestion(ctx context.Context, userId string) (*Question
 	return s.getQuestion(ctx, activeCategories)
 }
 
-func (s *service) getQuestion(ctx context.Context, categories []userCategory) (*Question, error) {
+func (s *questionService) getQuestion(ctx context.Context, categories []userCategory) (*Question, error) {
 	if len(categories) == 0 {
 		return nil, nil
 	}
@@ -100,18 +100,18 @@ func (s *service) getQuestion(ctx context.Context, categories []userCategory) (*
 	return s.getQuestion(ctx, remainingCategories)
 }
 
-func (s *service) IncrementLikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) IncrementLikes(ctx context.Context, id string) (*Question, error) {
 	return s.repo.IncrementLikes(ctx, id)
 }
 
-func (s *service) DecrementLikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) DecrementLikes(ctx context.Context, id string) (*Question, error) {
 	return s.repo.DecrementLikes(ctx, id)
 }
 
-func (s *service) IncrementDislikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) IncrementDislikes(ctx context.Context, id string) (*Question, error) {
 	return s.repo.IncrementDislikes(ctx, id)
 }
 
-func (s *service) DecrementDislikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) DecrementDislikes(ctx context.Context, id string) (*Question, error) {
 	return s.repo.DecrementDislikes(ctx, id)
 }

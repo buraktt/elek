@@ -9,23 +9,23 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type Repository interface {
+type ImageRepository interface {
 	Create(image *Image) (*Image, error)
 	FindByID(id string) (*Image, error)
 	Update(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error)
 }
 
-type repository struct {
+type imageRepository struct {
 	collection *mongo.Collection
 }
 
-func NewRepository(db *mongo.Database) Repository {
-	return &repository{
+func NewRepository(db *mongo.Database) ImageRepository {
+	return &imageRepository{
 		collection: db.Collection("images"),
 	}
 }
 
-func (r *repository) Create(image *Image) (*Image, error) {
+func (r *imageRepository) Create(image *Image) (*Image, error) {
 	image.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(context.Background(), image)
 	if err != nil {
@@ -34,7 +34,7 @@ func (r *repository) Create(image *Image) (*Image, error) {
 	return image, nil
 }
 
-func (r *repository) FindByID(id string) (*Image, error) {
+func (r *imageRepository) FindByID(id string) (*Image, error) {
 	var image Image
 	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&image)
 	if err != nil {
@@ -46,7 +46,7 @@ func (r *repository) FindByID(id string) (*Image, error) {
 	return &image, nil
 }
 
-func (r *repository) Update(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
+func (r *imageRepository) Update(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
 	var updatedImage Image
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 

@@ -8,20 +8,20 @@ import (
 	"errors"
 )
 
-type Service interface {
+type ReactionService interface {
 	CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) (*ReactionResponse, error)
 	DeleteReaction(ctx context.Context, userId string, id string) error
 }
 
-type service struct {
-	repository      Repository
-	userService     user.Service
-	questionService question.Service
-	commentService  comment.Service
+type reactionService struct {
+	repository      ReactionRepository
+	userService     user.UserService
+	questionService question.QuestionService
+	commentService  comment.CommentService
 }
 
-func NewService(repository Repository, userService user.Service, questionService question.Service, commentService comment.Service) Service {
-	return &service{
+func NewService(repository ReactionRepository, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService) ReactionService {
+	return &reactionService{
 		repository:      repository,
 		userService:     userService,
 		questionService: questionService,
@@ -29,7 +29,7 @@ func NewService(repository Repository, userService user.Service, questionService
 	}
 }
 
-func (s *service) CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) (*ReactionResponse, error) {
+func (s *reactionService) CreateReaction(ctx context.Context, userId string, reactionType Type, parent string, reactionEnum ReactionEnum) (*ReactionResponse, error) {
 	newReaction := &Reaction{
 		User:     userId,
 		Type:     reactionType,
@@ -177,7 +177,7 @@ func (s *service) CreateReaction(ctx context.Context, userId string, reactionTyp
 	}, nil
 }
 
-func (s *service) DeleteReaction(ctx context.Context, userId string, id string) error {
+func (s *reactionService) DeleteReaction(ctx context.Context, userId string, id string) error {
 	reaction, err := s.repository.GetReaction(ctx, id)
 	if err != nil {
 		return err
