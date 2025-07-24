@@ -15,6 +15,7 @@ type VoteRepository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
 	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
+	GetVoters(choiceId string, before string, limit int) ([]VoteWithVoter, error)
 }
 
 type voteRepository struct {
@@ -194,6 +195,60 @@ func (r *voteRepository) GetMyVotes(userId string, before string, limit int) ([]
 		return nil, err
 	}
 
+	if err = cursor.All(context.Background(), &votes); err != nil {
+		return nil, err
+	}
+
+	return votes, nil
+}
+
+func (r *voteRepository) GetVoters(choiceId string, before string, limit int) ([]VoteWithVoter, error) {
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "choice", Value: choiceId}}}},
+	}
+
+	if before != "" {
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}}},
+		)
+	}
+
+	pipeline = append(pipeline,
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}},
+		bson.D{{Key: "$limit", Value: limit}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "users"},
+			{Key: "localField", Value: "user"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "user"},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$user"}},
+		bson.D{{Key: "$project", Value: bson.D{
+			{Key: "createdAt", Value: 1},
+			{Key: "name", Value: "$user.name"},
+			{Key: "profileImage", Value: bson.M{
+				"$cond": bson.M{
+					"if":   bson.M{"$eq": []interface{}{"$user.isProfileImageSafe", true}},
+					"then": "$user.profileImage",
+					"else": nil,
+				},
+			}},
+			{Key: "age", Value: bson.M{
+				"$dateDiff": bson.M{
+					"startDate": "$user.birthDate",
+					"endDate":   time.Now(),
+					"unit":      "year",
+				},
+			}},
+		}}},
+	}
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var votes []VoteWithVoter
 	if err = cursor.All(context.Background(), &votes); err != nil {
 		return nil, err
 	}

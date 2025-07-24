@@ -3,6 +3,7 @@ package vote
 type VoteService interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
+	GetVoters(choiceId string, before string, limit int) ([]VoteWithVoter, error)
 	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
 }
 
@@ -22,6 +23,10 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 
 func (s *voteService) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
 	return s.repository.GetMyVotes(userId, before, limit)
+}
+
+func (s *voteService) GetVoters(choiceId string, before string, limit int) ([]VoteWithVoter, error) {
+	return s.repository.GetVoters(choiceId, before, limit)
 }
 
 func (s *voteService) FindByUserAndQuestion(userId string, questionId string) (*Vote, error) {

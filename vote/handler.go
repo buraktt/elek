@@ -58,3 +58,22 @@ func (h *VoteHandler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(votes)
 }
+
+func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
+	choiceId := r.PathValue("choiceId")
+	if choiceId == "" {
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "Invalid choiceId")
+		return
+	}
+
+	before := r.URL.Query().Get("before")
+
+	voters, err := h.service.GetVoters(choiceId, before, 10)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(voters)
+}

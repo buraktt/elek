@@ -1,0 +1,15 @@
+meta {
+  name: get voters
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{host}}/vote/{{choiceId}}/voters?before=
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

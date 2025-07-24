@@ -26,3 +26,16 @@ type MyVote struct {
 	Question   string    `bson:"question,omitempty" json:"question,omitempty"`
 	Choice     string    `bson:"choice,omitempty" json:"choice,omitempty"`
 }
+
+type Voter struct {
+	Name         string `bson:"name" json:"name"`
+	ProfileImage string `bson:"profileImage" json:"profileImage"`
+	Age          int    `bson:"age" json:"age"`
+}
+
+type VoteWithVoter struct {
+	CreatedAt    time.Time `bson:"createdAt" json:"createdAt"`
+	Name         string    `bson:"name" json:"name"`
+	ProfileImage string    `bson:"profileImage" json:"profileImage"`
+	Age          int       `bson:"age" json:"age"`
+}
