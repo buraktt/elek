@@ -224,8 +224,9 @@ func (r *voteRepository) GetVoters(choiceId string, before string, limit int) ([
 		}}},
 		bson.D{{Key: "$unwind", Value: "$user"}},
 		bson.D{{Key: "$project", Value: bson.D{
-			{Key: "createdAt", Value: 1},
+			{Key: "_id", Value: "$user._id"},
 			{Key: "name", Value: "$user.name"},
+			{Key: "birthdate", Value: "$user.birthdate"},
 			{Key: "profileImage", Value: bson.M{
 				"$cond": bson.M{
 					"if":   bson.M{"$eq": []interface{}{"$user.isProfileImageSafe", true}},
@@ -233,15 +234,15 @@ func (r *voteRepository) GetVoters(choiceId string, before string, limit int) ([
 					"else": nil,
 				},
 			}},
-			{Key: "age", Value: bson.M{
-				"$dateDiff": bson.M{
-					"startDate": "$user.birthDate",
-					"endDate":   time.Now(),
-					"unit":      "year",
-				},
-			}},
+			// {Key: "age", Value: bson.M{
+			// 	"$dateDiff": bson.M{
+			// 		"startDate": "$user.birthdate",
+			// 		"endDate":   "$$NOW",
+			// 		"unit":      "year",
+			// 	},
+			// }},
 		}}},
-	}
+	)
 
 	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
 	if err != nil {

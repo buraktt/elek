@@ -5,11 +5,11 @@ meta {
 }
 
 get {
-  url: {{host}}/vote/{{choiceId}}/voters?before=
+  url: {{API_URL}}/vote/001u7COw2jBlkq2VOmca/voters?before=
   body: none
-  auth: bearer
+  auth: inherit
 }
 
-auth:bearer {
-  token: {{access_token}}
+params:query {
+  before: 
 }

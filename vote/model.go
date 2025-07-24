@@ -34,8 +34,15 @@ type Voter struct {
 }
 
 type VoteWithVoter struct {
-	CreatedAt    time.Time `bson:"createdAt" json:"createdAt"`
-	Name         string    `bson:"name" json:"name"`
-	ProfileImage string    `bson:"profileImage" json:"profileImage"`
-	Age          int       `bson:"age" json:"age"`
+	ID           string     `bson:"_id" json:"id"`
+	Name         string     `bson:"name" json:"name"`
+	ProfileImage string     `bson:"profileImage" json:"profileImage"`
+	Birthdate    *time.Time `bson:"birthdate" json:"birthdate"`
+}
+
+type GetVotersUser struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	ProfileImage string `json:"profileImage"`
+	Age          int    `json:"age"`
 }
