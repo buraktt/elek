@@ -91,6 +91,14 @@ class ApiService {
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func getVoters(choiceId: String, before: String? = nil, completion: @escaping (Result<[Voter], Error>) -> Void) {
+        var endpoint = "/vote/\(choiceId)/voters"
+        if let before = before {
+            endpoint += "?before=\(before)"
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     func createReaction(type: String, parent: String, reaction: String, completion: @escaping (Result<ReactionResponse?, Error>) -> Void) {
         let reactionBody = Reaction(type: type, parent: parent, reaction: reaction)
         guard let body = try? JSONEncoder().encode(reactionBody) else {
