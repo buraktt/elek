@@ -1,0 +1,15 @@
+meta {
+  name: get voters
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{API_URL}}/vote/001u7COw2jBlkq2VOmca/voters?before=
+  body: none
+  auth: inherit
+}
+
+params:query {
+  before: 
+}

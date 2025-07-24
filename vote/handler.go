@@ -3,6 +3,8 @@ package vote
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"time"
 
 	"elek/api/error_response"
 )
@@ -57,4 +59,46 @@ func (h *VoteHandler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(votes)
+}
+
+func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
+	choiceId := r.PathValue("choiceId")
+	if choiceId == "" {
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "Invalid choiceId")
+		return
+	}
+
+	before := r.URL.Query().Get("before")
+
+	voters, err := h.service.GetVoters(choiceId, before, 10)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+	var getVotersUsers []GetVotersUser
+	for _, user := range voters {
+		age := 0
+		if user.Birthdate != nil {
+			now := time.Now()
+			age = now.Year() - user.Birthdate.Year()
+			if now.YearDay() < user.Birthdate.YearDay() {
+				age--
+			}
+		}
+
+		var profileImage string
+		if user.ProfileImage != "" {
+			profileImage = os.Getenv("S3_PUBLIC_URL") + "/" + user.ProfileImage
+		}
+
+		getVotersUsers = append(getVotersUsers, GetVotersUser{
+			ID:           user.ID,
+			Name:         user.Name,
+			ProfileImage: profileImage,
+			Age:          age,
+		})
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(getVotersUsers)
 }

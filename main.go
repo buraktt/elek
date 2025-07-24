@@ -117,6 +117,7 @@ func main() {
 	mux.HandleFunc("/category/listCategories", auth.WithAuth(categoryHandler.ListAllActive))
 	mux.HandleFunc("/vote/saveVote", auth.WithAuth(voteHandler.SaveVote))
 	mux.HandleFunc("/vote/getMyVotes", auth.WithAuth(voteHandler.GetMyVotes))
+	mux.HandleFunc("GET /vote/{choiceId}/voters", auth.WithAuth(voteHandler.GetVoters))
 
 	mux.HandleFunc("/reaction/create", auth.WithAuth(reactionHandler.CreateReaction))
 	mux.HandleFunc("/reaction/remove/", auth.WithAuth(reactionHandler.DeleteReaction))
