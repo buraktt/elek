@@ -18,20 +18,22 @@ struct QuestionScreen: View {
                     .font(.title)
                     .padding()
                 List(question.choices) { choice in
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Text(choice.label)
-                            Spacer()
-                            if (choice.votes ?? 0) > 0 {
-                                Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
-                                Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                    NavigationLink(destination: VotersScreen(question: question.label, choice: choice.label, choiceId: choice.id)) {
+                        VStack(alignment: .leading) {
+                            HStack {
+                                Text(choice.label)
+                                Spacer()
+                                if (choice.votes ?? 0) > 0 {
+                                    Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
+                                    Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                                }
                             }
+                            ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
+                                .progressViewStyle(LinearProgressViewStyle())
                         }
-                        ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
-                            .progressViewStyle(LinearProgressViewStyle())
+                        .padding()
+                        .background(question.choice == choice.id ? Color.green.opacity(0.3) : Color.clear)
                     }
-                    .padding()
-                    .background(question.choice == choice.id ? Color.green.opacity(0.3) : Color.clear)
                 }
                 HStack {
                     HStack {
