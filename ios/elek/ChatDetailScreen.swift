@@ -37,9 +37,7 @@ struct ChatDetailScreen: View {
                         } else {
                             ForEach(viewModel.sortedMessages.indices, id: \.self) { index in
                                 let message = viewModel.sortedMessages[index]
-                                if shouldShowDateHeader(for: index) {
-                                    HeaderView(text: message.getCreationDate().timeAgoDisplay())
-                                }
+
                                 HStack {
                                     if message.senderId == userStore.user?.id {
                                         Spacer()
@@ -78,6 +76,9 @@ struct ChatDetailScreen: View {
                                             viewModel.fetchMoreMessages()
                                         }
                                     }
+                                }
+                                                                if shouldShowDateHeader(for: index) {
+                                    HeaderView(text: message.getCreationDate().timeAgoDisplay())
                                 }
                             }
                         }
