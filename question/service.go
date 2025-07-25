@@ -45,9 +45,8 @@ func (s *questionService) GetQuestion(ctx context.Context, id string) (*MyQuesti
 }
 
 type userCategory struct {
-	ID             string
-	IsActive       bool
-	LastQuestionId string
+	ID       string
+	IsActive bool
 }
 
 func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*Question, error) {
@@ -63,17 +62,16 @@ func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*
 	for _, c := range user.Categories {
 		if c.IsActive {
 			activeCategories = append(activeCategories, userCategory{
-				ID:             c.ID,
-				IsActive:       c.IsActive,
-				LastQuestionId: c.LastQuestionId,
+				ID:       c.ID,
+				IsActive: c.IsActive,
 			})
 		}
 	}
 
-	return s.getQuestion(ctx, activeCategories)
+	return s.getQuestion(ctx, userId, activeCategories)
 }
 
-func (s *questionService) getQuestion(ctx context.Context, categories []userCategory) (*Question, error) {
+func (s *questionService) getQuestion(ctx context.Context, userId string, categories []userCategory) (*Question, error) {
 	if len(categories) == 0 {
 		return nil, nil
 	}
@@ -81,7 +79,7 @@ func (s *questionService) getQuestion(ctx context.Context, categories []userCate
 	r := rand.New(rand.NewSource(time.Now().Unix()))
 	randomCategory := categories[r.Intn(len(categories))]
 
-	question, err := s.repo.GetNextQuestion(ctx, randomCategory.ID, randomCategory.LastQuestionId)
+	question, err := s.repo.GetNextQuestion(ctx, userId, randomCategory.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +95,7 @@ func (s *questionService) getQuestion(ctx context.Context, categories []userCate
 		}
 	}
 
-	return s.getQuestion(ctx, remainingCategories)
+	return s.getQuestion(ctx, userId, remainingCategories)
 }
 
 func (s *questionService) IncrementLikes(ctx context.Context, id string) (*Question, error) {
