@@ -15,7 +15,7 @@ type VoteRepository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
 	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
-	GetVoters(choiceId string, before string, limit int) ([]VoteWithVoter, error)
+	GetVoters(choiceId string, before string, after string, limit int) ([]VoteWithVoter, error)
 }
 
 type voteRepository struct {
@@ -202,9 +202,17 @@ func (r *voteRepository) GetMyVotes(userId string, before string, limit int) ([]
 	return votes, nil
 }
 
-func (r *voteRepository) GetVoters(choiceId string, before string, limit int) ([]VoteWithVoter, error) {
+func (r *voteRepository) GetVoters(choiceId string, before string, after string, limit int) ([]VoteWithVoter, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "choice", Value: choiceId}}}},
+	}
+
+	sortOrder := -1
+	if after != "" {
+		sortOrder = 1
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$gt", Value: after}}}}}},
+		)
 	}
 
 	if before != "" {
@@ -214,7 +222,7 @@ func (r *voteRepository) GetVoters(choiceId string, before string, limit int) ([
 	}
 
 	pipeline = append(pipeline,
-		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: -1}}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: sortOrder}}}},
 		bson.D{{Key: "$limit", Value: limit}},
 		bson.D{{Key: "$lookup", Value: bson.D{
 			{Key: "from", Value: "users"},

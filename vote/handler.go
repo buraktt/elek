@@ -69,8 +69,13 @@ func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
 	}
 
 	before := r.URL.Query().Get("before")
+	after := r.URL.Query().Get("after")
 
-	voters, err := h.service.GetVoters(choiceId, before, 10)
+	if after != "" {
+		before = ""
+	}
+
+	voters, err := h.service.GetVoters(choiceId, before, after, 10)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return

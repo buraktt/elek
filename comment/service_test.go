@@ -73,6 +73,10 @@ func (m *mockVoteRepository) GetMyVotes(userId string, before string, limit int)
 	return nil, nil
 }
 
+func (m *mockVoteRepository) GetVoters(choiceId string, before string, after string, limit int) ([]vote.VoteWithVoter, error) {
+	return nil, nil
+}
+
 type mockCommentRepository struct{}
 
 func (m *mockCommentRepository) Create(ctx context.Context, comment *Comment) error {
@@ -110,5 +114,5 @@ func TestCreateComment_Service(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.Equal(t, "test", comment.Name)
-	assert.Equal(t, "test_image", *comment.ProfileImage)
+	assert.Equal(t, "/test_image", *comment.ProfileImage)
 }
