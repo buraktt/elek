@@ -2,16 +2,18 @@ package question
 
 import (
 	"context"
+	"elek/api/vote"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+
 type QuestionRepository interface {
 	GetQuestion(ctx context.Context, id string) (*Question, error)
 	GetMyQuestion(ctx context.Context, id string, userId string) (*MyQuestion, error)
-	GetNextQuestion(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error)
+	GetNextQuestion(ctx context.Context, userId string, categoryId string) (*Question, error)
 	IncrementLikes(ctx context.Context, id string) (*Question, error)
 	DecrementLikes(ctx context.Context, id string) (*Question, error)
 	IncrementDislikes(ctx context.Context, id string) (*Question, error)
@@ -185,20 +187,26 @@ func (r *questionRepository) DecrementDislikes(ctx context.Context, id string) (
 	return &question, err
 }
 
-func (r *questionRepository) GetNextQuestion(ctx context.Context, categoryId string, lastQuestionId string) (*Question, error) {
+func (r *questionRepository) GetNextQuestion(ctx context.Context, userId string, categoryId string) (*Question, error) {
+	votesCollection := r.collection.Database().Collection("votes")
+
+	var lastVote vote.Vote
+	opts := options.FindOne().SetSort(bson.D{{Key: "createdAt", Value: -1}})
+	err := votesCollection.FindOne(ctx, bson.M{"user": userId, "category": categoryId}, opts).Decode(&lastVote)
+
 	query := bson.M{
 		"category": categoryId,
 		"isActive": true,
 	}
 
-	if lastQuestionId != "" {
-		query["_id"] = bson.M{"$gt": lastQuestionId}
+	if err == nil {
+		query["_id"] = bson.M{"$gt": lastVote.Question}
 	}
 
-	opts := options.FindOne().SetSort(bson.D{{Key: "_id", Value: 1}})
+	findOpts := options.FindOne().SetSort(bson.D{{Key: "_id", Value: 1}})
 
 	var question Question
-	err := r.collection.FindOne(ctx, query, opts).Decode(&question)
+	err = r.collection.FindOne(ctx, query, findOpts).Decode(&question)
 
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
