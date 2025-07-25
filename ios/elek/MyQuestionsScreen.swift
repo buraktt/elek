@@ -26,6 +26,9 @@ struct MyQuestionsScreen: View {
                     viewModel.fetchMyVotedQuestions()
                 }
             }
+            .refreshable {
+                await viewModel.refreshMyVotedQuestions()
+            }
         }
     }
 }
@@ -34,6 +37,26 @@ class MyQuestionsViewModel: ObservableObject {
     @Published var votes: [Vote] = []
     private var isLoading = false
     private var canLoadMore = true
+
+    @MainActor
+    func refreshMyVotedQuestions() async {
+        guard !isLoading else { return }
+        isLoading = true
+
+        let after = votes.first?.id
+
+        ApiService.shared.getMyVotes(after: after) { result in
+            self.isLoading = false
+            switch result {
+            case .success(let newVotes):
+                if !newVotes.isEmpty {
+                    self.votes.insert(contentsOf: newVotes, at: 0)
+                }
+            case .failure(let error):
+                print(error.localizedDescription)
+            }
+        }
+    }
 
     func fetchMyVotedQuestions(before: String? = nil) {
         guard !isLoading, canLoadMore else { return }
