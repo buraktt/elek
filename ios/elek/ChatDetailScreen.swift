@@ -43,22 +43,22 @@ struct ChatDetailScreen: View {
                                         Spacer()
                                         VStack(alignment: .trailing, spacing: 4) {
                                             Text(message.content)
-                                                .padding()
+                                                .padding(8)
                                                 .background(Color.blue)
                                                 .foregroundColor(.white)
-                                                .cornerRadius(10)
+                                                .cornerRadius(8)
                                             Text(message.getCreationDate().toHourAndMinute())
-                                                .font(.caption2)
+                                                .font(.caption2.smallCaps())
                                                 .foregroundColor(.gray)
                                         }
                                     } else {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text(message.content)
-                                                .padding()
+                                                .padding(8)
                                                 .background(Color(UIColor.systemGray5))
-                                                .cornerRadius(10)
+                                                .cornerRadius(8)
                                             Text(message.getCreationDate().toHourAndMinute())
-                                                .font(.caption2)
+                                                .font(.caption2.smallCaps())
                                                 .foregroundColor(.gray)
                                         }
                                         Spacer()
@@ -77,7 +77,7 @@ struct ChatDetailScreen: View {
                                         }
                                     }
                                 }
-                                                                if shouldShowDateHeader(for: index) {
+                                if shouldShowDateHeader(for: index) {
                                     HeaderView(text: message.getCreationDate().timeAgoDisplay())
                                 }
                             }
