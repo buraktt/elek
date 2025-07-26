@@ -23,6 +23,9 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"context"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/bson"
 
 	"github.com/joho/godotenv"
 )
@@ -60,6 +63,11 @@ func main() {
 	blockedUserRepository := blocked_user.NewRepository(db)
 	imageRepository := image.NewRepository(db)
 	feedRepository := feed.NewRepository(db)
+
+	feedCollection := db.Collection("feed")
+	feedCollection.Indexes().CreateOne(context.Background(), mongo.IndexModel{
+		Keys: bson.M{"entities": 1},
+	})
 
 	awsSession, err := aws.NewSession("", os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"), os.Getenv("AWS_REGION"))
 	if err != nil {
