@@ -20,9 +20,15 @@ struct VoteFeedItemView: View {
                     }
                 }
                 Spacer()
-                Text(item.createdAt.timeAgoDisplay())
-                    .font(.caption)
-                    .foregroundColor(.gray)
+                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                    Text(date.timeAgoDisplay())
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                } else {
+                    Text(item.createdAt)
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
             }
             Text("Voted on a question:")
                 .font(.subheadline)
@@ -60,9 +66,15 @@ struct FollowingFeedItemView: View {
                     }
                 }
                 Spacer()
-                Text(item.createdAt.timeAgoDisplay())
-                    .font(.caption)
-                    .foregroundColor(.gray)
+                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                    Text(date.timeAgoDisplay())
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                } else {
+                    Text(item.createdAt)
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
             }
             if let questionId = item.question {
                 Text("Started following a question:")
@@ -107,9 +119,15 @@ struct BadgeFeedItemView: View {
                     }
                 }
                 Spacer()
-                Text(item.createdAt.timeAgoDisplay())
-                    .font(.caption)
-                    .foregroundColor(.gray)
+                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                    Text(date.timeAgoDisplay())
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                } else {
+                    Text(item.createdAt)
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
             }
             Text("Earned a new badge:")
                 .font(.subheadline)
@@ -141,14 +159,20 @@ struct CommentFeedItemView: View {
                     }
                 }
                 Spacer()
-                Text(item.createdAt.timeAgoDisplay())
-                    .font(.caption)
-                    .foregroundColor(.gray)
+                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                    Text(date.timeAgoDisplay())
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                } else {
+                    Text(item.createdAt)
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
             }
             Text("Commented on a question:")
                 .font(.subheadline)
             if let data = item.data, let questionId = item.question {
-                NavigationLink(destination: CommentsScreen(parentType: "question", parentId: questionId)) {
+                NavigationLink(destination: CommentsScreen(type: "question", parent: questionId)) {
                     VStack(alignment: .leading) {
                         Text(data.question ?? "")
                             .font(.headline)
