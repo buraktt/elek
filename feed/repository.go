@@ -107,6 +107,8 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "createdAt", Value: bson.M{"$first": "$createdAt"}},
 			{Key: "data", Value: bson.M{"$first": "$data"}},
 			{Key: "users", Value: bson.M{"$push": "$users"}},
+			{Key: "question", Value: bson.M{"$first": "$question"}},
+			{Key: "choice", Value: bson.M{"$first": "$choice"}},
 		}}},
 	)
 
