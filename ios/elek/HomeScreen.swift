@@ -12,7 +12,7 @@ struct HomeScreen: View {
         NavigationView {
             ZStack {
                 TabView(selection: $selectedTab) {
-                    HomeContentView(isLoggedIn: $isLoggedIn)
+                    FeedScreen()
                         .tabItem {
                             Label(LocalizedStrings.Home.homeTab, systemImage: "house")
                         }
@@ -88,39 +88,6 @@ struct HomeScreen: View {
     }
 }
 
-struct HomeContentView: View {
-    @Binding var isLoggedIn: Bool
-    @EnvironmentObject var userStore: UserStore
-    @State private var showRegistrationDetail = false
-
-    var body: some View {
-        VStack {
-            if let user = userStore.user {
-                Text(String(format: LocalizedStrings.Home.welcomeUser, user.name))
-            } else {
-                Text(LocalizedStrings.Home.loggedIn)
-            }
-            NavigationLink(destination: ProfileView(userId: userStore.user?.id ?? "")) {
-                Text("Go to Profile")
-            }
-            Spacer()
-
-        }
-        .onAppear {
-            userStore.fetchUser()
-        }
-        .onChange(of: userStore.user) { oldValue, newValue in
-            if let user = newValue, !user.registrationCompleted {
-                showRegistrationDetail = true
-            }
-        }
-        .sheet(isPresented: $showRegistrationDetail) {
-            RegistrationDetailScreen()
-                .environmentObject(userStore)
-                .interactiveDismissDisabled()
-        }
-    }
-}
 
 struct HomeScreen_Previews: PreviewProvider {
     static var previews: some View {
