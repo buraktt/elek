@@ -7,20 +7,10 @@ struct VoteFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    NavigationLink(destination: ProfileView(userId: user.id)) {
-                        AsyncImage(url: URL(string: user.profileImage ?? "")) { image in
-                            image.resizable()
-                        } placeholder: {
-                            Color.gray
-                        }
-                        .frame(width: 40, height: 40)
-                        .clipShape(Circle())
-                        Text(user.name)
-                            .font(.headline)
-                    }
+                    UserInfoView(user: user)
                 }
                 Spacer()
-                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                if let date = item.createdAt.iso8601withFractionalSeconds {
                     Text(date.timeAgoDisplay())
                         .font(.caption)
                         .foregroundColor(.gray)
@@ -41,6 +31,7 @@ struct VoteFeedItemView: View {
                             .font(.subheadline)
                     }
                 }
+                .buttonStyle(PlainButtonStyle())
             }
         }
     }
@@ -53,20 +44,10 @@ struct FollowingFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    NavigationLink(destination: ProfileView(userId: user.id)) {
-                        AsyncImage(url: URL(string: user.profileImage ?? "")) { image in
-                            image.resizable()
-                        } placeholder: {
-                            Color.gray
-                        }
-                        .frame(width: 40, height: 40)
-                        .clipShape(Circle())
-                        Text(user.name)
-                            .font(.headline)
-                    }
+                    UserInfoView(user: user)
                 }
                 Spacer()
-                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                if let date = item.createdAt.iso8601withFractionalSeconds {
                     Text(date.timeAgoDisplay())
                         .font(.caption)
                         .foregroundColor(.gray)
@@ -84,6 +65,7 @@ struct FollowingFeedItemView: View {
                         Text(data.question ?? "")
                             .font(.headline)
                     }
+                    .buttonStyle(PlainButtonStyle())
                 }
             } else {
                 Text("Started following a user:")
@@ -93,6 +75,7 @@ struct FollowingFeedItemView: View {
                         Text(user.name)
                             .font(.headline)
                     }
+                    .buttonStyle(PlainButtonStyle())
                 }
             }
         }
@@ -106,20 +89,10 @@ struct BadgeFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    NavigationLink(destination: ProfileView(userId: user.id)) {
-                        AsyncImage(url: URL(string: user.profileImage ?? "")) { image in
-                            image.resizable()
-                        } placeholder: {
-                            Color.gray
-                        }
-                        .frame(width: 40, height: 40)
-                        .clipShape(Circle())
-                        Text(user.name)
-                            .font(.headline)
-                    }
+                    UserInfoView(user: user)
                 }
                 Spacer()
-                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                if let date = item.createdAt.iso8601withFractionalSeconds {
                     Text(date.timeAgoDisplay())
                         .font(.caption)
                         .foregroundColor(.gray)
@@ -146,20 +119,10 @@ struct CommentFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    NavigationLink(destination: ProfileView(userId: user.id)) {
-                        AsyncImage(url: URL(string: user.profileImage ?? "")) { image in
-                            image.resizable()
-                        } placeholder: {
-                            Color.gray
-                        }
-                        .frame(width: 40, height: 40)
-                        .clipShape(Circle())
-                        Text(user.name)
-                            .font(.headline)
-                    }
+                    UserInfoView(user: user)
                 }
                 Spacer()
-                if let date = ISO8601DateFormatter().date(from: item.createdAt) {
+                if let date = item.createdAt.iso8601withFractionalSeconds {
                     Text(date.timeAgoDisplay())
                         .font(.caption)
                         .foregroundColor(.gray)
@@ -180,6 +143,7 @@ struct CommentFeedItemView: View {
                             .font(.subheadline)
                     }
                 }
+                .buttonStyle(PlainButtonStyle())
             }
         }
     }
