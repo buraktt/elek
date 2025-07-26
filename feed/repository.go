@@ -10,6 +10,7 @@ import (
 
 type FeedRepository interface {
 	List(userId string, before string, after string, limit int) ([]FeedItem, error)
+	Create(feedItem FeedItem) error
 }
 
 type feedRepository struct {
@@ -20,6 +21,11 @@ func NewRepository(db *mongo.Database) FeedRepository {
 	return &feedRepository{
 		collection: db.Collection("feed"),
 	}
+}
+
+func (r *feedRepository) Create(feedItem FeedItem) error {
+	_, err := r.collection.InsertOne(context.Background(), feedItem)
+	return err
 }
 
 func (r *feedRepository) List(userId string, before string, after string, limit int) ([]FeedItem, error) {
@@ -60,6 +66,8 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "entities", Value: 1},
 			{Key: "createdAt", Value: 1},
 			{Key: "data", Value: 1},
+			{Key: "question", Value: "$data.question"},
+			{Key: "choice", Value: "$data.choice"},
 			{Key: "users._id", Value: 1},
 			{Key: "users.name", Value: 1},
 			{Key: "users.profileImage", Value: bson.M{
