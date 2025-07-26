@@ -84,12 +84,20 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "data", Value: bson.M{
 				"question": "$questionInfo.label",
 				"choice": bson.M{
-					"$arrayElemAt": []interface{}{
-						"$questionInfo.choices.label",
-						bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+					"$cond": bson.M{
+						"if": bson.M{"$eq": []interface{}{"$type", "vote"}},
+						"then": bson.M{
+							"$arrayElemAt": []interface{}{
+								"$questionInfo.choices.label",
+								bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+							},
+						},
+						"else": nil,
 					},
 				},
-				"comment": "$commentInfo.text",
+				"comment": bson.M{
+					"$arrayElemAt": []interface{}{"$commentInfo.text", 0},
+				},
 			}},
 			{Key: "users._id", Value: 1},
 			{Key: "users.name", Value: 1},
