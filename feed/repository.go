@@ -51,7 +51,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 	}
 
 	pipeline = append(pipeline,
-		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: sortOrder}}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: sortOrder}}}},
 		bson.D{{Key: "$limit", Value: limit}},
 		bson.D{{Key: "$lookup", Value: bson.D{
 			{Key: "from", Value: "users"},
@@ -65,6 +65,12 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "foreignField", Value: "_id"},
 			{Key: "as", Value: "questionInfo"},
 		}}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "comments"},
+			{Key: "localField", Value: "comment"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "commentInfo"},
+		}}},
 		bson.D{{Key: "$unwind", Value: "$questionInfo"}},
 		bson.D{{Key: "$unwind", Value: "$users"}},
 		bson.D{{Key: "$project", Value: bson.D{
@@ -74,12 +80,34 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "createdAt", Value: 1},
 			{Key: "question", Value: 1},
 			{Key: "choice", Value: 1},
+			{Key: "comment", Value: 1},
 			{Key: "data", Value: bson.M{
 				"question": "$questionInfo.label",
 				"choice": bson.M{
-					"$arrayElemAt": []interface{}{
-						"$questionInfo.choices.label",
-						bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+					"$let": bson.M{
+						"vars": bson.M{
+							"choiceIndex": bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+						},
+						"in": bson.M{
+							"$cond": bson.M{
+								"if": bson.M{"$and": []interface{}{
+									bson.M{"$eq": []interface{}{"$type", "vote"}},
+									bson.M{"$ne": []interface{}{"$$choiceIndex", -1}},
+								}},
+								"then": bson.M{
+									"$arrayElemAt": []interface{}{"$questionInfo.choices.label", "$$choiceIndex"},
+								},
+								"else": nil,
+							},
+						},
+					},
+				},
+				"comment": bson.M{
+					"$let": bson.M{
+						"vars": bson.M{
+							"firstComment": bson.M{"$arrayElemAt": []interface{}{"$commentInfo", 0}},
+						},
+						"in": "$$firstComment.text",
 					},
 				},
 			}},
@@ -109,7 +137,9 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "users", Value: bson.M{"$push": "$users"}},
 			{Key: "question", Value: bson.M{"$first": "$question"}},
 			{Key: "choice", Value: bson.M{"$first": "$choice"}},
+			{Key: "comment", Value: bson.M{"$first": "$comment"}},
 		}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: sortOrder}}}},
 	)
 
 	cursor, err := r.collection.Aggregate(context.Background(), pipeline)

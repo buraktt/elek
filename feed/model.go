@@ -10,6 +10,7 @@ type FeedItemDB struct {
 	CreatedAt time.Time `bson:"createdAt"`
 	Question  *string   `bson:"question,omitempty"`
 	Choice    *string   `bson:"choice,omitempty"`
+	Comment   *string   `bson:"comment,omitempty"`
 }
 
 type FeedItemResponse struct {
@@ -19,6 +20,7 @@ type FeedItemResponse struct {
 	CreatedAt time.Time      `json:"createdAt"`
 	Question  *string        `json:"question,omitempty"`
 	Choice    *string        `json:"choice,omitempty"`
+	Comment   *string        `json:"comment,omitempty"`
 	Data      map[string]any `json:"data,omitempty"`
 }
 
