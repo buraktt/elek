@@ -1,0 +1,18 @@
+meta {
+  name: follow
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{API_URL}}/following/follow
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "type": "user",
+    "parent": "2zzLmveiD4jP0lJvYc4rvIq6Eeg"
+  }
+}

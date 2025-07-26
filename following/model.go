@@ -5,8 +5,8 @@ import "time"
 type FollowingType string
 
 const (
-	FollowingTypeUser     FollowingType = "u"
-	FollowingTypeQuestion FollowingType = "q"
+	FollowingTypeUser     FollowingType = "user"
+	FollowingTypeQuestion FollowingType = "question"
 )
 
 type Following struct {
