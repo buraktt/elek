@@ -2,7 +2,17 @@ package feed
 
 import "time"
 
-type FeedItem struct {
+type FeedItemDB struct {
+	ID        string    `bson:"_id"`
+	Type      string    `bson:"type"`
+	Entities  []string  `bson:"entities"`
+	Users     []string  `bson:"users"`
+	CreatedAt time.Time `bson:"createdAt"`
+	Question  *string   `bson:"question,omitempty"`
+	Choice    *string   `bson:"choice,omitempty"`
+}
+
+type FeedItemResponse struct {
 	ID        string         `json:"id"`
 	Type      string         `json:"type"`
 	Entities  []string       `json:"entities"`

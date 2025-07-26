@@ -9,8 +9,8 @@ import (
 )
 
 type FeedRepository interface {
-	List(userId string, before string, after string, limit int) ([]FeedItem, error)
-	Create(feedItem FeedItem) error
+	List(userId string, before string, after string, limit int) ([]FeedItemResponse, error)
+	Create(feedItem FeedItemDB) error
 }
 
 type feedRepository struct {
@@ -23,12 +23,12 @@ func NewRepository(db *mongo.Database) FeedRepository {
 	}
 }
 
-func (r *feedRepository) Create(feedItem FeedItem) error {
+func (r *feedRepository) Create(feedItem FeedItemDB) error {
 	_, err := r.collection.InsertOne(context.Background(), feedItem)
 	return err
 }
 
-func (r *feedRepository) List(userId string, before string, after string, limit int) ([]FeedItem, error) {
+func (r *feedRepository) List(userId string, before string, after string, limit int) ([]FeedItemResponse, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "entities", Value: userId}}}},
 	}
@@ -59,7 +59,6 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "foreignField", Value: "_id"},
 			{Key: "as", Value: "users"},
 		}}},
-		bson.D{{Key: "$unwind", Value: "$users"}},
 		bson.D{{Key: "$lookup", Value: bson.D{
 			{Key: "from", Value: "questions"},
 			{Key: "localField", Value: "question"},
@@ -67,6 +66,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "as", Value: "questionInfo"},
 		}}},
 		bson.D{{Key: "$unwind", Value: "$questionInfo"}},
+		bson.D{{Key: "$unwind", Value: "$users"}},
 		bson.D{{Key: "$project", Value: bson.D{
 			{Key: "_id", Value: 1},
 			{Key: "type", Value: 1},
@@ -115,7 +115,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 		return nil, err
 	}
 
-	var feedItems []FeedItem
+	var feedItems []FeedItemResponse
 	if err = cursor.All(context.Background(), &feedItems); err != nil {
 		return nil, err
 	}

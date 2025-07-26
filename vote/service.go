@@ -34,14 +34,14 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 
 	if choiceId != "" {
 		go func() {
-			s.feedService.Create(feed.FeedItem{
+			s.feedService.Create(feed.FeedItemDB{
 				ID:        ksuid.New().String(),
 				Type:      "vote",
 				Entities:  []string{questionId, userId},
-				Users:     []feed.FeedUser{{ID: userId}},
+				Users:     []string{userId},
 				CreatedAt: time.Now(),
-				Question: &questionId,
-				Choice:   &choiceId,
+				Question:  &questionId,
+				Choice:    &choiceId,
 			})
 		}()
 	}
