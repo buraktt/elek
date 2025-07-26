@@ -1,17 +1,23 @@
 package following
 
-import "go.mongodb.org/mongo-driver/bson/primitive"
+import "time"
 
 type FollowingType string
 
 const (
-	FollowingTypeUser     FollowingType = "user"
-	FollowingTypeQuestion FollowingType = "question"
+	FollowingTypeUser     FollowingType = "u"
+	FollowingTypeQuestion FollowingType = "q"
 )
 
 type Following struct {
-	ID     primitive.ObjectID `bson:"_id,omitempty" json:"id"`
-	User   primitive.ObjectID `bson:"user" json:"user"`
-	Type   FollowingType      `bson:"type" json:"type"`
-	Parent primitive.ObjectID `bson:"parent" json:"parent"`
+	ID        string        `bson:"_id,omitempty" json:"id"`
+	User      string        `bson:"user" json:"user"`
+	Type      FollowingType `bson:"type" json:"type"`
+	Parent    string        `bson:"parent" json:"parent"`
+	CreatedAt time.Time     `bson:"createdAt" json:"createdAt"`
+}
+
+type FollowRequest struct {
+	Type   FollowingType `json:"type"`
+	Parent string        `json:"parent"`
 }

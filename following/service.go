@@ -2,26 +2,24 @@ package following
 
 import (
 	"context"
-
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 type FollowingService interface {
-	Follow(ctx context.Context, user, parent primitive.ObjectID, aType FollowingType) error
-	Unfollow(ctx context.Context, user, parent primitive.ObjectID) error
+	Follow(ctx context.Context, user, parent string, aType FollowingType) error
+	Unfollow(ctx context.Context, user, parent string) error
 }
 
 type followingService struct {
 	repo FollowingRepository
 }
 
-func NewFollowingService(repo FollowingRepository) FollowingService {
+func NewService(repo FollowingRepository) FollowingService {
 	return &followingService{
 		repo: repo,
 	}
 }
 
-func (s *followingService) Follow(ctx context.Context, user, parent primitive.ObjectID, aType FollowingType) error {
+func (s *followingService) Follow(ctx context.Context, user, parent string, aType FollowingType) error {
 	following := &Following{
 		User:   user,
 		Parent: parent,
@@ -30,6 +28,6 @@ func (s *followingService) Follow(ctx context.Context, user, parent primitive.Ob
 	return s.repo.Follow(ctx, following)
 }
 
-func (s *followingService) Unfollow(ctx context.Context, user, parent primitive.ObjectID) error {
+func (s *followingService) Unfollow(ctx context.Context, user, parent string) error {
 	return s.repo.Unfollow(ctx, user, parent)
 }
