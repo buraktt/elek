@@ -19,6 +19,7 @@ import (
 	"elek/api/user"
 	"elek/api/vote"
 	"elek/api/feed"
+	"elek/api/following"
 	"fmt"
 	"log"
 	"net/http"
@@ -63,6 +64,7 @@ func main() {
 	blockedUserRepository := blocked_user.NewRepository(db)
 	imageRepository := image.NewRepository(db)
 	feedRepository := feed.NewRepository(db)
+	followingRepository := following.NewMongoFollowingRepository(db)
 
 	feedCollection := db.Collection("feed")
 	feedCollection.Indexes().CreateOne(context.Background(), mongo.IndexModel{
@@ -91,6 +93,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
+	followingService := following.NewFollowingService(followingRepository)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
@@ -102,6 +105,7 @@ func main() {
 	chatHandler := chat.NewHandler(chatService)
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
 	feedHandler := feed.NewHandler(feedService)
+	followingHandler := following.NewFollowingHandler(followingService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -148,6 +152,9 @@ func main() {
 	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
 
 	mux.HandleFunc("/feed/list", auth.WithAuth(feedHandler.List))
+
+	mux.HandleFunc("/following/follow", auth.WithAuth(followingHandler.Follow))
+	mux.HandleFunc("/following/unfollow", auth.WithAuth(followingHandler.Unfollow))
 
 	port := os.Getenv("PORT")
 	if port == "" {

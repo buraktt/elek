@@ -2,6 +2,7 @@ package comment
 
 import (
 	"context"
+	"elek/api/feed"
 	"elek/api/user"
 	"elek/api/vote"
 	"testing"
@@ -77,6 +78,16 @@ func (m *mockVoteRepository) GetVoters(choiceId string, before string, after str
 	return nil, nil
 }
 
+type mockFeedService struct{}
+
+func (m *mockFeedService) Create(feedItem feed.FeedItemDB) error {
+	return nil
+}
+
+func (m *mockFeedService) List(userId string, before string, after string, limit int) ([]feed.FeedItemResponse, error) {
+	return nil, nil
+}
+
 type mockCommentRepository struct{}
 
 func (m *mockCommentRepository) Create(ctx context.Context, comment *Comment) error {
@@ -108,7 +119,7 @@ func (m *mockCommentRepository) DecrementDislikes(ctx context.Context, id string
 }
 
 func TestCreateComment_Service(t *testing.T) {
-	s := NewService(&mockCommentRepository{}, &mockVoteRepository{}, &mockUserRepository{})
+	s := NewService(&mockCommentRepository{}, &mockVoteRepository{}, &mockUserRepository{}, &mockFeedService{})
 
 	comment, err := s.Create(context.Background(), QuestionType, "123", "test comment", "1")
 
