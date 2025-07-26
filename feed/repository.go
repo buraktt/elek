@@ -84,19 +84,31 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "data", Value: bson.M{
 				"question": "$questionInfo.label",
 				"choice": bson.M{
-					"$cond": bson.M{
-						"if": bson.M{"$eq": []interface{}{"$type", "vote"}},
-						"then": bson.M{
-							"$arrayElemAt": []interface{}{
-								"$questionInfo.choices.label",
-								bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+					"$let": bson.M{
+						"vars": bson.M{
+							"choiceIndex": bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+						},
+						"in": bson.M{
+							"$cond": bson.M{
+								"if": bson.M{"$and": []interface{}{
+									bson.M{"$eq": []interface{}{"$type", "vote"}},
+									bson.M{"$ne": []interface{}{"$$choiceIndex", -1}},
+								}},
+								"then": bson.M{
+									"$arrayElemAt": []interface{}{"$questionInfo.choices.label", "$$choiceIndex"},
+								},
+								"else": nil,
 							},
 						},
-						"else": nil,
 					},
 				},
 				"comment": bson.M{
-					"$arrayElemAt": []interface{}{"$commentInfo.text", 0},
+					"$let": bson.M{
+						"vars": bson.M{
+							"firstComment": bson.M{"$arrayElemAt": []interface{}{"$commentInfo", 0}},
+						},
+						"in": "$$firstComment.text",
+					},
 				},
 			}},
 			{Key: "users._id", Value: 1},
