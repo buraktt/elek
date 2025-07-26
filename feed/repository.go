@@ -91,7 +91,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "entities", Value: 1},
 			{Key: "createdAt", Value: 1},
 			{Key: "question", Value: 1},
-			// Remove "choice" from the projection if you don't want it at all when missing
+			{Key: "choice", Value: 1},
 			{Key: "comment", Value: 1},
 			{Key: "meta", Value: 1},
 			{Key: "data", Value: bson.M{
@@ -145,7 +145,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "data", Value: bson.M{"$first": "$data"}},
 			{Key: "users", Value: bson.M{"$push": "$users"}},
 			{Key: "question", Value: bson.M{"$first": "$question"}},
-			// {Key: "choice", Value: bson.M{"$first": "$choice"}},
+			{Key: "choice", Value: bson.M{"$first": "$choice"}},
 			{Key: "comment", Value: bson.M{"$first": "$comment"}},
 			{Key: "meta", Value: bson.M{"$first": "$meta"}},
 		}}},
