@@ -2,6 +2,7 @@ package following
 
 import (
 	"context"
+	"elek/api/feed"
 )
 
 type FollowingService interface {
@@ -10,12 +11,14 @@ type FollowingService interface {
 }
 
 type followingService struct {
-	repo FollowingRepository
+	repo      FollowingRepository
+	feedSvc feed.FeedService
 }
 
-func NewService(repo FollowingRepository) FollowingService {
+func NewService(repo FollowingRepository, feedSvc feed.FeedService) FollowingService {
 	return &followingService{
-		repo: repo,
+		repo:      repo,
+		feedSvc: feedSvc,
 	}
 }
 
@@ -25,7 +28,30 @@ func (s *followingService) Follow(ctx context.Context, user, parent string, aTyp
 		Parent: parent,
 		Type:   aType,
 	}
-	return s.repo.Follow(ctx, following)
+
+	if err := s.repo.Follow(ctx, following); err != nil {
+		return err
+	}
+
+	go func() {
+		feedItem := feed.FeedItemDB{
+			Type: "following",
+		}
+
+		if aType == FollowingTypeQuestion {
+			feedItem.Question = &parent
+			feedItem.Entities = []string{"question:" + parent}
+		}
+
+		if aType == FollowingTypeUser {
+			feedItem.Users = []string{parent}
+			feedItem.Entities = []string{"user:" + parent}
+		}
+
+		s.feedSvc.Create(feedItem)
+	}()
+
+	return nil
 }
 
 func (s *followingService) Unfollow(ctx context.Context, user, parent string) error {
