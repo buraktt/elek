@@ -94,7 +94,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
-	followingService := following.NewService(followingRepository)
+	followingService := following.NewService(followingRepository, feedService)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)

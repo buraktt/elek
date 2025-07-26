@@ -2,30 +2,62 @@ package following
 
 import (
 	"context"
+	"elek/api/feed"
+	"log"
+	"time"
 )
 
 type FollowingService interface {
-	Follow(ctx context.Context, user, parent string, aType FollowingType) error
-	Unfollow(ctx context.Context, user, parent string) error
+	Follow(ctx context.Context, userId, parent string, aType FollowingType) error
+	Unfollow(ctx context.Context, userId, parent string) error
 }
 
 type followingService struct {
-	repo FollowingRepository
+	repo        FollowingRepository
+	feedService feed.FeedService
 }
 
-func NewService(repo FollowingRepository) FollowingService {
+func NewService(repo FollowingRepository, feedService feed.FeedService) FollowingService {
 	return &followingService{
-		repo: repo,
+		repo:        repo,
+		feedService: feedService,
 	}
 }
 
-func (s *followingService) Follow(ctx context.Context, user, parent string, aType FollowingType) error {
+func (s *followingService) Follow(ctx context.Context, userId, parent string, aType FollowingType) error {
 	following := &Following{
-		User:   user,
+		User:   userId,
 		Parent: parent,
 		Type:   aType,
 	}
-	return s.repo.Follow(ctx, following)
+
+	if err := s.repo.Follow(ctx, following); err != nil {
+		return err
+	}
+
+	go func() {
+		feedItem := feed.FeedItemDB{
+			Type:      "following",
+			Entities:  []string{parent, userId},
+			Users:     []string{userId},
+			CreatedAt: time.Now(),
+		}
+		if aType == FollowingTypeQuestion {
+			feedItem.Question = &parent
+		}
+		if aType == FollowingTypeUser {
+			feedItem.Users = append(feedItem.Users, userId)
+			feedItem.Meta = map[string]any{
+				"followerId": userId,
+			}
+		}
+		err := s.feedService.Create(feedItem)
+		if err != nil {
+			log.Printf("could not create feed item: %v", err)
+		}
+	}()
+
+	return nil
 }
 
 func (s *followingService) Unfollow(ctx context.Context, user, parent string) error {

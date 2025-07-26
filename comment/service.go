@@ -23,18 +23,18 @@ type CommentService interface {
 }
 
 type commentService struct {
-	repo       CommentRepository
-	voteRepo   vote.VoteRepository
-	userRepo   user.UserRepository
-	feedSvc    feed.FeedService
+	repo        CommentRepository
+	voteRepo    vote.VoteRepository
+	userRepo    user.UserRepository
+	feedService feed.FeedService
 }
 
-func NewService(repo CommentRepository, voteRepo vote.VoteRepository, userRepo user.UserRepository, feedSvc feed.FeedService) CommentService {
+func NewService(repo CommentRepository, voteRepo vote.VoteRepository, userRepo user.UserRepository, feedService feed.FeedService) CommentService {
 	return &commentService{
-		repo:       repo,
-		voteRepo:   voteRepo,
-		userRepo:   userRepo,
-		feedSvc:    feedSvc,
+		repo:        repo,
+		voteRepo:    voteRepo,
+		userRepo:    userRepo,
+		feedService: feedService,
 	}
 }
 
@@ -90,7 +90,6 @@ func (s *commentService) Create(ctx context.Context, commentType Type, parent st
 
 	go func() {
 		feedItem := feed.FeedItemDB{
-			ID:        comment.ID,
 			Type:      "comment",
 			Entities:  []string{parent, createdBy},
 			Users:     []string{createdBy},
@@ -98,7 +97,7 @@ func (s *commentService) Create(ctx context.Context, commentType Type, parent st
 			Comment:   &comment.ID,
 			CreatedAt: time.Now(),
 		}
-		err := s.feedSvc.Create(feedItem)
+		err := s.feedService.Create(feedItem)
 		if err != nil {
 			log.Printf("could not create feed item: %v", err)
 		}
