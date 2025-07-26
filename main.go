@@ -18,6 +18,7 @@ import (
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
+	"elek/api/badge"
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
@@ -66,6 +67,7 @@ func main() {
 	imageRepository := image.NewRepository(db)
 	feedRepository := feed.NewRepository(db)
 	followingRepository := following.NewRepository(db)
+	badgeRepository := badge.NewRepository(db)
 
 	feedCollection := db.Collection("feed")
 	feedCollection.Indexes().CreateOne(context.Background(), mongo.IndexModel{
@@ -95,6 +97,7 @@ func main() {
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	followingService := following.NewService(followingRepository, feedService)
+	badgeService := badge.NewService(badgeRepository, feedService)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
@@ -107,6 +110,7 @@ func main() {
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
 	feedHandler := feed.NewHandler(feedService)
 	followingHandler := following.NewHandler(followingService)
+	badgeHandler := badge.NewHandler(badgeService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -156,6 +160,8 @@ func main() {
 
 	mux.HandleFunc("/following/follow", auth.WithAuth(followingHandler.Follow))
 	mux.HandleFunc("/following/unfollow", auth.WithAuth(followingHandler.Unfollow))
+
+	mux.HandleFunc("GET /badge/{userID}", auth.WithAuth(badgeHandler.GetByUser))
 
 	port := os.Getenv("PORT")
 	if port == "" {
