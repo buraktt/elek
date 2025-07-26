@@ -87,7 +87,7 @@ func main() {
 	voteService := vote.NewService(voteRepository, feedService)
 	questionService := question.NewService(questionRepository, userRepository)
 	commentRepository := comment.NewRepository(db)
-	commentService := comment.NewService(commentRepository, voteRepository, userRepository)
+	commentService := comment.NewService(commentRepository, voteRepository, userRepository, feedService)
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)

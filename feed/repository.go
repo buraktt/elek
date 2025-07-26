@@ -65,6 +65,12 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "foreignField", Value: "_id"},
 			{Key: "as", Value: "questionInfo"},
 		}}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "comments"},
+			{Key: "localField", Value: "comment"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "commentInfo"},
+		}}},
 		bson.D{{Key: "$unwind", Value: "$questionInfo"}},
 		bson.D{{Key: "$unwind", Value: "$users"}},
 		bson.D{{Key: "$project", Value: bson.D{
@@ -74,6 +80,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "createdAt", Value: 1},
 			{Key: "question", Value: 1},
 			{Key: "choice", Value: 1},
+			{Key: "comment", Value: 1},
 			{Key: "data", Value: bson.M{
 				"question": "$questionInfo.label",
 				"choice": bson.M{
@@ -82,6 +89,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 						bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
 					},
 				},
+				"comment": "$commentInfo.text",
 			}},
 			{Key: "users._id", Value: 1},
 			{Key: "users.name", Value: 1},
@@ -109,6 +117,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "users", Value: bson.M{"$push": "$users"}},
 			{Key: "question", Value: bson.M{"$first": "$question"}},
 			{Key: "choice", Value: bson.M{"$first": "$choice"}},
+			{Key: "comment", Value: bson.M{"$first": "$comment"}},
 		}}},
 	)
 

@@ -2,11 +2,13 @@ package comment
 
 import (
 	"context"
+	"elek/api/feed"
 	"elek/api/user"
 	"elek/api/vote"
 	"errors"
 	"log"
 	"os"
+	"time"
 
 	"github.com/microcosm-cc/bluemonday"
 )
@@ -21,16 +23,18 @@ type CommentService interface {
 }
 
 type commentService struct {
-	repo     CommentRepository
-	voteRepo vote.VoteRepository
-	userRepo user.UserRepository
+	repo       CommentRepository
+	voteRepo   vote.VoteRepository
+	userRepo   user.UserRepository
+	feedSvc    feed.FeedService
 }
 
-func NewService(repo CommentRepository, voteRepo vote.VoteRepository, userRepo user.UserRepository) CommentService {
+func NewService(repo CommentRepository, voteRepo vote.VoteRepository, userRepo user.UserRepository, feedSvc feed.FeedService) CommentService {
 	return &commentService{
-		repo:     repo,
-		voteRepo: voteRepo,
-		userRepo: userRepo,
+		repo:       repo,
+		voteRepo:   voteRepo,
+		userRepo:   userRepo,
+		feedSvc:    feedSvc,
 	}
 }
 
@@ -82,6 +86,21 @@ func (s *commentService) Create(ctx context.Context, commentType Type, parent st
 	err = s.repo.IncrementCommentCount(ctx, commentType, parent)
 	if err != nil {
 		log.Printf("could not increment comment count: %v", err)
+	}
+
+	feedItem := feed.FeedItemDB{
+		ID:        comment.ID,
+		Type:      "comment",
+		Entities:  []string{parent, createdBy},
+		Users:     []string{createdBy},
+		Question:  &parent,
+		Comment:   &comment.ID,
+		CreatedAt: time.Now(),
+	}
+
+	err = s.feedSvc.Create(feedItem)
+	if err != nil {
+		log.Printf("could not create feed item: %v", err)
 	}
 
 	return comment, nil
