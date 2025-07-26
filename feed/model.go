@@ -2,32 +2,29 @@ package feed
 
 import "time"
 
-type FeedItem struct {
-	ID        string         `json:"id"`
+type FeedItemDB struct {
+	ID        string    `bson:"_id"`
+	Type      string    `bson:"type"`
+	Entities  []string  `bson:"entities"`
+	Users     []string  `bson:"users"`
+	CreatedAt time.Time `bson:"createdAt"`
+	Question  *string   `bson:"question,omitempty"`
+	Choice    *string   `bson:"choice,omitempty"`
+}
+
+type FeedItemResponse struct {
+	ID        string         `json:"id" bson:"_id"`
 	Type      string         `json:"type"`
-	Entities  []string       `json:"entities"`
 	Users     []FeedUser     `json:"users"`
-	Vote      *FeedVote      `json:"vote,omitempty"`
-	Comment   *FeedComment   `json:"comment,omitempty"`
 	CreatedAt time.Time      `json:"createdAt"`
-	Data      map[string]any `json:"data"`
+	Question  *string        `json:"question,omitempty"`
+	Choice    *string        `json:"choice,omitempty"`
+	Data      map[string]any `json:"data,omitempty"`
 }
 
 type FeedUser struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	ProfileImage string `json:"profileImage"`
-	Age          int    `json:"age"`
-}
-
-type FeedVote struct {
-	ID       string `json:"id"`
-	Category string `json:"category"`
-	Question string `json:"question"`
-	Choice   string `json:"choice"`
-}
-
-type FeedComment struct {
-	ID      string `json:"id"`
-	Content string `json:"content"`
+	ID           string `json:"id" bson:"_id"`
+	Name         string `json:"name" bson:"name"`
+	ProfileImage string `json:"profileImage,omitempty" bson:"profileImage"`
+	Age          int    `json:"age" bson:"age"`
 }

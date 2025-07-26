@@ -5,11 +5,7 @@ meta {
 }
 
 get {
-  url: {{host}}/feed/list
+  url: {{API_URL}}/feed/list
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{access_token}}
+  auth: inherit
 }

@@ -1,5 +1,12 @@
 package vote
 
+import (
+	"elek/api/feed"
+	"time"
+
+	"github.com/segmentio/ksuid"
+)
+
 type VoteService interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
@@ -8,17 +15,38 @@ type VoteService interface {
 }
 
 type voteService struct {
-	repository VoteRepository
+	repository  VoteRepository
+	feedService feed.FeedService
 }
 
-func NewService(repository VoteRepository) VoteService {
+func NewService(repository VoteRepository, feedService feed.FeedService) VoteService {
 	return &voteService{
-		repository: repository,
+		repository:  repository,
+		feedService: feedService,
 	}
 }
 
 func (s *voteService) SaveVote(userId string, questionId string, categoryId string, choiceId string) error {
-	return s.repository.SaveVote(userId, questionId, categoryId, choiceId)
+	err := s.repository.SaveVote(userId, questionId, categoryId, choiceId)
+	if err != nil {
+		return err
+	}
+
+	if choiceId != "" {
+		go func() {
+			s.feedService.Create(feed.FeedItemDB{
+				ID:        ksuid.New().String(),
+				Type:      "vote",
+				Entities:  []string{questionId, userId},
+				Users:     []string{userId},
+				CreatedAt: time.Now(),
+				Question:  &questionId,
+				Choice:    &choiceId,
+			})
+		}()
+	}
+
+	return nil
 }
 
 func (s *voteService) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
