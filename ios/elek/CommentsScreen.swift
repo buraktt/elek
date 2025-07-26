@@ -58,9 +58,9 @@ struct CommentsScreen: View {
                     Text(comment.text)
                         .font(.body)
                     HStack {
-                        Text(comment.createdBy)
-                            .font(.caption)
-                            .foregroundColor(.gray)
+                        // Text(comment.createdBy)
+                        //     .font(.caption)
+                        //     .foregroundColor(.gray)
                         Spacer()
                         HStack {
                             Button(action: {
