@@ -40,9 +40,8 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 				Entities:  []string{questionId, userId},
 				Users:     []feed.FeedUser{{ID: userId}},
 				CreatedAt: time.Now(),
-				Data:      map[string]any{},
-				Question:  &questionId,
-				Choice:    &choiceId,
+				Question: &questionId,
+				Choice:   &choiceId,
 			})
 		}()
 	}

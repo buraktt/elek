@@ -60,14 +60,29 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "as", Value: "users"},
 		}}},
 		bson.D{{Key: "$unwind", Value: "$users"}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "questions"},
+			{Key: "localField", Value: "question"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "questionInfo"},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$questionInfo"}},
 		bson.D{{Key: "$project", Value: bson.D{
 			{Key: "_id", Value: 1},
 			{Key: "type", Value: 1},
 			{Key: "entities", Value: 1},
 			{Key: "createdAt", Value: 1},
-			{Key: "data", Value: 1},
-			{Key: "question", Value: "$data.question"},
-			{Key: "choice", Value: "$data.choice"},
+			{Key: "question", Value: 1},
+			{Key: "choice", Value: 1},
+			{Key: "data", Value: bson.M{
+				"question": "$questionInfo.label",
+				"choice": bson.M{
+					"$arrayElemAt": []interface{}{
+						"$questionInfo.choices.label",
+						bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+					},
+				},
+			}},
 			{Key: "users._id", Value: 1},
 			{Key: "users.name", Value: 1},
 			{Key: "users.profileImage", Value: bson.M{

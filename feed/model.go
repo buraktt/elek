@@ -8,9 +8,9 @@ type FeedItem struct {
 	Entities  []string       `json:"entities"`
 	Users     []FeedUser     `json:"users"`
 	CreatedAt time.Time      `json:"createdAt"`
-	Data      map[string]any `json:"data"`
 	Question  *string        `json:"question,omitempty"`
 	Choice    *string        `json:"choice,omitempty"`
+	Data      map[string]any `json:"data,omitempty"`
 }
 
 type FeedUser struct {
