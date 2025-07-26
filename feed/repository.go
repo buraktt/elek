@@ -3,7 +3,9 @@ package feed
 import (
 	"context"
 	"os"
+	"time"
 
+	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -24,6 +26,10 @@ func NewRepository(db *mongo.Database) FeedRepository {
 }
 
 func (r *feedRepository) Create(feedItem FeedItemDB) error {
+	if feedItem.ID == "" {
+		feedItem.ID = ksuid.New().String()
+	}
+	feedItem.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(context.Background(), feedItem)
 	return err
 }
@@ -71,35 +77,38 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "foreignField", Value: "_id"},
 			{Key: "as", Value: "commentInfo"},
 		}}},
-		bson.D{{Key: "$unwind", Value: "$questionInfo"}},
-		bson.D{{Key: "$unwind", Value: "$users"}},
+		bson.D{{Key: "$unwind", Value: bson.D{
+			{Key: "path", Value: "$questionInfo"},
+			{Key: "preserveNullAndEmptyArrays", Value: true},
+		}}},
+		bson.D{{Key: "$unwind", Value: bson.D{
+			{Key: "path", Value: "$users"},
+			{Key: "preserveNullAndEmptyArrays", Value: true},
+		}}},
 		bson.D{{Key: "$project", Value: bson.D{
 			{Key: "_id", Value: 1},
 			{Key: "type", Value: 1},
 			{Key: "entities", Value: 1},
 			{Key: "createdAt", Value: 1},
 			{Key: "question", Value: 1},
-			{Key: "choice", Value: 1},
+			// Remove "choice" from the projection if you don't want it at all when missing
 			{Key: "comment", Value: 1},
+			{Key: "meta", Value: 1},
 			{Key: "data", Value: bson.M{
 				"question": "$questionInfo.label",
 				"choice": bson.M{
-					"$let": bson.M{
-						"vars": bson.M{
-							"choiceIndex": bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
-						},
-						"in": bson.M{
-							"$cond": bson.M{
-								"if": bson.M{"$and": []interface{}{
-									bson.M{"$eq": []interface{}{"$type", "vote"}},
-									bson.M{"$ne": []interface{}{"$$choiceIndex", -1}},
-								}},
-								"then": bson.M{
-									"$arrayElemAt": []interface{}{"$questionInfo.choices.label", "$$choiceIndex"},
-								},
-								"else": nil,
+					"$cond": bson.M{
+						"if": bson.M{"$and": []interface{}{
+							bson.M{"$eq": []interface{}{"$type", "vote"}},
+							bson.M{"$in": []interface{}{"$choice", "$questionInfo.choices._id"}},
+						}},
+						"then": bson.M{
+							"$arrayElemAt": []interface{}{
+								"$questionInfo.choices.label",
+								bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
 							},
 						},
+						"else": "$$REMOVE",
 					},
 				},
 				"comment": bson.M{
@@ -136,8 +145,9 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "data", Value: bson.M{"$first": "$data"}},
 			{Key: "users", Value: bson.M{"$push": "$users"}},
 			{Key: "question", Value: bson.M{"$first": "$question"}},
-			{Key: "choice", Value: bson.M{"$first": "$choice"}},
+			// {Key: "choice", Value: bson.M{"$first": "$choice"}},
 			{Key: "comment", Value: bson.M{"$first": "$comment"}},
+			{Key: "meta", Value: bson.M{"$first": "$meta"}},
 		}}},
 		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: sortOrder}}}},
 	)

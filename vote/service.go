@@ -3,8 +3,6 @@ package vote
 import (
 	"elek/api/feed"
 	"time"
-
-	"github.com/segmentio/ksuid"
 )
 
 type VoteService interface {
@@ -35,7 +33,6 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 	if choiceId != "" {
 		go func() {
 			s.feedService.Create(feed.FeedItemDB{
-				ID:        ksuid.New().String(),
 				Type:      "vote",
 				Entities:  []string{questionId, userId},
 				Users:     []string{userId},
