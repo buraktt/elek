@@ -1,9 +1,11 @@
 package badge
 
 import (
+	"log"
 	"time"
 
 	"elek/api/feed"
+
 	"github.com/segmentio/ksuid"
 )
 
@@ -13,14 +15,14 @@ type Service interface {
 }
 
 type service struct {
-	repository   Repository
-	feedService  feed.FeedService
+	repository  Repository
+	feedService feed.FeedService
 }
 
 func NewService(repository Repository, feedService feed.FeedService) Service {
 	return &service{
-		repository:   repository,
-		feedService:  feedService,
+		repository:  repository,
+		feedService: feedService,
 	}
 }
 
@@ -35,17 +37,17 @@ func (s *service) Create(user, badge string, meta any) (*Badge, error) {
 	if err := s.repository.Create(b); err != nil {
 		return nil, err
 	}
-	err := s.feedService.Create(feed.FeedItemDB{
-		ID:        ksuid.New().String(),
-		Type:      "badge",
-		Entities:  []string{user},
-		Users:     []string{user},
-		Meta:      map[string]any{"badge": b.ID},
-		CreatedAt: time.Now(),
-	})
-	if err != nil {
-		return nil, err
-	}
+	go func() {
+		err := s.feedService.Create(feed.FeedItemDB{
+			Type:     "badge",
+			Entities: []string{user},
+			Users:    []string{user},
+			Meta:     map[string]any{"badge": badge},
+		})
+		if err != nil {
+			log.Printf("Failed to create feed item for badge: %v", err)
+		}
+	}()
 	return b, nil
 }
 

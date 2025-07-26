@@ -2,7 +2,9 @@ package badge
 
 import (
 	"context"
+	"time"
 
+	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -23,6 +25,10 @@ func NewRepository(db *mongo.Database) Repository {
 }
 
 func (r *repository) Create(badge *Badge) error {
+	if badge.ID == "" {
+		badge.ID = ksuid.New().String()
+	}
+	badge.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(context.Background(), badge)
 	return err
 }

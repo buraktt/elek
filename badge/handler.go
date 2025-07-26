@@ -3,8 +3,8 @@ package badge
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
-	"github.com/go-chi/chi/v5"
 	"elek/api/error_response"
 )
 
@@ -19,8 +19,8 @@ func NewHandler(service Service) *Handler {
 }
 
 func (h *Handler) GetByUser(w http.ResponseWriter, r *http.Request) {
-	userID := chi.URLParam(r, "userID")
-	badges, err := h.service.GetByUser(userID)
+	user := strings.TrimPrefix(r.URL.Path, "/badge/")
+	badges, err := h.service.GetByUser(user)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
