@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"elek/api/auth"
 	"elek/api/aws"
 	"elek/api/blocked_user"
@@ -10,6 +11,8 @@ import (
 	"elek/api/comment"
 	"elek/api/database"
 	"elek/api/email"
+	"elek/api/feed"
+	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
 	"elek/api/question"
@@ -18,14 +21,13 @@ import (
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
-	"elek/api/feed"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
-	"context"
-	"go.mongodb.org/mongo-driver/mongo"
+
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
 
 	"github.com/joho/godotenv"
 )
@@ -63,6 +65,7 @@ func main() {
 	blockedUserRepository := blocked_user.NewRepository(db)
 	imageRepository := image.NewRepository(db)
 	feedRepository := feed.NewRepository(db)
+	followingRepository := following.NewRepository(db)
 
 	feedCollection := db.Collection("feed")
 	feedCollection.Indexes().CreateOne(context.Background(), mongo.IndexModel{
@@ -91,6 +94,7 @@ func main() {
 	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
+	followingService := following.NewService(followingRepository)
 	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
@@ -102,6 +106,7 @@ func main() {
 	chatHandler := chat.NewHandler(chatService)
 	blockedUserHandler := blocked_user.NewHandler(blockedUserService)
 	feedHandler := feed.NewHandler(feedService)
+	followingHandler := following.NewHandler(followingService)
 
 	// email
 	emailSvc, err := email.NewSesService()
@@ -148,6 +153,9 @@ func main() {
 	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
 
 	mux.HandleFunc("/feed/list", auth.WithAuth(feedHandler.List))
+
+	mux.HandleFunc("/following/follow", auth.WithAuth(followingHandler.Follow))
+	mux.HandleFunc("/following/unfollow", auth.WithAuth(followingHandler.Unfollow))
 
 	port := os.Getenv("PORT")
 	if port == "" {
