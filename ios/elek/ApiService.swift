@@ -83,6 +83,23 @@ class ApiService {
         }
     }
 
+    func getFeed(before: String? = nil, after: String? = nil, completion: @escaping (Result<[FeedItem], Error>) -> Void) {
+        var endpoint = "/feed/list"
+        var queryItems: [URLQueryItem] = []
+        if let before = before {
+            queryItems.append(URLQueryItem(name: "before", value: before))
+        }
+        if let after = after {
+            queryItems.append(URLQueryItem(name: "after", value: after))
+        }
+        if !queryItems.isEmpty {
+            var urlComponents = URLComponents(string: endpoint)!
+            urlComponents.queryItems = queryItems
+            endpoint = urlComponents.url!.absoluteString
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     func getMyVotes(before: String? = nil, after: String? = nil, completion: @escaping (Result<[Vote], Error>) -> Void) {
         var endpoint = "/vote/getMyVotes"
         var queryItems: [URLQueryItem] = []
