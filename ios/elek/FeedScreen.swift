@@ -5,11 +5,19 @@ struct FeedScreen: View {
 
     var body: some View {
         List(viewModel.feedItems) { item in
-            VStack(alignment: .leading) {
-                Text(item.type)
-                    .font(.headline)
-                Text(item.createdAt)
-                    .font(.subheadline)
+            Group {
+                switch item.type {
+                case "vote":
+                    VoteFeedItemView(item: item)
+                case "following":
+                    FollowingFeedItemView(item: item)
+                case "badge":
+                    BadgeFeedItemView(item: item)
+                case "comment":
+                    CommentFeedItemView(item: item)
+                default:
+                    Text("Unknown item type")
+                }
             }
             .onAppear {
                 if self.viewModel.feedItems.last?.id == item.id {
