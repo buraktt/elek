@@ -1,0 +1,101 @@
+package feed
+
+import (
+	"context"
+	"os"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+)
+
+type FeedRepository interface {
+	List(userId string, before string, after string, limit int) ([]FeedItem, error)
+}
+
+type feedRepository struct {
+	collection *mongo.Collection
+}
+
+func NewRepository(db *mongo.Database) FeedRepository {
+	return &feedRepository{
+		collection: db.Collection("feed"),
+	}
+}
+
+func (r *feedRepository) List(userId string, before string, after string, limit int) ([]FeedItem, error) {
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "entities", Value: userId}}}},
+	}
+
+	if after != "" {
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$gt", Value: after}}}}}},
+		)
+	}
+
+	if before != "" {
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}}},
+		)
+	}
+
+	sortOrder := -1
+	if after != "" {
+		sortOrder = 1
+	}
+
+	pipeline = append(pipeline,
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: sortOrder}}}},
+		bson.D{{Key: "$limit", Value: limit}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "users"},
+			{Key: "localField", Value: "users"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "users"},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$users"}},
+		bson.D{{Key: "$project", Value: bson.D{
+			{Key: "_id", Value: 1},
+			{Key: "type", Value: 1},
+			{Key: "entities", Value: 1},
+			{Key: "createdAt", Value: 1},
+			{Key: "data", Value: 1},
+			{Key: "users._id", Value: 1},
+			{Key: "users.name", Value: 1},
+			{Key: "users.profileImage", Value: bson.M{
+				"$cond": bson.M{
+					"if":   bson.M{"$eq": []interface{}{"$users.isProfileImageSafe", true}},
+					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$users.profileImage"}},
+					"else": nil,
+				},
+			}},
+			{Key: "users.age", Value: bson.M{
+				"$dateDiff": bson.M{
+					"startDate": "$users.birthdate",
+					"endDate":   "$$NOW",
+					"unit":      "year",
+				},
+			}},
+		}}},
+		bson.D{{Key: "$group", Value: bson.D{
+			{Key: "_id", Value: "$_id"},
+			{Key: "type", Value: bson.M{"$first": "$type"}},
+			{Key: "entities", Value: bson.M{"$first": "$entities"}},
+			{Key: "createdAt", Value: bson.M{"$first": "$createdAt"}},
+			{Key: "data", Value: bson.M{"$first": "$data"}},
+			{Key: "users", Value: bson.M{"$push": "$users"}},
+		}}},
+	)
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var feedItems []FeedItem
+	if err = cursor.All(context.Background(), &feedItems); err != nil {
+		return nil, err
+	}
+
+	return feedItems, nil
+}
