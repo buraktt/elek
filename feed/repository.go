@@ -51,7 +51,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 	}
 
 	pipeline = append(pipeline,
-		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: sortOrder}}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: sortOrder}}}},
 		bson.D{{Key: "$limit", Value: limit}},
 		bson.D{{Key: "$lookup", Value: bson.D{
 			{Key: "from", Value: "users"},
@@ -139,6 +139,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "choice", Value: bson.M{"$first": "$choice"}},
 			{Key: "comment", Value: bson.M{"$first": "$comment"}},
 		}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: sortOrder}}}},
 	)
 
 	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
