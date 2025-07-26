@@ -88,20 +88,21 @@ func (s *commentService) Create(ctx context.Context, commentType Type, parent st
 		log.Printf("could not increment comment count: %v", err)
 	}
 
-	feedItem := feed.FeedItemDB{
-		ID:        comment.ID,
-		Type:      "comment",
-		Entities:  []string{parent, createdBy},
-		Users:     []string{createdBy},
-		Question:  &parent,
-		Comment:   &comment.ID,
-		CreatedAt: time.Now(),
-	}
-
-	err = s.feedSvc.Create(feedItem)
-	if err != nil {
-		log.Printf("could not create feed item: %v", err)
-	}
+	go func() {
+		feedItem := feed.FeedItemDB{
+			ID:        comment.ID,
+			Type:      "comment",
+			Entities:  []string{parent, createdBy},
+			Users:     []string{createdBy},
+			Question:  &parent,
+			Comment:   &comment.ID,
+			CreatedAt: time.Now(),
+		}
+		err := s.feedSvc.Create(feedItem)
+		if err != nil {
+			log.Printf("could not create feed item: %v", err)
+		}
+	}()
 
 	return comment, nil
 }
