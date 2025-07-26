@@ -4,7 +4,7 @@ struct UserInfoView: View {
     let user: FeedItem.User
 
     var body: some View {
-        NavigationLink(destination: ProfileView(userId: user.id)) {
+        // NavigationLink(destination: ProfileView(userId: user.id)) {
             HStack {
                 AsyncImage(url: URL(string: user.profileImage ?? "")) { image in
                     image.resizable()
@@ -16,7 +16,7 @@ struct UserInfoView: View {
                 Text(user.name)
                     .font(.headline)
             }
-        }
-        .buttonStyle(PlainButtonStyle())
+        // }
+        // .buttonStyle(PlainButtonStyle())
     }
 }
