@@ -51,7 +51,7 @@ struct HomeScreen: View {
                     Button(action: {
                         self.showAnswerScreen = true
                     }) {
-                        Image(systemName: "checkmark.seal")
+                        Image(systemName: "checkmark.rectangle.stack")
                             .font(.largeTitle)
                             .foregroundColor(.white)
                             .padding()

@@ -7,32 +7,20 @@ struct VoteFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    UserInfoView(user: user)
+                    UserInfoView(user: user, createdAt: item.createdAt)
                 }
                 Spacer()
-                if let date = item.createdAt.iso8601withFractionalSeconds {
-                    Text(date.timeAgoDisplay())
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                } else {
-                    Text(item.createdAt)
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                }
+                FeedTypeTagView(text: LocalizedStrings.Feed.votedOn, icon: "checkmark.rectangle", backgroundColor: Color.blue.opacity(0.3))
             }
-            Text(LocalizedStrings.Feed.votedOn)
-                .font(.subheadline)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(8)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 16)
             if let data = item.data, let questionId = item.question {
                 NavigationLink(destination: QuestionScreen(questionId: questionId)) {
                     VStack(alignment: .leading) {
-                        Text(data.question ?? "")
-                            .font(.headline)
-                        Text(data.choice ?? "")
-                            .font(.subheadline)
+                    Text(data.question ?? "")
+                        .font(.headline)
+                    Text(data.choice ?? "")
+                        .font(.subheadline)
                     }
                 }
                 .buttonStyle(PlainButtonStyle())
@@ -48,26 +36,18 @@ struct FollowingFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    UserInfoView(user: user)
+                    UserInfoView(user: user, createdAt: item.createdAt)
                 }
                 Spacer()
-                if let date = item.createdAt.iso8601withFractionalSeconds {
-                    Text(date.timeAgoDisplay())
-                        .font(.caption)
-                        .foregroundColor(.gray)
+                if let questionId = item.question {
+                    FeedTypeTagView(text: LocalizedStrings.Feed.startedFollowingQuestion, icon: "magnifyingglass", backgroundColor: Color.red.opacity(0.5))
                 } else {
-                    Text(item.createdAt)
-                        .font(.caption)
-                        .foregroundColor(.gray)
+                    FeedTypeTagView(text: LocalizedStrings.Feed.startedFollowingUser, icon: "person.crop.badge.magnifyingglass", backgroundColor: Color.red.opacity(0.5))
                 }
             }
+            .padding(.vertical, 16)
+            .padding(.horizontal, 16)
             if let questionId = item.question {
-                Text(LocalizedStrings.Feed.startedFollowingQuestion)
-                    .font(.subheadline)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.gray.opacity(0.2))
-                    .cornerRadius(8)
                 if let data = item.data {
                     NavigationLink(destination: QuestionScreen(questionId: questionId)) {
                         Text(data.question ?? "")
@@ -76,12 +56,6 @@ struct FollowingFeedItemView: View {
                     .buttonStyle(PlainButtonStyle())
                 }
             } else {
-                Text(LocalizedStrings.Feed.startedFollowingUser)
-                    .font(.subheadline)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.gray.opacity(0.2))
-                    .cornerRadius(8)
                 if let user = item.users.last {
                     NavigationLink(destination: ProfileView(userId: user.id)) {
                         Text(user.name)
@@ -101,25 +75,13 @@ struct BadgeFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    UserInfoView(user: user)
+                    UserInfoView(user: user, createdAt: item.createdAt)
                 }
                 Spacer()
-                if let date = item.createdAt.iso8601withFractionalSeconds {
-                    Text(date.timeAgoDisplay())
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                } else {
-                    Text(item.createdAt)
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                }
+                FeedTypeTagView(text: LocalizedStrings.Feed.earnedNewBadge, icon: "seal", backgroundColor: Color.purple.opacity(0.5))
             }
-            Text(LocalizedStrings.Feed.earnedNewBadge)
-                .font(.subheadline)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(8)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 16)
             if let meta = item.meta {
                 Text(meta.badge ?? "")
                     .font(.headline)
@@ -135,25 +97,14 @@ struct CommentFeedItemView: View {
         VStack(alignment: .leading) {
             HStack {
                 if let user = item.users.first {
-                    UserInfoView(user: user)
+                    UserInfoView(user: user, createdAt: item.createdAt)
                 }
                 Spacer()
-                if let date = item.createdAt.iso8601withFractionalSeconds {
-                    Text(date.timeAgoDisplay())
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                } else {
-                    Text(item.createdAt)
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                }
+                FeedTypeTagView(text: LocalizedStrings.Feed.commentedOn, icon: "message", backgroundColor: Color.gray.opacity(0.5))
             }
-            Text(LocalizedStrings.Feed.commentedOn)
-                .font(.subheadline)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(8)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 16)
+
             if let data = item.data, let questionId = item.question {
                 NavigationLink(destination: CommentsScreen(type: "question", parent: questionId)) {
                     VStack(alignment: .leading) {

@@ -97,10 +97,10 @@ struct LocalizedStrings {
     }
 
     struct Feed {
-        static let votedOn = "yanıtladı:"
-        static let startedFollowingQuestion = "takibe aldı:"
-        static let startedFollowingUser = "takibe aldı:"
-        static let earnedNewBadge = "yeni bir rozet kazandı:"
-        static let commentedOn = "yorum yaptı:"
+        static let votedOn = "yanıt"
+        static let startedFollowingQuestion = "dikiz"
+        static let startedFollowingUser = "dikiz"
+        static let earnedNewBadge = "fiş"
+        static let commentedOn = "yorum"
     }
 }
