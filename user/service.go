@@ -321,5 +321,5 @@ func (s *userService) RemoveProfileImage(userId string) error {
 }
 
 func (s *userService) GetUser(id string, currentUserId string) (*UserResponse, error) {
-	return s.userRepository.GetUser(id, currentUserId)
+	return s.userRepository.GetUserProfile(id, currentUserId)
 }
