@@ -1,6 +1,7 @@
 package queue
 
 import (
+	"encoding/json"
 	"os"
 
 	"github.com/aws/aws-sdk-go/aws/session"
@@ -19,9 +20,21 @@ func NewPublisher(sess *session.Session) *Publisher {
 	}
 }
 
-func (p *Publisher) Publish(body string) error {
-	_, err := p.sqsSvc.SendMessage(&sqs.SendMessageInput{
-		MessageBody: &body,
+func (p *Publisher) Publish(task string, payload map[string]interface{}) error {
+	message := map[string]interface{}{
+		"task":    task,
+		"payload": payload,
+	}
+
+	body, err := json.Marshal(message)
+	if err != nil {
+		return err
+	}
+
+	stringBody := string(body)
+
+	_, err = p.sqsSvc.SendMessage(&sqs.SendMessageInput{
+		MessageBody: &stringBody,
 		QueueUrl:    &p.queueURL,
 	})
 	return err

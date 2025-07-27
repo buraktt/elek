@@ -98,14 +98,14 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 				"question": "$questionInfo.label",
 				"choice": bson.M{
 					"$cond": bson.M{
-						"if": bson.M{"$and": []interface{}{
-							bson.M{"$eq": []interface{}{"$type", "vote"}},
-							bson.M{"$in": []interface{}{"$choice", "$questionInfo.choices._id"}},
+						"if": bson.M{"$and": []any{
+							bson.M{"$eq": []any{"$type", "vote"}},
+							bson.M{"$in": []any{"$choice", "$questionInfo.choices._id"}},
 						}},
 						"then": bson.M{
-							"$arrayElemAt": []interface{}{
+							"$arrayElemAt": []any{
 								"$questionInfo.choices.label",
-								bson.M{"$indexOfArray": []interface{}{"$questionInfo.choices._id", "$choice"}},
+								bson.M{"$indexOfArray": []any{"$questionInfo.choices._id", "$choice"}},
 							},
 						},
 						"else": "$$REMOVE",
@@ -114,7 +114,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 				"comment": bson.M{
 					"$let": bson.M{
 						"vars": bson.M{
-							"firstComment": bson.M{"$arrayElemAt": []interface{}{"$commentInfo", 0}},
+							"firstComment": bson.M{"$arrayElemAt": []any{"$commentInfo", 0}},
 						},
 						"in": "$$firstComment.text",
 					},
@@ -124,9 +124,22 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "users.name", Value: 1},
 			{Key: "users.profileImage", Value: bson.M{
 				"$cond": bson.M{
-					"if":   bson.M{"$eq": []interface{}{"$users.isProfileImageSafe", true}},
+					"if": bson.M{
+						"$eq": []any{"$users._id", userId},
+					},
 					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$users.profileImage"}},
-					"else": nil,
+					"else": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$and": []bson.M{
+									{"$ne": []any{"$users._id", userId}},
+									{"$eq": []any{"$users.isProfileImageSafe", true}},
+								},
+							},
+							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$users.profileImage"}},
+							"else": nil,
+						},
+					},
 				},
 			}},
 			{Key: "users.age", Value: bson.M{

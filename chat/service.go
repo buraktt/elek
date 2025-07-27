@@ -76,23 +76,23 @@ func (s *chatService) GetChats(ctx context.Context, userID string, before *strin
 	if err != nil {
 		return nil, err
 	}
-	s3Url := os.Getenv("S3_PUBLIC_URL")
-	for i, chat := range chats {
-		for j, p := range chat.Participants {
-			if p.UserID != userID {
-				chats[i].Participants[j].LastViewedAt = nil
-			}
-			if chats[i].Participants[j].ProfileImage != nil && *chats[i].Participants[j].ProfileImage != "" {
-				url := ""
-				if s3Url != "" {
-					url = s3Url + "/" + *chats[i].Participants[j].ProfileImage
-				} else {
-					url = *chats[i].Participants[j].ProfileImage
-				}
-				chats[i].Participants[j].ProfileImage = &url
-			}
-		}
-	}
+	// s3Url := os.Getenv("S3_PUBLIC_URL")
+	// for i, chat := range chats {
+	// 	for j, p := range chat.Participants {
+	// 		if p.UserID != userID {
+	// 			chats[i].Participants[j].LastViewedAt = nil
+	// 		}
+	// 		if chats[i].Participants[j].ProfileImage != nil && *chats[i].Participants[j].ProfileImage != "" {
+	// 			url := ""
+	// 			if s3Url != "" {
+	// 				url = s3Url + "/" + *chats[i].Participants[j].ProfileImage
+	// 			} else {
+	// 				url = *chats[i].Participants[j].ProfileImage
+	// 			}
+	// 			chats[i].Participants[j].ProfileImage = &url
+	// 		}
+	// 	}
+	// }
 
 	return chats, nil
 }

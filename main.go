@@ -88,7 +88,7 @@ func main() {
 	imageService := image.NewService(imageRepository)
 	feedService := feed.NewService(feedRepository)
 	followingService := following.NewService(followingRepository, feedService)
-	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository)
+	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher)
 	categoryService := category.NewService(categoryRepository)
 	voteService := vote.NewService(voteRepository, feedService)
 	questionService := question.NewService(questionRepository, userRepository)
@@ -117,7 +117,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	consumer := queue.NewConsumer(awsSession, emailSvc)
+	consumer := queue.NewConsumer(awsSession, emailSvc, s3Service, imageService)
 	go consumer.Consume()
 
 	mux := http.NewServeMux()
