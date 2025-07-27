@@ -9,7 +9,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-
 type QuestionRepository interface {
 	GetQuestion(ctx context.Context, id string) (*Question, error)
 	GetMyQuestion(ctx context.Context, id string, userId string) (*MyQuestion, error)
@@ -100,35 +99,21 @@ func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userI
 					{Key: "as", Value: "reaction"},
 				}},
 		},
-		bson.D{
-			{Key: "$lookup",
-				Value: bson.D{
-					{Key: "from", Value: "following"},
-					{Key: "let", Value: bson.D{{Key: "questionId", Value: "$_id"}}},
-					{Key: "pipeline",
-						Value: mongo.Pipeline{
-							bson.D{
-								{Key: "$match",
-									Value: bson.D{
-										{Key: "$expr",
-											Value: bson.D{
-												{Key: "$and",
-													Value: bson.A{
-														bson.D{{Key: "$eq", Value: bson.A{"$parent", "$$questionId"}}},
-														bson.D{{Key: "$eq", Value: bson.A{"$user", userId}}},
-														bson.D{{Key: "$eq", Value: bson.A{"$type", "question"}}},
-													},
-												},
-											},
-										},
-									},
-								},
-							},
-						},
-					},
-					{Key: "as", Value: "following"},
-				}},
-		},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "followings"},
+			{Key: "let", Value: bson.D{{Key: "questionId", Value: "$_id"}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$and", Value: []bson.D{
+							{{Key: "$eq", Value: []string{"$parent", "$$questionId"}}},
+							{{Key: "$eq", Value: []string{"$user", userId}}},
+						}},
+					}},
+				}}},
+			}},
+			{Key: "as", Value: "following"},
+		}}},
 		bson.D{{Key: "$unwind", Value: bson.D{{Key: "path", Value: "$vote"}, {Key: "preserveNullAndEmptyArrays", Value: true}}}},
 		bson.D{
 			{Key: "$addFields",
