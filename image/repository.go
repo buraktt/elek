@@ -12,7 +12,7 @@ import (
 type ImageRepository interface {
 	Create(image *Image) (*Image, error)
 	FindByID(id string) (*Image, error)
-	Update(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error)
+	Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*Image, error)
 }
 
 type imageRepository struct {
@@ -46,7 +46,7 @@ func (r *imageRepository) FindByID(id string) (*Image, error) {
 	return &image, nil
 }
 
-func (r *imageRepository) Update(userId, id string, isUploaded bool, uploadedAt *time.Time) (*Image, error) {
+func (r *imageRepository) Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*Image, error) {
 	var updatedImage Image
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 
@@ -55,6 +55,10 @@ func (r *imageRepository) Update(userId, id string, isUploaded bool, uploadedAt 
 			"isUploaded": isUploaded,
 			"uploadedAt": uploadedAt,
 		},
+	}
+
+	if thumbnailPath != nil {
+		update["$set"].(bson.M)["thumbnailPath"] = thumbnailPath
 	}
 
 	err := r.collection.FindOneAndUpdate(

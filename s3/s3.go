@@ -1,11 +1,14 @@
 package s3
 
 import (
+	"bytes"
+	"io"
+	"time"
+
 	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/s3"
 	"github.com/aws/aws-sdk-go/service/s3/s3iface"
-	"time"
 )
 
 type Service struct {
@@ -42,4 +45,30 @@ func (s *Service) GetSignedDownloadURL(key string) (string, error) {
 		return "", err
 	}
 	return url, nil
+}
+
+func (s *Service) DownloadFile(key string) ([]byte, error) {
+	result, err := s.s3.GetObject(&s3.GetObjectInput{
+		Bucket: aws.String(s.bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		return nil, err
+	}
+	defer result.Body.Close()
+
+	buf := bytes.NewBuffer(nil)
+	if _, err := io.Copy(buf, result.Body); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+func (s *Service) UploadFile(key string, contentType string, body io.ReadSeeker) (*s3.PutObjectOutput, error) {
+	return s.s3.PutObject(&s3.PutObjectInput{
+		Bucket:      aws.String(s.bucket),
+		Key:         aws.String(key),
+		Body:        body,
+		ContentType: aws.String(contentType),
+	})
 }

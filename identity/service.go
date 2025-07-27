@@ -2,7 +2,6 @@ package identity
 
 import (
 	"elek/api/queue"
-	"encoding/json"
 	"log"
 	"os"
 	"time"
@@ -51,8 +50,7 @@ func (s *identityService) Create(identity, userID, password string) error {
 	from := os.Getenv("MAILJET_DEFAULT_FROM_EMAIL")
 	fromName := os.Getenv("MAILJET_DEFAULT_FROM_NAME")
 
-	message := map[string]string{
-		"task":     "sendEmail",
+	payload := map[string]interface{}{
 		"to":       identity,
 		"subject":  "Welcome to Elek",
 		"body":     "Thank you for registering with Elek! We're excited to have you on board. Here is your password: " + password,
@@ -60,12 +58,7 @@ func (s *identityService) Create(identity, userID, password string) error {
 		"fromName": fromName,
 	}
 
-	messageBytes, err := json.Marshal(message)
-	if err != nil {
-		return err
-	}
-
-	return s.publisher.Publish(string(messageBytes))
+	return s.publisher.Publish("sendEmail", payload)
 }
 
 func (s *identityService) FindByIdentity(identity string) (*Identity, error) {

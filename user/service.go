@@ -6,6 +6,7 @@ import (
 	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
+	"elek/api/queue"
 	"elek/api/s3"
 	"errors"
 	"fmt"
@@ -45,9 +46,10 @@ type userService struct {
 	s3Service              *s3.Service
 	followingService       following.FollowingService
 	blockedUserRepository blocked_user.BlockedUserRepository
+	publisher              *queue.Publisher
 }
 
-func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService, blockedUserRepository blocked_user.BlockedUserRepository) UserService {
+func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService, blockedUserRepository blocked_user.BlockedUserRepository, publisher *queue.Publisher) UserService {
 	return &userService{
 		userRepository:         userRepository,
 		categoryRepository:     categoryRepository,
@@ -57,6 +59,7 @@ func NewService(userRepository UserRepository, categoryRepository category.Repos
 		s3Service:              s3Service,
 		followingService:       followingService,
 		blockedUserRepository: blockedUserRepository,
+		publisher:              publisher,
 	}
 }
 
@@ -296,7 +299,7 @@ func (s *userService) UploadImage(userId string) (string, string, error) {
 
 func (s *userService) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
 	now := time.Now()
-	image, err := s.imageService.UpdateImage(userId, imageId, true, &now)
+	image, err := s.imageService.UpdateImage(userId, imageId, true, now, nil)
 	if err != nil {
 		return "", false, err
 	}
@@ -309,6 +312,14 @@ func (s *userService) FinalizeUploadImage(userId, imageId string) (string, bool,
 	_, err = s.userRepository.FindAndUpdate(userId, updates)
 	if err != nil {
 		return "", false, err
+	}
+
+	err = s.publisher.Publish("createThumbnail", map[string]interface{}{
+		"imageId": imageId,
+	})
+
+	if err != nil {
+		log.Printf("Error publishing createThumbnail task: %v", err)
 	}
 
 	return os.Getenv("S3_PUBLIC_URL") + "/" + image.Path, image.IsSafe, nil
