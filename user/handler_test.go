@@ -84,8 +84,8 @@ func (m *MockUserService) RemoveProfileImage(userId string) error {
 	return args.Error(0)
 }
 
-func (m *MockUserService) GetUser(id string) (*UserResponse, error) {
-	args := m.Called(id)
+func (m *MockUserService) GetUser(id string, currentUserId string) (*UserResponse, error) {
+	args := m.Called(id, currentUserId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
@@ -130,5 +130,32 @@ func TestFinalizeUploadImage(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 	assert.JSONEq(t, `{"profileImage":"http://s3.public.url/user/123/456.jpg","isProfileImageSafe":true}`, rr.Body.String())
+	mockService.AssertExpectations(t)
+}
+
+func TestGetUser(t *testing.T) {
+	mockService := new(MockUserService)
+	handler := NewHandler(mockService)
+
+	rr := httptest.NewRecorder()
+	req, err := http.NewRequest("GET", "/user/456", nil)
+	assert.NoError(t, err)
+
+	ctx := context.WithValue(req.Context(), "userId", "123")
+	req = req.WithContext(ctx)
+
+	userResponse := &UserResponse{
+		ID:           "456",
+		Name:         "Test User",
+		Age:          25,
+		IsFollowing:  true,
+		ProfileImage: "",
+	}
+	mockService.On("GetUser", "456", "123").Return(userResponse, nil)
+
+	handler.GetUser(rr, req)
+
+	assert.Equal(t, http.StatusOK, rr.Code)
+	assert.JSONEq(t, `{"id":"456","name":"Test User","age":25,"profileImage":"","comments":0,"likes":0,"dislikes":0,"votes":0,"isFollowing":true}`, rr.Body.String())
 	mockService.AssertExpectations(t)
 }

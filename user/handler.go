@@ -289,9 +289,11 @@ func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	currentUserId := r.Context().Value("userId").(string)
+
 	userId := r.URL.Path[len("/user/"):]
 
-	user, err := h.service.GetUser(userId)
+	user, err := h.service.GetUser(userId, currentUserId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return

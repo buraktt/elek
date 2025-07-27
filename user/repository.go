@@ -21,6 +21,7 @@ type UserRepository interface {
 	IncrementDislikes(id string) (*User, error)
 	DecrementDislikes(id string) (*User, error)
 	RemoveProfileImage(userId string) error
+	GetUser(id string, currentUserId string) (*UserResponse, error)
 }
 
 type userRepository struct {
@@ -69,6 +70,56 @@ func (r *userRepository) UpdateCategories(userId string, finalCategories []UserC
 		return User{}, mongo.ErrNoDocuments
 	}
 	return *updatedUser, nil
+}
+
+func (r *userRepository) GetUser(id string, currentUserId string) (*UserResponse, error) {
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "followings"},
+			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$and", Value: []bson.D{
+							{{Key: "$eq", Value: []string{"$parent", "$$userId"}}},
+							{{Key: "$eq", Value: []string{"$user", currentUserId}}},
+						}},
+					}},
+				}}},
+			}},
+			{Key: "as", Value: "following"},
+		}}},
+		bson.D{{Key: "$addFields", Value: bson.D{
+			{Key: "isFollowing", Value: bson.D{{Key: "$gt", Value: []interface{}{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
+			{Key: "age", Value: bson.D{{Key: "$dateDiff", Value: bson.D{
+				{Key: "startDate", Value: "$birthdate"},
+				{Key: "endDate", Value: "$$NOW"},
+				{Key: "unit", Value: "year"},
+			}}}},
+			{Key: "profileImage", Value: bson.D{{Key: "$cond", Value: bson.D{
+				{Key: "if", Value: "$isProfileImageSafe"},
+				{Key: "then", Value: "$profileImage"},
+				{Key: "else", Value: ""},
+			}}}},
+		}}},
+	}
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var users []UserResponse
+	if err = cursor.All(context.Background(), &users); err != nil {
+		return nil, err
+	}
+
+	if len(users) == 0 {
+		return nil, nil
+	}
+
+	return &users[0], nil
 }
 
 func (r *userRepository) RemoveProfileImage(userId string) error {

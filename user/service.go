@@ -2,6 +2,7 @@ package user
 
 import (
 	"elek/api/category"
+	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
 	"elek/api/s3"
@@ -31,7 +32,7 @@ type UserService interface {
 	UploadImage(userId string) (string, string, error)
 	FinalizeUploadImage(userId, imageId string) (string, bool, error)
 	RemoveProfileImage(userId string) error
-	GetUser(id string) (*UserResponse, error)
+	GetUser(id string, currentUserId string) (*UserResponse, error)
 }
 
 type userService struct {
@@ -41,9 +42,10 @@ type userService struct {
 	refreshTokenService identity.RefreshTokenService
 	imageService        image.ImageService
 	s3Service           *s3.Service
+	followingService    following.FollowingService
 }
 
-func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service) UserService {
+func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService) UserService {
 	return &userService{
 		userRepository:      userRepository,
 		categoryRepository:  categoryRepository,
@@ -51,6 +53,7 @@ func NewService(userRepository UserRepository, categoryRepository category.Repos
 		refreshTokenService: refreshTokenService,
 		imageService:        imageService,
 		s3Service:           s3Service,
+		followingService:    followingService,
 	}
 }
 
@@ -317,37 +320,6 @@ func (s *userService) RemoveProfileImage(userId string) error {
 	return err
 }
 
-func (s *userService) GetUser(id string) (*UserResponse, error) {
-	user, err := s.userRepository.FindByID(id)
-	if err != nil {
-		return nil, err
-	}
-	if user == nil {
-		return nil, errors.New("user not found")
-	}
-
-	age := 0
-	if user.Birthdate != nil {
-		now := time.Now()
-		age = now.Year() - user.Birthdate.Year()
-		if now.YearDay() < user.Birthdate.YearDay() {
-			age--
-		}
-	}
-
-	var profileImage string
-	if user.ProfileImage != "" && user.IsProfileImageSafe {
-		profileImage = os.Getenv("S3_PUBLIC_URL") + "/" + user.ProfileImage
-	}
-
-	return &UserResponse{
-		ID:           user.ID,
-		Name:         user.Name,
-		Age:          age,
-		ProfileImage: profileImage,
-		Comments:     user.Comments,
-		Likes:        user.Likes,
-		Dislikes:     user.Dislikes,
-		Votes:        user.Comments,
-	}, nil
+func (s *userService) GetUser(id string, currentUserId string) (*UserResponse, error) {
+	return s.userRepository.GetUser(id, currentUserId)
 }

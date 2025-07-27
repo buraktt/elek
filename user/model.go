@@ -111,9 +111,10 @@ type UserResponse struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
 	Age          int    `json:"age"`
-	ProfileImage string `json:"profileImage,omitempty"`
+	ProfileImage string `json:"profileImage"`
 	Comments     int    `json:"comments"`
 	Likes        int    `json:"likes"`
 	Dislikes     int    `json:"dislikes"`
 	Votes        int    `json:"votes"`
+	IsFollowing  bool   `json:"isFollowing"`
 }
