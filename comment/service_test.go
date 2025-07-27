@@ -58,7 +58,7 @@ func (m *mockUserRepository) RemoveProfileImage(userId string) error {
 	return nil
 }
 
-func (m *mockUserRepository) GetUser(id string, currentUserId string) (*user.UserResponse, error) {
+func (m *mockUserRepository) GetUserProfile(id string, currentUserId string) (*user.UserResponse, error) {
 	return nil, nil
 }
 
