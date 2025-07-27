@@ -90,4 +90,9 @@ struct LocalizedStrings {
         static let send = "Send"
         static let chatTitle = "söyleş"
     }
+
+    struct Profile {
+        static let follow = "takip et"
+        static let unfollow = "bırak"
+    }
 }

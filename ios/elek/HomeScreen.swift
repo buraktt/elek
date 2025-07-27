@@ -14,7 +14,7 @@ struct HomeScreen: View {
                 TabView(selection: $selectedTab) {
                     FeedScreen()
                         .tabItem {
-                            Label(LocalizedStrings.Home.homeTab, systemImage: "house")
+                            Label(LocalizedStrings.Home.homeTab, systemImage: "list.bullet.rectangle")
                         }
                         .tag(0)
                     MyQuestionsScreen()
@@ -31,13 +31,12 @@ struct HomeScreen: View {
                         .disabled(true)
                     ChatScreen()
                         .tabItem {
-                            Label(LocalizedStrings.Home.chatTab, systemImage: "bubble.left.and.bubble.right")
+                            Label(LocalizedStrings.Home.chatTab, systemImage: "bubble.middle.bottom")
                         }
                         .tag(3)
                     AccountScreen(isLoggedIn: $isLoggedIn)
                         .tabItem {
-                            Image(systemName: "person.circle")
-                            Label(LocalizedStrings.Home.accountTab, systemImage: "person.circle")
+                            Label(LocalizedStrings.Home.accountTab, systemImage: "person.crop.circle")
                         }
                         .tag(4)
                 }
@@ -52,7 +51,7 @@ struct HomeScreen: View {
                     Button(action: {
                         self.showAnswerScreen = true
                     }) {
-                        Image(systemName: "plus")
+                        Image(systemName: "checkmark.seal")
                             .font(.largeTitle)
                             .foregroundColor(.white)
                             .padding()

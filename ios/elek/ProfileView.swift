@@ -29,6 +29,16 @@ struct ProfileView: View {
                 Text("Likes: \(profile.likes)")
                 Text("Dislikes: \(profile.dislikes)")
                 Text("Votes: \(profile.votes)")
+
+                Button(action: {
+                    toggleFollow()
+                }) {
+                    Text(profile.isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
+                        .padding()
+                        .background(profile.isFollowing ? Color.gray : Color.blue)
+                        .foregroundColor(.white)
+                        .cornerRadius(8)
+                }
             }
         }
         .onAppear(perform: fetchProfile)
@@ -43,6 +53,32 @@ struct ProfileView: View {
                 self.profile = profile
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func toggleFollow() {
+        guard var profile = profile else { return }
+
+        if profile.isFollowing {
+            ApiService.shared.unfollow(userId: userId) { result in
+                switch result {
+                case .success:
+                    profile.isFollowing = false
+                    self.profile = profile
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        } else {
+            ApiService.shared.follow(userId: userId) { result in
+                switch result {
+                case .success:
+                    profile.isFollowing = true
+                    self.profile = profile
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
             }
         }
     }
