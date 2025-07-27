@@ -141,22 +141,25 @@ struct ChatDetailScreen: View {
             ToolbarItem(placement: .principal) {
                 HStack {
                     if let participant = viewModel.participant {
-                        if let imageUrl = participant.profileImage, let url = URL(string: imageUrl) {
-                            AsyncImage(url: url) { image in
-                                image.resizable()
-                            } placeholder: {
-                                ProgressView()
-                            }
-                            .frame(width: 30, height: 30)
-                            .clipShape(Circle())
-                        } else {
-                            Image(systemName: "person.circle.fill")
-                                .resizable()
+                        NavigationLink(destination: ProfileView(userId: participant.id)) {
+                            if let imageUrl = participant.profileImage {
+                                AsyncImage(url: getThumbnailURL(from: imageUrl)) { image in
+                                    image.resizable()
+                                } placeholder: {
+                                    Color.gray
+                                }
                                 .frame(width: 30, height: 30)
-                                .foregroundColor(.gray)
+                                .clipShape(Circle())
+                            } else {
+                                Image(systemName: "person.circle.fill")
+                                    .resizable()
+                                    .frame(width: 30, height: 30)
+                                    .foregroundColor(.gray)
+                            }
+                            Text(participant.name)
+                                .font(.headline)
                         }
-                        Text(participant.name)
-                            .font(.headline)
+                        .buttonStyle(PlainButtonStyle())
                     } else {
                         ProgressView()
                     }
