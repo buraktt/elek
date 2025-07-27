@@ -1,6 +1,7 @@
 package user
 
 import (
+	"elek/api/blocked_user"
 	"elek/api/category"
 	"elek/api/following"
 	"elek/api/identity"
@@ -36,24 +37,26 @@ type UserService interface {
 }
 
 type userService struct {
-	userRepository      UserRepository
-	categoryRepository  category.Repository
-	identityService     identity.IdentityService
-	refreshTokenService identity.RefreshTokenService
-	imageService        image.ImageService
-	s3Service           *s3.Service
-	followingService    following.FollowingService
+	userRepository         UserRepository
+	categoryRepository     category.Repository
+	identityService        identity.IdentityService
+	refreshTokenService    identity.RefreshTokenService
+	imageService           image.ImageService
+	s3Service              *s3.Service
+	followingService       following.FollowingService
+	blockedUserRepository blocked_user.BlockedUserRepository
 }
 
-func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService) UserService {
+func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService, blockedUserRepository blocked_user.BlockedUserRepository) UserService {
 	return &userService{
-		userRepository:      userRepository,
-		categoryRepository:  categoryRepository,
-		identityService:     identityService,
-		refreshTokenService: refreshTokenService,
-		imageService:        imageService,
-		s3Service:           s3Service,
-		followingService:    followingService,
+		userRepository:         userRepository,
+		categoryRepository:     categoryRepository,
+		identityService:        identityService,
+		refreshTokenService:    refreshTokenService,
+		imageService:           imageService,
+		s3Service:              s3Service,
+		followingService:       followingService,
+		blockedUserRepository: blockedUserRepository,
 	}
 }
 
@@ -321,5 +324,13 @@ func (s *userService) RemoveProfileImage(userId string) error {
 }
 
 func (s *userService) GetUser(id string, currentUserId string) (*UserResponse, error) {
+	isBlocked, err := s.blockedUserRepository.IsBlocked(currentUserId, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if isBlocked {
+		return nil, ErrUserNotFound
+	}
 	return s.userRepository.GetUserProfile(id, currentUserId)
 }

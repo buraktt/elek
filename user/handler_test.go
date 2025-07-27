@@ -159,3 +159,23 @@ func TestGetUser(t *testing.T) {
 	assert.JSONEq(t, `{"id":"456","name":"Test User","age":25,"comments":0,"likes":0,"dislikes":0,"votes":0,"isFollowing":true}`, rr.Body.String())
 	mockService.AssertExpectations(t)
 }
+
+func TestGetUserBlocked(t *testing.T) {
+	mockService := new(MockUserService)
+	handler := NewHandler(mockService)
+
+	rr := httptest.NewRecorder()
+	req, err := http.NewRequest("GET", "/user/456", nil)
+	assert.NoError(t, err)
+
+	ctx := context.WithValue(req.Context(), "userId", "123")
+	req = req.WithContext(ctx)
+
+	mockService.On("GetUser", "456", "123").Return(nil, ErrUserNotFound)
+
+	handler.GetUser(rr, req)
+
+	assert.Equal(t, http.StatusNotFound, rr.Code)
+	assert.JSONEq(t, `{"code":"USER_NOT_FOUND","message":"User not found"}`, rr.Body.String())
+	mockService.AssertExpectations(t)
+}

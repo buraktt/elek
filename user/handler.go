@@ -295,7 +295,12 @@ func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 
 	user, err := h.service.GetUser(userId, currentUserId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		switch err {
+		case ErrUserNotFound:
+			error_response.Write(w, http.StatusNotFound, "USER_NOT_FOUND", "User not found")
+		default:
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		}
 		return
 	}
 
