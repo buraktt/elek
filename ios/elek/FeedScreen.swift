@@ -19,12 +19,14 @@ struct FeedScreen: View {
                     Text("Unknown item type")
                 }
             }
+            .listRowInsets(EdgeInsets())
             .onAppear {
                 if self.viewModel.feedItems.last?.id == item.id {
                     self.viewModel.fetchFeed(before: item.id)
                 }
             }
         }
+        .listStyle(PlainListStyle())
         .navigationTitle("Feed")
         .onAppear {
             if viewModel.feedItems.isEmpty {
