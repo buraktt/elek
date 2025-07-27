@@ -129,7 +129,7 @@ func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userI
 					{Key: "as", Value: "following"},
 				}},
 		},
-		bson.D{{Key: "$unwind", Value: "$vote"}},
+		bson.D{{Key: "$unwind", Value: bson.D{{Key: "path", Value: "$vote"}, {Key: "preserveNullAndEmptyArrays", Value: true}}}},
 		bson.D{
 			{Key: "$addFields",
 				Value: bson.D{
