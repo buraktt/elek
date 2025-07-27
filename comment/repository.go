@@ -2,6 +2,7 @@ package comment
 
 import (
 	"context"
+	"os"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -10,7 +11,7 @@ import (
 
 type CommentRepository interface {
 	Create(ctx context.Context, comment *Comment) error
-	List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error)
+	List(ctx context.Context, userId string, commentType Type, parent string, before string, limit int) ([]*Comment, error)
 	IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error
 	IncrementLikes(ctx context.Context, id string) (*Comment, error)
 	IncrementDislikes(ctx context.Context, id string) (*Comment, error)
@@ -67,7 +68,7 @@ func (r *commentRepository) IncrementCommentCount(ctx context.Context, commentTy
 	return err
 }
 
-func (r *commentRepository) List(ctx context.Context, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
+func (r *commentRepository) List(ctx context.Context, userId string, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
 	matchStage := bson.M{
 		"type":   commentType,
 		"parent": parent,
@@ -91,9 +92,22 @@ func (r *commentRepository) List(ctx context.Context, commentType Type, parent s
 			"name": "$user.name",
 			"profileImage": bson.M{
 				"$cond": bson.M{
-					"if":   bson.M{"$eq": []any{"$user.isProfileImageSafe", true}},
-					"then": "$user.profileImage",
-					"else": nil,
+					"if": bson.M{
+						"$eq": []any{"$user._id", userId},
+					},
+					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
+					"else": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$and": []bson.M{
+									{"$ne": []any{"$user._id", userId}},
+									{"$eq": []any{"$user.isProfileImageSafe", true}},
+								},
+							},
+							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
+							"else": nil,
+						},
+					},
 				},
 			},
 		}}},

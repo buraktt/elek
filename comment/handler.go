@@ -63,8 +63,8 @@ func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
 	if limit == 0 {
 		limit = 10
 	}
-
-	comments, err := h.service.List(r.Context(), commentType, parent, before, limit)
+	userId := r.Context().Value("userId").(string)
+	comments, err := h.service.List(r.Context(), userId, commentType, parent, before, limit)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return

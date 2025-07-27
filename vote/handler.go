@@ -3,8 +3,6 @@ package vote
 import (
 	"encoding/json"
 	"net/http"
-	"os"
-	"time"
 
 	"elek/api/error_response"
 )
@@ -74,36 +72,14 @@ func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
 	if after != "" {
 		before = ""
 	}
+	userId := r.Context().Value("userId").(string)
 
-	voters, err := h.service.GetVoters(choiceId, before, after, 10)
+	voters, err := h.service.GetVoters(userId, choiceId, before, after, 10)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
 	}
-	var getVotersUsers []GetVotersUser
-	for _, user := range voters {
-		age := 0
-		if user.Birthdate != nil {
-			now := time.Now()
-			age = now.Year() - user.Birthdate.Year()
-			if now.YearDay() < user.Birthdate.YearDay() {
-				age--
-			}
-		}
-
-		var profileImage string
-		if user.ProfileImage != "" {
-			profileImage = os.Getenv("S3_PUBLIC_URL") + "/" + user.ProfileImage
-		}
-
-		getVotersUsers = append(getVotersUsers, GetVotersUser{
-			ID:           user.ID,
-			Name:         user.Name,
-			ProfileImage: profileImage,
-			Age:          age,
-		})
-	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(getVotersUsers)
+	json.NewEncoder(w).Encode(voters)
 }

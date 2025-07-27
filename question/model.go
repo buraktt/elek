@@ -69,6 +69,6 @@ type MyQuestion struct {
 	Comments    int       `bson:"comments" json:"comments"`
 	CreatedBy   string    `bson:"createdBy" json:"createdBy"`
 	Choice      string    `bson:"choice,omitempty" json:"choice,omitempty"`
-	Reaction    string    `bson:"reaction,omitempty"json:"reaction,omitempty"`
+	Reaction    string    `bson:"reaction,omitempty" json:"reaction,omitempty"`
 	IsFollowing bool      `bson:"isFollowing" json:"isFollowing"`
 }
