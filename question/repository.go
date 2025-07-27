@@ -100,6 +100,35 @@ func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userI
 					{Key: "as", Value: "reaction"},
 				}},
 		},
+		bson.D{
+			{Key: "$lookup",
+				Value: bson.D{
+					{Key: "from", Value: "following"},
+					{Key: "let", Value: bson.D{{Key: "questionId", Value: "$_id"}}},
+					{Key: "pipeline",
+						Value: mongo.Pipeline{
+							bson.D{
+								{Key: "$match",
+									Value: bson.D{
+										{Key: "$expr",
+											Value: bson.D{
+												{Key: "$and",
+													Value: bson.A{
+														bson.D{{Key: "$eq", Value: bson.A{"$parent", "$$questionId"}}},
+														bson.D{{Key: "$eq", Value: bson.A{"$user", userId}}},
+														bson.D{{Key: "$eq", Value: bson.A{"$type", "question"}}},
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					{Key: "as", Value: "following"},
+				}},
+		},
 		bson.D{{Key: "$unwind", Value: "$vote"}},
 		bson.D{
 			{Key: "$addFields",
@@ -111,6 +140,17 @@ func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userI
 									{Key: "if", Value: bson.D{{Key: "$gt", Value: bson.A{bson.D{{Key: "$size", Value: "$reaction"}}, 0}}}},
 									{Key: "then", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$reaction.reaction", 0}}}},
 									{Key: "else", Value: nil},
+								},
+							},
+						},
+					},
+					{Key: "isFollowing",
+						Value: bson.D{
+							{Key: "$cond",
+								Value: bson.D{
+									{Key: "if", Value: bson.D{{Key: "$gt", Value: bson.A{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
+									{Key: "then", Value: true},
+									{Key: "else", Value: false},
 								},
 							},
 						},
@@ -134,6 +174,7 @@ func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userI
 					{Key: "choice", Value: "$vote.choice"},
 					{Key: "reaction", Value: 1},
 					{Key: "comments", Value: 1},
+					{Key: "isFollowing", Value: 1},
 				}},
 		},
 	}

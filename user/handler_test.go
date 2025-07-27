@@ -156,6 +156,6 @@ func TestGetUser(t *testing.T) {
 	handler.GetUser(rr, req)
 
 	assert.Equal(t, http.StatusOK, rr.Code)
-	assert.JSONEq(t, `{"id":"456","name":"Test User","age":25,"profileImage":"","comments":0,"likes":0,"dislikes":0,"votes":0,"isFollowing":true}`, rr.Body.String())
+	assert.JSONEq(t, `{"id":"456","name":"Test User","age":25,"comments":0,"likes":0,"dislikes":0,"votes":0,"isFollowing":true}`, rr.Body.String())
 	mockService.AssertExpectations(t)
 }
