@@ -2,6 +2,7 @@ package chat
 
 import (
 	"context"
+	"os"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -162,7 +163,7 @@ func (r *chatRepository) GetChats(ctx context.Context, userID string, before *st
 					"if": bson.M{
 						"$eq": []any{"$participants.userId", userID},
 					},
-					"then": "$userDetails.profileImage",
+					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$userDetails.profileImage"}},
 					"else": bson.M{
 						"$cond": bson.M{
 							"if": bson.M{
@@ -171,7 +172,7 @@ func (r *chatRepository) GetChats(ctx context.Context, userID string, before *st
 									{"$eq": []any{"$userDetails.isProfileImageSafe", true}},
 								},
 							},
-							"then": "$userDetails.profileImage",
+							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$userDetails.profileImage"}},
 							"else": nil,
 						},
 					},
