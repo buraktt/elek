@@ -46,18 +46,11 @@ struct ProfileView: View {
     }
 
     private func fetchProfile() {
-        if let cachedProfile = UserStore.shared.getProfile(userId: userId) {
-            self.profile = cachedProfile
-            self.isLoading = false
-            return
-        }
-
         ApiService.shared.fetchProfile(userId: userId) { result in
             isLoading = false
             switch result {
             case .success(let profile):
                 self.profile = profile
-                UserStore.shared.saveProfile(profile)
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }
@@ -73,7 +66,6 @@ struct ProfileView: View {
                 case .success:
                     profile.isFollowing = false
                     self.profile = profile
-                    UserStore.shared.saveProfile(profile)
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
                 }
@@ -84,7 +76,6 @@ struct ProfileView: View {
                 case .success:
                     profile.isFollowing = true
                     self.profile = profile
-                    UserStore.shared.saveProfile(profile)
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
                 }
