@@ -24,7 +24,7 @@ struct CommentsScreen: View {
                 VStack(alignment: .leading) {
                     HStack {
                         if let profileImage = comment.profileImage {
-                            AsyncImage(url: URL(string: profileImage)) { image in
+                            AsyncImage(url: getThumbnailURL(from: profileImage)) { image in
                                 image.resizable()
                                     .aspectRatio(contentMode: .fill)
                                     .frame(width: 40, height: 40)

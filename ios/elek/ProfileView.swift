@@ -14,7 +14,7 @@ struct ProfileView: View {
                 Text(errorMessage)
                     .foregroundColor(.red)
             } else if let profile = profile {
-                AsyncImage(url: URL(string: profile.profileImage)) { image in
+                AsyncImage(url: getThumbnailURL(from: profile.profileImage)) { image in
                     image.resizable()
                 } placeholder: {
                     ProgressView()
