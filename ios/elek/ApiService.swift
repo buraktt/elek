@@ -383,8 +383,8 @@ class ApiService {
         request(endpoint: "/user/removeProfileImage", method: "POST", body: Optional<Data>.none, completion: completion)
     }
 
-    func follow(userId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
-        let body = ["type": "user", "parent": userId]
+    func follow(type: String, parentId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        let body = ["type": type, "parent": parentId]
         guard let bodyData = try? JSONEncoder().encode(body) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
@@ -392,8 +392,8 @@ class ApiService {
         request(endpoint: "/following/follow", method: "POST", body: bodyData, completion: completion)
     }
 
-    func unfollow(userId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
-        let body = ["type": "user", "parent": userId]
+    func unfollow(type: String, parentId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        let body = ["type": type, "parent": parentId]
         guard let bodyData = try? JSONEncoder().encode(body) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return

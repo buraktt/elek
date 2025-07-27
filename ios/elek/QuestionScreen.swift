@@ -98,6 +98,15 @@ struct QuestionScreen: View {
                         .cornerRadius(10)
                     }
                 }
+                Button(action: {
+                    toggleFollow()
+                }) {
+                    Text(question.isFollowing ?? false ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
+                        .padding()
+                        .background(question.isFollowing ?? false ? Color.gray : Color.blue)
+                        .foregroundColor(.white)
+                        .cornerRadius(8)
+                }
                 .padding()
             } else if let errorMessage = errorMessage {
                 Text(errorMessage)
@@ -135,6 +144,32 @@ struct QuestionScreen: View {
                 self.question = question
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func toggleFollow() {
+        guard var question = question else { return }
+
+        if question.isFollowing ?? false {
+            ApiService.shared.unfollow(type: "question", parentId: question.id) { result in
+                switch result {
+                case .success:
+                    question.isFollowing = false
+                    self.question = question
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        } else {
+            ApiService.shared.follow(type: "question", parentId: question.id) { result in
+                switch result {
+                case .success:
+                    question.isFollowing = true
+                    self.question = question
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
             }
         }
     }

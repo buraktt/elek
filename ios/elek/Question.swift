@@ -12,6 +12,7 @@ struct Question: Codable, Identifiable {
     let choice: String?
     var reaction: String?
     let comments: Int?
+    var isFollowing: Bool?
 }
 
 struct Choice: Codable, Identifiable {
