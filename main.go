@@ -88,7 +88,7 @@ func main() {
 	imageService := image.NewService(imageRepository)
 	feedService := feed.NewService(feedRepository)
 	followingService := following.NewService(followingRepository, feedService)
-	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService)
+	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository)
 	categoryService := category.NewService(categoryRepository)
 	voteService := vote.NewService(voteRepository, feedService)
 	questionService := question.NewService(questionRepository, userRepository)
