@@ -7,7 +7,7 @@ struct UserInfoView: View {
     var body: some View {
         // NavigationLink(destination: ProfileView(userId: user.id)) {
             HStack {
-                AsyncImage(url: URL(string: user.profileImage ?? "")) { image in
+                AsyncImage(url: getThumbnailURL(from: user.profileImage)) { image in
                     image.resizable()
                 } placeholder: {
                     Color.gray

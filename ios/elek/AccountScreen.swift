@@ -13,8 +13,8 @@ struct AccountScreen: View {
             VStack {
                 NavigationLink(destination: ProfileView(userId: userStore.user!.id)) {
                     ZStack(alignment: .bottomTrailing) {
-                        if let profileImage = userStore.user?.profileImage, let url = URL(string: profileImage) {
-                            AsyncImage(url: url) { image in
+                        if let profileImage = userStore.user?.profileImage {
+                            AsyncImage(url: URL(string: profileImage)) { image in
                                 image.resizable()
                             } placeholder: {
                                 Image(systemName: "person.circle.fill")

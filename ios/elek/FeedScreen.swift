@@ -18,7 +18,7 @@ struct FeedScreen: View {
                 default:
                     Text("Unknown item type")
                 }
-            }
+            } 
             .listRowInsets(EdgeInsets())
             .onAppear {
                 if self.viewModel.feedItems.last?.id == item.id {

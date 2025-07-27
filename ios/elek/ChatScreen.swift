@@ -12,8 +12,8 @@ struct ChatScreen: View {
                         VStack(alignment: .leading) {
                             HStack {
                                 if let participant = chat.participants.first(where: { $0.userId != userStore.user?.id }) {
-                                    if let imageUrl = participant.profileImage, let url = URL(string: imageUrl) {
-                                        AsyncImage(url: url) { image in
+                                    if let imageUrl = participant.profileImage {
+                                        AsyncImage(url: getThumbnailURL(from: imageUrl)) { image in
                                             image.resizable()
                                         } placeholder: {
                                             Image(systemName: "person.circle.fill")
