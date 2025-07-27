@@ -58,6 +58,10 @@ func (m *mockUserRepository) RemoveProfileImage(userId string) error {
 	return nil
 }
 
+func (m *mockUserRepository) GetUser(id string, currentUserId string) (*user.UserResponse, error) {
+	return nil, nil
+}
+
 type mockVoteRepository struct{}
 
 func (m *mockVoteRepository) FindByUserAndQuestion(userID, questionID string) (*vote.Vote, error) {
