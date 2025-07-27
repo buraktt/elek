@@ -17,7 +17,7 @@ class FeedViewModel: ObservableObject {
             switch result {
             case .success(let newItems):
                 if !newItems.isEmpty {
-                    self.feedItems.insert(contentsOf: newItems, at: 0)
+                    self.feedItems.insert(contentsOf: newItems.reversed(), at: 0)
                 }
             case .failure(let error):
                 print(error.localizedDescription)
