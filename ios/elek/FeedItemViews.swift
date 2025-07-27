@@ -20,8 +20,12 @@ struct VoteFeedItemView: View {
                         .foregroundColor(.gray)
                 }
             }
-            Text("Voted on a question:")
+            Text(LocalizedStrings.Feed.votedOn)
                 .font(.subheadline)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.gray.opacity(0.2))
+                .cornerRadius(8)
             if let data = item.data, let questionId = item.question {
                 NavigationLink(destination: QuestionScreen(questionId: questionId)) {
                     VStack(alignment: .leading) {
@@ -58,8 +62,12 @@ struct FollowingFeedItemView: View {
                 }
             }
             if let questionId = item.question {
-                Text("Started following a question:")
+                Text(LocalizedStrings.Feed.startedFollowingQuestion)
                     .font(.subheadline)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.gray.opacity(0.2))
+                    .cornerRadius(8)
                 if let data = item.data {
                     NavigationLink(destination: QuestionScreen(questionId: questionId)) {
                         Text(data.question ?? "")
@@ -68,8 +76,12 @@ struct FollowingFeedItemView: View {
                     .buttonStyle(PlainButtonStyle())
                 }
             } else {
-                Text("Started following a user:")
+                Text(LocalizedStrings.Feed.startedFollowingUser)
                     .font(.subheadline)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.gray.opacity(0.2))
+                    .cornerRadius(8)
                 if let user = item.users.last {
                     NavigationLink(destination: ProfileView(userId: user.id)) {
                         Text(user.name)
@@ -102,8 +114,12 @@ struct BadgeFeedItemView: View {
                         .foregroundColor(.gray)
                 }
             }
-            Text("Earned a new badge:")
+            Text(LocalizedStrings.Feed.earnedNewBadge)
                 .font(.subheadline)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.gray.opacity(0.2))
+                .cornerRadius(8)
             if let meta = item.meta {
                 Text(meta.badge ?? "")
                     .font(.headline)
@@ -132,8 +148,12 @@ struct CommentFeedItemView: View {
                         .foregroundColor(.gray)
                 }
             }
-            Text("Commented on a question:")
+            Text(LocalizedStrings.Feed.commentedOn)
                 .font(.subheadline)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.gray.opacity(0.2))
+                .cornerRadius(8)
             if let data = item.data, let questionId = item.question {
                 NavigationLink(destination: CommentsScreen(type: "question", parent: questionId)) {
                     VStack(alignment: .leading) {

@@ -95,4 +95,12 @@ struct LocalizedStrings {
         static let follow = "takip et"
         static let unfollow = "bırak"
     }
+
+    struct Feed {
+        static let votedOn = "yanıtladı:"
+        static let startedFollowingQuestion = "takibe aldı:"
+        static let startedFollowingUser = "takibe aldı:"
+        static let earnedNewBadge = "yeni bir rozet kazandı:"
+        static let commentedOn = "yorum yaptı:"
+    }
 }
