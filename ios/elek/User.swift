@@ -1,6 +1,9 @@
 import Foundation
 
-struct User: Codable, Equatable, Identifiable {
+
+import Foundation
+
+struct User: Codable, Equatable {
     let id: String
     let name: String
     let birthday: String?
@@ -11,7 +14,6 @@ struct User: Codable, Equatable, Identifiable {
     let profileImageUrl: String?
     var profileImage: String?
     var isProfileImageSafe: Bool?
-    var isBlocked: Bool = false
 
     static func == (lhs: User, rhs: User) -> Bool {
         lhs.id == rhs.id &&
@@ -23,7 +25,6 @@ struct User: Codable, Equatable, Identifiable {
         lhs.profileImageUrl == rhs.profileImageUrl &&
         lhs.profileImage == rhs.profileImage &&
         lhs.isProfileImageSafe == rhs.isProfileImageSafe &&
-        lhs.isBlocked == rhs.isBlocked &&
         lhs.categories?.count == rhs.categories?.count &&
         (lhs.categories ?? []).elementsEqual(rhs.categories ?? [], by: { cat1, cat2 in
             cat1.id == cat2.id

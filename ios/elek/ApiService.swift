@@ -401,7 +401,7 @@ class ApiService {
         request(endpoint: "/following/unfollow", method: "POST", body: bodyData, completion: completion)
     }
 
-    func getBlockedUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[User], Error>) -> Void) {
+    func getBlockedUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[BlockedUser], Error>) -> Void) {
         var endpoint = "/user/blocked_users"
         var queryItems: [URLQueryItem] = []
         if let before = before {

@@ -36,7 +36,7 @@ struct BlockedUsersScreen: View {
 }
 
 class BlockedUsersViewModel: ObservableObject {
-    @Published var users: [User] = []
+    @Published var users: [BlockedUser] = []
     private var isLoading = false
     private var canLoadMore = true
 
@@ -83,13 +83,13 @@ class BlockedUsersViewModel: ObservableObject {
         }
     }
 
-    func toggleBlock(for user: User) {
+    func toggleBlock(for user: BlockedUser) {
         if user.isBlocked {
             ApiService.shared.unblockUser(userId: user.id) { result in
                 switch result {
                 case .success:
                     if let index = self.users.firstIndex(where: { $0.id == user.id }) {
-                        self.users[index].isBlocked = false
+                        self.users.remove(at: index)
                     }
                 case .failure(let error):
                     print(error.localizedDescription)
