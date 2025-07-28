@@ -400,6 +400,41 @@ class ApiService {
         }
         request(endpoint: "/following/unfollow", method: "POST", body: bodyData, completion: completion)
     }
+
+    func getBlockedUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[BlockedUser], Error>) -> Void) {
+        var endpoint = "/user/blocked_users"
+        var queryItems: [URLQueryItem] = []
+        if let before = before {
+            queryItems.append(URLQueryItem(name: "before", value: before))
+        }
+        if let after = after {
+            queryItems.append(URLQueryItem(name: "after", value: after))
+        }
+        if !queryItems.isEmpty {
+            var urlComponents = URLComponents(string: endpoint)!
+            urlComponents.queryItems = queryItems
+            endpoint = urlComponents.url!.absoluteString
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func blockUser(userId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        let body = ["blockedUserId": userId]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/block", method: "POST", body: bodyData, completion: completion)
+    }
+
+    func unblockUser(userId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        let body = ["blockedUserId": userId]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/unblock", method: "POST", body: bodyData, completion: completion)
+    }
 }
 
 struct UploadResponse: Decodable {

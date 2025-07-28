@@ -14,7 +14,7 @@ struct User: Codable, Equatable {
     let profileImageUrl: String?
     var profileImage: String?
     var isProfileImageSafe: Bool?
-    
+
     static func == (lhs: User, rhs: User) -> Bool {
         lhs.id == rhs.id &&
         lhs.name == rhs.name &&
