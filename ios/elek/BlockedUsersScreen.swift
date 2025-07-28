@@ -10,10 +10,10 @@ struct BlockedUsersScreen: View {
                     Text(user.name)
                     Spacer()
                     Button(action: {
-                        viewModel.toggleBlock(for: user)
+                        viewModel.unblockUser(user)
                     }) {
-                        Text(user.isBlocked ? LocalizedStrings.BlockedUsers.unblock : LocalizedStrings.BlockedUsers.block)
-                            .foregroundColor(user.isBlocked ? .red : .green)
+                        Text(LocalizedStrings.BlockedUsers.unblock)
+                            .foregroundColor(.red)
                     }
                 }
                 .onAppear {
@@ -83,28 +83,15 @@ class BlockedUsersViewModel: ObservableObject {
         }
     }
 
-    func toggleBlock(for user: BlockedUser) {
-        if user.isBlocked {
-            ApiService.shared.unblockUser(userId: user.id) { result in
-                switch result {
-                case .success:
-                    if let index = self.users.firstIndex(where: { $0.id == user.id }) {
-                        self.users.remove(at: index)
-                    }
-                case .failure(let error):
-                    print(error.localizedDescription)
+    func unblockUser(_ user: BlockedUser) {
+        ApiService.shared.unblockUser(userId: user.id) { result in
+            switch result {
+            case .success:
+                if let index = self.users.firstIndex(where: { $0.id == user.id }) {
+                    self.users.remove(at: index)
                 }
-            }
-        } else {
-            ApiService.shared.blockUser(userId: user.id) { result in
-                switch result {
-                case .success:
-                    if let index = self.users.firstIndex(where: { $0.id == user.id }) {
-                        self.users[index].isBlocked = true
-                    }
-                case .failure(let error):
-                    print(error.localizedDescription)
-                }
+            case .failure(let error):
+                print(error.localizedDescription)
             }
         }
     }
