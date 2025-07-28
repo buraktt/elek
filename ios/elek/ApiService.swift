@@ -419,11 +419,21 @@ class ApiService {
     }
 
     func blockUser(userId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
-        request(endpoint: "/user/block/\(userId)", method: "POST", body: Optional<Data>.none, completion: completion)
+        let body = ["blockedUserId": userId]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/block", method: "POST", body: bodyData, completion: completion)
     }
 
     func unblockUser(userId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
-        request(endpoint: "/user/unblock/\(userId)", method: "POST", body: Optional<Data>.none, completion: completion)
+        let body = ["blockedUserId": userId]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/unblock", method: "POST", body: bodyData, completion: completion)
     }
 }
 

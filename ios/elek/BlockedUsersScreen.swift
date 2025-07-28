@@ -84,7 +84,7 @@ class BlockedUsersViewModel: ObservableObject {
     }
 
     func unblockUser(_ user: BlockedUser) {
-        ApiService.shared.unblockUser(userId: user.id) { result in
+        ApiService.shared.unblockUser(userId: user.blockedUserId) { result in
             switch result {
             case .success:
                 if let index = self.users.firstIndex(where: { $0.id == user.id }) {
