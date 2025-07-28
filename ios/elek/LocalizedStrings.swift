@@ -103,4 +103,10 @@ struct LocalizedStrings {
         static let earnedNewBadge = "fiş"
         static let commentedOn = "yorum"
     }
+
+    struct BlockedUsers {
+        static let blockedUsersTitle = "engellenenler"
+        static let block = "engelle"
+        static let unblock = "kaldır"
+    }
 }

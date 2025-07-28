@@ -61,6 +61,9 @@ struct AccountScreen: View {
                     NavigationLink(destination: CategorySelectionScreen()) {
                         Text(LocalizedStrings.Account.categories)
                     }
+                    NavigationLink(destination: BlockedUsersScreen()) {
+                        Text(LocalizedStrings.BlockedUsers.blockedUsersTitle)
+                    }
                     NavigationLink(destination: ChangePasswordScreen()) {
                         Text(LocalizedStrings.Account.changePassword)
                     }
