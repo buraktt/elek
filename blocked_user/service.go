@@ -3,6 +3,7 @@ package blocked_user
 type BlockedUserService interface {
 	BlockUser(userID, blockedUserID string) error
 	RemoveBlock(userID, blockedUserID string) error
+	GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error)
 }
 
 type blockedUserService struct {
@@ -21,4 +22,8 @@ func (s *blockedUserService) BlockUser(userID, blockedUserID string) error {
 
 func (s *blockedUserService) RemoveBlock(userID, blockedUserID string) error {
 	return s.repository.RemoveBlock(userID, blockedUserID)
+}
+
+func (s *blockedUserService) GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error) {
+	return s.repository.GetBlockedUsers(userID, before, after, limit)
 }
