@@ -13,6 +13,7 @@ import (
 type FollowingRepository interface {
 	Follow(ctx context.Context, following *Following) error
 	Unfollow(ctx context.Context, user, parent string) error
+	GetFollowed(ctx context.Context, userId string, aType FollowingType, before, after string, limit int) ([]FollowedUser, error)
 }
 
 type followingRepository struct {
@@ -46,4 +47,60 @@ func (r *followingRepository) Follow(ctx context.Context, following *Following) 
 func (r *followingRepository) Unfollow(ctx context.Context, user, parent string) error {
 	_, err := r.collection.DeleteOne(ctx, bson.M{"user": user, "parent": parent})
 	return err
+}
+
+func (r *followingRepository) GetFollowed(ctx context.Context, userId string, aType FollowingType, before, after string, limit int) ([]FollowedUser, error) {
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: aType}}}},
+	}
+
+	sortOrder := -1
+	if after != "" {
+		sortOrder = 1
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$gt", Value: after}}}}}},
+		)
+	}
+
+	if before != "" {
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}}},
+		)
+	}
+
+	pipeline = append(pipeline,
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: sortOrder}}}},
+		bson.D{{Key: "$limit", Value: limit}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "users"},
+			{Key: "localField", Value: "parent"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "user"},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$user"}},
+		bson.D{{Key: "$project", Value: bson.D{
+			{Key: "_id", Value: "$user._id"},
+			{Key: "name", Value: "$user.name"},
+			{Key: "profileImage", Value: "$user.profileImage"},
+			{Key: "age", Value: bson.M{
+				"$dateDiff": bson.M{
+					"startDate": "$user.birthdate",
+					"endDate":   "$$NOW",
+					"unit":      "year",
+				},
+			}},
+		}}},
+	)
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var followed []FollowedUser
+	if err = cursor.All(context.Background(), &followed); err != nil {
+		return nil, err
+	}
+
+	return followed, nil
 }
