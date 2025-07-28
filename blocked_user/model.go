@@ -14,7 +14,7 @@ type BlockUserRequest struct {
 }
 
 type BlockedUserWithUser struct {
-	ID           string `bson:"_id" json:"_id"`
+	ID           string `bson:"_id" json:"id"`
 	Name         string `bson:"name" json:"name"`
 	ProfileImage string `bson:"profileImage" json:"profileImage"`
 	Age          int    `bson:"age" json:"age"`

@@ -7,9 +7,5 @@ meta {
 get {
   url: {{API_URL}}/user/blocked_users
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{ACCESS_TOKEN}}
+  auth: inherit
 }
