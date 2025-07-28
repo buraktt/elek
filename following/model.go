@@ -23,13 +23,8 @@ type FollowRequest struct {
 }
 
 type FollowedItem struct {
-	ID   string `json:"_id"`
-	User struct {
-		ID           string `json:"_id"`
-		Name         string `json:"name"`
-		ProfileImage string `json:"profileImage"`
-		Age          int    `json:"age"`
-	} `json:"user"`
+	ID    string `json:"_id"`
+	Label string `json:"label"`
 }
 
 type FollowedUser struct {

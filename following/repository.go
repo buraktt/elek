@@ -14,7 +14,8 @@ import (
 type FollowingRepository interface {
 	Follow(ctx context.Context, following *Following) error
 	Unfollow(ctx context.Context, user, parent string) error
-	GetFollowed(ctx context.Context, userId string, aType FollowingType, before, after string, limit int) ([]FollowedUser, error)
+	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error)
+	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedItem, error)
 }
 
 type followingRepository struct {
@@ -50,9 +51,9 @@ func (r *followingRepository) Unfollow(ctx context.Context, user, parent string)
 	return err
 }
 
-func (r *followingRepository) GetFollowed(ctx context.Context, userId string, aType FollowingType, before, after string, limit int) ([]FollowedUser, error) {
+func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error) {
 	pipeline := mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: aType}}}},
+		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: FollowingTypeUser}}}},
 	}
 
 	sortOrder := -1
@@ -118,6 +119,54 @@ func (r *followingRepository) GetFollowed(ctx context.Context, userId string, aT
 	}
 
 	var followed []FollowedUser
+	if err = cursor.All(context.Background(), &followed); err != nil {
+		return nil, err
+	}
+
+	return followed, nil
+}
+
+func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedItem, error) {
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: FollowingTypeQuestion}}}},
+	}
+
+	sortOrder := -1
+	if after != "" {
+		sortOrder = 1
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$gt", Value: after}}}}}},
+		)
+	}
+
+	if before != "" {
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}}},
+		)
+	}
+
+	pipeline = append(pipeline,
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: sortOrder}}}},
+		bson.D{{Key: "$limit", Value: limit}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "questions"},
+			{Key: "localField", Value: "parent"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "question"},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$question"}},
+		bson.D{{Key: "$project", Value: bson.D{
+			{Key: "_id", Value: "$question._id"},
+			{Key: "label", Value: "$question.label"},
+		}}},
+	)
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var followed []FollowedItem
 	if err = cursor.All(context.Background(), &followed); err != nil {
 		return nil, err
 	}

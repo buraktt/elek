@@ -10,7 +10,8 @@ import (
 type FollowingService interface {
 	Follow(ctx context.Context, userId, parent string, aType FollowingType) error
 	Unfollow(ctx context.Context, userId, parent string) error
-	GetFollowed(ctx context.Context, userId string, aType FollowingType, before, after string, limit int) ([]FollowedUser, error)
+	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error)
+	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedItem, error)
 }
 
 type followingService struct {
@@ -65,6 +66,10 @@ func (s *followingService) Unfollow(ctx context.Context, user, parent string) er
 	return s.repo.Unfollow(ctx, user, parent)
 }
 
-func (s *followingService) GetFollowed(ctx context.Context, userId string, aType FollowingType, before, after string, limit int) ([]FollowedUser, error) {
-	return s.repo.GetFollowed(ctx, userId, aType, before, after, limit)
+func (s *followingService) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error) {
+	return s.repo.GetFollowedUsers(ctx, userId, before, after, limit)
+}
+
+func (s *followingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedItem, error) {
+	return s.repo.GetFollowedQuestions(ctx, userId, before, after, limit)
 }
