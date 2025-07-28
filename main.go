@@ -161,6 +161,7 @@ func main() {
 
 	mux.HandleFunc("/following/follow", auth.WithAuth(followingHandler.Follow))
 	mux.HandleFunc("/following/unfollow", auth.WithAuth(followingHandler.Unfollow))
+	mux.HandleFunc("GET /following/{type}/list", auth.WithAuth(followingHandler.GetFollowed))
 
 	mux.HandleFunc("GET /badge/{userID}", auth.WithAuth(badgeHandler.GetByUser))
 

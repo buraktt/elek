@@ -38,6 +38,51 @@ func (h *FollowingHandler) Follow(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
+	aType := r.PathValue("type")
+	if aType == "" {
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "invalid type")
+		return
+	}
+
+	before := r.URL.Query().Get("before")
+	after := r.URL.Query().Get("after")
+
+	if after != "" {
+		before = ""
+	}
+
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		return
+	}
+
+	if FollowingType(aType) == FollowingTypeUser {
+		followed, err := h.service.GetFollowedUsers(r.Context(), userId, before, after, 10)
+		if err != nil {
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(followed)
+		return
+	}
+
+	if FollowingType(aType) == FollowingTypeQuestion {
+		followed, err := h.service.GetFollowedQuestions(r.Context(), userId, before, after, 10)
+		if err != nil {
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(followed)
+		return
+	}
+
+	error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "invalid type")
+}
+
 func (h *FollowingHandler) Unfollow(w http.ResponseWriter, r *http.Request) {
 	var req FollowRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

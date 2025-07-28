@@ -1,0 +1,11 @@
+meta {
+  name: list followed questions
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{API_URL}}/following/user/list
+  body: none
+  auth: inherit
+}

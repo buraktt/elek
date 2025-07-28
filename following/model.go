@@ -21,3 +21,15 @@ type FollowRequest struct {
 	Type   FollowingType `json:"type"`
 	Parent string        `json:"parent"`
 }
+
+type FollowedQuestion struct {
+	ID    string `bson:"_id" json:"id"`
+	Label string `bson:"label" json:"label"`
+}
+
+type FollowedUser struct {
+	ID           string `bson:"_id" json:"id"`
+	Name         string `bson:"name" json:"name"`
+	ProfileImage string `bson:"profileImage" json:"profileImage"`
+	Age          int    `bson:"age" json:"age"`
+}
