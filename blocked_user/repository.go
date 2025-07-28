@@ -97,7 +97,8 @@ func (r *blockedUserRepository) GetBlockedUsers(userID, before, after string, li
 		}}},
 		bson.D{{Key: "$unwind", Value: "$user"}},
 		bson.D{{Key: "$project", Value: bson.D{
-			{Key: "_id", Value: "$user._id"},
+			{Key: "_id", Value: 1},
+			{Key: "blockedUserId", Value: "$blockedUserId"},
 			{Key: "name", Value: "$user.name"},
 			{Key: "profileImage", Value: bson.M{
 				"$cond": bson.M{
