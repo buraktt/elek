@@ -155,6 +155,7 @@ func main() {
 
 	mux.HandleFunc("/user/block", auth.WithAuth(blockedUserHandler.BlockUser))
 	mux.HandleFunc("/user/unblock", auth.WithAuth(blockedUserHandler.RemoveBlock))
+	mux.HandleFunc("/user/blocked_users", auth.WithAuth(blockedUserHandler.ListBlockedUsers))
 
 	mux.HandleFunc("/feed/list", auth.WithAuth(feedHandler.List))
 
