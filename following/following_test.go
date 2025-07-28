@@ -30,9 +30,9 @@ func (m *MockFollowingService) GetFollowedUsers(ctx context.Context, userId stri
 	return args.Get(0).([]FollowedUser), args.Error(1)
 }
 
-func (m *MockFollowingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedItem, error) {
+func (m *MockFollowingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error) {
 	args := m.Called(ctx, userId, before, after, limit)
-	return args.Get(0).([]FollowedItem), args.Error(1)
+	return args.Get(0).([]FollowedQuestion), args.Error(1)
 }
 
 func TestGetFollowedUsers(t *testing.T) {
@@ -77,7 +77,7 @@ func TestGetFollowedQuestions(t *testing.T) {
 	req = req.WithContext(ctx)
 	req.SetPathValue("type", "question")
 
-	expectedFollowed := []FollowedItem{
+	expectedFollowed := []FollowedQuestion{
 		{ID: "question1", Label: "Question One"},
 		{ID: "question2", Label: "Question Two"},
 	}
@@ -89,7 +89,7 @@ func TestGetFollowedQuestions(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 
-	var followed []FollowedItem
+	var followed []FollowedQuestion
 	err = json.Unmarshal(rr.Body.Bytes(), &followed)
 	assert.NoError(t, err)
 	assert.Equal(t, expectedFollowed, followed)

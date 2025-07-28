@@ -1,15 +1,11 @@
 meta {
-  name: list
+  name: list followed questions
   type: http
-  seq: 3
+  seq: 4
 }
 
 get {
   url: {{API_URL}}/following/user/list
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{ACCESS_TOKEN}}
+  auth: inherit
 }

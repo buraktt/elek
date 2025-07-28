@@ -15,7 +15,7 @@ type FollowingRepository interface {
 	Follow(ctx context.Context, following *Following) error
 	Unfollow(ctx context.Context, user, parent string) error
 	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error)
-	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedItem, error)
+	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error)
 }
 
 type followingRepository struct {
@@ -126,7 +126,7 @@ func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId strin
 	return followed, nil
 }
 
-func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedItem, error) {
+func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: FollowingTypeQuestion}}}},
 	}
@@ -166,7 +166,7 @@ func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId s
 		return nil, err
 	}
 
-	var followed []FollowedItem
+	var followed []FollowedQuestion
 	if err = cursor.All(context.Background(), &followed); err != nil {
 		return nil, err
 	}
