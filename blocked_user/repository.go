@@ -2,6 +2,7 @@ package blocked_user
 
 import (
 	"context"
+	"os"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -14,6 +15,7 @@ type BlockedUserRepository interface {
 	BlockUser(userID, blockedUserID string) error
 	RemoveBlock(userID, blockedUserID string) error
 	IsBlocked(userID, blockedUserID string) (bool, error)
+	GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error)
 }
 
 type blockedUserRepository struct {
@@ -63,4 +65,79 @@ func (r *blockedUserRepository) IsBlocked(userID, blockedUserID string) (bool, e
 		return false, err
 	}
 	return count > 0, nil
+}
+
+func (r *blockedUserRepository) GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error) {
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.D{{Key: "userId", Value: userID}}}},
+	}
+
+	sortOrder := -1
+	if after != "" {
+		sortOrder = 1
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$gt", Value: after}}}}}},
+		)
+	}
+
+	if before != "" {
+		pipeline = append(pipeline,
+			bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$lt", Value: before}}}}}},
+		)
+	}
+
+	pipeline = append(pipeline,
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "createdAt", Value: sortOrder}}}},
+		bson.D{{Key: "$limit", Value: limit}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "users"},
+			{Key: "localField", Value: "blockedUserId"},
+			{Key: "foreignField", Value: "_id"},
+			{Key: "as", Value: "user"},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$user"}},
+		bson.D{{Key: "$project", Value: bson.D{
+			{Key: "_id", Value: "$user._id"},
+			{Key: "name", Value: "$user.name"},
+			{Key: "profileImage", Value: bson.M{
+				"$cond": bson.M{
+					"if": bson.M{
+						"$eq": []any{"$user._id", userID},
+					},
+					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
+					"else": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$and": []bson.M{
+									{"$ne": []any{"$user._id", userID}},
+									{"$eq": []any{"$user.isProfileImageSafe", true}},
+								},
+							},
+							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
+							"else": nil,
+						},
+					},
+				},
+			}},
+			{Key: "age", Value: bson.M{
+				"$dateDiff": bson.M{
+					"startDate": "$user.birthdate",
+					"endDate":   "$$NOW",
+					"unit":      "year",
+				},
+			}},
+		}}},
+	)
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var blockedUsers []BlockedUserWithUser
+	if err = cursor.All(context.Background(), &blockedUsers); err != nil {
+		return nil, err
+	}
+
+	return blockedUsers, nil
 }

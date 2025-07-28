@@ -12,3 +12,10 @@ type BlockedUser struct {
 type BlockUserRequest struct {
 	BlockedUserID string `json:"blockedUserId"`
 }
+
+type BlockedUserWithUser struct {
+	ID           string `bson:"_id" json:"_id"`
+	Name         string `bson:"name" json:"name"`
+	ProfileImage string `bson:"profileImage" json:"profileImage"`
+	Age          int    `bson:"age" json:"age"`
+}
