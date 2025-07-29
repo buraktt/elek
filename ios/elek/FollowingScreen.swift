@@ -7,7 +7,7 @@ struct FollowingScreen: View {
         NavigationView {
             List {
                 ForEach(viewModel.users) { user in
-                    NavigationLink(destination: ProfileView(userId: user.id)) {
+                    NavigationLink(destination: ProfileView(userId: user.userId)) {
                         HStack {
                             if let profileImage = user.profileImage {
                                 AsyncImage(url: URL(string: profileImage)) { image in
