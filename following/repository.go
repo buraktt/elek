@@ -81,7 +81,8 @@ func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId strin
 		}}},
 		bson.D{{Key: "$unwind", Value: "$user"}},
 		bson.D{{Key: "$project", Value: bson.D{
-			{Key: "_id", Value: "$user._id"},
+			{Key: "_id", Value: 1},
+			{Key: "userId", Value: "$user._id"},
 			{Key: "name", Value: "$user.name"},
 			{Key: "profileImage", Value: bson.M{
 				"$cond": bson.M{

@@ -108,7 +108,7 @@ type UploadImageResponse struct {
 }
 
 type UserResponse struct {
-	ID           string `json:"id"`
+	ID           string `bson:"_id" json:"id"`
 	Name         string `json:"name"`
 	Age          int    `json:"age"`
 	ProfileImage string `json:"profileImage,omitempty"`

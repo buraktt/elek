@@ -29,6 +29,7 @@ type FollowedQuestion struct {
 
 type FollowedUser struct {
 	ID           string `bson:"_id" json:"id"`
+	UserId       string `bson:"userId" json:"userId"`
 	Name         string `bson:"name" json:"name"`
 	ProfileImage string `bson:"profileImage" json:"profileImage"`
 	Age          int    `bson:"age" json:"age"`
