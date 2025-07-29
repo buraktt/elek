@@ -2,9 +2,9 @@ package feed
 
 import (
 	"context"
-	"os"
 	"time"
 
+	"github.com/L-P/go-social-media-api/database"
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -122,26 +122,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			}},
 			{Key: "users._id", Value: 1},
 			{Key: "users.name", Value: 1},
-			{Key: "users.profileImage", Value: bson.M{
-				"$cond": bson.M{
-					"if": bson.M{
-						"$eq": []any{"$users._id", userId},
-					},
-					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$users.profileImage"}},
-					"else": bson.M{
-						"$cond": bson.M{
-							"if": bson.M{
-								"$and": []bson.M{
-									{"$ne": []any{"$users._id", userId}},
-									{"$eq": []any{"$users.isProfileImageSafe", true}},
-								},
-							},
-							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$users.profileImage"}},
-							"else": nil,
-						},
-					},
-				},
-			}},
+			{Key: "users.profileImage", Value: database.ProfileImage(userId, "$users._id")},
 			{Key: "users.age", Value: bson.M{
 				"$dateDiff": bson.M{
 					"startDate": "$users.birthdate",

@@ -2,7 +2,10 @@ module elek/api
 
 go 1.24.2
 
+replace github.com/L-P/go-social-media-api => ./
+
 require (
+	github.com/L-P/go-social-media-api v0.0.0-00010101000000-000000000000
 	github.com/aws/aws-sdk-go v1.55.7
 	github.com/aws/aws-sdk-go-v2 v1.36.5
 	github.com/aws/aws-sdk-go-v2/config v1.29.17
