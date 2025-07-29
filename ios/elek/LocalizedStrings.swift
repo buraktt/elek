@@ -109,4 +109,9 @@ struct LocalizedStrings {
         static let block = "engelle"
         static let unblock = "kaldır"
     }
+
+    struct Following {
+        static let followingTitle = "takip"
+        static let unfollow = "bırak"
+    }
 }

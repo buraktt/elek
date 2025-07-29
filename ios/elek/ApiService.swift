@@ -401,6 +401,23 @@ class ApiService {
         request(endpoint: "/following/unfollow", method: "POST", body: bodyData, completion: completion)
     }
 
+    func getFollowingUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[FollowedUser], Error>) -> Void) {
+        var endpoint = "/following/user/list"
+        var queryItems: [URLQueryItem] = []
+        if let before = before {
+            queryItems.append(URLQueryItem(name: "before", value: before))
+        }
+        if let after = after {
+            queryItems.append(URLQueryItem(name: "after", value: after))
+        }
+        if !queryItems.isEmpty {
+            var urlComponents = URLComponents(string: endpoint)!
+            urlComponents.queryItems = queryItems
+            endpoint = urlComponents.url!.absoluteString
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     func getBlockedUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[BlockedUser], Error>) -> Void) {
         var endpoint = "/user/blocked_users"
         var queryItems: [URLQueryItem] = []
