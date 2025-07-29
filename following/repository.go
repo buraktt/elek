@@ -84,7 +84,7 @@ func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId strin
 			{Key: "_id", Value: 1},
 			{Key: "userId", Value: "$user._id"},
 			{Key: "name", Value: "$user.name"},
-			{Key: "profileImage", Value: database.ProfileImage(userId, "$user._id")},
+			{Key: "profileImage", Value: database.ProfileImage(userId, "$user._id", "$user.profileImage", "$user.isProfileImageSafe")},
 			{Key: "age", Value: bson.M{
 				"$dateDiff": bson.M{
 					"startDate": "$user.birthdate",

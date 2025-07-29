@@ -98,7 +98,7 @@ func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserR
 				{Key: "endDate", Value: "$$NOW"},
 				{Key: "unit", Value: "year"},
 			}}}},
-			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id")},
+			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
 		}}},
 	}
 

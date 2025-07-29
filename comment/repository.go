@@ -90,7 +90,7 @@ func (r *commentRepository) List(ctx context.Context, userId string, commentType
 		{{Key: "$unwind", Value: "$user"}},
 		{{Key: "$addFields", Value: bson.M{
 			"name": "$user.name",
-			"profileImage": database.ProfileImage(userId, "$user._id"),
+			"profileImage": database.ProfileImage(userId, "$user._id", "$user.profileImage", "$user.isProfileImageSafe"),
 		}}},
 	}
 

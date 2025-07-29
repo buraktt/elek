@@ -101,7 +101,7 @@ func (r *blockedUserRepository) GetBlockedUsers(userID, before, after string, li
 			{Key: "_id", Value: 1},
 			{Key: "blockedUserId", Value: "$blockedUserId"},
 			{Key: "name", Value: "$user.name"},
-			{Key: "profileImage", Value: database.ProfileImage(userID, "$user._id")},
+			{Key: "profileImage", Value: database.ProfileImage(userID, "$user._id", "$user.profileImage", "$user.isProfileImageSafe")},
 			{Key: "age", Value: bson.M{
 				"$dateDiff": bson.M{
 					"startDate": "$user.birthdate",
