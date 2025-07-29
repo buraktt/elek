@@ -152,7 +152,7 @@ struct QuestionScreen: View {
         guard var question = question else { return }
 
         if question.isFollowing ?? false {
-            ApiService.shared.unfollow(type: "question", parentId: question.id) { result in
+            ApiService.shared.unfollow(type: "question", parent: question.id) { result in
                 switch result {
                 case .success:
                     question.isFollowing = false
