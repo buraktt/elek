@@ -61,7 +61,7 @@ struct ProfileView: View {
         guard var profile = profile else { return }
 
         if profile.isFollowing {
-            ApiService.shared.unfollow(type: "user", parentId: userId) { result in
+            ApiService.shared.unfollow(type: "user", parent: userId) { result in
                 switch result {
                 case .success:
                     profile.isFollowing = false
