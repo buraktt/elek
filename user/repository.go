@@ -100,9 +100,22 @@ func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserR
 			}}}},
 			{Key: "profileImage", Value: bson.M{
 				"$cond": bson.M{
-					"if":   bson.M{"$eq": []any{"$isProfileImageSafe", true}},
+					"if": bson.M{
+						"$eq": []any{"$_id", currentUserId},
+					},
 					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$profileImage"}},
-					"else": nil,
+					"else": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$and": []bson.M{
+									{"$ne": []any{"$_id", currentUserId}},
+									{"$eq": []any{"$isProfileImageSafe", true}},
+								},
+							},
+							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$profileImage"}},
+							"else": nil,
+						},
+					},
 				},
 			}},
 		}}},
