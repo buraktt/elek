@@ -23,8 +23,9 @@ type FollowRequest struct {
 }
 
 type FollowedQuestion struct {
-	ID    string `bson:"_id" json:"id"`
-	Label string `bson:"label" json:"label"`
+	ID         string `bson:"_id" json:"id"`
+	QuestionId string `bson:"questionId" json:"questionId"`
+	Label      string `bson:"label" json:"label"`
 }
 
 type FollowedUser struct {

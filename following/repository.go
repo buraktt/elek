@@ -157,7 +157,8 @@ func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId s
 		}}},
 		bson.D{{Key: "$unwind", Value: "$question"}},
 		bson.D{{Key: "$project", Value: bson.D{
-			{Key: "_id", Value: "$question._id"},
+			{Key: "_id", Value: 1},
+			{Key: "questionId", Value: "$question._id"},
 			{Key: "label", Value: "$question.label"},
 		}}},
 	)
