@@ -392,13 +392,30 @@ class ApiService {
         request(endpoint: "/following/follow", method: "POST", body: bodyData, completion: completion)
     }
 
-    func unfollow(type: String, parentId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
-        let body = ["type": type, "parent": parentId]
+    func unfollow(type: String, parent: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        let body = ["type": type, "parent": parent]
         guard let bodyData = try? JSONEncoder().encode(body) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
         }
         request(endpoint: "/following/unfollow", method: "POST", body: bodyData, completion: completion)
+    }
+
+    func getFollowedQuestions(before: String? = nil, after: String? = nil, completion: @escaping (Result<[FollowedQuestion], Error>) -> Void) {
+        var endpoint = "/following/question/list"
+        var queryItems: [URLQueryItem] = []
+        if let before = before {
+            queryItems.append(URLQueryItem(name: "before", value: before))
+        }
+        if let after = after {
+            queryItems.append(URLQueryItem(name: "after", value: after))
+        }
+        if !queryItems.isEmpty {
+            var urlComponents = URLComponents(string: endpoint)!
+            urlComponents.queryItems = queryItems
+            endpoint = urlComponents.url!.absoluteString
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
     func getFollowingUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[FollowedUser], Error>) -> Void) {

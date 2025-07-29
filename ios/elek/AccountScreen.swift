@@ -61,6 +61,9 @@ struct AccountScreen: View {
                     NavigationLink(destination: FollowingScreen()) {
                         Text(LocalizedStrings.Following.followingTitle)
                     }
+                    NavigationLink(destination: FollowedQuestionsScreen()) {
+                        Text(LocalizedStrings.FollowedQuestions.title)
+                    }
                     NavigationLink(destination: CategorySelectionScreen()) {
                         Text(LocalizedStrings.Account.categories)
                     }

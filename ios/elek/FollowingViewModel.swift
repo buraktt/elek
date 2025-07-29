@@ -49,7 +49,7 @@ class FollowingViewModel: ObservableObject {
     }
 
     func unfollowUser(userId: String) {
-        ApiService.shared.unfollow(type: "user", parentId: userId) { result in
+        ApiService.shared.unfollow(type: "user", parent: userId) { result in
             switch result {
             case .success:
                 self.users.removeAll { $0.id == userId }

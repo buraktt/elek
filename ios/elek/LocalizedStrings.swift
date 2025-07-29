@@ -114,4 +114,8 @@ struct LocalizedStrings {
         static let followingTitle = "takip"
         static let unfollow = "bırak"
     }
+
+    struct FollowedQuestions {
+        static let title = "takipteki sorular"
+    }
 }
