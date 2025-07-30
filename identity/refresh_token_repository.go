@@ -48,10 +48,10 @@ func (r *refreshTokenRepository) FindByToken(token string) (*RefreshToken, error
 
 func ensureIndexes(collection *mongo.Collection) {
 	indexes := []mongo.IndexModel{
-		{
-			Keys:    bson.D{{Key: "createdAt", Value: 1}},
-			Options: options.Index().SetExpireAfterSeconds(86400),
-		},
+		// {
+		// 	Keys:    bson.D{{Key: "createdAt", Value: 1}},
+		// 	Options: options.Index().SetExpireAfterSeconds(86400),
+		// },
 		{
 			Keys:    bson.D{{Key: "token", Value: 1}, {Key: "user", Value: 1}},
 			Options: options.Index().SetUnique(true),
