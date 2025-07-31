@@ -2,7 +2,7 @@ package user
 
 import (
 	"context"
-	"os"
+	"elek/api/database"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -98,26 +98,7 @@ func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserR
 				{Key: "endDate", Value: "$$NOW"},
 				{Key: "unit", Value: "year"},
 			}}}},
-			{Key: "profileImage", Value: bson.M{
-				"$cond": bson.M{
-					"if": bson.M{
-						"$eq": []any{"$_id", currentUserId},
-					},
-					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$profileImage"}},
-					"else": bson.M{
-						"$cond": bson.M{
-							"if": bson.M{
-								"$and": []bson.M{
-									{"$ne": []any{"$_id", currentUserId}},
-									{"$eq": []any{"$isProfileImageSafe", true}},
-								},
-							},
-							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$profileImage"}},
-							"else": nil,
-						},
-					},
-				},
-			}},
+			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
 		}}},
 	}
 

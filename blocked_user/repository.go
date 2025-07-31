@@ -2,7 +2,7 @@ package blocked_user
 
 import (
 	"context"
-	"os"
+	"elek/api/database"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -100,26 +100,7 @@ func (r *blockedUserRepository) GetBlockedUsers(userID, before, after string, li
 			{Key: "_id", Value: 1},
 			{Key: "blockedUserId", Value: "$blockedUserId"},
 			{Key: "name", Value: "$user.name"},
-			{Key: "profileImage", Value: bson.M{
-				"$cond": bson.M{
-					"if": bson.M{
-						"$eq": []any{"$user._id", userID},
-					},
-					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
-					"else": bson.M{
-						"$cond": bson.M{
-							"if": bson.M{
-								"$and": []bson.M{
-									{"$ne": []any{"$user._id", userID}},
-									{"$eq": []any{"$user.isProfileImageSafe", true}},
-								},
-							},
-							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
-							"else": nil,
-						},
-					},
-				},
-			}},
+			{Key: "profileImage", Value: database.ProfileImage(userID, "$user._id", "$user.profileImage", "$user.isProfileImageSafe")},
 			{Key: "age", Value: bson.M{
 				"$dateDiff": bson.M{
 					"startDate": "$user.birthdate",

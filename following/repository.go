@@ -2,7 +2,7 @@ package following
 
 import (
 	"context"
-	"os"
+	"elek/api/database"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -84,26 +84,7 @@ func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId strin
 			{Key: "_id", Value: 1},
 			{Key: "userId", Value: "$user._id"},
 			{Key: "name", Value: "$user.name"},
-			{Key: "profileImage", Value: bson.M{
-				"$cond": bson.M{
-					"if": bson.M{
-						"$eq": []any{"$user._id", userId},
-					},
-					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
-					"else": bson.M{
-						"$cond": bson.M{
-							"if": bson.M{
-								"$and": []bson.M{
-									{"$ne": []any{"$user._id", userId}},
-									{"$eq": []any{"$user.isProfileImageSafe", true}},
-								},
-							},
-							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
-							"else": nil,
-						},
-					},
-				},
-			}},
+			{Key: "profileImage", Value: database.ProfileImage(userId, "$user._id", "$user.profileImage", "$user.isProfileImageSafe")},
 			{Key: "age", Value: bson.M{
 				"$dateDiff": bson.M{
 					"startDate": "$user.birthdate",

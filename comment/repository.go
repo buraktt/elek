@@ -2,7 +2,7 @@ package comment
 
 import (
 	"context"
-	"os"
+	"elek/api/database"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -89,27 +89,8 @@ func (r *commentRepository) List(ctx context.Context, userId string, commentType
 		}}},
 		{{Key: "$unwind", Value: "$user"}},
 		{{Key: "$addFields", Value: bson.M{
-			"name": "$user.name",
-			"profileImage": bson.M{
-				"$cond": bson.M{
-					"if": bson.M{
-						"$eq": []any{"$user._id", userId},
-					},
-					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
-					"else": bson.M{
-						"$cond": bson.M{
-							"if": bson.M{
-								"$and": []bson.M{
-									{"$ne": []any{"$user._id", userId}},
-									{"$eq": []any{"$user.isProfileImageSafe", true}},
-								},
-							},
-							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$user.profileImage"}},
-							"else": nil,
-						},
-					},
-				},
-			},
+			"name":         "$user.name",
+			"profileImage": database.ProfileImage(userId, "$user._id", "$user.profileImage", "$user.isProfileImageSafe"),
 		}}},
 	}
 
