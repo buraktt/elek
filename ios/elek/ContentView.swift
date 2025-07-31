@@ -4,11 +4,14 @@ struct ContentView: View {
     @StateObject private var userStore = UserStore.shared
     @State private var showRegistrationDetail = false
     @State private var isLoggedIn = false
+    @State private var isShowingSplash = true
 
     var body: some View {
         NavigationStack {
             VStack {
-                if isLoggedIn {
+                if isShowingSplash {
+                    SplashScreen()
+                } else if isLoggedIn {
                     if showRegistrationDetail {
                         RegistrationDetailScreen()
                             .environmentObject(userStore)
@@ -28,6 +31,8 @@ struct ContentView: View {
                 isLoggedIn = TokenStorage.shared.getRefreshToken() != nil
                 if isLoggedIn {
                     fetchUser()
+                } else {
+                    isShowingSplash = false
                 }
             }
             .onChange(of: userStore.registrationCompleted) { oldValue, newValue in
@@ -45,6 +50,9 @@ struct ContentView: View {
 
     private func fetchUser() {
         ApiService.shared.fetchUser { result in
+            defer {
+                isShowingSplash = false
+            }
             switch result {
             case .success(let user):
                 userStore.user = user
