@@ -28,12 +28,11 @@ struct ContentView: View {
                 }
             }
             .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    self.isShowingSplash = false
-                    self.isLoggedIn = TokenStorage.shared.getRefreshToken() != nil
-                    if self.isLoggedIn {
-                        self.fetchUser()
-                    }
+                isLoggedIn = TokenStorage.shared.getRefreshToken() != nil
+                if isLoggedIn {
+                    fetchUser()
+                } else {
+                    isShowingSplash = false
                 }
             }
             .onChange(of: userStore.registrationCompleted) { oldValue, newValue in
@@ -51,6 +50,9 @@ struct ContentView: View {
 
     private func fetchUser() {
         ApiService.shared.fetchUser { result in
+            defer {
+                isShowingSplash = false
+            }
             switch result {
             case .success(let user):
                 userStore.user = user
