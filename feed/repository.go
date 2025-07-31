@@ -2,9 +2,9 @@ package feed
 
 import (
 	"context"
+	"elek/api/database"
 	"time"
 
-	"github.com/L-P/go-social-media-api/database"
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"

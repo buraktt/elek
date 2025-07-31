@@ -2,12 +2,11 @@ package blocked_user
 
 import (
 	"context"
+	"elek/api/database"
 	"time"
 
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
-
-	"github.com/L-P/go-social-media-api/database"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )

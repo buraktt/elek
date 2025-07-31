@@ -2,8 +2,8 @@ package comment
 
 import (
 	"context"
+	"elek/api/database"
 
-	"github.com/L-P/go-social-media-api/database"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -89,7 +89,7 @@ func (r *commentRepository) List(ctx context.Context, userId string, commentType
 		}}},
 		{{Key: "$unwind", Value: "$user"}},
 		{{Key: "$addFields", Value: bson.M{
-			"name": "$user.name",
+			"name":         "$user.name",
 			"profileImage": database.ProfileImage(userId, "$user._id", "$user.profileImage", "$user.isProfileImageSafe"),
 		}}},
 	}
