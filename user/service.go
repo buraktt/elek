@@ -35,31 +35,34 @@ type UserService interface {
 	FinalizeUploadImage(userId, imageId string) (string, bool, error)
 	RemoveProfileImage(userId string) error
 	GetUser(id string, currentUserId string) (*UserResponse, error)
+	GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error)
 }
 
 type userService struct {
-	userRepository         UserRepository
-	categoryRepository     category.Repository
-	identityService        identity.IdentityService
-	refreshTokenService    identity.RefreshTokenService
-	imageService           image.ImageService
-	s3Service              *s3.Service
-	followingService       following.FollowingService
+	userRepository        UserRepository
+	categoryRepository    category.Repository
+	identityService       identity.IdentityService
+	refreshTokenService   identity.RefreshTokenService
+	imageService          image.ImageService
+	s3Service             *s3.Service
+	followingService      following.FollowingService
 	blockedUserRepository blocked_user.BlockedUserRepository
-	publisher              *queue.Publisher
+	publisher             *queue.Publisher
+	qdrantService         qdrant.Service
 }
 
-func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService, blockedUserRepository blocked_user.BlockedUserRepository, publisher *queue.Publisher) UserService {
+func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService, blockedUserRepository blocked_user.BlockedUserRepository, publisher *queue.Publisher, qdrantService qdrant.Service) UserService {
 	return &userService{
-		userRepository:         userRepository,
-		categoryRepository:     categoryRepository,
-		identityService:        identityService,
-		refreshTokenService:    refreshTokenService,
-		imageService:           imageService,
-		s3Service:              s3Service,
-		followingService:       followingService,
+		userRepository:        userRepository,
+		categoryRepository:    categoryRepository,
+		identityService:       identityService,
+		refreshTokenService:   refreshTokenService,
+		imageService:          imageService,
+		s3Service:             s3Service,
+		followingService:      followingService,
 		blockedUserRepository: blockedUserRepository,
-		publisher:              publisher,
+		publisher:             publisher,
+		qdrantService:         qdrantService,
 	}
 }
 
@@ -344,4 +347,17 @@ func (s *userService) GetUser(id string, currentUserId string) (*UserResponse, e
 		return nil, ErrUserNotFound
 	}
 	return s.userRepository.GetUserProfile(id, currentUserId)
+}
+
+func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error) {
+	similarUserIds, err := s.qdrantService.Search(userId, limit)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(similarUserIds) == 0 {
+		return []*UserResponse{}, nil
+	}
+
+	return s.userRepository.ListByIDs(similarUserIds, userId)
 }
