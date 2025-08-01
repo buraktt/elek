@@ -19,6 +19,7 @@ import (
 	"elek/api/queue"
 	"elek/api/reaction"
 	"elek/api/badge"
+	"elek/api/qdrant"
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
@@ -81,6 +82,11 @@ func main() {
 
 	publisher := queue.NewPublisher(awsSession)
 
+	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	identityService := identity.NewService(identityRepository, publisher)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
@@ -90,7 +96,7 @@ func main() {
 	followingService := following.NewService(followingRepository, feedService)
 	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher)
 	categoryService := category.NewService(categoryRepository)
-	voteService := vote.NewService(voteRepository, feedService)
+	voteService := vote.NewService(voteRepository, feedService, qdrantService)
 	questionService := question.NewService(questionRepository, userRepository)
 	commentRepository := comment.NewRepository(db)
 	commentService := comment.NewService(commentRepository, voteRepository, userRepository, feedService)

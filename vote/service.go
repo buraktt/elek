@@ -2,6 +2,7 @@ package vote
 
 import (
 	"elek/api/feed"
+	"elek/api/qdrant"
 	"time"
 )
 
@@ -13,14 +14,16 @@ type VoteService interface {
 }
 
 type voteService struct {
-	repository  VoteRepository
-	feedService feed.FeedService
+	repository    VoteRepository
+	feedService   feed.FeedService
+	qdrantService qdrant.Service
 }
 
-func NewService(repository VoteRepository, feedService feed.FeedService) VoteService {
+func NewService(repository VoteRepository, feedService feed.FeedService, qdrantService qdrant.Service) VoteService {
 	return &voteService{
-		repository:  repository,
-		feedService: feedService,
+		repository:    repository,
+		feedService:   feedService,
+		qdrantService: qdrantService,
 	}
 }
 
@@ -42,6 +45,10 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 			})
 		}()
 	}
+
+	go func() {
+		s.qdrantService.SaveVote(userId, questionId, choiceId)
+	}()
 
 	return nil
 }
