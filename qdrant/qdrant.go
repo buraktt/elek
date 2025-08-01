@@ -3,6 +3,7 @@ package qdrant
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -24,7 +25,10 @@ type qdrantService struct {
 }
 
 func NewService(qdrantUrl string) (Service, error) {
-	conn, err := grpc.NewClient(qdrantUrl, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	addr := strings.TrimPrefix(qdrantUrl, "http://")
+	addr = strings.TrimPrefix(addr, "https://")
+
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		return nil, err
 	}
