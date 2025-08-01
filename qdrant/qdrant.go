@@ -3,6 +3,7 @@ package qdrant
 import (
 	"context"
 	"errors"
+	"hash/fnv"
 	"strings"
 
 	"google.golang.org/grpc"
@@ -73,11 +74,15 @@ func (s *qdrantService) SaveVote(userId string, questionId string, choiceId stri
 		return errors.New("qdrant client is not initialized")
 	}
 
+	h := fnv.New64a()
+	h.Write([]byte(userId))
+	pointId := h.Sum64()
+
 	points := []*pb.PointStruct{
 		{
 			Id: &pb.PointId{
-				PointIdOptions: &pb.PointId_Uuid{
-					Uuid: userId,
+				PointIdOptions: &pb.PointId_Num{
+					Num: pointId,
 				},
 			},
 			Payload: map[string]*pb.Value{
