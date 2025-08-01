@@ -2,6 +2,8 @@ package vote
 
 import (
 	"elek/api/feed"
+	"elek/api/qdrant"
+	"log"
 	"time"
 )
 
@@ -13,14 +15,16 @@ type VoteService interface {
 }
 
 type voteService struct {
-	repository  VoteRepository
-	feedService feed.FeedService
+	repository    VoteRepository
+	feedService   feed.FeedService
+	qdrantService qdrant.Service
 }
 
-func NewService(repository VoteRepository, feedService feed.FeedService) VoteService {
+func NewService(repository VoteRepository, feedService feed.FeedService, qdrantService qdrant.Service) VoteService {
 	return &voteService{
-		repository:  repository,
-		feedService: feedService,
+		repository:    repository,
+		feedService:   feedService,
+		qdrantService: qdrantService,
 	}
 }
 
@@ -42,6 +46,13 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 			})
 		}()
 	}
+
+	go func() {
+		err := s.qdrantService.UpdateUserVector(userId, questionId, choiceId)
+		if err != nil {
+			log.Printf("failed to update user vector in qdrant: %v", err)
+		}
+	}()
 
 	return nil
 }

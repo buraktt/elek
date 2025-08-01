@@ -16,6 +16,7 @@ import (
 	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
+	"elek/api/qdrant"
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
@@ -43,6 +44,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	log.Printf("Connected to S3")
 
 	client, err := database.Connect(os.Getenv("MONGO_URI"))
 	if err != nil {
@@ -76,6 +78,11 @@ func main() {
 
 	publisher := queue.NewPublisher(awsSession)
 
+	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_GRPC_URL"), os.Getenv("QDRANT_API_KEY"))
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	identityService := identity.NewService(identityRepository, publisher)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
@@ -85,11 +92,11 @@ func main() {
 	followingService := following.NewService(followingRepository, feedService)
 	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher)
 	categoryService := category.NewService(categoryRepository)
-	voteService := vote.NewService(voteRepository, feedService)
+	voteService := vote.NewService(voteRepository, feedService, qdrantService)
 	questionService := question.NewService(questionRepository, userRepository)
 	commentRepository := comment.NewRepository(db)
 	commentService := comment.NewService(commentRepository, voteRepository, userRepository, feedService)
-	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService)
+	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService, qdrantService)
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	badgeService := badge.NewService(badgeRepository, feedService)
