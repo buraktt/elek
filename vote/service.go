@@ -3,6 +3,7 @@ package vote
 import (
 	"elek/api/feed"
 	"elek/api/qdrant"
+	"log"
 	"time"
 )
 
@@ -47,7 +48,10 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 	}
 
 	go func() {
-		s.qdrantService.SaveVote(userId, questionId, choiceId)
+		err := s.qdrantService.SaveVote(userId, questionId, choiceId)
+		if err != nil {
+			log.Printf("failed to save vote to qdrant: %v", err)
+		}
 	}()
 
 	return nil
