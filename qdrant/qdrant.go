@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"hash/fnv"
+	"log"
 	"strings"
 
 	"google.golang.org/grpc"
@@ -87,9 +88,18 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	}
 
 	var userVector []float32
-	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
-		userVector = points.GetResult()[0].GetVectors().GetVector().Data
-	} else {
+	if len(points.GetResult()) > 0 {
+		log.Printf("point exists: %+v", points.GetResult()[0])
+		if points.GetResult()[0].GetVectors() != nil {
+			log.Printf("vectors exist: %+v", points.GetResult()[0].GetVectors())
+			if points.GetResult()[0].GetVectors().GetVector() != nil {
+				log.Printf("vector exist: %+v", points.GetResult()[0].GetVectors().GetVector())
+				userVector = points.GetResult()[0].GetVectors().GetVector().Data
+			}
+		}
+	}
+
+	if userVector == nil {
 		userVector = make([]float32, VECTOR_SIZE)
 	}
 
