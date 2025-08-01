@@ -18,10 +18,17 @@ const (
 	VECTOR_SIZE     = 12288
 )
 
+type UserVote struct {
+	Question string
+	Choice   string
+}
+
 type Service interface {
 	UpdateUserVector(userId string, questionId string, choiceId string) error
 	UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error
 	Search(userId string, limit uint64) ([]string, error)
+	ResetVotesCollection() error
+	BuildAndUpsertUserVector(userId string, votes []*UserVote) error
 }
 
 type qdrantService struct {
@@ -280,4 +287,55 @@ func (s *qdrantService) Search(userId string, limit uint64) ([]string, error) {
 	}
 
 	return similarUserIds, nil
+}
+
+func (s *qdrantService) ResetVotesCollection() error {
+	if s.conn == nil {
+		return errors.New("qdrant connection is not initialized")
+	}
+
+	collectionsClient := pb.NewCollectionsClient(s.conn)
+
+	// It's safe to ignore the error here, maybe the collection doesn't exist
+	_, _ = collectionsClient.Delete(context.Background(), &pb.DeleteCollection{
+		CollectionName: COLLECTION_NAME,
+	})
+
+	return s.ensureCollection(context.Background())
+}
+
+func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVote) error {
+	if s.client == nil {
+		return errors.New("qdrant client is not initialized")
+	}
+
+	userVector := make([]float32, VECTOR_SIZE)
+
+	for _, v := range votes {
+		if v.Choice == "" {
+			continue
+		}
+		questionIndex := hashToUint64(v.Question) % VECTOR_SIZE
+		choiceValue := hashToFloat(v.Choice) // a value between -1 and 1
+		userVector[questionIndex] += choiceValue
+	}
+
+	// Upsert new vector
+	wait := true
+	userPointId := hashToUint64(userId)
+	_, err := s.client.Upsert(context.Background(), &pb.UpsertPoints{
+		CollectionName: COLLECTION_NAME,
+		Wait:           &wait,
+		Points: []*pb.PointStruct{
+			{
+				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
+				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+				Payload: map[string]*pb.Value{
+					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
+				},
+			},
+		},
+	})
+
+	return err
 }

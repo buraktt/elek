@@ -119,7 +119,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	consumer := queue.NewConsumer(awsSession, emailSvc, s3Service, imageService)
+	consumer := queue.NewConsumer(awsSession, emailSvc, s3Service, imageService, voteRepository, qdrantService, publisher)
 	go consumer.Consume()
 
 	mux := http.NewServeMux()

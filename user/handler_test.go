@@ -92,6 +92,14 @@ func (m *MockUserService) GetUser(id string, currentUserId string) (*UserRespons
 	return args.Get(0).(*UserResponse), args.Error(1)
 }
 
+func (m *MockUserService) GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error) {
+	args := m.Called(userId, limit)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]*UserResponse), args.Error(1)
+}
+
 func TestUploadImage(t *testing.T) {
 	mockService := new(MockUserService)
 	handler := NewHandler(mockService)
