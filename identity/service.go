@@ -3,7 +3,6 @@ package identity
 import (
 	"elek/api/queue"
 	"log"
-	"os"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -47,18 +46,19 @@ func (s *identityService) Create(identity, userID, password string) error {
 		return err
 	}
 
-	from := os.Getenv("MAILJET_DEFAULT_FROM_EMAIL")
-	fromName := os.Getenv("MAILJET_DEFAULT_FROM_NAME")
+	// from := os.Getenv("MAILJET_DEFAULT_FROM_EMAIL")
+	// fromName := os.Getenv("MAILJET_DEFAULT_FROM_NAME")
 
-	payload := map[string]interface{}{
-		"to":       identity,
-		"subject":  "Welcome to Elek",
-		"body":     "Thank you for registering with Elek! We're excited to have you on board. Here is your password: " + password,
-		"from":     from,
-		"fromName": fromName,
-	}
+	// payload := map[string]interface{}{
+	// 	"to":       identity,
+	// 	"subject":  "Welcome to Elek",
+	// 	"body":     "Thank you for registering with Elek! We're excited to have you on board. Here is your password: " + password,
+	// 	"from":     from,
+	// 	"fromName": fromName,
+	// }
 
-	return s.publisher.Publish("sendEmail", payload)
+	// return s.publisher.Publish("sendEmail", payload)
+	return nil
 }
 
 func (s *identityService) FindByIdentity(identity string) (*Identity, error) {

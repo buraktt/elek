@@ -15,7 +15,7 @@ import (
 
 const (
 	COLLECTION_NAME = "votes"
-	VECTOR_SIZE     = 1024
+	VECTOR_SIZE     = 12288
 )
 
 type Service interface {
@@ -163,8 +163,6 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 		userVector[i] += voteVector[i]
 	}
 
-	log.Printf("user vector after aggregation: %+v", userVector)
-
 	// 4. Upsert new vector
 	wait := true
 	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
@@ -174,6 +172,9 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 			{
 				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
 				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+				Payload: map[string]*pb.Value{
+					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
+				},
 			},
 		},
 	})

@@ -284,7 +284,6 @@ func (h *UserHandler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(meCategories)
 }
 
-
 func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
@@ -317,6 +316,7 @@ func (h *UserHandler) Similar(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userId := r.Context().Value("userId").(string)
+	// userId := "30hL551B8Z4DiGjyMuSPfn2beN1"
 
 	limitStr := r.URL.Query().Get("limit")
 	limit, err := strconv.ParseUint(limitStr, 10, 64)

@@ -6,6 +6,7 @@ import (
 	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
+	"elek/api/qdrant"
 	"elek/api/queue"
 	"elek/api/s3"
 	"errors"

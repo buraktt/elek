@@ -1,0 +1,11 @@
+meta {
+  name: get similar users
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{API_URL}}/user/similar
+  body: none
+  auth: inherit
+}
