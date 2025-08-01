@@ -3,6 +3,7 @@ package qdrant
 import (
 	"context"
 	"errors"
+	"fmt"
 	"hash/fnv"
 	"strings"
 
@@ -74,8 +75,9 @@ func (s *qdrantService) SaveVote(userId string, questionId string, choiceId stri
 		return errors.New("qdrant client is not initialized")
 	}
 
+	compositeId := fmt.Sprintf("%s-%s", userId, questionId)
 	h := fnv.New64a()
-	h.Write([]byte(userId))
+	h.Write([]byte(compositeId))
 	pointId := h.Sum64()
 
 	points := []*pb.PointStruct{
@@ -86,6 +88,11 @@ func (s *qdrantService) SaveVote(userId string, questionId string, choiceId stri
 				},
 			},
 			Payload: map[string]*pb.Value{
+				"user_id": {
+					Kind: &pb.Value_StringValue{
+						StringValue: userId,
+					},
+				},
 				"question_id": {
 					Kind: &pb.Value_StringValue{
 						StringValue: questionId,
