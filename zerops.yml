@@ -1,0 +1,12 @@
+zerops:
+  - setup: api
+    build:
+      base: go@latest
+      buildCommands:
+        - go build -o app .
+      deployFiles: app
+    run:
+      base: go@latest
+      ports:
+        - port: 8080
+      start: ./app
