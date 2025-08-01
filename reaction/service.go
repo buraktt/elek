@@ -3,9 +3,11 @@ package reaction
 import (
 	"context"
 	"elek/api/comment"
+	"elek/api/qdrant"
 	"elek/api/question"
 	"elek/api/user"
 	"errors"
+	"log"
 )
 
 type ReactionService interface {
@@ -18,14 +20,16 @@ type reactionService struct {
 	userService     user.UserService
 	questionService question.QuestionService
 	commentService  comment.CommentService
+	qdrantService   qdrant.Service
 }
 
-func NewService(repository ReactionRepository, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService) ReactionService {
+func NewService(repository ReactionRepository, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService, qdrantService qdrant.Service) ReactionService {
 	return &reactionService{
 		repository:      repository,
 		userService:     userService,
 		questionService: questionService,
 		commentService:  commentService,
+		qdrantService:   qdrantService,
 	}
 }
 
@@ -169,6 +173,13 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 	if err != nil {
 		return nil, err
 	}
+
+	go func() {
+		err := s.qdrantService.UpdateUserVectorFromReaction(userId, parent, string(reactionEnum))
+		if err != nil {
+			log.Printf("failed to update user vector from reaction in qdrant: %v", err)
+		}
+	}()
 
 	return &ReactionResponse{
 		Parent:   parent,

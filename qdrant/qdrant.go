@@ -20,6 +20,7 @@ const (
 
 type Service interface {
 	UpdateUserVector(userId string, questionId string, choiceId string) error
+	UpdateUserVectorFromReaction(userId string, parentId string, reactionEnum string) error
 }
 
 type qdrantService struct {
@@ -112,6 +113,56 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	// 3. Aggregate vectors
 	for i := range userVector {
 		userVector[i] += voteVector[i]
+	}
+
+	// 4. Upsert new vector
+	wait := true
+	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
+		CollectionName: COLLECTION_NAME,
+		Wait:           &wait,
+		Points: []*pb.PointStruct{
+			{
+				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
+				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+			},
+		},
+	})
+
+	return err
+}
+
+func (s *qdrantService) UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error {
+	if s.client == nil {
+		return errors.New("qdrant client is not initialized")
+	}
+
+	// 1. Get user's current vector
+	userPointId := hashToUint64(userId)
+	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+		CollectionName: COLLECTION_NAME,
+		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
+		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+	})
+	if err != nil {
+		return err
+	}
+
+	var userVector []float32
+	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil && points.GetResult()[0].GetVectors().GetVector() != nil {
+		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+	} else {
+		userVector = make([]float32, VECTOR_SIZE)
+	}
+
+	// 2. Create reaction vector
+	reactionVector := make([]float32, VECTOR_SIZE)
+	parentIndex := hashToUint64(parentId) % VECTOR_SIZE
+	reactionValue := hashToFloat(reactionEnum) // a value between -1 and 1
+	reactionVector[parentIndex] = reactionValue
+
+	// 3. Aggregate vectors
+	for i := range userVector {
+		userVector[i] += reactionVector[i]
 	}
 
 	// 4. Upsert new vector
