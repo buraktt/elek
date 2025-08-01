@@ -4,6 +4,7 @@ import (
 	"context"
 	"elek/api/auth"
 	"elek/api/aws"
+	"elek/api/badge"
 	"elek/api/blocked_user"
 	"elek/api/cache"
 	"elek/api/category"
@@ -18,7 +19,6 @@ import (
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
-	"elek/api/badge"
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
@@ -30,26 +30,21 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 
-	"github.com/joho/godotenv"
+	_ "github.com/joho/godotenv/autoload"
 )
 
 func main() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file")
-	}
-
+	log.Printf("Starting Elek API %s", os.Getenv("ENVIRONMENT"))
 	redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))
 	if err != nil {
 		log.Fatal(err)
 	}
-
 	s3Session, err := aws.NewSession(os.Getenv("S3_ENDPOINT"), os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY"), os.Getenv("S3_REGION"))
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	client, err := database.Connect()
+	client, err := database.Connect(os.Getenv("MONGO_URI"))
 	if err != nil {
 		log.Fatal(err)
 	}
