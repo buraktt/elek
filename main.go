@@ -4,6 +4,7 @@ import (
 	"context"
 	"elek/api/auth"
 	"elek/api/aws"
+	"elek/api/badge"
 	"elek/api/blocked_user"
 	"elek/api/cache"
 	"elek/api/category"
@@ -18,7 +19,6 @@ import (
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
-	"elek/api/badge"
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
@@ -36,7 +36,7 @@ import (
 func main() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("Error loading .env file")
+		log.Print("Error loading .env file")
 	}
 
 	redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))

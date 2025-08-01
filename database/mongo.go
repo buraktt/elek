@@ -14,7 +14,7 @@ import (
 func Connect() (*mongo.Client, error) {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("Error loading .env file")
+		log.Print("Error loading .env file")
 	}
 
 	mongoURI := os.Getenv("MONGO_URI")
