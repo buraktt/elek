@@ -17,6 +17,8 @@ type VoteRepository interface {
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
 	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]VoteWithVoter, error)
+	GetDistinctUsers() ([]string, error)
+	GetAllUserVotes(userId string) ([]*Vote, error)
 }
 
 type voteRepository struct {
@@ -198,6 +200,39 @@ func (r *voteRepository) GetMyVotes(userId string, before string, limit int) ([]
 
 	if err = cursor.All(context.Background(), &votes); err != nil {
 		return nil, err
+	}
+
+	return votes, nil
+}
+
+func (r *voteRepository) GetDistinctUsers() ([]string, error) {
+	results, err := r.collection.Distinct(context.Background(), "user", bson.D{})
+	if err != nil {
+		return nil, err
+	}
+
+	var users []string
+	for _, result := range results {
+		users = append(users, result.(string))
+	}
+
+	return users, nil
+}
+
+func (r *voteRepository) GetAllUserVotes(userId string) ([]*Vote, error) {
+	var votes []*Vote
+
+	cursor, err := r.collection.Find(context.Background(), bson.M{"user": userId})
+	if err != nil {
+		return nil, err
+	}
+
+	for cursor.Next(context.Background()) {
+		var vote Vote
+		if err := cursor.Decode(&vote); err != nil {
+			return nil, err
+		}
+		votes = append(votes, &vote)
 	}
 
 	return votes, nil

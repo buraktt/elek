@@ -3,7 +3,9 @@ package queue
 import (
 	"elek/api/email"
 	elekimage "elek/api/image"
+	"elek/api/qdrant"
 	"elek/api/s3"
+	"elek/api/vote"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -15,25 +17,33 @@ import (
 )
 
 type Consumer struct {
-	sqsSvc       *sqs.SQS
-	queueURL     string
-	emailSvc     email.Service
-	s3Svc        *s3.Service
-	imageSvc     elekimage.ImageService
-	taskHandlers map[string]func(message map[string]interface{}) error
+	sqsSvc        *sqs.SQS
+	queueURL      string
+	emailSvc      email.Service
+	s3Svc         *s3.Service
+	imageSvc      elekimage.ImageService
+	voteRepo      vote.VoteRepository
+	qdrantService qdrant.Service
+	publisher     *Publisher
+	taskHandlers  map[string]func(message map[string]interface{}) error
 }
 
-func NewConsumer(sess *session.Session, emailSvc email.Service, s3Svc *s3.Service, imageSvc elekimage.ImageService) *Consumer {
+func NewConsumer(sess *session.Session, emailSvc email.Service, s3Svc *s3.Service, imageSvc elekimage.ImageService, voteRepo vote.VoteRepository, qdrantService qdrant.Service, publisher *Publisher) *Consumer {
 	c := &Consumer{
-		sqsSvc:   sqs.New(sess),
-		queueURL: os.Getenv("SQS_QUEUE_URL"),
-		emailSvc: emailSvc,
-		s3Svc:    s3Svc,
-		imageSvc: imageSvc,
+		sqsSvc:        sqs.New(sess),
+		queueURL:      os.Getenv("SQS_QUEUE_URL"),
+		emailSvc:      emailSvc,
+		s3Svc:         s3Svc,
+		imageSvc:      imageSvc,
+		voteRepo:      voteRepo,
+		qdrantService: qdrantService,
+		publisher:     publisher,
 	}
 	c.taskHandlers = map[string]func(message map[string]interface{}) error{
-		"sendEmail":       c.sendEmail,
-		"createThumbnail": c.createThumbnail,
+		"sendEmail":        c.sendEmail,
+		"createThumbnail":  c.createThumbnail,
+		"resetVoteVectors": c.resetVoteVectors,
+		"syncVoteVectors":  c.syncVoteVectors,
 	}
 	return c
 }
