@@ -21,7 +21,7 @@ import (
 )
 
 type UserService interface {
-	Register(email string) error
+	Register(email string) (string, error)
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*User, error)
@@ -63,26 +63,26 @@ func NewService(userRepository UserRepository, categoryRepository category.Repos
 	}
 }
 
-func (s *userService) Register(email string) error {
+func (s *userService) Register(email string) (string, error) {
 	if !isEmailValid(email) {
-		return ErrInvalidEmail
+		return "", ErrInvalidEmail
 	}
 
 	existingIdentity, err := s.identityService.FindByIdentity(email)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	if existingIdentity != nil {
-		return nil // User already exists
+		return "", nil // User already exists
 	}
 
 	userID, err := s.userRepository.Create(&User{IsActive: true})
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	return s.identityService.Create(email, userID, "123456")
+	return userID, s.identityService.Create(email, userID, "123456")
 }
 
 func (s *userService) LoginWithEmail(email, password string) (string, string, error) {

@@ -30,7 +30,7 @@ func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.service.Register(req.Email); err != nil {
+	if _, err := h.service.Register(req.Email); err != nil {
 		switch err {
 		case ErrInvalidEmail:
 			error_response.Write(w, http.StatusBadRequest, "INVALID_EMAIL", "Invalid email address")
