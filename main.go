@@ -35,9 +35,13 @@ import (
 )
 
 func main() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Print("Error loading .env file")
+
+	environment := os.Getenv("ENVIRONMENT")
+	if environment != "local" {
+		err := godotenv.Load()
+		if err != nil {
+			log.Fatal("Error loading .env file")
+		}
 	}
 
 	redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))
