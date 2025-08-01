@@ -4,6 +4,7 @@ import (
 	"context"
 	"elek/api/auth"
 	"elek/api/aws"
+	"elek/api/badge"
 	"elek/api/blocked_user"
 	"elek/api/cache"
 	"elek/api/category"
@@ -18,7 +19,6 @@ import (
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
-	"elek/api/badge"
 	"elek/api/s3"
 	"elek/api/user"
 	"elek/api/vote"
@@ -49,7 +49,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	client, err := database.Connect()
+	client, err := database.Connect(os.Getenv("MONGO_URI"))
 	if err != nil {
 		log.Fatal(err)
 	}

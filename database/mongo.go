@@ -3,15 +3,13 @@ package database
 import (
 	"context"
 	"log"
-	"os"
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func Connect() (*mongo.Client, error) {
-	mongoURI := os.Getenv("MONGODB_URI")
+func Connect(mongoURI string) (*mongo.Client, error) {
 
 	log.Printf("Connecting to MongoDB at %s", mongoURI)
 

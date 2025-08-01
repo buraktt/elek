@@ -24,21 +24,12 @@ import (
 	"os"
 
 	"elek/api/badge"
+
+	"github.com/joho/godotenv"
 )
 
-func init() {
-	os.Setenv("MONGODB_URI", "mongodb://localhost:27017")
-	os.Setenv("S3_ENDPOINT", "http://localhost:9000")
-	os.Setenv("S3_ACCESS_KEY_ID", "minioadmin")
-	os.Setenv("S3_SECRET_ACCESS_KEY", "minioadmin")
-	os.Setenv("S3_REGION", "auto")
-	os.Setenv("S3_BUCKET_NAME", "elek-staging")
-	os.Setenv("AWS_ACCESS_KEY_ID", "dummy")
-	os.Setenv("AWS_SECRET_ACCESS_KEY", "dummy")
-	os.Setenv("AWS_REGION", "dummy")
-}
-
 func main() {
+	godotenv.Load("../../.env")
 	email := flag.String("email", "", "User's email address")
 	votes := flag.Int("votes", 0, "Number of votes to create")
 	flag.Parse()
@@ -52,7 +43,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	client, err := database.Connect()
+	client, err := database.Connect(os.Getenv("MONGO_URI"))
 	if err != nil {
 		log.Fatal(err)
 	}
