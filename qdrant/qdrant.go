@@ -72,7 +72,7 @@ func NewService(qdrantUrl, apiKey string) (Service, error) {
 	return s, nil
 }
 
-func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) error {
+func (s *qdrantService) updateUserVector(userId string, deltaVector []float32) error {
 	if s.client == nil {
 		return errors.New("qdrant client is not initialized")
 	}
@@ -104,18 +104,12 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 		userVector = make([]float32, VECTOR_SIZE)
 	}
 
-	// 2. Create vote vector
-	voteVector := make([]float32, VECTOR_SIZE)
-	questionIndex := hashToUint64(questionId) % VECTOR_SIZE
-	choiceValue := hashToFloat(choiceId) // a value between -1 and 1
-	voteVector[questionIndex] = choiceValue
-
-	// 3. Aggregate vectors
+	// 2. Aggregate vectors
 	for i := range userVector {
-		userVector[i] += voteVector[i]
+		userVector[i] += deltaVector[i]
 	}
 
-	// 4. Upsert new vector
+	// 3. Upsert new vector
 	wait := true
 	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
 		CollectionName: COLLECTION_NAME,
@@ -131,54 +125,20 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	return err
 }
 
+func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) error {
+	voteVector := make([]float32, VECTOR_SIZE)
+	questionIndex := hashToUint64(questionId) % VECTOR_SIZE
+	choiceValue := hashToFloat(choiceId)
+	voteVector[questionIndex] = choiceValue
+	return s.updateUserVector(userId, voteVector)
+}
+
 func (s *qdrantService) UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error {
-	if s.client == nil {
-		return errors.New("qdrant client is not initialized")
-	}
-
-	// 1. Get user's current vector
-	userPointId := hashToUint64(userId)
-	points, err := s.client.Get(context.Background(), &pb.GetPoints{
-		CollectionName: COLLECTION_NAME,
-		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
-		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
-	})
-	if err != nil {
-		return err
-	}
-
-	var userVector []float32
-	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil && points.GetResult()[0].GetVectors().GetVector() != nil {
-		userVector = points.GetResult()[0].GetVectors().GetVector().Data
-	} else {
-		userVector = make([]float32, VECTOR_SIZE)
-	}
-
-	// 2. Create reaction vector
 	reactionVector := make([]float32, VECTOR_SIZE)
 	parentIndex := hashToUint64(parentId) % VECTOR_SIZE
-	reactionValue := hashToFloat(reactionEnum) // a value between -1 and 1
+	reactionValue := hashToFloat(reactionEnum)
 	reactionVector[parentIndex] = reactionValue
-
-	// 3. Aggregate vectors
-	for i := range userVector {
-		userVector[i] += reactionVector[i]
-	}
-
-	// 4. Upsert new vector
-	wait := true
-	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
-		CollectionName: COLLECTION_NAME,
-		Wait:           &wait,
-		Points: []*pb.PointStruct{
-			{
-				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
-				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
-			},
-		},
-	})
-
-	return err
+	return s.updateUserVector(userId, reactionVector)
 }
 
 func (s *qdrantService) ensureCollection(ctx context.Context) error {

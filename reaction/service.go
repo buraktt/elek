@@ -174,12 +174,14 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		return nil, err
 	}
 
-	go func() {
-		err := s.qdrantService.UpdateUserVectorFromReaction(userId, parent, string(reactionEnum))
-		if err != nil {
-			log.Printf("failed to update user vector from reaction in qdrant: %v", err)
-		}
-	}()
+	if reactionType == TypeQuestion {
+		go func() {
+			err := s.qdrantService.UpdateUserVectorFromReaction(userId, parent, string(reactionEnum))
+			if err != nil {
+				log.Printf("failed to update user vector from reaction in qdrant: %v", err)
+			}
+		}()
+	}
 
 	return &ReactionResponse{
 		Parent:   parent,
