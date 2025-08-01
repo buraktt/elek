@@ -7,7 +7,6 @@ import (
 	"elek/api/question"
 	"elek/api/user"
 	"errors"
-	"log"
 )
 
 type ReactionService interface {
@@ -174,14 +173,14 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		return nil, err
 	}
 
-	if reactionType == TypeQuestion {
-		go func() {
-			err := s.qdrantService.UpdateUserVectorFromReaction(userId, parent, string(reactionEnum))
-			if err != nil {
-				log.Printf("failed to update user vector from reaction in qdrant: %v", err)
-			}
-		}()
-	}
+	// if reactionType == TypeQuestion {
+	// 	go func() {
+	// 		err := s.qdrantService.UpdateUserVectorFromReaction(userId, parent, string(reactionEnum))
+	// 		if err != nil {
+	// 			log.Printf("failed to update user vector from reaction in qdrant: %v", err)
+	// 		}
+	// 	}()
+	// }
 
 	return &ReactionResponse{
 		Parent:   parent,

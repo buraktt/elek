@@ -12,6 +12,7 @@ import (
 	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
+	"elek/api/qdrant"
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
@@ -50,6 +51,14 @@ func main() {
 
 	db := client.Database("elek_api")
 
+	// Qdrant service initialization
+	qdrantUrl := os.Getenv("QDRANT_URL")
+	qdrantApiKey := os.Getenv("QDRANT_API_KEY")
+	qdrantService, err := qdrant.NewService(qdrantUrl, qdrantApiKey)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	userRepository := user.NewRepository(db)
 	identityRepository := identity.NewRepository(db)
 	categoryRepository := category.NewRepository(db)
@@ -79,10 +88,10 @@ func main() {
 	followingService := following.NewService(followingRepository, feedService)
 	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher)
 	categoryService := category.NewService(categoryRepository)
-	voteService := vote.NewService(voteRepository, feedService)
+	voteService := vote.NewService(voteRepository, feedService, qdrantService)
 	questionService := question.NewService(questionRepository, userRepository)
 	_ = comment.NewService(comment.NewRepository(db), voteRepository, userRepository, feedService)
-	_ = reaction.NewService(reactionRepository, userService, questionService, comment.NewService(comment.NewRepository(db), voteRepository, userRepository, feedService))
+	_ = reaction.NewService(reactionRepository, userService, questionService, comment.NewService(comment.NewRepository(db), voteRepository, userRepository, feedService), qdrantService)
 	_ = chat.NewService(chatRepository)
 	_ = blocked_user.NewService(blockedUserRepository)
 	_ = badge.NewService(badgeRepository, feedService)

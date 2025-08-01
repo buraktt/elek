@@ -20,7 +20,6 @@ const (
 
 type Service interface {
 	UpdateUserVector(userId string, questionId string, choiceId string) error
-	UpdateUserVectorFromReaction(userId string, parentId string, reactionEnum string) error
 }
 
 type qdrantService struct {
@@ -126,11 +125,55 @@ func (s *qdrantService) updateUserVector(userId string, deltaVector []float32) e
 }
 
 func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) error {
+	if s.client == nil {
+		return errors.New("qdrant client is not initialized")
+	}
+
+	// 1. Get user's current vector
+	userPointId := hashToUint64(userId)
+	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+		CollectionName: COLLECTION_NAME,
+		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
+		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+	})
+	if err != nil {
+		return err
+	}
+
+	var userVector []float32
+	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
+		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+	} else {
+		userVector = make([]float32, VECTOR_SIZE)
+	}
+
+	// 2. Create vote vector
 	voteVector := make([]float32, VECTOR_SIZE)
 	questionIndex := hashToUint64(questionId) % VECTOR_SIZE
-	choiceValue := hashToFloat(choiceId)
+	choiceValue := hashToFloat(choiceId) // a value between -1 and 1
 	voteVector[questionIndex] = choiceValue
-	return s.updateUserVector(userId, voteVector)
+
+	// 3. Aggregate vectors
+	for i := range userVector {
+		userVector[i] += voteVector[i]
+	}
+
+	log.Printf("user vector after aggregation: %+v", userVector)
+
+	// 4. Upsert new vector
+	wait := true
+	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
+		CollectionName: COLLECTION_NAME,
+		Wait:           &wait,
+		Points: []*pb.PointStruct{
+			{
+				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
+				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+			},
+		},
+	})
+
+	return err
 }
 
 func (s *qdrantService) UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error {
