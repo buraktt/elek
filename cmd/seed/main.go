@@ -51,10 +51,7 @@ func main() {
 
 	db := client.Database("elek_api")
 
-	// Qdrant service initialization
-	qdrantUrl := os.Getenv("QDRANT_URL")
-	qdrantApiKey := os.Getenv("QDRANT_API_KEY")
-	qdrantService, err := qdrant.NewService(qdrantUrl, qdrantApiKey)
+	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_GRPC_URL"), os.Getenv("QDRANT_API_KEY"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -86,7 +83,7 @@ func main() {
 	imageService := image.NewService(imageRepository)
 	feedService := feed.NewService(feedRepository)
 	followingService := following.NewService(followingRepository, feedService)
-	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher)
+	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher, qdrantService)
 	categoryService := category.NewService(categoryRepository)
 	voteService := vote.NewService(voteRepository, feedService, qdrantService)
 	questionService := question.NewService(questionRepository, userRepository)

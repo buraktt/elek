@@ -23,6 +23,7 @@ type UserRepository interface {
 	DecrementDislikes(id string) (*User, error)
 	RemoveProfileImage(userId string) error
 	GetUserProfile(id string, currentUserId string) (*UserResponse, error)
+	ListByIDs(ids []string, currentUserId string) ([]*UserResponse, error)
 }
 
 type userRepository struct {
@@ -74,8 +75,25 @@ func (r *userRepository) UpdateCategories(userId string, finalCategories []UserC
 }
 
 func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserResponse, error) {
+	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}}
+	users, err := r.aggregate(match, currentUserId)
+	if err != nil {
+		return nil, err
+	}
+	if len(users) == 0 {
+		return nil, ErrUserNotFound
+	}
+	return users[0], nil
+}
+
+func (r *userRepository) ListByIDs(ids []string, currentUserId string) ([]*UserResponse, error) {
+	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}}}
+	return r.aggregate(match, currentUserId)
+}
+
+func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*UserResponse, error) {
 	pipeline := mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}},
+		match,
 		bson.D{{Key: "$lookup", Value: bson.D{
 			{Key: "from", Value: "followings"},
 			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
@@ -107,16 +125,12 @@ func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserR
 		return nil, err
 	}
 
-	var users []UserResponse
+	var users []*UserResponse
 	if err = cursor.All(context.Background(), &users); err != nil {
 		return nil, err
 	}
 
-	if len(users) == 0 {
-		return nil, nil
-	}
-
-	return &users[0], nil
+	return users, nil
 }
 
 func (r *userRepository) RemoveProfileImage(userId string) error {

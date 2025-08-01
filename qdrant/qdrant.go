@@ -15,11 +15,13 @@ import (
 
 const (
 	COLLECTION_NAME = "votes"
-	VECTOR_SIZE     = 1024
+	VECTOR_SIZE     = 12288
 )
 
 type Service interface {
 	UpdateUserVector(userId string, questionId string, choiceId string) error
+	UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error
+	Search(userId string, limit uint64) ([]string, error)
 }
 
 type qdrantService struct {
@@ -117,6 +119,9 @@ func (s *qdrantService) updateUserVector(userId string, deltaVector []float32) e
 			{
 				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
 				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+				Payload: map[string]*pb.Value{
+					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
+				},
 			},
 		},
 	})
@@ -158,8 +163,6 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 		userVector[i] += voteVector[i]
 	}
 
-	log.Printf("user vector after aggregation: %+v", userVector)
-
 	// 4. Upsert new vector
 	wait := true
 	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
@@ -169,6 +172,9 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 			{
 				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
 				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+				Payload: map[string]*pb.Value{
+					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
+				},
 			},
 		},
 	})
@@ -228,4 +234,50 @@ func hashToFloat(s string) float32 {
 	h.Write([]byte(s))
 	// a "random" float between -1 and 1
 	return (float32(h.Sum32()%20000) / 10000.0) - 1.0
+}
+
+func (s *qdrantService) Search(userId string, limit uint64) ([]string, error) {
+	if s.client == nil {
+		return nil, errors.New("qdrant client is not initialized")
+	}
+
+	// 1. Get user's vector
+	userPointId := hashToUint64(userId)
+	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+		CollectionName: COLLECTION_NAME,
+		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
+		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if len(points.GetResult()) == 0 {
+		return []string{}, nil
+	}
+
+	userVector := points.GetResult()[0].GetVectors().GetVector().Data
+
+	// 2. Search for similar vectors
+	searchResult, err := s.client.Search(context.Background(), &pb.SearchPoints{
+		CollectionName: COLLECTION_NAME,
+		Vector:         userVector,
+		Limit:          limit + 1, // +1 to exclude the user himself
+		WithPayload: &pb.WithPayloadSelector{
+			SelectorOptions: &pb.WithPayloadSelector_Enable{Enable: true},
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var similarUserIds []string
+	for _, point := range searchResult.GetResult() {
+		foundUserId := point.GetPayload()["userId"].GetStringValue()
+		if foundUserId != userId {
+			similarUserIds = append(similarUserIds, foundUserId)
+		}
+	}
+
+	return similarUserIds, nil
 }
