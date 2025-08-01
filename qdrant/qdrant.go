@@ -24,11 +24,33 @@ type qdrantService struct {
 	client pb.PointsClient
 }
 
-func NewService(qdrantUrl string) (Service, error) {
+type perRPCCredentials struct {
+	apiKey string
+}
+
+func (c perRPCCredentials) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
+	return map[string]string{
+		"api-key": c.apiKey,
+	}, nil
+}
+
+func (c perRPCCredentials) RequireTransportSecurity() bool {
+	return false
+}
+
+func NewService(qdrantUrl, apiKey string) (Service, error) {
 	addr := strings.TrimPrefix(qdrantUrl, "http://")
 	addr = strings.TrimPrefix(addr, "https://")
 
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	opts := []grpc.DialOption{
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	}
+
+	if apiKey != "" {
+		opts = append(opts, grpc.WithPerRPCCredentials(perRPCCredentials{apiKey: apiKey}))
+	}
+
+	conn, err := grpc.NewClient(addr, opts...)
 	if err != nil {
 		return nil, err
 	}
