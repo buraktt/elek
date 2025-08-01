@@ -143,11 +143,7 @@ func (s *qdrantService) ensureCollection(ctx context.Context) error {
 
 	for _, collection := range rsp.GetCollections() {
 		if collection.GetName() == COLLECTION_NAME {
-			// delete collection if it exists
-			_, err = collectionsClient.Delete(ctx, &pb.DeleteCollection{CollectionName: COLLECTION_NAME})
-			if err != nil {
-				return err
-			}
+			return nil
 		}
 	}
 
