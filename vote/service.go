@@ -48,9 +48,9 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 	}
 
 	go func() {
-		err := s.qdrantService.SaveVote(userId, questionId, choiceId)
+		err := s.qdrantService.UpdateUserVector(userId, questionId, choiceId)
 		if err != nil {
-			log.Printf("failed to save vote to qdrant: %v", err)
+			log.Printf("failed to update user vector in qdrant: %v", err)
 		}
 	}()
 

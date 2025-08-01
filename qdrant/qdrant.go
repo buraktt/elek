@@ -3,7 +3,6 @@ package qdrant
 import (
 	"context"
 	"errors"
-	"fmt"
 	"hash/fnv"
 	"strings"
 
@@ -15,10 +14,11 @@ import (
 
 const (
 	COLLECTION_NAME = "votes"
+	VECTOR_SIZE     = 1024
 )
 
 type Service interface {
-	SaveVote(userId string, questionId string, choiceId string) error
+	UpdateUserVector(userId string, questionId string, choiceId string) error
 }
 
 type qdrantService struct {
@@ -70,62 +70,54 @@ func NewService(qdrantUrl, apiKey string) (Service, error) {
 	return s, nil
 }
 
-func (s *qdrantService) SaveVote(userId string, questionId string, choiceId string) error {
+func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) error {
 	if s.client == nil {
 		return errors.New("qdrant client is not initialized")
 	}
 
-	compositeId := fmt.Sprintf("%s-%s", userId, questionId)
-	h := fnv.New64a()
-	h.Write([]byte(compositeId))
-	pointId := h.Sum64()
-
-	points := []*pb.PointStruct{
-		{
-			Id: &pb.PointId{
-				PointIdOptions: &pb.PointId_Num{
-					Num: pointId,
-				},
-			},
-			Payload: map[string]*pb.Value{
-				"user_id": {
-					Kind: &pb.Value_StringValue{
-						StringValue: userId,
-					},
-				},
-				"question_id": {
-					Kind: &pb.Value_StringValue{
-						StringValue: questionId,
-					},
-				},
-				"choice_id": {
-					Kind: &pb.Value_StringValue{
-						StringValue: choiceId,
-					},
-				},
-			},
-			Vectors: &pb.Vectors{
-				VectorsOptions: &pb.Vectors_Vector{
-					Vector: &pb.Vector{
-						Data: []float32{1.0},
-					},
-				},
-			},
-		},
-	}
-
-	wait := true
-	_, err := s.client.Upsert(context.Background(), &pb.UpsertPoints{
+	// 1. Get user's current vector
+	userPointId := hashToUint64(userId)
+	points, err := s.client.Get(context.Background(), &pb.GetPoints{
 		CollectionName: COLLECTION_NAME,
-		Wait:           &wait,
-		Points:         points,
+		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
+		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
 	})
-
 	if err != nil {
 		return err
 	}
 
-	return nil
+	var userVector []float32
+	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
+		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+	} else {
+		userVector = make([]float32, VECTOR_SIZE)
+	}
+
+	// 2. Create vote vector
+	voteVector := make([]float32, VECTOR_SIZE)
+	questionIndex := hashToUint64(questionId) % VECTOR_SIZE
+	choiceValue := hashToFloat(choiceId) // a value between -1 and 1
+	voteVector[questionIndex] = choiceValue
+
+	// 3. Aggregate vectors
+	for i := range userVector {
+		userVector[i] += voteVector[i]
+	}
+
+	// 4. Upsert new vector
+	wait := true
+	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
+		CollectionName: COLLECTION_NAME,
+		Wait:           &wait,
+		Points: []*pb.PointStruct{
+			{
+				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
+				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+			},
+		},
+	})
+
+	return err
 }
 
 func (s *qdrantService) ensureCollection(ctx context.Context) error {
@@ -141,7 +133,11 @@ func (s *qdrantService) ensureCollection(ctx context.Context) error {
 
 	for _, collection := range rsp.GetCollections() {
 		if collection.GetName() == COLLECTION_NAME {
-			return nil
+			// delete collection if it exists
+			_, err = collectionsClient.Delete(ctx, &pb.DeleteCollection{CollectionName: COLLECTION_NAME})
+			if err != nil {
+				return err
+			}
 		}
 	}
 
@@ -151,7 +147,7 @@ func (s *qdrantService) ensureCollection(ctx context.Context) error {
 		VectorsConfig: &pb.VectorsConfig{
 			Config: &pb.VectorsConfig_Params{
 				Params: &pb.VectorParams{
-					Size:     1,
+					Size:     VECTOR_SIZE,
 					Distance: pb.Distance_Cosine,
 				},
 			},
@@ -159,4 +155,17 @@ func (s *qdrantService) ensureCollection(ctx context.Context) error {
 	})
 
 	return err
+}
+
+func hashToUint64(s string) uint64 {
+	h := fnv.New64a()
+	h.Write([]byte(s))
+	return h.Sum64()
+}
+
+func hashToFloat(s string) float32 {
+	h := fnv.New32a()
+	h.Write([]byte(s))
+	// a "random" float between -1 and 1
+	return (float32(h.Sum32()%20000) / 10000.0) - 1.0
 }
