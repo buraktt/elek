@@ -6,6 +6,7 @@ import (
 	"elek/api/aws"
 	"elek/api/badge"
 	"elek/api/blocked_user"
+	"elek/api/cache"
 	"elek/api/category"
 	"elek/api/chat"
 	"elek/api/comment"
@@ -34,17 +35,14 @@ import (
 
 func main() {
 	log.Printf("Starting Elek API %s", os.Getenv("ENVIRONMENT"))
-	// redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))
-	// if err != nil {
-	// 	log.Fatal(err)
-	// }
-	// log.Printf("Connected to Redis")
+	redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
 	s3Session, err := aws.NewSession(os.Getenv("S3_ENDPOINT"), os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY"), os.Getenv("S3_REGION"))
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Printf("Connected to S3")
-
 	client, err := database.Connect()
 	if err != nil {
 		log.Fatal(err)
@@ -94,7 +92,7 @@ func main() {
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	badgeService := badge.NewService(badgeRepository, feedService)
-	// _ = cache.NewRedisService(redisClient)
+	_ = cache.NewRedisService(redisClient)
 
 	userHandler := user.NewHandler(userService)
 	categoryHandler := category.NewHandler(categoryService)
