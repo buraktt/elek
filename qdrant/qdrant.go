@@ -23,10 +23,15 @@ type UserVote struct {
 	Choice   string
 }
 
+type SimilarUser struct {
+	UserID string
+	Score  float32
+}
+
 type Service interface {
 	UpdateUserVector(userId string, questionId string, choiceId string) error
 	UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error
-	Search(userId string, limit uint64) ([]string, error)
+	Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error)
 	ResetVotesCollection() error
 	BuildAndUpsertUserVector(userId string, votes []*UserVote) error
 }
@@ -243,7 +248,7 @@ func hashToFloat(s string) float32 {
 	return (float32(h.Sum32()%20000) / 10000.0) - 1.0
 }
 
-func (s *qdrantService) Search(userId string, limit uint64) ([]string, error) {
+func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error) {
 	if s.client == nil {
 		return nil, errors.New("qdrant client is not initialized")
 	}
@@ -260,7 +265,7 @@ func (s *qdrantService) Search(userId string, limit uint64) ([]string, error) {
 	}
 
 	if len(points.GetResult()) == 0 {
-		return []string{}, nil
+		return []*SimilarUser{}, nil
 	}
 
 	userVector := points.GetResult()[0].GetVectors().GetVector().Data
@@ -273,20 +278,24 @@ func (s *qdrantService) Search(userId string, limit uint64) ([]string, error) {
 		WithPayload: &pb.WithPayloadSelector{
 			SelectorOptions: &pb.WithPayloadSelector_Enable{Enable: true},
 		},
+		ScoreThreshold: &scoreThreshold,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	var similarUserIds []string
+	var similarUsers []*SimilarUser
 	for _, point := range searchResult.GetResult() {
 		foundUserId := point.GetPayload()["userId"].GetStringValue()
 		if foundUserId != userId {
-			similarUserIds = append(similarUserIds, foundUserId)
+			similarUsers = append(similarUsers, &SimilarUser{
+				UserID: foundUserId,
+				Score:  point.Score,
+			})
 		}
 	}
 
-	return similarUserIds, nil
+	return similarUsers, nil
 }
 
 func (s *qdrantService) ResetVotesCollection() error {

@@ -95,8 +95,20 @@ func (r *userRepository) ListByIDs(ids []string, currentUserId string) ([]*UserR
 func (r *userRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*UserResponse, error) {
 	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}}}
 
+	addOrderField := bson.D{
+		{Key: "$addFields", Value: bson.D{
+			{Key: "order", Value: bson.D{
+				{Key: "$indexOfArray", Value: bson.A{ids, "$_id"}},
+			}},
+		}},
+	}
+
+	sort := bson.D{{Key: "$sort", Value: bson.D{{Key: "order", Value: 1}}}}
+
 	pipeline := mongo.Pipeline{
 		match,
+		addOrderField,
+		sort,
 		bson.D{{Key: "$lookup", Value: bson.D{
 			{Key: "from", Value: "votes"},
 			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
