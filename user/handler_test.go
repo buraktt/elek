@@ -16,9 +16,9 @@ type MockUserService struct {
 	mock.Mock
 }
 
-func (m *MockUserService) Register(email string) error {
+func (m *MockUserService) Register(email string) (string, error) {
 	args := m.Called(email)
-	return args.Error(0)
+	return args.String(0), args.Error(1)
 }
 
 func (m *MockUserService) LoginWithEmail(email, password string) (string, string, error) {
