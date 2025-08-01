@@ -30,25 +30,21 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 
-	"github.com/joho/godotenv"
+	_ "github.com/joho/godotenv/autoload"
 )
 
 func main() {
-	err := godotenv.Load()
-	environment := os.Getenv("ENVIRONMENT")
-	if environment == "local" && err != nil {
-		log.Fatal("Error loading .env file")
-	}
-
+	log.Printf("Starting Elek API %s", os.Getenv("ENVIRONMENT"))
 	redisClient, err := cache.NewRedisClient(os.Getenv("REDIS_URL"))
 	if err != nil {
 		log.Fatal(err)
 	}
-
+	log.Printf("Connected to Redis")
 	s3Session, err := aws.NewSession(os.Getenv("S3_ENDPOINT"), os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY"), os.Getenv("S3_REGION"))
 	if err != nil {
 		log.Fatal(err)
 	}
+	log.Printf("Connected to S3")
 
 	client, err := database.Connect()
 	if err != nil {
