@@ -82,7 +82,7 @@ func main() {
 
 	publisher := queue.NewPublisher(awsSession)
 
-	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_URL"))
+	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_GRPC_URL"))
 	if err != nil {
 		log.Fatal(err)
 	}
