@@ -360,5 +360,5 @@ func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*UserRespo
 		return []*UserResponse{}, nil
 	}
 
-	return s.userRepository.ListByIDs(similarUserIds, userId)
+	return s.userRepository.ListSimilarUsers(similarUserIds, userId)
 }

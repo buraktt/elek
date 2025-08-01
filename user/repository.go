@@ -24,6 +24,7 @@ type UserRepository interface {
 	RemoveProfileImage(userId string) error
 	GetUserProfile(id string, currentUserId string) (*UserResponse, error)
 	ListByIDs(ids []string, currentUserId string) ([]*UserResponse, error)
+	ListSimilarUsers(ids []string, currentUserId string) ([]*UserResponse, error)
 }
 
 type userRepository struct {
@@ -91,6 +92,97 @@ func (r *userRepository) ListByIDs(ids []string, currentUserId string) ([]*UserR
 	return r.aggregate(match, currentUserId)
 }
 
+func (r *userRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*UserResponse, error) {
+	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}}}
+
+	pipeline := mongo.Pipeline{
+		match,
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "votes"},
+			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$eq", Value: []string{"$user", "$$userId"}},
+					}},
+				}}},
+				bson.D{{Key: "$addFields", Value: bson.D{
+					{Key: "questionChoiceId", Value: bson.D{{Key: "$concat", Value: []string{"$question", "_", "$choice"}}}},
+				}}},
+			}},
+			{Key: "as", Value: "userVotes"},
+		}}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "votes"},
+			{Key: "let", Value: bson.D{{Key: "userId", Value: currentUserId}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$eq", Value: []string{"$user", currentUserId}},
+					}},
+				}}},
+				bson.D{{Key: "$addFields", Value: bson.D{
+					{Key: "questionChoiceId", Value: bson.D{{Key: "$concat", Value: []string{"$question", "_", "$choice"}}}},
+				}}},
+			}},
+			{Key: "as", Value: "currentUserVotes"},
+		}}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "followings"},
+			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$and", Value: []bson.D{
+							{{Key: "$eq", Value: []string{"$parent", "$$userId"}}},
+							{{Key: "$eq", Value: []string{"$user", currentUserId}}},
+						}},
+					}},
+				}}},
+			}},
+			{Key: "as", Value: "following"},
+		}}},
+		bson.D{{Key: "$addFields", Value: bson.D{
+			{Key: "isFollowing", Value: bson.D{{Key: "$gt", Value: []any{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
+			{Key: "age", Value: bson.D{{Key: "$dateDiff", Value: bson.D{
+				{Key: "startDate", Value: "$birthdate"},
+				{Key: "endDate", Value: "$$NOW"},
+				{Key: "unit", Value: "year"},
+			}}}},
+			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
+			{Key: "mutualQuestions", Value: bson.D{{Key: "$size", Value: bson.D{
+				{Key: "$setIntersection", Value: []string{"$userVotes.question", "$currentUserVotes.question"}},
+			}}}},
+			{Key: "mutualChoices", Value: bson.D{{Key: "$size", Value: bson.D{
+				{Key: "$setIntersection", Value: []string{"$userVotes.questionChoiceId", "$currentUserVotes.questionChoiceId"}},
+			}}}},
+		}}},
+		bson.D{{Key: "$addFields", Value: bson.D{
+			{Key: "mutualChoicesPercentage", Value: bson.D{
+				{Key: "$cond", Value: bson.D{
+					{Key: "if", Value: bson.D{{Key: "$eq", Value: []any{"$mutualQuestions", 0}}}},
+					{Key: "then", Value: 0},
+					{Key: "else", Value: bson.D{
+						{Key: "$divide", Value: []string{"$mutualChoices", "$mutualQuestions"}},
+					}},
+				}},
+			}},
+		}}},
+	}
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var users []*UserResponse
+	if err = cursor.All(context.Background(), &users); err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
+
 func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*UserResponse, error) {
 	pipeline := mongo.Pipeline{
 		match,
@@ -109,30 +201,6 @@ func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*UserR
 			}},
 			{Key: "as", Value: "following"},
 		}}},
-		bson.D{{Key: "$lookup", Value: bson.D{
-			{Key: "from", Value: "votes"},
-			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
-			{Key: "pipeline", Value: mongo.Pipeline{
-				bson.D{{Key: "$match", Value: bson.D{
-					{Key: "$expr", Value: bson.D{
-						{Key: "$eq", Value: []string{"$user", "$$userId"}},
-					}},
-				}}},
-			}},
-			{Key: "as", Value: "userVotes"},
-		}}},
-		bson.D{{Key: "$lookup", Value: bson.D{
-			{Key: "from", Value: "votes"},
-			{Key: "let", Value: bson.D{{Key: "userId", Value: currentUserId}}},
-			{Key: "pipeline", Value: mongo.Pipeline{
-				bson.D{{Key: "$match", Value: bson.D{
-					{Key: "$expr", Value: bson.D{
-						{Key: "$eq", Value: []string{"$user", currentUserId}},
-					}},
-				}}},
-			}},
-			{Key: "as", Value: "currentUserVotes"},
-		}}},
 		bson.D{{Key: "$addFields", Value: bson.D{
 			{Key: "isFollowing", Value: bson.D{{Key: "$gt", Value: []any{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
 			{Key: "age", Value: bson.D{{Key: "$dateDiff", Value: bson.D{
@@ -141,60 +209,6 @@ func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*UserR
 				{Key: "unit", Value: "year"},
 			}}}},
 			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
-			{Key: "mutualQuestions", Value: bson.D{{Key: "$size", Value: bson.D{
-				{Key: "$setIntersection", Value: []string{"$userVotes.question", "$currentUserVotes.question"}},
-			}}}},
-			{Key: "mutualChoices", Value: bson.D{
-				{Key: "$size", Value: bson.D{
-					{Key: "$filter", Value: bson.D{
-						{Key: "input", Value: "$userVotes"},
-						{Key: "as", Value: "userVote"},
-						{Key: "cond", Value: bson.D{{
-							Key: "$and", Value: bson.A{
-								bson.D{{
-									Key: "$in", Value: []any{
-										"$$userVote.question",
-										"$currentUserVotes.question",
-									},
-								}},
-								bson.D{{
-									Key: "$eq", Value: []any{
-										"$$userVote.choice",
-										bson.D{{Key: "$let", Value: bson.D{
-											{Key: "vars", Value: bson.D{
-												{Key: "currentUserVote", Value: bson.D{
-													{Key: "$arrayElemAt", Value: []any{
-														bson.D{{Key: "$filter", Value: bson.D{
-															{Key: "input", Value: "$currentUserVotes"},
-															{Key: "as", Value: "cv"},
-															{Key: "cond", Value: bson.D{
-																{Key: "$eq", Value: []string{"$$cv.question", "$$userVote.question"}},
-															}},
-														}}},
-														0,
-													}},
-												}},
-											}},
-											{Key: "in", Value: "$$currentUserVote.choice"},
-										}}},
-									},
-								}},
-							},
-						}}},
-					}},
-				}},
-			}},
-		}}},
-		bson.D{{Key: "$addFields", Value: bson.D{
-			{Key: "mutualChoicesPercentage", Value: bson.D{
-				{Key: "$cond", Value: bson.D{
-					{Key: "if", Value: bson.D{{Key: "$eq", Value: []any{"$mutualQuestions", 0}}}},
-					{Key: "then", Value: 0},
-					{Key: "else", Value: bson.D{
-						{Key: "$divide", Value: []string{"$mutualChoices", "$mutualQuestions"}},
-					}},
-				}},
-			}},
 		}}},
 	}
 
