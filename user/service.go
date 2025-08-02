@@ -355,6 +355,9 @@ func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*UserRespo
 	if err != nil {
 		return nil, err
 	}
+	for _, user := range similarUsers {
+		log.Print(user.Score, user.UserID)
+	}
 
 	if len(similarUsers) == 0 {
 		return []*UserResponse{}, nil

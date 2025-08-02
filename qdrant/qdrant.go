@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"hash/fnv"
-	"log"
 	"strings"
 
 	"google.golang.org/grpc"
@@ -30,7 +29,6 @@ type SimilarUser struct {
 
 type Service interface {
 	UpdateUserVector(userId string, questionId string, choiceId string) error
-	UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error
 	Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error)
 	ResetVotesCollection() error
 	BuildAndUpsertUserVector(userId string, votes []*UserVote) error
@@ -85,68 +83,11 @@ func NewService(qdrantUrl, apiKey string) (Service, error) {
 	return s, nil
 }
 
-func (s *qdrantService) updateUserVector(userId string, deltaVector []float32) error {
-	if s.client == nil {
-		return errors.New("qdrant client is not initialized")
-	}
-
-	// 1. Get user's current vector
-	userPointId := hashToUint64(userId)
-	points, err := s.client.Get(context.Background(), &pb.GetPoints{
-		CollectionName: COLLECTION_NAME,
-		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
-		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
-	})
-	if err != nil {
-		return err
-	}
-
-	var userVector []float32
-	if len(points.GetResult()) > 0 {
-		log.Printf("point exists: %+v", points.GetResult()[0])
-		if points.GetResult()[0].GetVectors() != nil {
-			log.Printf("vectors exist: %+v", points.GetResult()[0].GetVectors())
-			if points.GetResult()[0].GetVectors().GetVector() != nil {
-				log.Printf("vector exist: %+v", points.GetResult()[0].GetVectors().GetVector())
-				userVector = points.GetResult()[0].GetVectors().GetVector().Data
-			}
-		}
-	}
-
-	if userVector == nil {
-		userVector = make([]float32, VECTOR_SIZE)
-	}
-
-	// 2. Aggregate vectors
-	for i := range userVector {
-		userVector[i] += deltaVector[i]
-	}
-
-	// 3. Upsert new vector
-	wait := true
-	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
-		CollectionName: COLLECTION_NAME,
-		Wait:           &wait,
-		Points: []*pb.PointStruct{
-			{
-				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
-				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
-				Payload: map[string]*pb.Value{
-					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
-				},
-			},
-		},
-	})
-
-	return err
-}
-
 func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) error {
 	if s.client == nil {
 		return errors.New("qdrant client is not initialized")
 	}
 
-	// 1. Get user's current vector
 	userPointId := hashToUint64(userId)
 	points, err := s.client.Get(context.Background(), &pb.GetPoints{
 		CollectionName: COLLECTION_NAME,
@@ -164,18 +105,15 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 		userVector = make([]float32, VECTOR_SIZE)
 	}
 
-	// 2. Create vote vector
 	voteVector := make([]float32, VECTOR_SIZE)
 	questionIndex := hashToUint64(questionId) % VECTOR_SIZE
 	choiceValue := hashToFloat(choiceId) // a value between -1 and 1
 	voteVector[questionIndex] = choiceValue
 
-	// 3. Aggregate vectors
 	for i := range userVector {
 		userVector[i] += voteVector[i]
 	}
 
-	// 4. Upsert new vector
 	wait := true
 	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
 		CollectionName: COLLECTION_NAME,
@@ -192,14 +130,6 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	})
 
 	return err
-}
-
-func (s *qdrantService) UpdateUserVectorFromReaction(userId, parentId, reactionEnum string) error {
-	reactionVector := make([]float32, VECTOR_SIZE)
-	parentIndex := hashToUint64(parentId) % VECTOR_SIZE
-	reactionValue := hashToFloat(reactionEnum)
-	reactionVector[parentIndex] = reactionValue
-	return s.updateUserVector(userId, reactionVector)
 }
 
 func (s *qdrantService) ensureCollection(ctx context.Context) error {
@@ -218,8 +148,6 @@ func (s *qdrantService) ensureCollection(ctx context.Context) error {
 			return nil
 		}
 	}
-
-	// create collection
 	_, err = collectionsClient.Create(ctx, &pb.CreateCollection{
 		CollectionName: COLLECTION_NAME,
 		VectorsConfig: &pb.VectorsConfig{
@@ -253,7 +181,6 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 		return nil, errors.New("qdrant client is not initialized")
 	}
 
-	// 1. Get user's vector
 	userPointId := hashToUint64(userId)
 	points, err := s.client.Get(context.Background(), &pb.GetPoints{
 		CollectionName: COLLECTION_NAME,
@@ -270,7 +197,6 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 
 	userVector := points.GetResult()[0].GetVectors().GetVector().Data
 
-	// 2. Search for similar vectors
 	searchResult, err := s.client.Search(context.Background(), &pb.SearchPoints{
 		CollectionName: COLLECTION_NAME,
 		Vector:         userVector,
@@ -305,7 +231,6 @@ func (s *qdrantService) ResetVotesCollection() error {
 
 	collectionsClient := pb.NewCollectionsClient(s.conn)
 
-	// It's safe to ignore the error here, maybe the collection doesn't exist
 	_, _ = collectionsClient.Delete(context.Background(), &pb.DeleteCollection{
 		CollectionName: COLLECTION_NAME,
 	})
@@ -329,7 +254,6 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVot
 		userVector[questionIndex] += choiceValue
 	}
 
-	// Upsert new vector
 	wait := true
 	userPointId := hashToUint64(userId)
 	_, err := s.client.Upsert(context.Background(), &pb.UpsertPoints{
