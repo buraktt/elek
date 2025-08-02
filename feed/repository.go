@@ -123,13 +123,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 			{Key: "users._id", Value: 1},
 			{Key: "users.name", Value: 1},
 			{Key: "users.profileImage", Value: database.ProfileImage(userId, "$users._id", "$users.profileImage", "$users.isProfileImageSafe")},
-			{Key: "users.age", Value: bson.M{
-				"$dateDiff": bson.M{
-					"startDate": "$users.birthdate",
-					"endDate":   "$$NOW",
-					"unit":      "year",
-				},
-			}},
+			{Key: "users.age", Value: database.Age("$users.birthdate")},
 		}}},
 		bson.D{{Key: "$group", Value: bson.D{
 			{Key: "_id", Value: "$_id"},

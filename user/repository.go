@@ -110,11 +110,7 @@ func (r *userRepository) ListSimilarUsers(ids []string, currentUserId string) ([
 		addOrderField,
 		sort,
 		bson.D{{Key: "$addFields", Value: bson.D{
-			{Key: "age", Value: bson.D{{Key: "$dateDiff", Value: bson.D{
-				{Key: "startDate", Value: "$birthdate"},
-				{Key: "endDate", Value: "$$NOW"},
-				{Key: "unit", Value: "year"},
-			}}}},
+			{Key: "age", Value: database.Age("$birthdate")},
 			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
 		}}},
 	}
@@ -152,11 +148,7 @@ func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*UserR
 		}}},
 		bson.D{{Key: "$addFields", Value: bson.D{
 			{Key: "isFollowing", Value: bson.D{{Key: "$gt", Value: []any{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
-			{Key: "age", Value: bson.D{{Key: "$dateDiff", Value: bson.D{
-				{Key: "startDate", Value: "$birthdate"},
-				{Key: "endDate", Value: "$$NOW"},
-				{Key: "unit", Value: "year"},
-			}}}},
+			{Key: "age", Value: database.Age("$birthdate")},
 			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
 		}}},
 	}

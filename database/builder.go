@@ -28,3 +28,13 @@ func ProfileImage(userId, idField, profileImageField, isProfileImageSafeField st
 		},
 	}
 }
+
+func Age(birthdateField string) bson.M {
+	return bson.M{
+		"$dateDiff": bson.M{
+			"startDate": birthdateField,
+			"endDate":   "$$NOW",
+			"unit":      "year",
+		},
+	}
+}
