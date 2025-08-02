@@ -272,13 +272,7 @@ func (r *voteRepository) GetVoters(userId, choiceId string, before string, after
 			{Key: "_id", Value: "$user._id"},
 			{Key: "name", Value: "$user.name"},
 			{Key: "profileImage", Value: database.ProfileImage(userId, "$user._id", "$user.profileImage", "$user.isProfileImageSafe")},
-			{Key: "age", Value: bson.M{
-				"$dateDiff": bson.M{
-					"startDate": "$user.birthdate",
-					"endDate":   "$$NOW",
-					"unit":      "year",
-				},
-			}},
+			{Key: "age", Value: database.Age("$user.birthdate")},
 		}}},
 	)
 
