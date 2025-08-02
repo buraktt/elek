@@ -246,7 +246,7 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVot
 		}
 		questionIndex := hashToUint64(v.Question) % VECTOR_SIZE
 		choiceValue := hashToFloat(v.Choice) // a value between -1 and 1
-		userVector[questionIndex] = choiceValue
+		userVector[questionIndex] += choiceValue
 	}
 
 	wait := true
