@@ -19,6 +19,7 @@ type VoteRepository interface {
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]VoteWithVoter, error)
 	GetDistinctUsers() ([]string, error)
 	GetAllUserVotes(userId string) ([]*Vote, error)
+	GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error)
 }
 
 type voteRepository struct {
@@ -292,4 +293,144 @@ func (r *voteRepository) GetVoters(userId, choiceId string, before string, after
 	}
 
 	return votes, nil
+}
+
+func (r *voteRepository) GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error) {
+	// [
+	//   {
+	//     $match: {
+	//       user: {
+	//         $in: [
+	//           "2zzLmveiD4jP0lJvYc4rvIq6Eeg",
+	//           "2zmgpvg9eJzOOrYYK49T4qqIBTo"
+	//         ]
+	//       },
+	//       choice: {
+	//         $ne: ""
+	//       }
+	//     }
+	//   },
+	//   {
+	//     $facet: {
+	//       mutualQuestions: [
+	//         { $unwind: "$question" },
+	//         { $sortByCount: "$question" },
+	//         { $match: { count: 2 } },
+	//         { $count: "count" }
+	//       ],
+	//       mutualChoices: [
+	//         { $unwind: "$choice" },
+	//         { $sortByCount: "$choice" },
+	//         { $match: { count: 2 } },
+	//         { $count: "count" }
+	//       ]
+	//     }
+	//   },
+	//   {
+	//     $project: {
+	//       mutualQuestionsCount: {
+	//         $ifNull: [{ $arrayElemAt: ["$mutualQuestions.count", 0] }, 0]
+	//       },
+	//       mutualChoicesCount: {
+	//         $ifNull: [{ $arrayElemAt: ["$mutualChoices.count", 0] }, 0]
+	//       }
+	//     }
+	//   },
+	//   {
+	//     $addFields: {
+	//       percentage: {
+	//         $cond: [
+	//           { $eq: ["$mutualQuestionsCount", 0] },
+	//           0,
+	//           {
+	//             $multiply: [
+	//               { $divide: ["$mutualChoicesCount", "$mutualQuestionsCount"] },
+	//               100
+	//             ]
+	//           }
+	//         ]
+	//       }
+	//     }
+	//   }
+	// ]
+
+	pipeline := mongo.Pipeline{
+		bson.D{
+			bson.E{Key: "$match", Value: bson.D{
+				bson.E{Key: "user", Value: bson.D{
+					bson.E{Key: "$in", Value: bson.A{currentUserId, userId}},
+				}},
+				bson.E{Key: "choice", Value: bson.D{
+					bson.E{Key: "$ne", Value: ""},
+				}},
+			}},
+		},
+		bson.D{
+			bson.E{Key: "$facet", Value: bson.D{
+				bson.E{Key: "mutualQuestions", Value: bson.A{
+					bson.D{bson.E{Key: "$unwind", Value: "$question"}},
+					bson.D{bson.E{Key: "$sortByCount", Value: "$question"}},
+					bson.D{bson.E{Key: "$match", Value: bson.D{bson.E{Key: "count", Value: 2}}}},
+					bson.D{bson.E{Key: "$count", Value: "count"}},
+				}},
+				bson.E{Key: "mutualChoices", Value: bson.A{
+					bson.D{bson.E{Key: "$unwind", Value: "$choice"}},
+					bson.D{bson.E{Key: "$sortByCount", Value: "$choice"}},
+					bson.D{bson.E{Key: "$match", Value: bson.D{bson.E{Key: "count", Value: 2}}}},
+					bson.D{bson.E{Key: "$count", Value: "count"}},
+				}},
+			}},
+		},
+		bson.D{
+			bson.E{Key: "$project", Value: bson.D{
+				bson.E{Key: "mutualQuestionsCount", Value: bson.D{
+					bson.E{Key: "$ifNull", Value: bson.A{
+						bson.D{bson.E{Key: "$arrayElemAt", Value: bson.A{"$mutualQuestions.count", 0}}},
+						0,
+					}},
+				}},
+				bson.E{Key: "mutualChoicesCount", Value: bson.D{
+					bson.E{Key: "$ifNull", Value: bson.A{
+						bson.D{bson.E{Key: "$arrayElemAt", Value: bson.A{"$mutualChoices.count", 0}}},
+						0,
+					}},
+				}},
+			}},
+		},
+		bson.D{
+			bson.E{Key: "$addFields", Value: bson.D{
+				bson.E{Key: "percentage", Value: bson.D{
+					bson.E{Key: "$cond", Value: bson.A{
+						bson.D{bson.E{Key: "$eq", Value: bson.A{"$mutualQuestionsCount", 0}}},
+						0,
+						bson.D{bson.E{Key: "$multiply", Value: bson.A{
+							bson.D{bson.E{Key: "$divide", Value: bson.A{"$mutualChoicesCount", "$mutualQuestionsCount"}}},
+							100,
+						}}},
+					}},
+				}},
+			}},
+		},
+	}
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(context.Background())
+	var results []bson.M
+	if err = cursor.All(context.Background(), &results); err != nil {
+		return nil, err
+	}
+	if len(results) == 0 {
+		return nil, nil
+	}
+	result := results[0]
+	percentage, ok := result["percentage"].(float64)
+	if !ok {
+		return &SimilarityResponse{}, nil
+	}
+	similarity := &SimilarityResponse{
+		Similarity: percentage,
+	}
+	return similarity, nil
 }
