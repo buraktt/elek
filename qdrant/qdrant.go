@@ -103,7 +103,10 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	var userVector []float32
 	var oldNorm float32
 	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
-		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+		retrievedVector := points.GetResult()[0].GetVectors().GetVector().Data
+		userVector = make([]float32, len(retrievedVector))
+		copy(userVector, retrievedVector)
+
 		oldNorm = float32(points.GetResult()[0].GetPayload()["norm"].GetDoubleValue())
 		userVector = denormalizeVector(userVector, oldNorm)
 	} else {
