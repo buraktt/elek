@@ -100,14 +100,6 @@ func (m *MockUserService) GetSimilarUsers(userId string, limit uint64) ([]*UserR
 	return args.Get(0).([]*UserResponse), args.Error(1)
 }
 
-func (m *MockUserService) GetSimilarity(id string, currentUserId string) (*SimilarityResponse, error) {
-	args := m.Called(id, currentUserId)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).(*SimilarityResponse), args.Error(1)
-}
-
 func TestUploadImage(t *testing.T) {
 	mockService := new(MockUserService)
 	handler := NewHandler(mockService)
@@ -228,30 +220,5 @@ func TestSimilar(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 	assert.JSONEq(t, `[{"id":"456","name":"Test User","age":25,"comments":0,"likes":0,"dislikes":0,"votes":0,"isFollowing":true, "mutualQuestions":0, "mutualChoices":0, "mutualChoicesPercentage":0}]`, rr.Body.String())
-	mockService.AssertExpectations(t)
-}
-
-func TestSimilarity(t *testing.T) {
-	mockService := new(MockUserService)
-	handler := NewHandler(mockService)
-
-	rr := httptest.NewRecorder()
-	req, err := http.NewRequest("GET", "/user/456/similarity", nil)
-	assert.NoError(t, err)
-
-	ctx := context.WithValue(req.Context(), "userId", "123")
-	req = req.WithContext(ctx)
-
-	similarityResponse := &SimilarityResponse{
-		MutualQuestions:         10,
-		MutualAnswers:           5,
-		MutualAnswersPercentage: 0.5,
-	}
-	mockService.On("GetSimilarity", "456", "123").Return(similarityResponse, nil)
-
-	handler.Similarity(rr, req)
-
-	assert.Equal(t, http.StatusOK, rr.Code)
-	assert.JSONEq(t, `{"mutualQuestions":10,"mutualAnswers":5,"mutualAnswersPercentage":0.5}`, rr.Body.String())
 	mockService.AssertExpectations(t)
 }

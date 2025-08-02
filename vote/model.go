@@ -46,3 +46,7 @@ type GetVotersUser struct {
 	ProfileImage string `json:"profileImage"`
 	Age          int    `json:"age"`
 }
+
+type SimilarityResponse struct {
+	Similarity float64 `json:"similarity,omitempty"`
+}

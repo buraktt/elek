@@ -12,6 +12,7 @@ type VoteService interface {
 	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]VoteWithVoter, error)
 	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
+	GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error)
 }
 
 type voteService struct {
@@ -67,4 +68,8 @@ func (s *voteService) GetVoters(userId, choiceId string, before string, after st
 
 func (s *voteService) FindByUserAndQuestion(userId string, questionId string) (*Vote, error) {
 	return s.repository.FindByUserAndQuestion(userId, questionId)
+}
+
+func (s *voteService) GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error) {
+	return s.repository.GetSimilarity(currentUserId, userId)
 }

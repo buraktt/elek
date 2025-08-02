@@ -313,27 +313,3 @@ func (h *UserHandler) Similar(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(users)
 }
-
-func (h *UserHandler) Similarity(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
-		return
-	}
-
-	currentUserId := r.Context().Value("userId").(string)
-	userId := r.URL.Path[len("/user/") : len(r.URL.Path)-len("/similarity")]
-
-	user, err := h.service.GetSimilarity(userId, currentUserId)
-	if err != nil {
-		switch err {
-		case ErrUserNotFound:
-			error_response.Write(w, http.StatusNotFound, "USER_NOT_FOUND", "User not found")
-		default:
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
-		}
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(user)
-}

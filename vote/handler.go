@@ -2,6 +2,7 @@ package vote
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
 	"elek/api/error_response"
@@ -82,4 +83,21 @@ func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(voters)
+}
+
+func (h *VoteHandler) Similarity(w http.ResponseWriter, r *http.Request) {
+
+	currentUserId := r.Context().Value("userId").(string)
+	userId := r.URL.Path[len("/vote/") : len(r.URL.Path)-len("/similarity")]
+
+	log.Printf("Calculating similarity between current user %s and user %s", currentUserId, userId)
+
+	user, err := h.service.GetSimilarity(currentUserId, userId)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(user)
 }

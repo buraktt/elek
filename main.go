@@ -134,7 +134,7 @@ func main() {
 	mux.HandleFunc("/user/finalizeUploadImage", auth.WithAuth(userHandler.FinalizeUploadImage))
 	mux.HandleFunc("/user/removeProfileImage", auth.WithAuth(userHandler.RemoveProfileImage))
 	mux.HandleFunc("GET /user/similar", auth.WithAuth(userHandler.Similar))
-	mux.HandleFunc("GET /user/{id}/similarity", auth.WithAuth(userHandler.Similarity))
+	mux.HandleFunc("GET /user/{id}/similarity", auth.WithAuth(voteHandler.Similarity))
 	mux.HandleFunc("/user/", auth.WithAuth(userHandler.GetUser))
 	mux.HandleFunc("/question/getNextQuestion", auth.WithAuth(questionHandler.GetNextQuestion))
 	mux.HandleFunc("/question/", auth.WithAuth(questionHandler.GetQuestion))

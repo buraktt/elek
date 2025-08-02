@@ -23,7 +23,6 @@ type UserRepository interface {
 	DecrementDislikes(id string) (*User, error)
 	RemoveProfileImage(userId string) error
 	GetUserProfile(id string, currentUserId string) (*UserResponse, error)
-	GetSimilarity(id string, currentUserId string) (*SimilarityResponse, error)
 	ListByIDs(ids []string, currentUserId string) ([]*UserResponse, error)
 	ListSimilarUsers(ids []string, currentUserId string) ([]*UserResponse, error)
 }
@@ -86,89 +85,6 @@ func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserR
 		return nil, ErrUserNotFound
 	}
 	return users[0], nil
-}
-
-func (r *userRepository) GetSimilarity(id string, currentUserId string) (*SimilarityResponse, error) {
-	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}}
-
-	pipeline := mongo.Pipeline{
-		match,
-		bson.D{{Key: "$lookup", Value: bson.D{
-			{Key: "from", Value: "votes"},
-			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
-			{Key: "pipeline", Value: mongo.Pipeline{
-				bson.D{{Key: "$match", Value: bson.D{
-					{Key: "$expr", Value: bson.D{
-						{Key: "$eq", Value: []string{"$user", "$$userId"}},
-					}},
-				}}},
-				bson.D{{Key: "$addFields", Value: bson.D{
-					{Key: "questionChoiceId", Value: bson.D{{Key: "$concat", Value: []string{"$question", "_", "$choice"}}}},
-				}}},
-			}},
-			{Key: "as", Value: "userVotes"},
-		}}},
-		bson.D{{Key: "$lookup", Value: bson.D{
-			{Key: "from", Value: "votes"},
-			{Key: "let", Value: bson.D{{Key: "userId", Value: currentUserId}}},
-			{Key: "pipeline", Value: mongo.Pipeline{
-				bson.D{{Key: "$match", Value: bson.D{
-					{Key: "$expr", Value: bson.D{
-						{Key: "$eq", Value: []string{"$user", currentUserId}},
-					}},
-				}}},
-				bson.D{{Key: "$addFields", Value: bson.D{
-					{Key: "questionChoiceId", Value: bson.D{{Key: "$concat", Value: []string{"$question", "_", "$choice"}}}},
-				}}},
-			}},
-			{Key: "as", Value: "currentUserVotes"},
-		}}},
-		bson.D{{Key: "$addFields", Value: bson.D{
-			{Key: "mutualQuestions", Value: bson.D{{Key: "$size", Value: bson.D{
-				{Key: "$setIntersection", Value: []string{"$userVotes.question", "$currentUserVotes.question"}},
-			}}}},
-			{Key: "mutualChoices", Value: bson.D{{Key: "$size", Value: bson.D{
-				{Key: "$setIntersection", Value: []string{"$userVotes.questionChoiceId", "$currentUserVotes.questionChoiceId"}},
-			}}}},
-		}}},
-		bson.D{{Key: "$addFields", Value: bson.D{
-			{Key: "mutualChoicesPercentage", Value: bson.D{
-				{Key: "$cond", Value: bson.D{
-					{Key: "if", Value: bson.D{{Key: "$eq", Value: []any{"$mutualQuestions", 0}}}},
-					{Key: "then", Value: 0},
-					{Key: "else", Value: bson.D{
-						{Key: "$divide", Value: []string{"$mutualChoices", "$mutualQuestions"}},
-					}},
-				}},
-			}},
-		}}},
-		bson.D{{Key: "$project", Value: bson.D{
-			{Key: "_id", Value: 0},
-			{Key: "mutualQuestions", Value: 1},
-			{Key: "mutualAnswers", Value: "$mutualChoices"},
-			{Key: "mutualAnswersPercentage", Value: "$mutualChoicesPercentage"},
-		}}},
-	}
-
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
-	if err != nil {
-		return nil, err
-	}
-
-	var results []*SimilarityResponse
-	if err = cursor.All(context.Background(), &results); err != nil {
-		return nil, err
-	}
-
-	if len(results) == 0 {
-		return &SimilarityResponse{
-			MutualQuestions:         0,
-			MutualAnswers:           0,
-			MutualAnswersPercentage: 0,
-		}, nil
-	}
-
-	return results[0], nil
 }
 
 func (r *userRepository) ListByIDs(ids []string, currentUserId string) ([]*UserResponse, error) {

@@ -34,7 +34,6 @@ type UserService interface {
 	FinalizeUploadImage(userId, imageId string) (string, bool, error)
 	RemoveProfileImage(userId string) error
 	GetUser(id string, currentUserId string) (*UserResponse, error)
-	GetSimilarity(id string, currentUserId string) (*SimilarityResponse, error)
 	GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error)
 }
 
@@ -278,16 +277,4 @@ func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*UserRespo
 	}
 
 	return s.userRepository.ListSimilarUsers(similarUserIds, userId)
-}
-
-func (s *userService) GetSimilarity(id string, currentUserId string) (*SimilarityResponse, error) {
-	isBlocked, err := s.blockedUserRepository.IsBlocked(currentUserId, id)
-	if err != nil {
-		return nil, err
-	}
-
-	if isBlocked {
-		return nil, ErrUserNotFound
-	}
-	return s.userRepository.GetSimilarity(id, currentUserId)
 }
