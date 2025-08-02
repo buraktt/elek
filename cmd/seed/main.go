@@ -22,7 +22,9 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"math/rand"
 	"os"
+	"time"
 
 	"elek/api/badge"
 
@@ -111,14 +113,14 @@ func main() {
 		userCategoryIDs = append(userCategoryIDs, c.ID)
 	}
 
-	_, err = userService.UpdateCategories(userId, userCategoryIDs)
-	if err != nil {
+	if _, err = userService.UpdateCategories(userId, userCategoryIDs); err != nil {
 		log.Fatalf("Error updating categories: %v", err)
 	}
 
 	fmt.Printf("Activated %d categories for user %s\n", len(categories), userId)
 
 	// Create votes
+	rand.Seed(time.Now().UnixNano())
 	for i := 0; i < *votes; i++ {
 		question, err := questionService.GetNextQuestion(context.Background(), userId)
 		if err != nil {
@@ -136,7 +138,7 @@ func main() {
 			continue
 		}
 
-		choiceId := question.Choices[0].ID
+		choiceId := question.Choices[rand.Intn(len(question.Choices))].ID
 		err = voteService.SaveVote(userId, question.ID, question.Category, choiceId)
 		if err != nil {
 			log.Printf("Error saving vote: %v", err)

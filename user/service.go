@@ -11,10 +11,12 @@ import (
 	"elek/api/s3"
 	"fmt"
 	"log"
+	"math/rand"
 	"os"
 	"regexp"
 	"time"
 
+	"github.com/icrowley/fake"
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 )
@@ -79,7 +81,18 @@ func (s *userService) Register(email string) (string, error) {
 		return "", nil // User already exists
 	}
 
-	userID, err := s.userRepository.Create(&User{IsActive: true})
+	minAgeDays := 18 * 365
+	maxAgeDays := 60 * 365
+	randomDays := rand.Intn(maxAgeDays-minAgeDays) + minAgeDays
+	birthdate := time.Now().AddDate(0, 0, -randomDays)
+
+	userID, err := s.userRepository.Create(&User{
+		IsActive:              true,
+		RegistrationCompleted: true,
+		SetupCompleted:        true,
+		Birthdate:             &birthdate,
+		Name:                  fake.UserName(),
+	})
 	if err != nil {
 		return "", err
 	}
