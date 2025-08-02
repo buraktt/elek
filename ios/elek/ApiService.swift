@@ -51,7 +51,15 @@ class ApiService {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
         }
-        request(endpoint: "/user/updateCategories", method: "POST", body: body, completion: completion)
+
+        request(endpoint: "/user/updateCategories", method: "POST", body: body) { (result: Result<UpdateCategoriesResponse, Error>) in
+            switch result {
+            case .success(let response):
+                completion(.success(response.categories))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
     }
 
     func getNextQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
