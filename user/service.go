@@ -351,13 +351,21 @@ func (s *userService) GetUser(id string, currentUserId string) (*UserResponse, e
 }
 
 func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error) {
-	similarUserIds, err := s.qdrantService.Search(userId, limit)
+	similarUsers, err := s.qdrantService.Search(userId, limit, 0.2)
 	if err != nil {
 		return nil, err
 	}
+	for _, user := range similarUsers {
+		log.Print(user.Score, user.UserID)
+	}
 
-	if len(similarUserIds) == 0 {
+	if len(similarUsers) == 0 {
 		return []*UserResponse{}, nil
+	}
+
+	var similarUserIds []string
+	for _, user := range similarUsers {
+		similarUserIds = append(similarUserIds, user.UserID)
 	}
 
 	return s.userRepository.ListSimilarUsers(similarUserIds, userId)
