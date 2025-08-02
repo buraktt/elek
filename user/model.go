@@ -99,3 +99,9 @@ type UserResponse struct {
 	MutualChoices           int     `bson:"mutualChoices" json:"mutualChoices"`
 	MutualChoicesPercentage float64 `bson:"mutualChoicesPercentage" json:"mutualChoicesPercentage"`
 }
+
+type SimilarityResponse struct {
+	MutualQuestions         int     `json:"mutualQuestions"`
+	MutualAnswers           int     `json:"mutualAnswers"`
+	MutualAnswersPercentage float64 `json:"mutualAnswersPercentage"`
+}
