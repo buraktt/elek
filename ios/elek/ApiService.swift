@@ -45,13 +45,21 @@ class ApiService {
         request(endpoint: "/category/listCategories", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    func updateCategories(categories: [UserCategory], completion: @escaping (Result<[UserCategory], Error>) -> Void) {
+    func updateCategories(categories: [String], completion: @escaping (Result<[String], Error>) -> Void) {
         let requestBody = ["categories": categories]
-        guard let body = try? JSONEncoder().encode(requestBody) else {
+        guard let body = try? JSONSerialization.data(withJSONObject: requestBody) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
         }
-        request(endpoint: "/user/updateCategories", method: "POST", body: body, completion: completion)
+
+        request(endpoint: "/user/updateCategories", method: "POST", body: body) { (result: Result<UpdateCategoriesResponse, Error>) in
+            switch result {
+            case .success(let response):
+                completion(.success(response.categories))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
     }
 
     func getNextQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
