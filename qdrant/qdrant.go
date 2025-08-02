@@ -103,7 +103,10 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	var userVector []float32
 	var oldNorm float32
 	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
-		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+		retrievedVector := points.GetResult()[0].GetVectors().GetVector().Data
+		userVector = make([]float32, len(retrievedVector))
+		copy(userVector, retrievedVector)
+
 		oldNorm = float32(points.GetResult()[0].GetPayload()["norm"].GetDoubleValue())
 		userVector = denormalizeVector(userVector, oldNorm)
 	} else {
@@ -185,26 +188,23 @@ func normalizeVector(vec []float32) ([]float32, float32) {
 		sum += v * v
 	}
 	norm := float32(math.Sqrt(float64(sum)))
-	// Always return a new slice to avoid modifying the input slice in place.
-	newVec := make([]float32, len(vec))
-	if norm != 0 {
-		for i := range vec {
-			newVec[i] = vec[i] / norm
-		}
+	if norm == 0 {
+		return vec, norm
 	}
-
-	return newVec, norm
+	for i := range vec {
+		vec[i] /= norm
+	}
+	return vec, norm
 }
 
 func denormalizeVector(vec []float32, norm float32) []float32 {
-	// Always return a new slice to avoid modifying the input slice in place.
-	newVec := make([]float32, len(vec))
-	if norm != 0 {
-		for i := range vec {
-			newVec[i] = vec[i] * norm
-		}
+	if norm == 0 {
+		return vec
 	}
-	return newVec
+	for i := range vec {
+		vec[i] *= norm
+	}
+	return vec
 }
 
 func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error) {
