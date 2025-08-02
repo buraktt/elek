@@ -10,7 +10,7 @@ struct User: Codable, Equatable {
     let orientation: String?
     let registrationCompleted: Bool
     let setupCompleted: Bool
-    var categories: [UserCategory]?
+    var categories: [String]?
     let profileImageUrl: String?
     var profileImage: String?
     var isProfileImageSafe: Bool?
@@ -25,9 +25,6 @@ struct User: Codable, Equatable {
         lhs.profileImageUrl == rhs.profileImageUrl &&
         lhs.profileImage == rhs.profileImage &&
         lhs.isProfileImageSafe == rhs.isProfileImageSafe &&
-        lhs.categories?.count == rhs.categories?.count &&
-        (lhs.categories ?? []).elementsEqual(rhs.categories ?? [], by: { cat1, cat2 in
-            cat1.id == cat2.id
-        })
+        lhs.categories == rhs.categories
     }
 }

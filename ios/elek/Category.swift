@@ -6,7 +6,3 @@ struct Category: Codable, Identifiable, Hashable {
     let isActive: Bool?
 }
 
-struct UserCategory: Codable {
-    let id: String
-    let isActive: Bool
-}

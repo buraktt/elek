@@ -42,7 +42,7 @@ struct CategorySelectionScreen: View {
             .onAppear(perform: loadData)
             .onReceive(userStore.$user) { user in
                 if let user = user, let categories = user.categories {
-                    self.selectedCategories = Set(categories.filter { $0.isActive }.map { $0.id })
+                    self.selectedCategories = Set(categories)
                 }
             }
     }
@@ -55,7 +55,7 @@ struct CategorySelectionScreen: View {
             case .success(let fetchedCategories):
                 self.categories = fetchedCategories
                 if let user = userStore.user, let categories = user.categories {
-                    self.selectedCategories = Set(categories.filter { $0.isActive }.map { $0.id })
+                    self.selectedCategories = Set(categories)
                 }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
@@ -72,11 +72,9 @@ struct CategorySelectionScreen: View {
     }
 
     private func submitSelection() {
-        let userCategories = categories.map { category in
-            UserCategory(id: category.id, isActive: selectedCategories.contains(category.id))
-        }
+        let selectedCategoryIds = Array(selectedCategories)
 
-        ApiService.shared.updateCategories(categories: userCategories) { result in
+        ApiService.shared.updateCategories(categories: selectedCategoryIds) { result in
             switch result {
             case .success(let updatedCategories):
                 if let user = userStore.user {
