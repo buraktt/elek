@@ -185,23 +185,26 @@ func normalizeVector(vec []float32) ([]float32, float32) {
 		sum += v * v
 	}
 	norm := float32(math.Sqrt(float64(sum)))
-	if norm == 0 {
-		return vec, norm
+	// Always return a new slice to avoid modifying the input slice in place.
+	newVec := make([]float32, len(vec))
+	if norm != 0 {
+		for i := range vec {
+			newVec[i] = vec[i] / norm
+		}
 	}
-	for i := range vec {
-		vec[i] /= norm
-	}
-	return vec, norm
+
+	return newVec, norm
 }
 
 func denormalizeVector(vec []float32, norm float32) []float32 {
-	if norm == 0 {
-		return vec
+	// Always return a new slice to avoid modifying the input slice in place.
+	newVec := make([]float32, len(vec))
+	if norm != 0 {
+		for i := range vec {
+			newVec[i] = vec[i] * norm
+		}
 	}
-	for i := range vec {
-		vec[i] *= norm
-	}
-	return vec
+	return newVec
 }
 
 func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error) {
