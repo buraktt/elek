@@ -88,15 +88,29 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 		return errors.New("qdrant client is not initialized")
 	}
 
-	userVector := make([]float32, VECTOR_SIZE)
+	userPointId := hashToUint64(userId)
+	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+		CollectionName: COLLECTION_NAME,
+		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
+		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+	})
+	if err != nil {
+		return err
+	}
+
+	var userVector []float32
+	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
+		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+	} else {
+		userVector = make([]float32, VECTOR_SIZE)
+	}
 
 	questionIndex := hashToUint64(questionId) % VECTOR_SIZE
 	choiceValue := hashToFloat(choiceId) // a value between -1 and 1
-	userVector[questionIndex] += choiceValue
+	userVector[questionIndex] = choiceValue
 
 	wait := true
-	userPointId := hashToUint64(userId)
-	_, err := s.client.Upsert(context.Background(), &pb.UpsertPoints{
+	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
 		CollectionName: COLLECTION_NAME,
 		Wait:           &wait,
 		Points: []*pb.PointStruct{
@@ -232,7 +246,7 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVot
 		}
 		questionIndex := hashToUint64(v.Question) % VECTOR_SIZE
 		choiceValue := hashToFloat(v.Choice) // a value between -1 and 1
-		userVector[questionIndex] += choiceValue
+		userVector[questionIndex] = choiceValue
 	}
 
 	wait := true
