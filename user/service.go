@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/icrowley/fake"
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 )
@@ -90,6 +91,7 @@ func (s *userService) Register(email string) (string, error) {
 		RegistrationCompleted: true,
 		SetupCompleted:        true,
 		Birthdate:             &birthdate,
+		Name:                  fake.UserName(),
 	})
 	if err != nil {
 		return "", err
