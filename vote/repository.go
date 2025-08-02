@@ -356,121 +356,60 @@ func (r *voteRepository) GetSimilarity(currentUserId string, userId string) (*Si
 
 	pipeline := mongo.Pipeline{
 		bson.D{
-			{"$match",
-				bson.D{
-					{"user",
-						bson.D{
-							{"$in",
-								bson.A{
-									currentUserId,
-									userId,
-								},
-							},
-						},
-					},
-					{"choice", bson.D{{"$ne", ""}}},
-				},
-			},
+			bson.E{Key: "$match", Value: bson.D{
+				bson.E{Key: "user", Value: bson.D{
+					bson.E{Key: "$in", Value: bson.A{currentUserId, userId}},
+				}},
+				bson.E{Key: "choice", Value: bson.D{
+					bson.E{Key: "$ne", Value: ""},
+				}},
+			}},
 		},
 		bson.D{
-			{"$facet",
-				bson.D{
-					{"mutualQuestions",
-						bson.A{
-							bson.D{{"$unwind", "$question"}},
-							bson.D{{"$sortByCount", "$question"}},
-							bson.D{{"$match", bson.D{{"count", 2}}}},
-							bson.D{{"$count", "count"}},
-						},
-					},
-					{"mutualChoices",
-						bson.A{
-							bson.D{{"$unwind", "$choice"}},
-							bson.D{{"$sortByCount", "$choice"}},
-							bson.D{{"$match", bson.D{{"count", 2}}}},
-							bson.D{{"$count", "count"}},
-						},
-					},
-				},
-			},
+			bson.E{Key: "$facet", Value: bson.D{
+				bson.E{Key: "mutualQuestions", Value: bson.A{
+					bson.D{bson.E{Key: "$unwind", Value: "$question"}},
+					bson.D{bson.E{Key: "$sortByCount", Value: "$question"}},
+					bson.D{bson.E{Key: "$match", Value: bson.D{bson.E{Key: "count", Value: 2}}}},
+					bson.D{bson.E{Key: "$count", Value: "count"}},
+				}},
+				bson.E{Key: "mutualChoices", Value: bson.A{
+					bson.D{bson.E{Key: "$unwind", Value: "$choice"}},
+					bson.D{bson.E{Key: "$sortByCount", Value: "$choice"}},
+					bson.D{bson.E{Key: "$match", Value: bson.D{bson.E{Key: "count", Value: 2}}}},
+					bson.D{bson.E{Key: "$count", Value: "count"}},
+				}},
+			}},
 		},
 		bson.D{
-			{"$project",
-				bson.D{
-					{"mutualQuestionsCount",
-						bson.D{
-							{"$ifNull",
-								bson.A{
-									bson.D{
-										{"$arrayElemAt",
-											bson.A{
-												"$mutualQuestions.count",
-												0,
-											},
-										},
-									},
-									0,
-								},
-							},
-						},
-					},
-					{"mutualChoicesCount",
-						bson.D{
-							{"$ifNull",
-								bson.A{
-									bson.D{
-										{"$arrayElemAt",
-											bson.A{
-												"$mutualChoices.count",
-												0,
-											},
-										},
-									},
-									0,
-								},
-							},
-						},
-					},
-				},
-			},
+			bson.E{Key: "$project", Value: bson.D{
+				bson.E{Key: "mutualQuestionsCount", Value: bson.D{
+					bson.E{Key: "$ifNull", Value: bson.A{
+						bson.D{bson.E{Key: "$arrayElemAt", Value: bson.A{"$mutualQuestions.count", 0}}},
+						0,
+					}},
+				}},
+				bson.E{Key: "mutualChoicesCount", Value: bson.D{
+					bson.E{Key: "$ifNull", Value: bson.A{
+						bson.D{bson.E{Key: "$arrayElemAt", Value: bson.A{"$mutualChoices.count", 0}}},
+						0,
+					}},
+				}},
+			}},
 		},
 		bson.D{
-			{"$addFields",
-				bson.D{
-					{"percentage",
-						bson.D{
-							{"$cond",
-								bson.A{
-									bson.D{
-										{"$eq",
-											bson.A{
-												"$mutualQuestionsCount",
-												0,
-											},
-										},
-									},
-									0,
-									bson.D{
-										{"$multiply",
-											bson.A{
-												bson.D{
-													{"$divide",
-														bson.A{
-															"$mutualChoicesCount",
-															"$mutualQuestionsCount",
-														},
-													},
-												},
-												100,
-											},
-										},
-									},
-								},
-							},
-						},
-					},
-				},
-			},
+			bson.E{Key: "$addFields", Value: bson.D{
+				bson.E{Key: "percentage", Value: bson.D{
+					bson.E{Key: "$cond", Value: bson.A{
+						bson.D{bson.E{Key: "$eq", Value: bson.A{"$mutualQuestionsCount", 0}}},
+						0,
+						bson.D{bson.E{Key: "$multiply", Value: bson.A{
+							bson.D{bson.E{Key: "$divide", Value: bson.A{"$mutualChoicesCount", "$mutualQuestionsCount"}}},
+							100,
+						}}},
+					}},
+				}},
+			}},
 		},
 	}
 	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
