@@ -106,17 +106,12 @@ func main() {
 		log.Fatalf("Error getting categories: %v", err)
 	}
 
-	var userCategories []user.UserCategoryInput
+	var userCategoryIDs []string
 	for _, c := range categories {
-		userCategories = append(userCategories, user.UserCategoryInput{
-			UserCategoryBase: user.UserCategoryBase{
-				ID:       c.ID,
-				IsActive: true,
-			},
-		})
+		userCategoryIDs = append(userCategoryIDs, c.ID)
 	}
 
-	_, err = userService.UpdateCategories(userId, userCategories)
+	_, err = userService.UpdateCategories(userId, userCategoryIDs)
 	if err != nil {
 		log.Fatalf("Error updating categories: %v", err)
 	}

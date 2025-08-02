@@ -44,11 +44,6 @@ func (s *questionService) GetQuestion(ctx context.Context, id string) (*MyQuesti
 	return question, nil
 }
 
-type userCategory struct {
-	ID       string
-	IsActive bool
-}
-
 func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*Question, error) {
 	user, err := s.userRepository.FindByID(userId)
 	if err != nil {
@@ -58,20 +53,10 @@ func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*
 		return nil, errors.New("user not found")
 	}
 
-	var activeCategories []userCategory
-	for _, c := range user.Categories {
-		if c.IsActive {
-			activeCategories = append(activeCategories, userCategory{
-				ID:       c.ID,
-				IsActive: c.IsActive,
-			})
-		}
-	}
-
-	return s.getQuestion(ctx, userId, activeCategories)
+	return s.getQuestion(ctx, userId, user.Categories)
 }
 
-func (s *questionService) getQuestion(ctx context.Context, userId string, categories []userCategory) (*Question, error) {
+func (s *questionService) getQuestion(ctx context.Context, userId string, categories []string) (*Question, error) {
 	if len(categories) == 0 {
 		return nil, nil
 	}
@@ -79,7 +64,7 @@ func (s *questionService) getQuestion(ctx context.Context, userId string, catego
 	r := rand.New(rand.NewSource(time.Now().Unix()))
 	randomCategory := categories[r.Intn(len(categories))]
 
-	question, err := s.repo.GetNextQuestion(ctx, userId, randomCategory.ID)
+	question, err := s.repo.GetNextQuestion(ctx, userId, randomCategory)
 	if err != nil {
 		return nil, err
 	}
@@ -88,9 +73,9 @@ func (s *questionService) getQuestion(ctx context.Context, userId string, catego
 		return question, nil
 	}
 
-	var remainingCategories []userCategory
+	var remainingCategories []string
 	for _, c := range categories {
-		if c.ID != randomCategory.ID {
+		if c != randomCategory {
 			remainingCategories = append(remainingCategories, c)
 		}
 	}

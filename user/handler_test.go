@@ -39,7 +39,7 @@ func (m *MockUserService) GetMe(id string) (*User, error) {
 	return args.Get(0).(*User), args.Error(1)
 }
 
-func (m *MockUserService) UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error) {
+func (m *MockUserService) UpdateCategories(userId string, categories []string) (MeResponse, error) {
 	args := m.Called(userId, categories)
 	return args.Get(0).(MeResponse), args.Error(1)
 }

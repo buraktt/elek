@@ -221,16 +221,6 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var meCategories []MeUserCategory
-	for _, c := range user.Categories {
-		meCategories = append(meCategories, MeUserCategory{
-			UserCategoryBase: UserCategoryBase{
-				ID:       c.ID,
-				IsActive: c.IsActive,
-			},
-		})
-	}
-
 	var profileImage string
 	if user.ProfileImage != "" {
 		profileImage = os.Getenv("S3_PUBLIC_URL") + "/" + user.ProfileImage
@@ -242,7 +232,7 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 		Name:                  user.Name,
 		Birthdate:             user.Birthdate,
 		Orientation:           user.Orientation,
-		Categories:            meCategories,
+		Categories:            user.Categories,
 		RegistrationCompleted: user.RegistrationCompleted,
 		SetupCompleted:        user.SetupCompleted,
 		ProfileImage:          profileImage,
@@ -270,18 +260,8 @@ func (h *UserHandler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var meCategories []MeUserCategory
-	for _, c := range resp.Categories {
-		meCategories = append(meCategories, MeUserCategory{
-			UserCategoryBase: UserCategoryBase{
-				ID:       c.ID,
-				IsActive: c.IsActive,
-			},
-		})
-	}
-
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(meCategories)
+	json.NewEncoder(w).Encode(resp)
 }
 
 func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
