@@ -86,16 +86,8 @@ type UploadImageResponse struct {
 }
 
 type UserResponse struct {
-	ID                      string  `bson:"_id" json:"id"`
-	Name                    string  `json:"name"`
-	Age                     int     `json:"age"`
-	ProfileImage            string  `json:"profileImage,omitempty"`
-	Comments                int     `json:"comments"`
-	Likes                   int     `json:"likes"`
-	Dislikes                int     `json:"dislikes"`
-	Votes                   int     `json:"votes"`
-	IsFollowing             bool    `json:"isFollowing"`
-	MutualQuestions         int     `bson:"mutualQuestions" json:"mutualQuestions"`
-	MutualChoices           int     `bson:"mutualChoices" json:"mutualChoices"`
-	MutualChoicesPercentage float64 `bson:"mutualChoicesPercentage" json:"mutualChoicesPercentage"`
+	ID           string `bson:"_id" json:"id"`
+	Name         string `json:"name"`
+	Age          int    `json:"age"`
+	ProfileImage string `json:"profileImage,omitempty"`
 }

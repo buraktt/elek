@@ -153,21 +153,17 @@ func TestGetUser(t *testing.T) {
 	req = req.WithContext(ctx)
 
 	userResponse := &UserResponse{
-		ID:                      "456",
-		Name:                    "Test User",
-		Age:                     25,
-		IsFollowing:             true,
-		ProfileImage:            "",
-		MutualQuestions:         0,
-		MutualChoices:           0,
-		MutualChoicesPercentage: 0,
+		ID:           "456",
+		Name:         "Test User",
+		Age:          25,
+		ProfileImage: "",
 	}
 	mockService.On("GetUser", "456", "123").Return(userResponse, nil)
 
 	handler.GetUser(rr, req)
 
 	assert.Equal(t, http.StatusOK, rr.Code)
-	assert.JSONEq(t, `{"id":"456","name":"Test User","age":25,"comments":0,"likes":0,"dislikes":0,"votes":0,"isFollowing":true, "mutualQuestions":0, "mutualChoices":0, "mutualChoicesPercentage":0}`, rr.Body.String())
+	assert.JSONEq(t, `{"id":"456","name":"Test User","age":25}`, rr.Body.String())
 	mockService.AssertExpectations(t)
 }
 
@@ -204,14 +200,10 @@ func TestSimilar(t *testing.T) {
 
 	userResponse := []*UserResponse{
 		{
-			ID:                      "456",
-			Name:                    "Test User",
-			Age:                     25,
-			IsFollowing:             true,
-			ProfileImage:            "",
-			MutualQuestions:         0,
-			MutualChoices:           0,
-			MutualChoicesPercentage: 0,
+			ID:           "456",
+			Name:         "Test User",
+			Age:          25,
+			ProfileImage: "",
 		},
 	}
 	mockService.On("GetSimilarUsers", "123", uint64(10)).Return(userResponse, nil)
@@ -219,6 +211,6 @@ func TestSimilar(t *testing.T) {
 	handler.Similar(rr, req)
 
 	assert.Equal(t, http.StatusOK, rr.Code)
-	assert.JSONEq(t, `[{"id":"456","name":"Test User","age":25,"comments":0,"likes":0,"dislikes":0,"votes":0,"isFollowing":true, "mutualQuestions":0, "mutualChoices":0, "mutualChoicesPercentage":0}]`, rr.Body.String())
+	assert.JSONEq(t, `[{"id":"456","name":"Test User","age":25}]`, rr.Body.String())
 	mockService.AssertExpectations(t)
 }
