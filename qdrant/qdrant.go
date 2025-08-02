@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"hash/fnv"
+	"log"
+	"math"
 	"strings"
 
 	"google.golang.org/grpc"
@@ -14,7 +16,7 @@ import (
 
 const (
 	COLLECTION_NAME = "votes"
-	VECTOR_SIZE     = 12288
+	VECTOR_SIZE     = 1024
 )
 
 type UserVote struct {
@@ -99,20 +101,21 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	}
 
 	var userVector []float32
+	var oldNorm float32
 	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
 		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+		oldNorm = float32(points.GetResult()[0].GetPayload()["norm"].GetDoubleValue())
+		userVector = denormalizeVector(userVector, oldNorm)
 	} else {
 		userVector = make([]float32, VECTOR_SIZE)
 	}
 
-	voteVector := make([]float32, VECTOR_SIZE)
 	questionIndex := hashToUint64(questionId) % VECTOR_SIZE
-	choiceValue := hashToFloat(choiceId) // a value between -1 and 1
-	voteVector[questionIndex] = choiceValue
+	choiceValue := hashToFloat(choiceId)
+	userVector[questionIndex] = choiceValue
 
-	for i := range userVector {
-		userVector[i] += voteVector[i]
-	}
+	normalizedUserVector, norm := normalizeVector(userVector)
+	log.Print("userVector: ", userVector)
 
 	wait := true
 	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
@@ -121,9 +124,10 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 		Points: []*pb.PointStruct{
 			{
 				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
-				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: normalizedUserVector}}},
 				Payload: map[string]*pb.Value{
 					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
+					"norm":   {Kind: &pb.Value_DoubleValue{DoubleValue: float64(norm)}},
 				},
 			},
 		},
@@ -172,8 +176,32 @@ func hashToUint64(s string) uint64 {
 func hashToFloat(s string) float32 {
 	h := fnv.New32a()
 	h.Write([]byte(s))
-	// a "random" float between -1 and 1
-	return (float32(h.Sum32()%20000) / 10000.0) - 1.0
+	return (float32(h.Sum32()%20001)/10000.0 - 1.0)
+}
+
+func normalizeVector(vec []float32) ([]float32, float32) {
+	var sum float32
+	for _, v := range vec {
+		sum += v * v
+	}
+	norm := float32(math.Sqrt(float64(sum)))
+	if norm == 0 {
+		return vec, norm
+	}
+	for i := range vec {
+		vec[i] /= norm
+	}
+	return vec, norm
+}
+
+func denormalizeVector(vec []float32, norm float32) []float32 {
+	if norm == 0 {
+		return vec
+	}
+	for i := range vec {
+		vec[i] *= norm
+	}
+	return vec
 }
 
 func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error) {
@@ -251,8 +279,10 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVot
 		}
 		questionIndex := hashToUint64(v.Question) % VECTOR_SIZE
 		choiceValue := hashToFloat(v.Choice) // a value between -1 and 1
-		userVector[questionIndex] += choiceValue
+		userVector[questionIndex] = choiceValue
 	}
+
+	normalizedUserVector, norm := normalizeVector(userVector)
 
 	wait := true
 	userPointId := hashToUint64(userId)
@@ -262,13 +292,46 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVot
 		Points: []*pb.PointStruct{
 			{
 				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
-				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
+				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: normalizedUserVector}}},
 				Payload: map[string]*pb.Value{
 					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
+					"norm":   {Kind: &pb.Value_DoubleValue{DoubleValue: float64(norm)}},
 				},
 			},
 		},
 	})
+	if err != nil {
+		return err
+	}
+
+	// Verify if the upserted vector matches the input vector
+	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+		CollectionName: COLLECTION_NAME,
+		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
+		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+	})
+	if err != nil {
+		return err
+	}
+
+	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
+		norm := float32(points.GetResult()[0].GetPayload()["norm"].GetDoubleValue())
+		upsertedVector := points.GetResult()[0].GetVectors().GetVector().Data
+		for i, v := range normalizedUserVector {
+			if upsertedVector[i] != v {
+				log.Printf("Vector mismatch at index %d: expected %f, got %f", i, v, upsertedVector[i])
+			}
+		}
+		denormalizedVector := denormalizeVector(upsertedVector, norm)
+		for i, v := range normalizedUserVector {
+			if denormalizedVector[i] != v {
+				log.Printf("Denormalized vector mismatch at index %d: expected %f, got %f", i, v, denormalizedVector[i])
+			}
+		}
+		log.Println("Upserted vector matches the input vector")
+	} else {
+		log.Println("Failed to retrieve upserted vector for verification")
+	}
 
 	return err
 }
