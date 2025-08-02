@@ -9,12 +9,10 @@ import (
 	"elek/api/qdrant"
 	"elek/api/queue"
 	"elek/api/s3"
-	"errors"
 	"fmt"
 	"log"
 	"os"
 	"regexp"
-	"sync"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -26,7 +24,7 @@ type UserService interface {
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*User, error)
-	UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error)
+	UpdateCategories(userId string, categories []string) (MeResponse, error)
 	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error)
 	IncrementLikes(id string) (*User, error)
 	DecrementLikes(id string) (*User, error)
@@ -125,90 +123,10 @@ func (s *userService) GetMe(id string) (*User, error) {
 	return s.userRepository.FindByID(id)
 }
 
-func (s *userService) UpdateCategories(userId string, categories []UserCategoryInput) (MeResponse, error) {
-	var user *User
-	var categoryList []category.ListCategory
-	var wg sync.WaitGroup
-	var userErr, categoriesErr error
-
-	wg.Add(2)
-
-	go func() {
-		defer wg.Done()
-		user, userErr = s.userRepository.FindByID(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		categoryList, categoriesErr = s.categoryRepository.ListAllActive()
-	}()
-
-	wg.Wait()
-
-	// log.Printf("User: %+v, Categories: %+v", user, categoryList)
-	// log.Printf("input categories: %+v", categories)
-
-	if userErr != nil {
-		return MeResponse{}, userErr
-	}
-	if categoriesErr != nil {
-		return MeResponse{}, categoriesErr
-	}
-
-	if user == nil {
-		return MeResponse{}, errors.New("User not found")
-	}
-
-	var userCategories []UserCategory
-	for _, category := range categoryList {
-		isActive := false
-		for _, cat := range categories {
-			if cat.ID == category.ID {
-				isActive = cat.IsActive
-				break
-			}
-		}
-
-		var lastQuestionId string
-		if user.Categories != nil {
-			for _, uc := range user.Categories {
-				if uc.ID == category.ID {
-					lastQuestionId = uc.LastQuestionId
-					break
-				}
-			}
-		}
-
-		userCategories = append(userCategories, UserCategory{
-			UserCategoryBase: UserCategoryBase{
-				ID:       category.ID,
-				IsActive: isActive,
-			},
-			LastQuestionId: lastQuestionId,
-		})
-	}
-
-	log.Printf("User categories before filtering: %+v", userCategories)
-
-	var finalUserCategories []UserCategory
-	for _, uc := range userCategories {
-		if uc.LastQuestionId != "" || uc.IsActive {
-			finalUserCategories = append(finalUserCategories, uc)
-		}
-	}
-	log.Printf("Final user categories: %+v", finalUserCategories)
-	updatedUser, err := s.userRepository.UpdateCategories(userId, finalUserCategories)
+func (s *userService) UpdateCategories(userId string, categories []string) (MeResponse, error) {
+	updatedUser, err := s.userRepository.UpdateCategories(userId, categories)
 	if err != nil {
 		return MeResponse{}, err
-	}
-	var updatedCategories []MeUserCategory
-	for _, cat := range updatedUser.Categories {
-		updatedCategories = append(updatedCategories, MeUserCategory{
-			UserCategoryBase: UserCategoryBase{
-				ID:       cat.ID,
-				IsActive: cat.IsActive,
-			},
-		})
 	}
 
 	return MeResponse{
@@ -216,7 +134,7 @@ func (s *userService) UpdateCategories(userId string, categories []UserCategoryI
 		Name:                  updatedUser.Name,
 		Birthdate:             updatedUser.Birthdate,
 		Orientation:           updatedUser.Orientation,
-		Categories:            updatedCategories,
+		Categories:            updatedUser.Categories,
 		RegistrationCompleted: updatedUser.RegistrationCompleted,
 		SetupCompleted:        updatedUser.SetupCompleted,
 	}, nil
@@ -242,22 +160,12 @@ func (s *userService) UpdateInfo(userId, name string, birthdate time.Time, orien
 		return MeResponse{}, err
 	}
 
-	var updatedCategories []MeUserCategory
-	for _, cat := range updatedUser.Categories {
-		updatedCategories = append(updatedCategories, MeUserCategory{
-			UserCategoryBase: UserCategoryBase{
-				ID:       cat.ID,
-				IsActive: cat.IsActive,
-			},
-		})
-	}
-
 	return MeResponse{
 		ID:                    updatedUser.ID,
 		Name:                  updatedUser.Name,
 		Birthdate:             updatedUser.Birthdate,
 		Orientation:           updatedUser.Orientation,
-		Categories:            updatedCategories,
+		Categories:            updatedUser.Categories,
 		RegistrationCompleted: updatedUser.RegistrationCompleted,
 		SetupCompleted:        updatedUser.SetupCompleted,
 	}, nil

@@ -14,7 +14,7 @@ import (
 type UserRepository interface {
 	Create(user *User) (string, error)
 	FindByID(id string) (*User, error)
-	UpdateCategories(userId string, categories []UserCategory) (User, error)
+	UpdateCategories(userId string, categories []string) (User, error)
 	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error)
 	FindAndUpdate(userId string, updates bson.M) (*User, error)
 	IncrementLikes(id string) (*User, error)
@@ -60,9 +60,9 @@ func (r *userRepository) FindByID(id string) (*User, error) {
 	return &user, nil
 }
 
-func (r *userRepository) UpdateCategories(userId string, finalCategories []UserCategory) (User, error) {
+func (r *userRepository) UpdateCategories(userId string, categories []string) (User, error) {
 	updates := bson.M{
-		"categories": finalCategories,
+		"categories": categories,
 		"updatedAt":  time.Now(),
 	}
 	updatedUser, err := r.FindAndUpdate(userId, updates)

@@ -2,32 +2,14 @@ package user
 
 import "time"
 
-type UserCategoryBase struct {
-	ID       string `bson:"_id" json:"id"`
-	IsActive bool   `bson:"isActive" json:"isActive"`
-}
-
-type UserCategory struct {
-	UserCategoryBase `bson:",inline" json:",inline"`
-	LastQuestionId   string `bson:"lastQuestionId,omitempty" json:"lastQuestionId,omitempty"`
-}
-
-type UserCategoryInput struct {
-	UserCategoryBase `bson:",inline" json:",inline"`
-}
-
-type MeUserCategory struct {
-	UserCategoryBase `bson:",inline" json:",inline"`
-}
-
 type User struct {
-	ID                    string         `bson:"_id,omitempty" json:"id"`
-	IsActive              bool           `bson:"isActive" json:"isActive"`
-	Name                  string         `bson:"name,omitempty" json:"name"`
-	Birthdate             *time.Time     `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
-	Orientation           Orientation    `bson:"orientation,omitempty" json:"orientation,omitempty"`
-	Categories            []UserCategory `bson:"categories" json:"categories"`
-	RegistrationCompleted bool           `bson:"registrationCompleted" json:"registrationCompleted"`
+	ID                    string     `bson:"_id,omitempty" json:"id"`
+	IsActive              bool       `bson:"isActive" json:"isActive"`
+	Name                  string     `bson:"name,omitempty" json:"name"`
+	Birthdate             *time.Time `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
+	Orientation           Orientation `bson:"orientation,omitempty" json:"orientation,omitempty"`
+	Categories            []string   `bson:"categories" json:"categories"`
+	RegistrationCompleted bool       `bson:"registrationCompleted" json:"registrationCompleted"`
 	SetupCompleted        bool           `bson:"setupCompleted" json:"setupCompleted"`
 	Likes                 int            `bson:"likes" json:"likes"`
 	Dislikes              int            `bson:"dislikes" json:"dislikes"`
@@ -52,15 +34,15 @@ type UpdateInfoResponse struct {
 }
 
 type MeResponse struct {
-	ID                    string           `json:"id"`
-	Name                  string           `json:"name"`
-	Birthdate             *time.Time       `json:"birthdate,omitempty"`
-	Orientation           Orientation      `json:"orientation,omitempty"`
-	Categories            []MeUserCategory `json:"categories"`
-	RegistrationCompleted bool             `json:"registrationCompleted"`
-	SetupCompleted        bool             `json:"setupCompleted"`
-	ProfileImage          string           `json:"profileImage,omitempty"`
-	IsProfileImageSafe    bool             `json:"isProfileImageSafe"`
+	ID                    string     `json:"id"`
+	Name                  string     `json:"name"`
+	Birthdate             *time.Time `json:"birthdate,omitempty"`
+	Orientation           Orientation `json:"orientation,omitempty"`
+	Categories            []string   `json:"categories"`
+	RegistrationCompleted bool       `json:"registrationCompleted"`
+	SetupCompleted        bool       `json:"setupCompleted"`
+	ProfileImage          string     `json:"profileImage,omitempty"`
+	IsProfileImageSafe    bool       `json:"isProfileImageSafe"`
 }
 
 type RegisterRequest struct {
@@ -95,11 +77,7 @@ type FinalizeUploadImageResponse struct {
 }
 
 type UpdateCategoriesRequest struct {
-	Categories []UserCategoryInput `json:"categories"`
-}
-
-type UpdateCategoriesResponse struct {
-	Categories []MeUserCategory `json:"categories"`
+	Categories []string `json:"categories"`
 }
 
 type UploadImageResponse struct {
