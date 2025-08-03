@@ -1,5 +1,7 @@
 package user
 
+import "elek/api/pkg/model"
+
 import (
 	"encoding/json"
 	"log"
@@ -25,7 +27,7 @@ func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req RegisterRequest
+	var req model.RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
@@ -52,7 +54,7 @@ func (h *UserHandler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 
 	userId := r.Context().Value("userId").(string)
 
-	var req UpdateInfoRequest
+	var req model.UpdateInfoRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
@@ -79,7 +81,7 @@ func (h *UserHandler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(UpdateInfoResponse{
+	json.NewEncoder(w).Encode(model.UpdateInfoResponse{
 		Name:        resp.Name,
 		Birthdate:   resp.Birthdate,
 		Orientation: resp.Orientation,
@@ -111,7 +113,7 @@ func (h *UserHandler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request
 
 	userId := r.Context().Value("userId").(string)
 
-	var req FinalizeUploadImageRequest
+	var req model.FinalizeUploadImageRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
@@ -124,7 +126,7 @@ func (h *UserHandler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(FinalizeUploadImageResponse{
+	json.NewEncoder(w).Encode(model.FinalizeUploadImageResponse{
 		ProfileImage:       profileImage,
 		IsProfileImageSafe: isProfileImageSafe,
 	})
@@ -145,7 +147,7 @@ func (h *UserHandler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(UploadImageResponse{
+	json.NewEncoder(w).Encode(model.UploadImageResponse{
 		Id:        id,
 		SignedUrl: signedUrl,
 	})
@@ -158,7 +160,7 @@ func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req LoginWithEmailRequest
+	var req model.LoginWithEmailRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
@@ -176,7 +178,7 @@ func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(LoginWithEmailResponse{
+	json.NewEncoder(w).Encode(model.LoginWithEmailResponse{
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 	})
@@ -189,7 +191,7 @@ func (h *UserHandler) RefreshAccessToken(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	var req RefreshAccessTokenRequest
+	var req model.RefreshAccessTokenRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
@@ -202,7 +204,7 @@ func (h *UserHandler) RefreshAccessToken(w http.ResponseWriter, r *http.Request)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(RefreshAccessTokenResponse{
+	json.NewEncoder(w).Encode(model.RefreshAccessTokenResponse{
 		AccessToken: accessToken,
 	})
 }
@@ -227,7 +229,7 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(MeResponse{
+	json.NewEncoder(w).Encode(model.MeResponse{
 		ID:                    user.ID,
 		Name:                  user.Name,
 		Birthdate:             user.Birthdate,
@@ -248,7 +250,7 @@ func (h *UserHandler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 
 	userId := r.Context().Value("userId").(string)
 
-	var req UpdateCategoriesRequest
+	var req model.UpdateCategoriesRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return

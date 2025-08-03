@@ -2,6 +2,7 @@ package following
 
 import (
 	"elek/api/error_response"
+	"elek/api/pkg/model"
 	"encoding/json"
 	"net/http"
 )
@@ -17,7 +18,7 @@ func NewHandler(service FollowingService) *FollowingHandler {
 }
 
 func (h *FollowingHandler) Follow(w http.ResponseWriter, r *http.Request) {
-	var req FollowRequest
+	var req model.FollowRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "invalid request body")
 
@@ -58,7 +59,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if FollowingType(aType) == FollowingTypeUser {
+	if model.FollowingType(aType) == model.FollowingTypeUser {
 		followed, err := h.service.GetFollowedUsers(r.Context(), userId, before, after, 10)
 		if err != nil {
 			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
@@ -69,7 +70,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if FollowingType(aType) == FollowingTypeQuestion {
+	if model.FollowingType(aType) == model.FollowingTypeQuestion {
 		followed, err := h.service.GetFollowedQuestions(r.Context(), userId, before, after, 10)
 		if err != nil {
 			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
@@ -84,7 +85,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *FollowingHandler) Unfollow(w http.ResponseWriter, r *http.Request) {
-	var req FollowRequest
+	var req model.FollowRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "invalid request body")
 		return

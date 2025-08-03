@@ -1,4 +1,4 @@
-package blocked_user
+package model
 
 import "time"
 

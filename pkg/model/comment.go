@@ -1,4 +1,4 @@
-package comment
+package model
 
 import (
 	"time"
@@ -6,17 +6,17 @@ import (
 	"github.com/segmentio/ksuid"
 )
 
-type Type string
+type EntityType string
 
 const (
-	QuestionType Type = "question"
-	CommentType  Type = "comment"
-	UserType     Type = "user"
+	QuestionType EntityType = "question"
+	CommentType  EntityType = "comment"
+	UserType     EntityType = "user"
 )
 
 type Comment struct {
 	ID        string    `bson:"_id,omitempty" json:"id"`
-	Type      Type      `bson:"type" json:"type"`
+	Type      EntityType      `bson:"type" json:"type"`
 	Parent    string    `bson:"parent" json:"parent"`
 	Text         string    `bson:"text" json:"text"`
 	Choice       string    `bson:"choice,omitempty" json:"choice,omitempty"`

@@ -1,8 +1,9 @@
 package question
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
-	"elek/api/vote"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -10,13 +11,13 @@ import (
 )
 
 type QuestionRepository interface {
-	GetQuestion(ctx context.Context, id string) (*Question, error)
-	GetMyQuestion(ctx context.Context, id string, userId string) (*MyQuestion, error)
-	GetNextQuestion(ctx context.Context, userId string, categoryId string) (*Question, error)
-	IncrementLikes(ctx context.Context, id string) (*Question, error)
-	DecrementLikes(ctx context.Context, id string) (*Question, error)
-	IncrementDislikes(ctx context.Context, id string) (*Question, error)
-	DecrementDislikes(ctx context.Context, id string) (*Question, error)
+	GetQuestion(ctx context.Context, id string) (*model.Question, error)
+	GetMyQuestion(ctx context.Context, id string, userId string) (*model.MyQuestion, error)
+	GetNextQuestion(ctx context.Context, userId string, categoryId string) (*model.Question, error)
+	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
+	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementDislikes(ctx context.Context, id string) (*model.Question, error)
 }
 
 type questionRepository struct {
@@ -29,8 +30,8 @@ func NewRepository(db *mongo.Database) QuestionRepository {
 	}
 }
 
-func (r *questionRepository) GetQuestion(ctx context.Context, id string) (*Question, error) {
-	var question Question
+func (r *questionRepository) GetQuestion(ctx context.Context, id string) (*model.Question, error) {
+	var question model.Question
 	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&question)
 	if err != nil {
 		return nil, err
@@ -38,8 +39,8 @@ func (r *questionRepository) GetQuestion(ctx context.Context, id string) (*Quest
 	return &question, nil
 }
 
-func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userId string) (*MyQuestion, error) {
-	var question MyQuestion
+func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userId string) (*model.MyQuestion, error) {
+	var question model.MyQuestion
 
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}},
@@ -170,7 +171,7 @@ func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userI
 	}
 
 	if !cursor.Next(ctx) {
-		var plainQuestion Question
+		var plainQuestion model.Question
 		err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&plainQuestion)
 		if err != nil {
 			return nil, err
@@ -185,38 +186,38 @@ func (r *questionRepository) GetMyQuestion(ctx context.Context, id string, userI
 	return &question, nil
 }
 
-func (r *questionRepository) IncrementLikes(ctx context.Context, id string) (*Question, error) {
-	var question Question
+func (r *questionRepository) IncrementLikes(ctx context.Context, id string) (*model.Question, error) {
+	var question model.Question
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}}, opts).Decode(&question)
 	return &question, err
 }
 
-func (r *questionRepository) DecrementLikes(ctx context.Context, id string) (*Question, error) {
-	var question Question
+func (r *questionRepository) DecrementLikes(ctx context.Context, id string) (*model.Question, error) {
+	var question model.Question
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}}, opts).Decode(&question)
 	return &question, err
 }
 
-func (r *questionRepository) IncrementDislikes(ctx context.Context, id string) (*Question, error) {
-	var question Question
+func (r *questionRepository) IncrementDislikes(ctx context.Context, id string) (*model.Question, error) {
+	var question model.Question
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}}, opts).Decode(&question)
 	return &question, err
 }
 
-func (r *questionRepository) DecrementDislikes(ctx context.Context, id string) (*Question, error) {
-	var question Question
+func (r *questionRepository) DecrementDislikes(ctx context.Context, id string) (*model.Question, error) {
+	var question model.Question
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}}, opts).Decode(&question)
 	return &question, err
 }
 
-func (r *questionRepository) GetNextQuestion(ctx context.Context, userId string, categoryId string) (*Question, error) {
+func (r *questionRepository) GetNextQuestion(ctx context.Context, userId string, categoryId string) (*model.Question, error) {
 	votesCollection := r.collection.Database().Collection("votes")
 
-	var lastVote vote.Vote
+	var lastVote model.Vote
 	opts := options.FindOne().SetSort(bson.D{{Key: "createdAt", Value: -1}})
 	err := votesCollection.FindOne(ctx, bson.M{"user": userId, "category": categoryId}, opts).Decode(&lastVote)
 
@@ -231,7 +232,7 @@ func (r *questionRepository) GetNextQuestion(ctx context.Context, userId string,
 
 	findOpts := options.FindOne().SetSort(bson.D{{Key: "_id", Value: 1}})
 
-	var question Question
+	var question model.Question
 	err = r.collection.FindOne(ctx, query, findOpts).Decode(&question)
 
 	if err != nil {

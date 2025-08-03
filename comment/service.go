@@ -1,5 +1,7 @@
 package comment
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/feed"
@@ -14,12 +16,12 @@ import (
 )
 
 type CommentService interface {
-	Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error)
-	List(ctx context.Context, userId string, commentType Type, parent string, before string, limit int) ([]*Comment, error)
-	IncrementLikes(ctx context.Context, id string) (*Comment, error)
-	IncrementDislikes(ctx context.Context, id string) (*Comment, error)
-	DecrementLikes(ctx context.Context, id string) (*Comment, error)
-	DecrementDislikes(ctx context.Context, id string) (*Comment, error)
+	Create(ctx context.Context, commentType model.EntityType, parent string, text string, createdBy string) (*model.Comment, error)
+	List(ctx context.Context, userId string, commentType model.EntityType, parent string, before string, limit int) ([]*model.Comment, error)
+	IncrementLikes(ctx context.Context, id string) (*model.Comment, error)
+	IncrementDislikes(ctx context.Context, id string) (*model.Comment, error)
+	DecrementLikes(ctx context.Context, id string) (*model.Comment, error)
+	DecrementDislikes(ctx context.Context, id string) (*model.Comment, error)
 }
 
 type commentService struct {
@@ -38,9 +40,9 @@ func NewService(repo CommentRepository, voteRepo vote.VoteRepository, userRepo u
 	}
 }
 
-func (s *commentService) Create(ctx context.Context, commentType Type, parent string, text string, createdBy string) (*Comment, error) {
+func (s *commentService) Create(ctx context.Context, commentType model.EntityType, parent string, text string, createdBy string) (*model.Comment, error) {
 	choice := ""
-	if commentType == QuestionType {
+	if commentType == model.QuestionType {
 		vote, err := s.voteRepo.FindByUserAndQuestion(createdBy, parent)
 		if err != nil {
 			return nil, err
@@ -54,7 +56,7 @@ func (s *commentService) Create(ctx context.Context, commentType Type, parent st
 	p := bluemonday.UGCPolicy()
 	sanitizedText := p.Sanitize(text)
 
-	comment := &Comment{
+	comment := &model.Comment{
 		Type:      commentType,
 		Parent:    parent,
 		Text:      sanitizedText,
@@ -89,7 +91,7 @@ func (s *commentService) Create(ctx context.Context, commentType Type, parent st
 	}
 
 	go func() {
-		feedItem := feed.FeedItemDB{
+		feedItem := model.FeedItemDB{
 			Type:      "comment",
 			Entities:  []string{parent, createdBy},
 			Users:     []string{createdBy},
@@ -106,7 +108,7 @@ func (s *commentService) Create(ctx context.Context, commentType Type, parent st
 	return comment, nil
 }
 
-func (s *commentService) List(ctx context.Context, userId string, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
+func (s *commentService) List(ctx context.Context, userId string, commentType model.EntityType, parent string, before string, limit int) ([]*model.Comment, error) {
 
 	comments, err := s.repo.List(ctx, userId, commentType, parent, before, limit)
 	if err != nil {
@@ -116,30 +118,30 @@ func (s *commentService) List(ctx context.Context, userId string, commentType Ty
 		return nil, nil // No comments found
 	}
 
-	// for i, comment := range comments {
-	// 	if comment.ProfileImage != nil && *comment.ProfileImage != "" {
-	// 		url := os.Getenv("S3_PUBLIC_URL") + "/" + *comment.ProfileImage
-	// 		comments[i].ProfileImage = &url
-	// 	} else {
-	// 		comments[i].ProfileImage = nil // Ensure nil if no image
-	// 	}
-	// }
+	for i, comment := range comments {
+		if comment.ProfileImage != nil && *comment.ProfileImage != "" {
+			url := os.Getenv("S3_PUBLIC_URL") + "/" + *comment.ProfileImage
+			comments[i].ProfileImage = &url
+		} else {
+			comments[i].ProfileImage = nil // Ensure nil if no image
+		}
+	}
 
 	return comments, nil
 }
 
-func (s *commentService) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) IncrementLikes(ctx context.Context, id string) (*model.Comment, error) {
 	return s.repo.IncrementLikes(ctx, id)
 }
 
-func (s *commentService) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) IncrementDislikes(ctx context.Context, id string) (*model.Comment, error) {
 	return s.repo.IncrementDislikes(ctx, id)
 }
 
-func (s *commentService) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) DecrementLikes(ctx context.Context, id string) (*model.Comment, error) {
 	return s.repo.DecrementLikes(ctx, id)
 }
 
-func (s *commentService) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (s *commentService) DecrementDislikes(ctx context.Context, id string) (*model.Comment, error) {
 	return s.repo.DecrementDislikes(ctx, id)
 }

@@ -1,5 +1,6 @@
 package identity
 
+
 import "time"
 
 type RefreshToken struct {

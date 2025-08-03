@@ -1,4 +1,4 @@
-package following
+package model
 
 import "time"
 

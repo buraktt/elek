@@ -2,6 +2,7 @@ package vote
 
 import (
 	"encoding/json"
+	"elek/api/pkg/model"
 	"net/http"
 
 	"elek/api/error_response"
@@ -18,7 +19,7 @@ func NewHandler(service VoteService) *VoteHandler {
 }
 
 func (h *VoteHandler) SaveVote(w http.ResponseWriter, r *http.Request) {
-	var req SaveVoteRequest
+	var req model.SaveVoteRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")

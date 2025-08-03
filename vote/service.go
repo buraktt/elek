@@ -1,5 +1,7 @@
 package vote
 
+import "elek/api/pkg/model"
+
 import (
 	"elek/api/feed"
 	"elek/api/qdrant"
@@ -9,10 +11,10 @@ import (
 
 type VoteService interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
-	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
-	GetVoters(userId, choiceId string, before string, after string, limit int) ([]VoteWithVoter, error)
-	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
-	GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error)
+	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
+	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
+	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
+	GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error)
 }
 
 type voteService struct {
@@ -37,7 +39,7 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 
 	if choiceId != "" {
 		go func() {
-			s.feedService.Create(feed.FeedItemDB{
+			s.feedService.Create(model.FeedItemDB{
 				Type:      "vote",
 				Entities:  []string{questionId, userId},
 				Users:     []string{userId},
@@ -58,18 +60,18 @@ func (s *voteService) SaveVote(userId string, questionId string, categoryId stri
 	return nil
 }
 
-func (s *voteService) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
+func (s *voteService) GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error) {
 	return s.repository.GetMyVotes(userId, before, limit)
 }
 
-func (s *voteService) GetVoters(userId, choiceId string, before string, after string, limit int) ([]VoteWithVoter, error) {
+func (s *voteService) GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
 	return s.repository.GetVoters(userId, choiceId, before, after, limit)
 }
 
-func (s *voteService) FindByUserAndQuestion(userId string, questionId string) (*Vote, error) {
+func (s *voteService) FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error) {
 	return s.repository.FindByUserAndQuestion(userId, questionId)
 }
 
-func (s *voteService) GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error) {
+func (s *voteService) GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error) {
 	return s.repository.GetSimilarity(currentUserId, userId)
 }

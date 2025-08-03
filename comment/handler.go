@@ -1,5 +1,7 @@
 package comment
 
+import "elek/api/pkg/model"
+
 import (
 	"encoding/json"
 	"net/http"
@@ -20,7 +22,7 @@ func NewHandler(service CommentService) *CommentHandler {
 }
 
 type CreateCommentRequest struct {
-	Type   Type   `json:"type"`
+	Type   model.EntityType   `json:"type"`
 	Parent string `json:"parent"`
 	Text   string `json:"text"`
 }
@@ -55,7 +57,7 @@ func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_URL", "Invalid URL")
 		return
 	}
-	commentType := Type(parts[0])
+	commentType := model.EntityType(parts[0])
 	parent := parts[1]
 
 	before := r.URL.Query().Get("before")

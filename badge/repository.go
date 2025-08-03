@@ -2,6 +2,7 @@ package badge
 
 import (
 	"context"
+	"elek/api/pkg/model"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -10,8 +11,8 @@ import (
 )
 
 type Repository interface {
-	Create(badge *Badge) error
-	GetByUser(userID string) ([]*Badge, error)
+	Create(badge *model.Badge) error
+	GetByUser(userID string) ([]*model.Badge, error)
 }
 
 type repository struct {
@@ -24,7 +25,7 @@ func NewRepository(db *mongo.Database) Repository {
 	}
 }
 
-func (r *repository) Create(badge *Badge) error {
+func (r *repository) Create(badge *model.Badge) error {
 	if badge.ID == "" {
 		badge.ID = ksuid.New().String()
 	}
@@ -33,8 +34,8 @@ func (r *repository) Create(badge *Badge) error {
 	return err
 }
 
-func (r *repository) GetByUser(userID string) ([]*Badge, error) {
-	var badges []*Badge
+func (r *repository) GetByUser(userID string) ([]*model.Badge, error) {
+	var badges []*model.Badge
 	cursor, err := r.collection.Find(context.Background(), bson.M{"user": userID})
 	if err != nil {
 		return nil, err

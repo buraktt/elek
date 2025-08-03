@@ -1,5 +1,7 @@
 package comment
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/database"
@@ -10,13 +12,13 @@ import (
 )
 
 type CommentRepository interface {
-	Create(ctx context.Context, comment *Comment) error
-	List(ctx context.Context, userId string, commentType Type, parent string, before string, limit int) ([]*Comment, error)
-	IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error
-	IncrementLikes(ctx context.Context, id string) (*Comment, error)
-	IncrementDislikes(ctx context.Context, id string) (*Comment, error)
-	DecrementLikes(ctx context.Context, id string) (*Comment, error)
-	DecrementDislikes(ctx context.Context, id string) (*Comment, error)
+	Create(ctx context.Context, comment *model.Comment) error
+	List(ctx context.Context, userId string, commentType model.EntityType, parent string, before string, limit int) ([]*model.Comment, error)
+	IncrementCommentCount(ctx context.Context, commentType model.EntityType, parentId string) error
+	IncrementLikes(ctx context.Context, id string) (*model.Comment, error)
+	IncrementDislikes(ctx context.Context, id string) (*model.Comment, error)
+	DecrementLikes(ctx context.Context, id string) (*model.Comment, error)
+	DecrementDislikes(ctx context.Context, id string) (*model.Comment, error)
 }
 
 type commentRepository struct {
@@ -42,19 +44,19 @@ func NewRepository(db *mongo.Database) CommentRepository {
 	}
 }
 
-func (r *commentRepository) Create(ctx context.Context, comment *Comment) error {
+func (r *commentRepository) Create(ctx context.Context, comment *model.Comment) error {
 	_, err := r.db.Collection("comments").InsertOne(ctx, comment)
 	return err
 }
 
-func (r *commentRepository) IncrementCommentCount(ctx context.Context, commentType Type, parentId string) error {
+func (r *commentRepository) IncrementCommentCount(ctx context.Context, commentType model.EntityType, parentId string) error {
 	var collectionName string
 	switch commentType {
-	case UserType:
+	case model.UserType:
 		collectionName = "users"
-	case QuestionType:
+	case model.QuestionType:
 		collectionName = "questions"
-	case CommentType:
+	case model.CommentType:
 		collectionName = "comments"
 	default:
 		return nil
@@ -68,7 +70,7 @@ func (r *commentRepository) IncrementCommentCount(ctx context.Context, commentTy
 	return err
 }
 
-func (r *commentRepository) List(ctx context.Context, userId string, commentType Type, parent string, before string, limit int) ([]*Comment, error) {
+func (r *commentRepository) List(ctx context.Context, userId string, commentType model.EntityType, parent string, before string, limit int) ([]*model.Comment, error) {
 	matchStage := bson.M{
 		"type":   commentType,
 		"parent": parent,
@@ -100,15 +102,15 @@ func (r *commentRepository) List(ctx context.Context, userId string, commentType
 	}
 	defer cursor.Close(ctx)
 
-	var comments []*Comment
+	var comments []*model.Comment
 	if err = cursor.All(ctx, &comments); err != nil {
 		return nil, err
 	}
 	return comments, nil
 }
 
-func (r *commentRepository) updateReactionCount(ctx context.Context, id string, field string, value int) (*Comment, error) {
-	var comment Comment
+func (r *commentRepository) updateReactionCount(ctx context.Context, id string, field string, value int) (*model.Comment, error) {
+	var comment model.Comment
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.db.Collection("comments").FindOneAndUpdate(
 		ctx,
@@ -122,18 +124,18 @@ func (r *commentRepository) updateReactionCount(ctx context.Context, id string, 
 	return &comment, nil
 }
 
-func (r *commentRepository) IncrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) IncrementLikes(ctx context.Context, id string) (*model.Comment, error) {
 	return r.updateReactionCount(ctx, id, "likes", 1)
 }
 
-func (r *commentRepository) IncrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) IncrementDislikes(ctx context.Context, id string) (*model.Comment, error) {
 	return r.updateReactionCount(ctx, id, "dislikes", 1)
 }
 
-func (r *commentRepository) DecrementLikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) DecrementLikes(ctx context.Context, id string) (*model.Comment, error) {
 	return r.updateReactionCount(ctx, id, "likes", -1)
 }
 
-func (r *commentRepository) DecrementDislikes(ctx context.Context, id string) (*Comment, error) {
+func (r *commentRepository) DecrementDislikes(ctx context.Context, id string) (*model.Comment, error) {
 	return r.updateReactionCount(ctx, id, "dislikes", -1)
 }

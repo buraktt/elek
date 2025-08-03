@@ -1,4 +1,6 @@
 package identity
+import "elek/api/pkg/model"
+
 
 import (
 	"context"
@@ -9,8 +11,8 @@ import (
 )
 
 type IdentityRepository interface {
-	Create(identity *Identity) error
-	FindByIdentity(identity string) (*Identity, error)
+	Create(identity *model.Identity) error
+	FindByIdentity(identity string) (*model.Identity, error)
 }
 
 type identityRepository struct {
@@ -23,13 +25,13 @@ func NewRepository(db *mongo.Database) IdentityRepository {
 	}
 }
 
-func (r *identityRepository) Create(identity *Identity) error {
+func (r *identityRepository) Create(identity *model.Identity) error {
 	_, err := r.collection.InsertOne(context.Background(), identity)
 	return err
 }
 
-func (r *identityRepository) FindByIdentity(identityValue string) (*Identity, error) {
-	var identity Identity
+func (r *identityRepository) FindByIdentity(identityValue string) (*model.Identity, error) {
+	var identity model.Identity
 	log.Printf("Searching for identity: %s", identityValue)
 	err := r.collection.FindOne(context.Background(), bson.M{"identity": identityValue}).Decode(&identity)
 	if err != nil {

@@ -1,5 +1,7 @@
 package following
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/database"
@@ -12,10 +14,10 @@ import (
 )
 
 type FollowingRepository interface {
-	Follow(ctx context.Context, following *Following) error
+	Follow(ctx context.Context, following *model.Following) error
 	Unfollow(ctx context.Context, user, parent string) error
-	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error)
-	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error)
+	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error)
+	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error)
 }
 
 type followingRepository struct {
@@ -39,7 +41,7 @@ func NewRepository(db *mongo.Database) FollowingRepository {
 	}
 }
 
-func (r *followingRepository) Follow(ctx context.Context, following *Following) error {
+func (r *followingRepository) Follow(ctx context.Context, following *model.Following) error {
 	following.ID = ksuid.New().String()
 	following.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(ctx, following)
@@ -51,9 +53,9 @@ func (r *followingRepository) Unfollow(ctx context.Context, user, parent string)
 	return err
 }
 
-func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error) {
+func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error) {
 	pipeline := mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: FollowingTypeUser}}}},
+		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: model.FollowingTypeUser}}}},
 	}
 
 	sortOrder := -1
@@ -94,7 +96,7 @@ func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId strin
 		return nil, err
 	}
 
-	var followed []FollowedUser
+	var followed []model.FollowedUser
 	if err = cursor.All(context.Background(), &followed); err != nil {
 		return nil, err
 	}
@@ -102,9 +104,9 @@ func (r *followingRepository) GetFollowedUsers(ctx context.Context, userId strin
 	return followed, nil
 }
 
-func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error) {
+func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error) {
 	pipeline := mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: FollowingTypeQuestion}}}},
+		bson.D{{Key: "$match", Value: bson.D{{Key: "user", Value: userId}, {Key: "type", Value: model.FollowingTypeQuestion}}}},
 	}
 
 	sortOrder := -1
@@ -143,7 +145,7 @@ func (r *followingRepository) GetFollowedQuestions(ctx context.Context, userId s
 		return nil, err
 	}
 
-	var followed []FollowedQuestion
+	var followed []model.FollowedQuestion
 	if err = cursor.All(context.Background(), &followed); err != nil {
 		return nil, err
 	}

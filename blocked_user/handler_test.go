@@ -3,6 +3,7 @@ package blocked_user
 import (
 	"context"
 	"encoding/json"
+	"elek/api/pkg/model"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -25,9 +26,9 @@ func (m *MockBlockedUserService) RemoveBlock(userID, blockedUserID string) error
 	return args.Error(0)
 }
 
-func (m *MockBlockedUserService) GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error) {
+func (m *MockBlockedUserService) GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
 	args := m.Called(userID, before, after, limit)
-	return args.Get(0).([]BlockedUserWithUser), args.Error(1)
+	return args.Get(0).([]model.BlockedUserWithUser), args.Error(1)
 }
 
 func TestListBlockedUsers(t *testing.T) {
@@ -41,7 +42,7 @@ func TestListBlockedUsers(t *testing.T) {
 
 	rr := httptest.NewRecorder()
 
-	blockedUsers := []BlockedUserWithUser{
+	blockedUsers := []model.BlockedUserWithUser{
 		{ID: "1", Name: "test1", ProfileImage: "test1.jpg", Age: 20},
 		{ID: "2", Name: "test2", ProfileImage: "test2.jpg", Age: 21},
 	}
@@ -54,7 +55,7 @@ func TestListBlockedUsers(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 
-	var result []BlockedUserWithUser
+	var result []model.BlockedUserWithUser
 	json.Unmarshal(rr.Body.Bytes(), &result)
 
 	assert.Equal(t, blockedUsers, result)

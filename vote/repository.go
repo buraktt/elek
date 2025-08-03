@@ -1,5 +1,7 @@
 package vote
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/database"
@@ -14,12 +16,12 @@ import (
 
 type VoteRepository interface {
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
-	GetMyVotes(userId string, before string, limit int) ([]MyVote, error)
-	FindByUserAndQuestion(userId string, questionId string) (*Vote, error)
-	GetVoters(userId, choiceId string, before string, after string, limit int) ([]VoteWithVoter, error)
+	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
+	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
+	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
 	GetDistinctUsers() ([]string, error)
-	GetAllUserVotes(userId string) ([]*Vote, error)
-	GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error)
+	GetAllUserVotes(userId string) ([]*model.Vote, error)
+	GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error)
 }
 
 type voteRepository struct {
@@ -43,7 +45,7 @@ func (r *voteRepository) SaveVote(userId string, questionId string, categoryId s
 
 	_, err = session.WithTransaction(context.Background(), func(ctx mongo.SessionContext) (interface{}, error) {
 		// Find and update vote
-		var previousVote Vote
+		var previousVote model.Vote
 		filter := bson.M{"user": userId, "question": questionId}
 		update := bson.M{
 			"$set": bson.M{"choice": choiceId},
@@ -144,8 +146,8 @@ func (r *voteRepository) SaveVote(userId string, questionId string, categoryId s
 	return err
 }
 
-func (r *voteRepository) FindByUserAndQuestion(userId string, questionId string) (*Vote, error) {
-	var vote Vote
+func (r *voteRepository) FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error) {
+	var vote model.Vote
 	filter := bson.M{"user": userId, "question": questionId}
 	err := r.collection.FindOne(context.Background(), filter).Decode(&vote)
 	if err != nil {
@@ -157,8 +159,8 @@ func (r *voteRepository) FindByUserAndQuestion(userId string, questionId string)
 	return &vote, nil
 }
 
-func (r *voteRepository) GetMyVotes(userId string, before string, limit int) ([]MyVote, error) {
-	var votes []MyVote
+func (r *voteRepository) GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error) {
+	var votes []model.MyVote
 
 	// build pipeline ensuring each stage has exactly one field
 	pipeline := mongo.Pipeline{
@@ -220,8 +222,8 @@ func (r *voteRepository) GetDistinctUsers() ([]string, error) {
 	return users, nil
 }
 
-func (r *voteRepository) GetAllUserVotes(userId string) ([]*Vote, error) {
-	var votes []*Vote
+func (r *voteRepository) GetAllUserVotes(userId string) ([]*model.Vote, error) {
+	var votes []*model.Vote
 
 	cursor, err := r.collection.Find(context.Background(), bson.M{"user": userId})
 	if err != nil {
@@ -229,7 +231,7 @@ func (r *voteRepository) GetAllUserVotes(userId string) ([]*Vote, error) {
 	}
 
 	for cursor.Next(context.Background()) {
-		var vote Vote
+		var vote model.Vote
 		if err := cursor.Decode(&vote); err != nil {
 			return nil, err
 		}
@@ -239,7 +241,7 @@ func (r *voteRepository) GetAllUserVotes(userId string) ([]*Vote, error) {
 	return votes, nil
 }
 
-func (r *voteRepository) GetVoters(userId, choiceId string, before string, after string, limit int) ([]VoteWithVoter, error) {
+func (r *voteRepository) GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "choice", Value: choiceId}}}},
 	}
@@ -281,7 +283,7 @@ func (r *voteRepository) GetVoters(userId, choiceId string, before string, after
 		return nil, err
 	}
 
-	var votes []VoteWithVoter
+	var votes []model.VoteWithVoter
 	if err = cursor.All(context.Background(), &votes); err != nil {
 		return nil, err
 	}
@@ -289,7 +291,7 @@ func (r *voteRepository) GetVoters(userId, choiceId string, before string, after
 	return votes, nil
 }
 
-func (r *voteRepository) GetSimilarity(currentUserId string, userId string) (*SimilarityResponse, error) {
+func (r *voteRepository) GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error) {
 	// [
 	//   {
 	//     $match: {
@@ -421,9 +423,9 @@ func (r *voteRepository) GetSimilarity(currentUserId string, userId string) (*Si
 	result := results[0]
 	percentage, ok := result["percentage"].(float64)
 	if !ok {
-		return &SimilarityResponse{}, nil
+		return &model.SimilarityResponse{}, nil
 	}
-	similarity := &SimilarityResponse{
+	similarity := &model.SimilarityResponse{
 		Similarity: percentage,
 	}
 	return similarity, nil

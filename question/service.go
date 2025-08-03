@@ -1,5 +1,7 @@
 package question
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/user"
@@ -9,12 +11,12 @@ import (
 )
 
 type QuestionService interface {
-	GetQuestion(ctx context.Context, id string) (*MyQuestion, error)
-	GetNextQuestion(ctx context.Context, userId string) (*Question, error)
-	IncrementLikes(ctx context.Context, id string) (*Question, error)
-	DecrementLikes(ctx context.Context, id string) (*Question, error)
-	IncrementDislikes(ctx context.Context, id string) (*Question, error)
-	DecrementDislikes(ctx context.Context, id string) (*Question, error)
+	GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error)
+	GetNextQuestion(ctx context.Context, userId string) (*model.Question, error)
+	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
+	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementDislikes(ctx context.Context, id string) (*model.Question, error)
 }
 
 type questionService struct {
@@ -29,7 +31,7 @@ func NewService(repo QuestionRepository, userRepository user.UserRepository) Que
 	}
 }
 
-func (s *questionService) GetQuestion(ctx context.Context, id string) (*MyQuestion, error) {
+func (s *questionService) GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error) {
 	userId := ctx.Value("userId").(string)
 
 	question, err := s.repo.GetMyQuestion(ctx, id, userId)
@@ -44,7 +46,7 @@ func (s *questionService) GetQuestion(ctx context.Context, id string) (*MyQuesti
 	return question, nil
 }
 
-func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*Question, error) {
+func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*model.Question, error) {
 	user, err := s.userRepository.FindByID(userId)
 	if err != nil {
 		return nil, err
@@ -56,7 +58,7 @@ func (s *questionService) GetNextQuestion(ctx context.Context, userId string) (*
 	return s.getQuestion(ctx, userId, user.Categories)
 }
 
-func (s *questionService) getQuestion(ctx context.Context, userId string, categories []string) (*Question, error) {
+func (s *questionService) getQuestion(ctx context.Context, userId string, categories []string) (*model.Question, error) {
 	if len(categories) == 0 {
 		return nil, nil
 	}
@@ -83,18 +85,18 @@ func (s *questionService) getQuestion(ctx context.Context, userId string, catego
 	return s.getQuestion(ctx, userId, remainingCategories)
 }
 
-func (s *questionService) IncrementLikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) IncrementLikes(ctx context.Context, id string) (*model.Question, error) {
 	return s.repo.IncrementLikes(ctx, id)
 }
 
-func (s *questionService) DecrementLikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) DecrementLikes(ctx context.Context, id string) (*model.Question, error) {
 	return s.repo.DecrementLikes(ctx, id)
 }
 
-func (s *questionService) IncrementDislikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) IncrementDislikes(ctx context.Context, id string) (*model.Question, error) {
 	return s.repo.IncrementDislikes(ctx, id)
 }
 
-func (s *questionService) DecrementDislikes(ctx context.Context, id string) (*Question, error) {
+func (s *questionService) DecrementDislikes(ctx context.Context, id string) (*model.Question, error) {
 	return s.repo.DecrementDislikes(ctx, id)
 }

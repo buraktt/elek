@@ -1,14 +1,14 @@
 package reaction
 
 import (
+	"elek/api/comment"
+	"elek/api/error_response"
+	"elek/api/pkg/model"
+	"elek/api/question"
+	"elek/api/user"
 	"encoding/json"
 	"net/http"
 	"strings"
-
-	"elek/api/comment"
-	"elek/api/error_response"
-	"elek/api/question"
-	"elek/api/user"
 )
 
 type ReactionHandler struct {
@@ -41,7 +41,7 @@ func (h *ReactionHandler) CreateReaction(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	reactionResponse, err := h.service.CreateReaction(r.Context(), userId, Type(req.Type), req.Parent, ReactionEnum(req.Reaction))
+	reactionResponse, err := h.service.CreateReaction(r.Context(), userId, model.Type(req.Type), req.Parent, model.ReactionEnum(req.Reaction))
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return

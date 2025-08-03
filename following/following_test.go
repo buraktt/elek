@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"elek/api/pkg/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
@@ -15,7 +16,7 @@ type MockFollowingService struct {
 	mock.Mock
 }
 
-func (m *MockFollowingService) Follow(ctx context.Context, userId, parent string, aType FollowingType) error {
+func (m *MockFollowingService) Follow(ctx context.Context, userId, parent string, aType model.FollowingType) error {
 	args := m.Called(ctx, userId, parent, aType)
 	return args.Error(0)
 }
@@ -25,14 +26,14 @@ func (m *MockFollowingService) Unfollow(ctx context.Context, userId, parent stri
 	return args.Error(0)
 }
 
-func (m *MockFollowingService) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error) {
+func (m *MockFollowingService) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error) {
 	args := m.Called(ctx, userId, before, after, limit)
-	return args.Get(0).([]FollowedUser), args.Error(1)
+	return args.Get(0).([]model.FollowedUser), args.Error(1)
 }
 
-func (m *MockFollowingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error) {
+func (m *MockFollowingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error) {
 	args := m.Called(ctx, userId, before, after, limit)
-	return args.Get(0).([]FollowedQuestion), args.Error(1)
+	return args.Get(0).([]model.FollowedQuestion), args.Error(1)
 }
 
 func TestGetFollowedUsers(t *testing.T) {
@@ -46,7 +47,7 @@ func TestGetFollowedUsers(t *testing.T) {
 	req = req.WithContext(ctx)
 	req.SetPathValue("type", "user")
 
-	expectedFollowed := []FollowedUser{
+	expectedFollowed := []model.FollowedUser{
 		{ID: "user1", Name: "User One", ProfileImage: "image1.jpg", Age: 25},
 		{ID: "user2", Name: "User Two", ProfileImage: "image2.jpg", Age: 30},
 	}
@@ -58,7 +59,7 @@ func TestGetFollowedUsers(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 
-	var followed []FollowedUser
+	var followed []model.FollowedUser
 	err = json.Unmarshal(rr.Body.Bytes(), &followed)
 	assert.NoError(t, err)
 	assert.Equal(t, expectedFollowed, followed)
@@ -77,7 +78,7 @@ func TestGetFollowedQuestions(t *testing.T) {
 	req = req.WithContext(ctx)
 	req.SetPathValue("type", "question")
 
-	expectedFollowed := []FollowedQuestion{
+	expectedFollowed := []model.FollowedQuestion{
 		{ID: "question1", Label: "Question One"},
 		{ID: "question2", Label: "Question Two"},
 	}
@@ -89,7 +90,7 @@ func TestGetFollowedQuestions(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 
-	var followed []FollowedQuestion
+	var followed []model.FollowedQuestion
 	err = json.Unmarshal(rr.Body.Bytes(), &followed)
 	assert.NoError(t, err)
 	assert.Equal(t, expectedFollowed, followed)
