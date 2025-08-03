@@ -42,7 +42,7 @@ struct PasswordModal: View {
     }
 
     func login() {
-        guard let url = URL(string: "http://localhost:8080/user/loginWithEmail") else { return }
+        guard let url = URL(string: Config.apiUrl + "/user/loginWithEmail") else { return }
 
         let body: [String: String] = ["email": email, "password": password]
 
