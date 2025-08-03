@@ -42,7 +42,7 @@ struct PasswordModal: View {
     }
 
     func login() {
-        guard let url = URL(string: "http://localhost:8080/user/loginWithEmail") else { return }
+        guard let url = URL(string: Config.apiUrl + "/user/loginWithEmail") else { return }
 
         let body: [String: String] = ["email": email, "password": password]
 
@@ -70,6 +70,10 @@ struct PasswordModal: View {
 
             if httpResponse.statusCode == 200 {
                 if let data = data {
+                    if let dataString = String(data: data, encoding: .utf8) {
+                        print("Received data: \(dataString)")
+                    }
+
                     let decoder = JSONDecoder()
                     if let tokens = try? decoder.decode(Tokens.self, from: data) {
                         TokenStorage.shared.storeTokens(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
