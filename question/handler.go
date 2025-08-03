@@ -1,5 +1,7 @@
 package question
 
+import "elek/api/pkg/model"
+
 import (
 	"encoding/json"
 	"net/http"
@@ -51,11 +53,11 @@ func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	var nextQuestion NextQuestion
+	var nextQuestion model.NextQuestion
 	nextQuestion.ID = question.ID
 	nextQuestion.Label = question.Label
 	for _, choice := range question.Choices {
-		nextQuestion.Choices = append(nextQuestion.Choices, NextQuestionChoice{
+		nextQuestion.Choices = append(nextQuestion.Choices, model.NextQuestionChoice{
 			ID:    choice.ID,
 			Label: choice.Label,
 		})

@@ -1,7 +1,6 @@
-package question
+package model
 
 import (
-	"elek/api/user"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -25,7 +24,7 @@ type Question struct {
 	ApprovedAt        *time.Time       `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
 	ApprovedBy        *string          `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
 	Sentence          *string          `bson:"sentence,omitempty" json:"sentence,omitempty"`
-	TargetOrientation user.Orientation `bson:"targetOrientation" json:"targetOrientation"`
+	TargetOrientation Orientation `bson:"targetOrientation" json:"targetOrientation"`
 }
 
 type Choice struct {

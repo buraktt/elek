@@ -1,8 +1,10 @@
 package category
 
+import "elek/api/pkg/model"
+
 type Service interface {
 	Create(label string, createdBy string) (string, error)
-	ListAllActive() ([]ListCategory, error)
+	ListAllActive() ([]model.ListCategory, error)
 }
 
 type service struct {
@@ -16,7 +18,7 @@ func NewService(repository Repository) Service {
 }
 
 func (s *service) Create(label string, createdBy string) (string, error) {
-	category := &Category{
+	category := &model.Category{
 		Label:     label,
 		CreatedBy: createdBy,
 		IsActive:  true,
@@ -25,6 +27,6 @@ func (s *service) Create(label string, createdBy string) (string, error) {
 	return s.repository.Create(category)
 }
 
-func (s *service) ListAllActive() ([]ListCategory, error) {
+func (s *service) ListAllActive() ([]model.ListCategory, error) {
 	return s.repository.ListAllActive()
 }

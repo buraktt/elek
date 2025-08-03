@@ -1,5 +1,7 @@
 package reaction
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"time"
@@ -11,9 +13,9 @@ import (
 )
 
 type ReactionRepository interface {
-	CreateReaction(ctx context.Context, reaction *Reaction) (*Reaction, error)
+	CreateReaction(ctx context.Context, reaction *model.Reaction) (*model.Reaction, error)
 	DeleteReaction(ctx context.Context, id string) error
-	GetReaction(ctx context.Context, id string) (*Reaction, error)
+	GetReaction(ctx context.Context, id string) (*model.Reaction, error)
 }
 
 type reactionRepository struct {
@@ -40,7 +42,7 @@ func NewRepository(db *mongo.Database) ReactionRepository {
 	}
 }
 
-func (r *reactionRepository) CreateReaction(ctx context.Context, reaction *Reaction) (*Reaction, error) {
+func (r *reactionRepository) CreateReaction(ctx context.Context, reaction *model.Reaction) (*model.Reaction, error) {
 	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.Before)
 	filter := bson.M{"user": reaction.User, "parent": reaction.Parent}
 
@@ -55,7 +57,7 @@ func (r *reactionRepository) CreateReaction(ctx context.Context, reaction *React
 		},
 	}
 
-	var previousReaction Reaction
+	var previousReaction model.Reaction
 	err := r.collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&previousReaction)
 
 	if err != nil {
@@ -73,8 +75,8 @@ func (r *reactionRepository) DeleteReaction(ctx context.Context, id string) erro
 	return err
 }
 
-func (r *reactionRepository) GetReaction(ctx context.Context, id string) (*Reaction, error) {
-	var reaction Reaction
+func (r *reactionRepository) GetReaction(ctx context.Context, id string) (*model.Reaction, error) {
+	var reaction model.Reaction
 	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&reaction)
 	if err != nil {
 		return nil, err

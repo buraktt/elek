@@ -1,5 +1,7 @@
 package following
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/feed"
@@ -8,10 +10,10 @@ import (
 )
 
 type FollowingService interface {
-	Follow(ctx context.Context, userId, parent string, aType FollowingType) error
+	Follow(ctx context.Context, userId, parent string, aType model.FollowingType) error
 	Unfollow(ctx context.Context, userId, parent string) error
-	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error)
-	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error)
+	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error)
+	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error)
 }
 
 type followingService struct {
@@ -26,8 +28,8 @@ func NewService(repo FollowingRepository, feedService feed.FeedService) Followin
 	}
 }
 
-func (s *followingService) Follow(ctx context.Context, userId, parent string, aType FollowingType) error {
-	following := &Following{
+func (s *followingService) Follow(ctx context.Context, userId, parent string, aType model.FollowingType) error {
+	following := &model.Following{
 		User:   userId,
 		Parent: parent,
 		Type:   aType,
@@ -38,16 +40,16 @@ func (s *followingService) Follow(ctx context.Context, userId, parent string, aT
 	}
 
 	go func() {
-		feedItem := feed.FeedItemDB{
+		feedItem := model.FeedItemDB{
 			Type:      "following",
 			Entities:  []string{parent, userId},
 			Users:     []string{userId},
 			CreatedAt: time.Now(),
 		}
-		if aType == FollowingTypeQuestion {
+		if aType == model.FollowingTypeQuestion {
 			feedItem.Question = &parent
 		}
-		if aType == FollowingTypeUser {
+		if aType == model.FollowingTypeUser {
 			feedItem.Users = append(feedItem.Users, userId)
 			feedItem.Meta = map[string]any{
 				"followerId": userId,
@@ -66,10 +68,10 @@ func (s *followingService) Unfollow(ctx context.Context, user, parent string) er
 	return s.repo.Unfollow(ctx, user, parent)
 }
 
-func (s *followingService) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]FollowedUser, error) {
+func (s *followingService) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error) {
 	return s.repo.GetFollowedUsers(ctx, userId, before, after, limit)
 }
 
-func (s *followingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]FollowedQuestion, error) {
+func (s *followingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error) {
 	return s.repo.GetFollowedQuestions(ctx, userId, before, after, limit)
 }

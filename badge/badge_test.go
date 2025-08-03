@@ -1,19 +1,19 @@
 package badge
 
 import (
+	"elek/api/pkg/model"
 	"testing"
 
-	"elek/api/feed"
 	"github.com/stretchr/testify/assert"
 )
 
 type FeedServiceMock struct{}
 
-func (s *FeedServiceMock) Create(feedItem feed.FeedItemDB) error {
+func (s *FeedServiceMock) Create(feedItem model.FeedItemDB) error {
 	return nil
 }
 
-func (s *FeedServiceMock) List(userId string, before string, after string, limit int) ([]feed.FeedItemResponse, error) {
+func (s *FeedServiceMock) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
 	return nil, nil
 }
 

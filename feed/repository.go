@@ -1,5 +1,7 @@
 package feed
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/database"
@@ -11,8 +13,8 @@ import (
 )
 
 type FeedRepository interface {
-	List(userId string, before string, after string, limit int) ([]FeedItemResponse, error)
-	Create(feedItem FeedItemDB) error
+	List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
+	Create(feedItem model.FeedItemDB) error
 }
 
 type feedRepository struct {
@@ -25,7 +27,7 @@ func NewRepository(db *mongo.Database) FeedRepository {
 	}
 }
 
-func (r *feedRepository) Create(feedItem FeedItemDB) error {
+func (r *feedRepository) Create(feedItem model.FeedItemDB) error {
 	if feedItem.ID == "" {
 		feedItem.ID = ksuid.New().String()
 	}
@@ -34,7 +36,7 @@ func (r *feedRepository) Create(feedItem FeedItemDB) error {
 	return err
 }
 
-func (r *feedRepository) List(userId string, before string, after string, limit int) ([]FeedItemResponse, error) {
+func (r *feedRepository) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "entities", Value: userId}}}},
 	}
@@ -145,7 +147,7 @@ func (r *feedRepository) List(userId string, before string, after string, limit 
 		return nil, err
 	}
 
-	var feedItems []FeedItemResponse
+	var feedItems []model.FeedItemResponse
 	if err = cursor.All(context.Background(), &feedItems); err != nil {
 		return nil, err
 	}

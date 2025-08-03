@@ -1,5 +1,7 @@
 package user
 
+import "elek/api/pkg/model"
+
 import (
 	"elek/api/blocked_user"
 	"elek/api/category"
@@ -25,18 +27,18 @@ type UserService interface {
 	Register(email string) (string, error)
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
-	GetMe(id string) (*User, error)
-	UpdateCategories(userId string, categories []string) (MeResponse, error)
-	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error)
-	IncrementLikes(id string) (*User, error)
-	DecrementLikes(id string) (*User, error)
-	IncrementDislikes(id string) (*User, error)
-	DecrementDislikes(id string) (*User, error)
+	GetMe(id string) (*model.User, error)
+	UpdateCategories(userId string, categories []string) (model.MeResponse, error)
+	UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.MeResponse, error)
+	IncrementLikes(id string) (*model.User, error)
+	DecrementLikes(id string) (*model.User, error)
+	IncrementDislikes(id string) (*model.User, error)
+	DecrementDislikes(id string) (*model.User, error)
 	UploadImage(userId string) (string, string, error)
 	FinalizeUploadImage(userId, imageId string) (string, bool, error)
 	RemoveProfileImage(userId string) error
-	GetUser(id string, currentUserId string) (*UserResponse, error)
-	GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error)
+	GetUser(id string, currentUserId string) (*model.UserResponse, error)
+	GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error)
 }
 
 type userService struct {
@@ -86,7 +88,7 @@ func (s *userService) Register(email string) (string, error) {
 	randomDays := rand.Intn(maxAgeDays-minAgeDays) + minAgeDays
 	birthdate := time.Now().AddDate(0, 0, -randomDays)
 
-	userID, err := s.userRepository.Create(&User{
+	userID, err := s.userRepository.Create(&model.User{
 		IsActive:              true,
 		RegistrationCompleted: true,
 		SetupCompleted:        true,
@@ -132,17 +134,17 @@ func (s *userService) RefreshAccessToken(refreshToken string) (string, error) {
 	return identity.GenerateAccessToken(userID)
 }
 
-func (s *userService) GetMe(id string) (*User, error) {
+func (s *userService) GetMe(id string) (*model.User, error) {
 	return s.userRepository.FindByID(id)
 }
 
-func (s *userService) UpdateCategories(userId string, categories []string) (MeResponse, error) {
+func (s *userService) UpdateCategories(userId string, categories []string) (model.MeResponse, error) {
 	updatedUser, err := s.userRepository.UpdateCategories(userId, categories)
 	if err != nil {
-		return MeResponse{}, err
+		return model.MeResponse{}, err
 	}
 
-	return MeResponse{
+	return model.MeResponse{
 		ID:                    updatedUser.ID,
 		Name:                  updatedUser.Name,
 		Birthdate:             updatedUser.Birthdate,
@@ -153,7 +155,7 @@ func (s *userService) UpdateCategories(userId string, categories []string) (MeRe
 	}, nil
 }
 
-func (s *userService) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
+func (s *userService) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.MeResponse, error) {
 	now := time.Now()
 	age := now.Year() - birthdate.Year()
 	if now.YearDay() < birthdate.YearDay() {
@@ -161,19 +163,19 @@ func (s *userService) UpdateInfo(userId, name string, birthdate time.Time, orien
 	}
 
 	if age < 18 {
-		return MeResponse{}, ErrUserTooYoung
+		return model.MeResponse{}, ErrUserTooYoung
 	}
 
 	if !orientation.IsValid() {
-		return MeResponse{}, ErrInvalidOrientation
+		return model.MeResponse{}, ErrInvalidOrientation
 	}
 
 	updatedUser, err := s.userRepository.UpdateInfo(userId, name, birthdate, orientation)
 	if err != nil {
-		return MeResponse{}, err
+		return model.MeResponse{}, err
 	}
 
-	return MeResponse{
+	return model.MeResponse{
 		ID:                    updatedUser.ID,
 		Name:                  updatedUser.Name,
 		Birthdate:             updatedUser.Birthdate,
@@ -189,19 +191,19 @@ func isEmailValid(email string) bool {
 	return emailRegex.MatchString(email)
 }
 
-func (s *userService) IncrementLikes(id string) (*User, error) {
+func (s *userService) IncrementLikes(id string) (*model.User, error) {
 	return s.userRepository.IncrementLikes(id)
 }
 
-func (s *userService) DecrementLikes(id string) (*User, error) {
+func (s *userService) DecrementLikes(id string) (*model.User, error) {
 	return s.userRepository.DecrementLikes(id)
 }
 
-func (s *userService) IncrementDislikes(id string) (*User, error) {
+func (s *userService) IncrementDislikes(id string) (*model.User, error) {
 	return s.userRepository.IncrementDislikes(id)
 }
 
-func (s *userService) DecrementDislikes(id string) (*User, error) {
+func (s *userService) DecrementDislikes(id string) (*model.User, error) {
 	return s.userRepository.DecrementDislikes(id)
 }
 
@@ -259,7 +261,7 @@ func (s *userService) RemoveProfileImage(userId string) error {
 	return err
 }
 
-func (s *userService) GetUser(id string, currentUserId string) (*UserResponse, error) {
+func (s *userService) GetUser(id string, currentUserId string) (*model.UserResponse, error) {
 	isBlocked, err := s.blockedUserRepository.IsBlocked(currentUserId, id)
 	if err != nil {
 		return nil, err
@@ -271,7 +273,7 @@ func (s *userService) GetUser(id string, currentUserId string) (*UserResponse, e
 	return s.userRepository.GetUserProfile(id, currentUserId)
 }
 
-func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error) {
+func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error) {
 	similarUsers, err := s.qdrantService.Search(userId, limit, 0.2)
 	if err != nil {
 		return nil, err
@@ -281,7 +283,7 @@ func (s *userService) GetSimilarUsers(userId string, limit uint64) ([]*UserRespo
 	}
 
 	if len(similarUsers) == 0 {
-		return []*UserResponse{}, nil
+		return []*model.UserResponse{}, nil
 	}
 
 	var similarUserIds []string

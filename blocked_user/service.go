@@ -1,9 +1,11 @@
 package blocked_user
 
+import "elek/api/pkg/model"
+
 type BlockedUserService interface {
 	BlockUser(userID, blockedUserID string) error
 	RemoveBlock(userID, blockedUserID string) error
-	GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error)
+	GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error)
 }
 
 type blockedUserService struct {
@@ -24,6 +26,6 @@ func (s *blockedUserService) RemoveBlock(userID, blockedUserID string) error {
 	return s.repository.RemoveBlock(userID, blockedUserID)
 }
 
-func (s *blockedUserService) GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error) {
+func (s *blockedUserService) GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
 	return s.repository.GetBlockedUsers(userID, before, after, limit)
 }

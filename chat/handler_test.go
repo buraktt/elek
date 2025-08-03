@@ -1,5 +1,7 @@
 package chat
 
+import "elek/api/pkg/model"
+
 import (
 	"bytes"
 	"context"
@@ -22,44 +24,44 @@ type MockChatService struct {
 
 var _ ChatService = (*MockChatService)(nil)
 
-func (m *MockChatService) CreateChat(ctx context.Context, participantIDs []string) (*Chat, error) {
+func (m *MockChatService) CreateChat(ctx context.Context, participantIDs []string) (*model.Chat, error) {
 	args := m.Called(ctx, participantIDs)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*Chat), args.Error(1)
+	return args.Get(0).(*model.Chat), args.Error(1)
 }
 
-func (m *MockChatService) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
+func (m *MockChatService) GetChat(ctx context.Context, id string, userID string) (*model.Chat, error) {
 	args := m.Called(ctx, id, userID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*Chat), args.Error(1)
+	return args.Get(0).(*model.Chat), args.Error(1)
 }
 
-func (m *MockChatService) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
+func (m *MockChatService) GetChats(ctx context.Context, userID string, before *string) ([]model.Chat, error) {
 	args := m.Called(ctx, userID, before)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]Chat), args.Error(1)
+	return args.Get(0).([]model.Chat), args.Error(1)
 }
 
-func (m *MockChatService) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
+func (m *MockChatService) GetMessages(ctx context.Context, chatID string, before *string) ([]model.Message, error) {
 	args := m.Called(ctx, chatID, before)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]Message), args.Error(1)
+	return args.Get(0).([]model.Message), args.Error(1)
 }
 
-func (m *MockChatService) CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error) {
+func (m *MockChatService) CreateMessage(ctx context.Context, chatID, senderID, content string) (*model.Message, error) {
 	args := m.Called(ctx, chatID, senderID, content)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*Message), args.Error(1)
+	return args.Get(0).(*model.Message), args.Error(1)
 }
 
 func (m *MockChatService) UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error {
@@ -123,7 +125,7 @@ func TestGetChats(t *testing.T) {
 	ctx := context.WithValue(req.Context(), "userId", "user1")
 	req = req.WithContext(ctx)
 
-	chats := []Chat{{ID: "123"}, {ID: "456"}}
+	chats := []model.Chat{{ID: "123"}, {ID: "456"}}
 	service.On("GetChats", mock.Anything, "user1", (*string)(nil)).Return(chats, nil)
 
 	rr := httptest.NewRecorder()
@@ -131,7 +133,7 @@ func TestGetChats(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rr.Code)
 
-	var resp []Chat
+	var resp []model.Chat
 	err = json.NewDecoder(rr.Body).Decode(&resp)
 	assert.NoError(t, err)
 	assert.Equal(t, chats, resp)
@@ -167,9 +169,9 @@ func TestCreateChat(t *testing.T) {
 	req = req.WithContext(ctx)
 
 	now := time.Now()
-	chat := &Chat{
+	chat := &model.Chat{
 		ID: "123",
-		Participants: []Participant{
+		Participants: []model.Participant{
 			{UserID: "user1", LastViewedAt: &now},
 			{UserID: "user2", LastViewedAt: nil},
 		},
@@ -181,7 +183,7 @@ func TestCreateChat(t *testing.T) {
 
 	assert.Equal(t, http.StatusCreated, rr.Code)
 
-	var resp Chat
+	var resp model.Chat
 	err = json.NewDecoder(rr.Body).Decode(&resp)
 	assert.NoError(t, err)
 	assert.Equal(t, chat.ID, resp.ID)

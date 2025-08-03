@@ -3,6 +3,7 @@ package blocked_user
 import (
 	"context"
 	"elek/api/database"
+	"elek/api/pkg/model"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -15,7 +16,7 @@ type BlockedUserRepository interface {
 	BlockUser(userID, blockedUserID string) error
 	RemoveBlock(userID, blockedUserID string) error
 	IsBlocked(userID, blockedUserID string) (bool, error)
-	GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error)
+	GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error)
 }
 
 type blockedUserRepository struct {
@@ -39,7 +40,7 @@ func NewRepository(db *mongo.Database) BlockedUserRepository {
 }
 
 func (r *blockedUserRepository) BlockUser(userID, blockedUserID string) error {
-	_, err := r.collection.InsertOne(context.Background(), BlockedUser{
+	_, err := r.collection.InsertOne(context.Background(), model.BlockedUser{
 		ID:            ksuid.New().String(),
 		UserID:        userID,
 		BlockedUserID: blockedUserID,
@@ -67,7 +68,7 @@ func (r *blockedUserRepository) IsBlocked(userID, blockedUserID string) (bool, e
 	return count > 0, nil
 }
 
-func (r *blockedUserRepository) GetBlockedUsers(userID, before, after string, limit int) ([]BlockedUserWithUser, error) {
+func (r *blockedUserRepository) GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "userId", Value: userID}}}},
 	}
@@ -110,7 +111,7 @@ func (r *blockedUserRepository) GetBlockedUsers(userID, before, after string, li
 		return nil, err
 	}
 
-	var blockedUsers []BlockedUserWithUser
+	var blockedUsers []model.BlockedUserWithUser
 	if err = cursor.All(context.Background(), &blockedUsers); err != nil {
 		return nil, err
 	}

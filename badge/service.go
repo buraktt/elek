@@ -1,33 +1,37 @@
 package badge
 
 import (
+	"elek/api/pkg/model"
 	"log"
 	"time"
-
-	"elek/api/feed"
 
 	"github.com/segmentio/ksuid"
 )
 
 type Service interface {
-	Create(user, badge string, meta any) (*Badge, error)
-	GetByUser(userID string) ([]*Badge, error)
+	Create(user, badge string, meta any) (*model.Badge, error)
+	GetByUser(userID string) ([]*model.Badge, error)
+}
+
+type FeedService interface {
+	List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
+	Create(feedItem model.FeedItemDB) error
 }
 
 type service struct {
 	repository  Repository
-	feedService feed.FeedService
+	feedService FeedService
 }
 
-func NewService(repository Repository, feedService feed.FeedService) Service {
+func NewService(repository Repository, feedService FeedService) Service {
 	return &service{
 		repository:  repository,
 		feedService: feedService,
 	}
 }
 
-func (s *service) Create(user, badge string, meta any) (*Badge, error) {
-	b := &Badge{
+func (s *service) Create(user, badge string, meta any) (*model.Badge, error) {
+	b := &model.Badge{
 		ID:        ksuid.New().String(),
 		User:      user,
 		Badge:     badge,
@@ -38,7 +42,7 @@ func (s *service) Create(user, badge string, meta any) (*Badge, error) {
 		return nil, err
 	}
 	go func() {
-		err := s.feedService.Create(feed.FeedItemDB{
+		err := s.feedService.Create(model.FeedItemDB{
 			Type:     "badge",
 			Entities: []string{user},
 			Users:    []string{user},
@@ -51,6 +55,6 @@ func (s *service) Create(user, badge string, meta any) (*Badge, error) {
 	return b, nil
 }
 
-func (s *service) GetByUser(userID string) ([]*Badge, error) {
+func (s *service) GetByUser(userID string) ([]*model.Badge, error) {
 	return s.repository.GetByUser(userID)
 }

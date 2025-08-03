@@ -1,5 +1,7 @@
 package chat
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"os"
@@ -7,11 +9,11 @@ import (
 )
 
 type ChatService interface {
-	CreateChat(ctx context.Context, participantIDs []string) (*Chat, error)
-	GetChat(ctx context.Context, id string, userID string) (*Chat, error)
-	GetChats(ctx context.Context, userID string, before *string) ([]Chat, error)
-	GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error)
-	CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error)
+	CreateChat(ctx context.Context, participantIDs []string) (*model.Chat, error)
+	GetChat(ctx context.Context, id string, userID string) (*model.Chat, error)
+	GetChats(ctx context.Context, userID string, before *string) ([]model.Chat, error)
+	GetMessages(ctx context.Context, chatID string, before *string) ([]model.Message, error)
+	CreateMessage(ctx context.Context, chatID, senderID, content string) (*model.Message, error)
 	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
 }
 
@@ -25,8 +27,8 @@ func NewService(repo ChatRepository) ChatService {
 	}
 }
 
-func (s *chatService) CreateChat(ctx context.Context, participantIDs []string) (*Chat, error) {
-	var participants []Participant
+func (s *chatService) CreateChat(ctx context.Context, participantIDs []string) (*model.Chat, error) {
+	var participants []model.Participant
 	currentUserID, _ := ctx.Value("userId").(string)
 
 	for _, pID := range participantIDs {
@@ -35,13 +37,13 @@ func (s *chatService) CreateChat(ctx context.Context, participantIDs []string) (
 			now := time.Now()
 			lastViewedAt = &now
 		}
-		participants = append(participants, Participant{
+		participants = append(participants, model.Participant{
 			UserID:       pID,
 			LastViewedAt: lastViewedAt,
 		})
 	}
 
-	chat := &Chat{
+	chat := &model.Chat{
 		Participants: participants,
 	}
 	err := s.repo.CreateChat(ctx, chat)
@@ -51,7 +53,7 @@ func (s *chatService) CreateChat(ctx context.Context, participantIDs []string) (
 	return chat, nil
 }
 
-func (s *chatService) GetChat(ctx context.Context, id string, userID string) (*Chat, error) {
+func (s *chatService) GetChat(ctx context.Context, id string, userID string) (*model.Chat, error) {
 	chat, err := s.repo.GetChat(ctx, id, userID)
 	s3Url := os.Getenv("S3_PUBLIC_URL")
 	for j, p := range chat.Participants {
@@ -71,33 +73,33 @@ func (s *chatService) GetChat(ctx context.Context, id string, userID string) (*C
 	return chat, err
 }
 
-func (s *chatService) GetChats(ctx context.Context, userID string, before *string) ([]Chat, error) {
+func (s *chatService) GetChats(ctx context.Context, userID string, before *string) ([]model.Chat, error) {
 	chats, err := s.repo.GetChats(ctx, userID, before)
 	if err != nil {
 		return nil, err
 	}
-	// s3Url := os.Getenv("S3_PUBLIC_URL")
-	// for i, chat := range chats {
-	// 	for j, p := range chat.Participants {
-	// 		if p.UserID != userID {
-	// 			chats[i].Participants[j].LastViewedAt = nil
-	// 		}
-	// 		if chats[i].Participants[j].ProfileImage != nil && *chats[i].Participants[j].ProfileImage != "" {
-	// 			url := ""
-	// 			if s3Url != "" {
-	// 				url = s3Url + "/" + *chats[i].Participants[j].ProfileImage
-	// 			} else {
-	// 				url = *chats[i].Participants[j].ProfileImage
-	// 			}
-	// 			chats[i].Participants[j].ProfileImage = &url
-	// 		}
-	// 	}
-	// }
+	s3Url := os.Getenv("S3_PUBLIC_URL")
+	for i, chat := range chats {
+		for j, p := range chat.Participants {
+			if p.UserID != userID {
+				chats[i].Participants[j].LastViewedAt = nil
+			}
+			if chats[i].Participants[j].ProfileImage != nil && *chats[i].Participants[j].ProfileImage != "" {
+				url := ""
+				if s3Url != "" {
+					url = s3Url + "/" + *chats[i].Participants[j].ProfileImage
+				} else {
+					url = *chats[i].Participants[j].ProfileImage
+				}
+				chats[i].Participants[j].ProfileImage = &url
+			}
+		}
+	}
 
 	return chats, nil
 }
 
-func (s *chatService) GetMessages(ctx context.Context, chatID string, before *string) ([]Message, error) {
+func (s *chatService) GetMessages(ctx context.Context, chatID string, before *string) ([]model.Message, error) {
 	return s.repo.GetMessages(ctx, chatID, before)
 }
 
@@ -105,8 +107,8 @@ func (s *chatService) UpdateLastViewedAt(ctx context.Context, chatID string, use
 	return s.repo.UpdateLastViewedAt(ctx, chatID, userID)
 }
 
-func (s *chatService) CreateMessage(ctx context.Context, chatID, senderID, content string) (*Message, error) {
-	message := &Message{
+func (s *chatService) CreateMessage(ctx context.Context, chatID, senderID, content string) (*model.Message, error) {
+	message := &model.Message{
 		ChatID:   chatID,
 		SenderID: senderID,
 		Content:  content,

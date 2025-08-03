@@ -1,5 +1,7 @@
 package image
 
+import "elek/api/pkg/model"
+
 import (
 	"time"
 
@@ -7,9 +9,9 @@ import (
 )
 
 type ImageService interface {
-	CreateImage(imageId string, createdBy string, path string) (*Image, error)
-	GetImage(id string) (*Image, error)
-	UpdateImage(userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*Image, error)
+	CreateImage(imageId string, createdBy string, path string) (*model.Image, error)
+	GetImage(id string) (*model.Image, error)
+	UpdateImage(userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*model.Image, error)
 }
 
 type imageService struct {
@@ -22,11 +24,11 @@ func NewService(repository ImageRepository) ImageService {
 	}
 }
 
-func (s *imageService) CreateImage(imageId string, createdBy string, path string) (*Image, error) {
+func (s *imageService) CreateImage(imageId string, createdBy string, path string) (*model.Image, error) {
 	if imageId == "" {
 		imageId = ksuid.New().String()
 	}
-	image := &Image{
+	image := &model.Image{
 		ID:        imageId,
 		CreatedBy: createdBy,
 		Path:      path,
@@ -34,10 +36,10 @@ func (s *imageService) CreateImage(imageId string, createdBy string, path string
 	return s.repository.Create(image)
 }
 
-func (s *imageService) GetImage(id string) (*Image, error) {
+func (s *imageService) GetImage(id string) (*model.Image, error) {
 	return s.repository.FindByID(id)
 }
 
-func (s *imageService) UpdateImage(userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*Image, error) {
+func (s *imageService) UpdateImage(userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*model.Image, error) {
 	return s.repository.Update(userId, id, isUploaded, &uploadedAt, thumbnailPath)
 }

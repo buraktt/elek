@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"elek/api/pkg/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
@@ -31,42 +32,42 @@ func (m *MockUserService) RefreshAccessToken(refreshToken string) (string, error
 	return args.String(0), args.Error(1)
 }
 
-func (m *MockUserService) GetMe(id string) (*User, error) {
+func (m *MockUserService) GetMe(id string) (*model.User, error) {
 	args := m.Called(id)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*User), args.Error(1)
+	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserService) UpdateCategories(userId string, categories []string) (MeResponse, error) {
+func (m *MockUserService) UpdateCategories(userId string, categories []string) (model.MeResponse, error) {
 	args := m.Called(userId, categories)
-	return args.Get(0).(MeResponse), args.Error(1)
+	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 
-func (m *MockUserService) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (MeResponse, error) {
+func (m *MockUserService) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.MeResponse, error) {
 	args := m.Called(userId, name, birthdate, orientation)
-	return args.Get(0).(MeResponse), args.Error(1)
+	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 
-func (m *MockUserService) IncrementLikes(id string) (*User, error) {
+func (m *MockUserService) IncrementLikes(id string) (*model.User, error) {
 	args := m.Called(id)
-	return args.Get(0).(*User), args.Error(1)
+	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserService) DecrementLikes(id string) (*User, error) {
+func (m *MockUserService) DecrementLikes(id string) (*model.User, error) {
 	args := m.Called(id)
-	return args.Get(0).(*User), args.Error(1)
+	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserService) IncrementDislikes(id string) (*User, error) {
+func (m *MockUserService) IncrementDislikes(id string) (*model.User, error) {
 	args := m.Called(id)
-	return args.Get(0).(*User), args.Error(1)
+	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserService) DecrementDislikes(id string) (*User, error) {
+func (m *MockUserService) DecrementDislikes(id string) (*model.User, error) {
 	args := m.Called(id)
-	return args.Get(0).(*User), args.Error(1)
+	return args.Get(0).(*model.User), args.Error(1)
 }
 
 func (m *MockUserService) UploadImage(userId string) (string, string, error) {
@@ -84,20 +85,20 @@ func (m *MockUserService) RemoveProfileImage(userId string) error {
 	return args.Error(0)
 }
 
-func (m *MockUserService) GetUser(id string, currentUserId string) (*UserResponse, error) {
+func (m *MockUserService) GetUser(id string, currentUserId string) (*model.UserResponse, error) {
 	args := m.Called(id, currentUserId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*UserResponse), args.Error(1)
+	return args.Get(0).(*model.UserResponse), args.Error(1)
 }
 
-func (m *MockUserService) GetSimilarUsers(userId string, limit uint64) ([]*UserResponse, error) {
+func (m *MockUserService) GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error) {
 	args := m.Called(userId, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]*UserResponse), args.Error(1)
+	return args.Get(0).([]*model.UserResponse), args.Error(1)
 }
 
 func TestUploadImage(t *testing.T) {
@@ -152,7 +153,7 @@ func TestGetUser(t *testing.T) {
 	ctx := context.WithValue(req.Context(), "userId", "123")
 	req = req.WithContext(ctx)
 
-	userResponse := &UserResponse{
+	userResponse := &model.UserResponse{
 		ID:           "456",
 		Name:         "Test User",
 		Age:          25,
@@ -198,7 +199,7 @@ func TestSimilar(t *testing.T) {
 	ctx := context.WithValue(req.Context(), "userId", "123")
 	req = req.WithContext(ctx)
 
-	userResponse := []*UserResponse{
+	userResponse := []*model.UserResponse{
 		{
 			ID:           "456",
 			Name:         "Test User",

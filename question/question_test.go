@@ -1,5 +1,7 @@
 package question
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"testing"
@@ -58,6 +60,6 @@ func TestService_GetQuestion(t *testing.T) {
 	question, err := service.GetQuestion(ctx, "some-id")
 	assert.NoError(t, err)
 	assert.NotNil(t, question)
-	assert.Equal(t, "Test Label", question.Label)
-	assert.Equal(t, "choice-id", question.Choice)
+	assert.Equal(t, "Test Label", model.Label)
+	assert.Equal(t, "choice-id", model.Choice)
 }

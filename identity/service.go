@@ -1,4 +1,6 @@
 package identity
+import "elek/api/pkg/model"
+
 
 import (
 	"elek/api/queue"
@@ -10,8 +12,8 @@ import (
 
 type IdentityService interface {
 	Create(identity, userID, password string) error
-	FindByIdentity(identity string) (*Identity, error)
-	Login(email, password string) (*Identity, error)
+	FindByIdentity(identity string) (*model.Identity, error)
+	Login(email, password string) (*model.Identity, error)
 }
 
 type identityService struct {
@@ -31,9 +33,9 @@ func (s *identityService) Create(identity, userID, password string) error {
 	if err != nil {
 		return err
 	}
-	identityModel := &Identity{
+	identityModel := &model.Identity{
 		ID:        ksuid.New().String(),
-		Provider:  Email,
+		Provider:  model.Email,
 		Identity:  identity,
 		User:      userID,
 		Password:  hashedPassword,
@@ -61,11 +63,11 @@ func (s *identityService) Create(identity, userID, password string) error {
 	return nil
 }
 
-func (s *identityService) FindByIdentity(identity string) (*Identity, error) {
+func (s *identityService) FindByIdentity(identity string) (*model.Identity, error) {
 	return s.repository.FindByIdentity(identity)
 }
 
-func (s *identityService) Login(email, password string) (*Identity, error) {
+func (s *identityService) Login(email, password string) (*model.Identity, error) {
 	identity, err := s.repository.FindByIdentity(email)
 	if err != nil {
 		return nil, err

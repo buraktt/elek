@@ -1,5 +1,7 @@
 package image
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"time"
@@ -10,9 +12,9 @@ import (
 )
 
 type ImageRepository interface {
-	Create(image *Image) (*Image, error)
-	FindByID(id string) (*Image, error)
-	Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*Image, error)
+	Create(image *model.Image) (*model.Image, error)
+	FindByID(id string) (*model.Image, error)
+	Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*model.Image, error)
 }
 
 type imageRepository struct {
@@ -25,7 +27,7 @@ func NewRepository(db *mongo.Database) ImageRepository {
 	}
 }
 
-func (r *imageRepository) Create(image *Image) (*Image, error) {
+func (r *imageRepository) Create(image *model.Image) (*model.Image, error) {
 	image.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(context.Background(), image)
 	if err != nil {
@@ -34,8 +36,8 @@ func (r *imageRepository) Create(image *Image) (*Image, error) {
 	return image, nil
 }
 
-func (r *imageRepository) FindByID(id string) (*Image, error) {
-	var image Image
+func (r *imageRepository) FindByID(id string) (*model.Image, error) {
+	var image model.Image
 	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&image)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
@@ -46,8 +48,8 @@ func (r *imageRepository) FindByID(id string) (*Image, error) {
 	return &image, nil
 }
 
-func (r *imageRepository) Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*Image, error) {
-	var updatedImage Image
+func (r *imageRepository) Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*model.Image, error) {
+	var updatedImage model.Image
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 
 	update := bson.M{

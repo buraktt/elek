@@ -1,5 +1,7 @@
 package reaction
 
+import "elek/api/pkg/model"
+
 import (
 	"encoding/json"
 	"net/http"

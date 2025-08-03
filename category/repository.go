@@ -1,5 +1,7 @@
 package category
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"time"
@@ -11,8 +13,8 @@ import (
 )
 
 type Repository interface {
-	Create(category *Category) (string, error)
-	ListAllActive() ([]ListCategory, error)
+	Create(category *model.Category) (string, error)
+	ListAllActive() ([]model.ListCategory, error)
 }
 
 type repository struct {
@@ -25,7 +27,7 @@ func NewRepository(db *mongo.Database) Repository {
 	}
 }
 
-func (r *repository) Create(category *Category) (string, error) {
+func (r *repository) Create(category *model.Category) (string, error) {
 	category.ID = ksuid.New().String()
 	category.CreatedAt = time.Now()
 	category.UpdatedAt = time.Now()
@@ -36,7 +38,7 @@ func (r *repository) Create(category *Category) (string, error) {
 	return category.ID, nil
 }
 
-func (r *repository) ListAllActive() ([]ListCategory, error) {
+func (r *repository) ListAllActive() ([]model.ListCategory, error) {
 	filter := bson.M{"isActive": true}
 	projection := bson.M{"_id": 1, "label": 1}
 	findOptions := options.Find().SetProjection(projection)
@@ -47,7 +49,7 @@ func (r *repository) ListAllActive() ([]ListCategory, error) {
 	}
 	defer cursor.Close(context.Background())
 
-	var categories []ListCategory
+	var categories []model.ListCategory
 	if err = cursor.All(context.Background(), &categories); err != nil {
 		return nil, err
 	}

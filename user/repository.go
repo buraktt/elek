@@ -1,5 +1,7 @@
 package user
 
+import "elek/api/pkg/model"
+
 import (
 	"context"
 	"elek/api/database"
@@ -12,19 +14,19 @@ import (
 )
 
 type UserRepository interface {
-	Create(user *User) (string, error)
-	FindByID(id string) (*User, error)
-	UpdateCategories(userId string, categories []string) (User, error)
-	UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error)
-	FindAndUpdate(userId string, updates bson.M) (*User, error)
-	IncrementLikes(id string) (*User, error)
-	DecrementLikes(id string) (*User, error)
-	IncrementDislikes(id string) (*User, error)
-	DecrementDislikes(id string) (*User, error)
+	Create(user *model.User) (string, error)
+	FindByID(id string) (*model.User, error)
+	UpdateCategories(userId string, categories []string) (model.User, error)
+	UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.User, error)
+	FindAndUpdate(userId string, updates bson.M) (*model.User, error)
+	IncrementLikes(id string) (*model.User, error)
+	DecrementLikes(id string) (*model.User, error)
+	IncrementDislikes(id string) (*model.User, error)
+	DecrementDislikes(id string) (*model.User, error)
 	RemoveProfileImage(userId string) error
-	GetUserProfile(id string, currentUserId string) (*UserResponse, error)
-	ListByIDs(ids []string, currentUserId string) ([]*UserResponse, error)
-	ListSimilarUsers(ids []string, currentUserId string) ([]*UserResponse, error)
+	GetUserProfile(id string, currentUserId string) (*model.UserResponse, error)
+	ListByIDs(ids []string, currentUserId string) ([]*model.UserResponse, error)
+	ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error)
 }
 
 type userRepository struct {
@@ -37,7 +39,7 @@ func NewRepository(db *mongo.Database) UserRepository {
 	}
 }
 
-func (r *userRepository) Create(user *User) (string, error) {
+func (r *userRepository) Create(user *model.User) (string, error) {
 	user.ID = ksuid.New().String()
 	user.CreatedAt = time.Now()
 	user.UpdatedAt = time.Now()
@@ -48,8 +50,8 @@ func (r *userRepository) Create(user *User) (string, error) {
 	return user.ID, nil
 }
 
-func (r *userRepository) FindByID(id string) (*User, error) {
-	var user User
+func (r *userRepository) FindByID(id string) (*model.User, error) {
+	var user model.User
 	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&user)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
@@ -60,22 +62,22 @@ func (r *userRepository) FindByID(id string) (*User, error) {
 	return &user, nil
 }
 
-func (r *userRepository) UpdateCategories(userId string, categories []string) (User, error) {
+func (r *userRepository) UpdateCategories(userId string, categories []string) (model.User, error) {
 	updates := bson.M{
 		"categories": categories,
 		"updatedAt":  time.Now(),
 	}
 	updatedUser, err := r.FindAndUpdate(userId, updates)
 	if err != nil {
-		return User{}, err
+		return model.User{}, err
 	}
 	if updatedUser.ID == "" {
-		return User{}, mongo.ErrNoDocuments
+		return model.User{}, mongo.ErrNoDocuments
 	}
 	return *updatedUser, nil
 }
 
-func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserResponse, error) {
+func (r *userRepository) GetUserProfile(id string, currentUserId string) (*model.UserResponse, error) {
 	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}}
 	users, err := r.aggregate(match, currentUserId)
 	if err != nil {
@@ -87,12 +89,12 @@ func (r *userRepository) GetUserProfile(id string, currentUserId string) (*UserR
 	return users[0], nil
 }
 
-func (r *userRepository) ListByIDs(ids []string, currentUserId string) ([]*UserResponse, error) {
+func (r *userRepository) ListByIDs(ids []string, currentUserId string) ([]*model.UserResponse, error) {
 	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}}}
 	return r.aggregate(match, currentUserId)
 }
 
-func (r *userRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*UserResponse, error) {
+func (r *userRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error) {
 	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}}}
 
 	addOrderField := bson.D{
@@ -120,7 +122,7 @@ func (r *userRepository) ListSimilarUsers(ids []string, currentUserId string) ([
 		return nil, err
 	}
 
-	var users []*UserResponse
+	var users []*model.UserResponse
 	if err = cursor.All(context.Background(), &users); err != nil {
 		return nil, err
 	}
@@ -128,7 +130,7 @@ func (r *userRepository) ListSimilarUsers(ids []string, currentUserId string) ([
 	return users, nil
 }
 
-func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*UserResponse, error) {
+func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*model.UserResponse, error) {
 	pipeline := mongo.Pipeline{
 		match,
 		bson.D{{Key: "$lookup", Value: bson.D{
@@ -158,7 +160,7 @@ func (r *userRepository) aggregate(match bson.D, currentUserId string) ([]*UserR
 		return nil, err
 	}
 
-	var users []*UserResponse
+	var users []*model.UserResponse
 	if err = cursor.All(context.Background(), &users); err != nil {
 		return nil, err
 	}
@@ -174,8 +176,8 @@ func (r *userRepository) RemoveProfileImage(userId string) error {
 	return err
 }
 
-func (r *userRepository) FindAndUpdate(userId string, updates bson.M) (*User, error) {
-	var user User
+func (r *userRepository) FindAndUpdate(userId string, updates bson.M) (*model.User, error) {
+	var user model.User
 	err := r.collection.FindOneAndUpdate(context.Background(),
 		bson.M{"_id": userId},
 		bson.M{"$set": updates},
@@ -189,35 +191,35 @@ func (r *userRepository) FindAndUpdate(userId string, updates bson.M) (*User, er
 	return &user, nil
 }
 
-func (r *userRepository) IncrementLikes(id string) (*User, error) {
-	var user User
+func (r *userRepository) IncrementLikes(id string) (*model.User, error) {
+	var user model.User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *userRepository) DecrementLikes(id string) (*User, error) {
-	var user User
+func (r *userRepository) DecrementLikes(id string) (*model.User, error) {
+	var user model.User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *userRepository) IncrementDislikes(id string) (*User, error) {
-	var user User
+func (r *userRepository) IncrementDislikes(id string) (*model.User, error) {
+	var user model.User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *userRepository) DecrementDislikes(id string) (*User, error) {
-	var user User
+func (r *userRepository) DecrementDislikes(id string) (*model.User, error) {
+	var user model.User
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(context.Background(), bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}}, opts).Decode(&user)
 	return &user, err
 }
 
-func (r *userRepository) UpdateInfo(userId, name string, birthdate time.Time, orientation Orientation) (User, error) {
+func (r *userRepository) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.User, error) {
 	updates := bson.M{
 		"name":                  name,
 		"birthdate":             birthdate,
@@ -228,10 +230,10 @@ func (r *userRepository) UpdateInfo(userId, name string, birthdate time.Time, or
 
 	updatedUser, err := r.FindAndUpdate(userId, updates)
 	if err != nil {
-		return User{}, err
+		return model.User{}, err
 	}
 	if updatedUser.ID == "" {
-		return User{}, mongo.ErrNoDocuments
+		return model.User{}, mongo.ErrNoDocuments
 	}
 	return *updatedUser, nil
 }

@@ -2,6 +2,7 @@ package blocked_user
 
 import (
 	"encoding/json"
+	"elek/api/pkg/model"
 	"net/http"
 
 	"elek/api/error_response"
@@ -25,7 +26,7 @@ func (h *BlockedUserHandler) BlockUser(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value("userId").(string)
 
-	var req BlockUserRequest
+	var req model.BlockUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
@@ -67,7 +68,7 @@ func (h *BlockedUserHandler) RemoveBlock(w http.ResponseWriter, r *http.Request)
 
 	userID := r.Context().Value("userId").(string)
 
-	var req BlockUserRequest
+	var req model.BlockUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
 		return
