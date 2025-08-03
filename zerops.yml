@@ -3,7 +3,7 @@ zerops:
     build:
       base: go@latest
       buildCommands:
-        - go build -o app .
+        - cd cmd/api && go build -o ../../app .
       deployFiles: app
     run:
       base: go@latest
