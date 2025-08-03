@@ -11,44 +11,44 @@ struct AccountScreen: View {
     var body: some View {
         NavigationView {
             VStack {
-                NavigationLink(destination: ProfileView(userId: userStore.user!.id)) {
-                    ZStack(alignment: .bottomTrailing) {
-                        if let profileImage = userStore.user?.profileImage {
-                            AsyncImage(url: URL(string: profileImage)) { image in
-                                image.resizable()
-                            } placeholder: {
+                if let user = userStore.user {
+                    NavigationLink(destination: ProfileView(userId: user.id)) {
+                        ZStack(alignment: .bottomTrailing) {
+                            if let profileImage = user.profileImage {
+                                AsyncImage(url: URL(string: profileImage)) { image in
+                                    image.resizable()
+                                } placeholder: {
+                                    Image(systemName: "person.circle.fill")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: 200, height: 200)
+                                        .foregroundColor(.gray)
+                                }
+                                .scaledToFill()
+                                .frame(width: 200, height: 200)
+                                .clipShape(Circle())
+                            } else {
                                 Image(systemName: "person.circle.fill")
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 200, height: 200)
                                     .foregroundColor(.gray)
                             }
-                            .scaledToFill()
-                            .frame(width: 200, height: 200)
+
+                            Button(action: {
+                                showingActionSheet = true
+                            }) {
+                                Image(systemName: "pencil.circle.fill")
+                                    .resizable()
+                                    .frame(width: 30, height: 30)
+                                    .foregroundColor(.accentColor)
+                            }
+                            .background(Color.white)
                             .clipShape(Circle())
-                        } else {
-                            Image(systemName: "person.circle.fill")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 200, height: 200)
-                                .foregroundColor(.gray)
                         }
-                        
-                        Button(action: {
-                            showingActionSheet = true
-                        }) {
-                            Image(systemName: "pencil.circle.fill")
-                                .resizable()
-                                .frame(width: 30, height: 30)
-                                .foregroundColor(.accentColor)
-                        }
-                        .background(Color.white)
-                        .clipShape(Circle())
+                        .padding()
+
                     }
-                    .padding()
-                    
-                }
-                if let user = userStore.user {
                     Text(user.name)
                         .font(.title)
                     if let birthday = user.birthday, let age = calculateAge(from: birthday) {
