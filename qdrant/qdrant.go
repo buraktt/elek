@@ -9,7 +9,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	pb "github.com/qdrant/go-client/qdrant"
+	"github.com/qdrant/go-client/qdrant"
 )
 
 const (
@@ -36,7 +36,7 @@ type Service interface {
 
 type qdrantService struct {
 	conn   *grpc.ClientConn
-	client pb.PointsClient
+	client qdrant.PointsClient
 }
 
 type perRPCCredentials struct {
@@ -72,7 +72,7 @@ func NewService(qdrantUrl, apiKey string) (Service, error) {
 
 	s := &qdrantService{
 		conn:   conn,
-		client: pb.NewPointsClient(conn),
+		client: qdrant.NewPointsClient(conn),
 	}
 
 	err = s.ensureCollection(context.Background())
@@ -89,10 +89,10 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	}
 
 	userPointId := hashToUint64(userId)
-	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+	points, err := s.client.Get(context.Background(), &qdrant.GetPoints{
 		CollectionName: COLLECTION_NAME,
-		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
-		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+		Ids:            []*qdrant.PointId{{PointIdOptions: &qdrant.PointId_Num{Num: userPointId}}},
+		WithVectors:    &qdrant.WithVectorsSelector{SelectorOptions: &qdrant.WithVectorsSelector_Enable{Enable: true}},
 	})
 	if err != nil {
 		return err
