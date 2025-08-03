@@ -70,6 +70,10 @@ struct PasswordModal: View {
 
             if httpResponse.statusCode == 200 {
                 if let data = data {
+                    if let dataString = String(data: data, encoding: .utf8) {
+                        print("Received data: \(dataString)")
+                    }
+
                     let decoder = JSONDecoder()
                     if let tokens = try? decoder.decode(Tokens.self, from: data) {
                         TokenStorage.shared.storeTokens(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
