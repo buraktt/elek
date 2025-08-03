@@ -1,14 +1,37 @@
-package reaction
+package service
 
 import (
 	"context"
-	"elek/api/comment"
 	"elek/api/pkg/model"
-	"elek/api/pkg/service"
-	"elek/api/question"
-	"elek/api/user"
 	"errors"
 )
+
+type ReactionRepository interface {
+	CreateReaction(ctx context.Context, reaction *model.Reaction) (*model.Reaction, error)
+	DeleteReaction(ctx context.Context, id string) error
+	GetReaction(ctx context.Context, id string) (*model.Reaction, error)
+}
+
+type userReactionService interface {
+	IncrementLikes(id string) (*model.User, error)
+	DecrementLikes(id string) (*model.User, error)
+	IncrementDislikes(id string) (*model.User, error)
+	DecrementDislikes(id string) (*model.User, error)
+}
+
+type questionReactionService interface {
+	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
+	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementDislikes(ctx context.Context, id string) (*model.Question, error)
+}
+
+type commentReactionService interface {
+	IncrementLikes(ctx context.Context, id string) (*model.Comment, error)
+	DecrementLikes(ctx context.Context, id string) (*model.Comment, error)
+	IncrementDislikes(ctx context.Context, id string) (*model.Comment, error)
+	DecrementDislikes(ctx context.Context, id string) (*model.Comment, error)
+}
 
 type ReactionService interface {
 	CreateReaction(ctx context.Context, userId string, reactionType model.ReactionType, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error)
@@ -17,13 +40,13 @@ type ReactionService interface {
 
 type reactionService struct {
 	repository      ReactionRepository
-	userService     user.UserService
-	questionService question.QuestionService
-	commentService  comment.CommentService
-	qdrantService   service.QdrantServiceInterface
+	userService     userReactionService
+	questionService questionReactionService
+	commentService  commentReactionService
+	qdrantService   QdrantServiceInterface
 }
 
-func NewService(repository ReactionRepository, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService, qdrantService service.QdrantServiceInterface) ReactionService {
+func NewReactionService(repository ReactionRepository, userService userReactionService, questionService questionReactionService, commentService commentReactionService, qdrantService QdrantServiceInterface) ReactionService {
 	return &reactionService{
 		repository:      repository,
 		userService:     userService,

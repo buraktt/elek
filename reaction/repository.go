@@ -1,9 +1,9 @@
 package reaction
 
-import "elek/api/pkg/model"
-
 import (
 	"context"
+	"elek/api/pkg/model"
+	"elek/api/pkg/service"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -12,17 +12,11 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type ReactionRepository interface {
-	CreateReaction(ctx context.Context, reaction *model.Reaction) (*model.Reaction, error)
-	DeleteReaction(ctx context.Context, id string) error
-	GetReaction(ctx context.Context, id string) (*model.Reaction, error)
-}
-
 type reactionRepository struct {
 	collection *mongo.Collection
 }
 
-func NewRepository(db *mongo.Database) ReactionRepository {
+func NewRepository(db *mongo.Database) service.ReactionRepository {
 	collection := db.Collection("reactions")
 	index := mongo.IndexModel{
 		Keys: bson.D{

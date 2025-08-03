@@ -91,7 +91,7 @@ func main() {
 	questionService := question.NewService(questionRepository, userRepository)
 	commentRepository := comment.NewRepository(db)
 	commentService := comment.NewService(commentRepository, voteRepository, userRepository, feedService)
-	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService, svc.Qdrant())
+	reactionService := service.NewReactionService(reactionRepository, userService, questionService, commentService, svc.Qdrant())
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	badgeService := badge.NewService(badgeRepository, feedService)

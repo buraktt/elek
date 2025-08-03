@@ -4,6 +4,7 @@ import (
 	"elek/api/comment"
 	"elek/api/error_response"
 	"elek/api/pkg/model"
+	"elek/api/pkg/service"
 	"elek/api/question"
 	"elek/api/user"
 	"encoding/json"
@@ -12,10 +13,10 @@ import (
 )
 
 type ReactionHandler struct {
-	service ReactionService
+	service service.ReactionService
 }
 
-func NewHandler(service ReactionService, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService) *ReactionHandler {
+func NewHandler(service service.ReactionService, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService) *ReactionHandler {
 	return &ReactionHandler{
 		service: service,
 	}
