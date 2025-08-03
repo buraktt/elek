@@ -2,61 +2,32 @@ package service
 
 import (
 	"context"
+	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	"errors"
 )
 
-type ReactionRepository interface {
-	CreateReaction(ctx context.Context, reaction *model.Reaction) (*model.Reaction, error)
-	DeleteReaction(ctx context.Context, id string) error
-	GetReaction(ctx context.Context, id string) (*model.Reaction, error)
-}
-
-type userReactionService interface {
-	IncrementLikes(id string) (*model.User, error)
-	DecrementLikes(id string) (*model.User, error)
-	IncrementDislikes(id string) (*model.User, error)
-	DecrementDislikes(id string) (*model.User, error)
-}
-
-type questionReactionService interface {
-	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
-	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
-	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
-	DecrementDislikes(ctx context.Context, id string) (*model.Question, error)
-}
-
-type commentReactionService interface {
-	IncrementLikes(ctx context.Context, id string) (*model.Comment, error)
-	DecrementLikes(ctx context.Context, id string) (*model.Comment, error)
-	IncrementDislikes(ctx context.Context, id string) (*model.Comment, error)
-	DecrementDislikes(ctx context.Context, id string) (*model.Comment, error)
-}
-
-type ReactionService interface {
+type ReactionServiceInterface interface {
+	setSvc(svc ServiceInterface)
 	CreateReaction(ctx context.Context, userId string, reactionType model.ReactionType, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error)
 	DeleteReaction(ctx context.Context, userId string, id string) error
 }
 
-type reactionService struct {
-	repository      ReactionRepository
-	userService     userReactionService
-	questionService questionReactionService
-	commentService  commentReactionService
-	qdrantService   QdrantServiceInterface
+type ReactionService struct {
+	data data.DataInterface
+	svc  ServiceInterface
 }
 
-func NewReactionService(repository ReactionRepository, userService userReactionService, questionService questionReactionService, commentService commentReactionService, qdrantService QdrantServiceInterface) ReactionService {
-	return &reactionService{
-		repository:      repository,
-		userService:     userService,
-		questionService: questionService,
-		commentService:  commentService,
-		qdrantService:   qdrantService,
+func NewReactionService(data data.DataInterface) ReactionServiceInterface {
+	return &ReactionService{
+		data: data,
 	}
 }
+func (s *ReactionService) setSvc(svc ServiceInterface) {
+	s.svc = svc
+}
 
-func (s *reactionService) CreateReaction(ctx context.Context, userId string, reactionType model.ReactionType, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error) {
+func (s *ReactionService) CreateReaction(ctx context.Context, userId string, reactionType model.ReactionType, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error) {
 	newReaction := &model.Reaction{
 		User:     userId,
 		Type:     reactionType,
@@ -64,7 +35,7 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		Reaction: reactionEnum,
 	}
 
-	previousReaction, err := s.repository.CreateReaction(ctx, newReaction)
+	previousReaction, err := s.data.Reaction().CreateReaction(ctx, newReaction)
 	if err != nil {
 		return nil, err
 	}
@@ -76,9 +47,9 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		if reactionType == model.ReactionTypeQuestion {
 			var q *model.Question
 			if reactionEnum == model.ReactionLike {
-				q, err = s.questionService.IncrementLikes(ctx, parent)
+				q, err = s.svc.Question().IncrementLikes(ctx, parent)
 			} else {
-				q, err = s.questionService.IncrementDislikes(ctx, parent)
+				q, err = s.svc.Question().IncrementDislikes(ctx, parent)
 			}
 			if err == nil {
 				likes = q.Likes
@@ -89,9 +60,9 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		if reactionType == model.ReactionTypeUser {
 			var u *model.User
 			if reactionEnum == model.ReactionLike {
-				u, err = s.userService.IncrementLikes(parent)
+				u, err = s.svc.User().IncrementLikes(ctx, parent)
 			} else {
-				u, err = s.userService.IncrementDislikes(parent)
+				u, err = s.svc.User().IncrementDislikes(ctx, parent)
 			}
 			if err == nil {
 				likes = u.Likes
@@ -102,9 +73,9 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		if reactionType == model.ReactionTypeComment {
 			var c *model.Comment
 			if reactionEnum == model.ReactionLike {
-				c, err = s.commentService.IncrementLikes(ctx, parent)
+				c, err = s.svc.Comment().IncrementLikes(ctx, parent)
 			} else {
-				c, err = s.commentService.IncrementDislikes(ctx, parent)
+				c, err = s.svc.Comment().IncrementDislikes(ctx, parent)
 			}
 			if err == nil {
 				likes = c.Likes
@@ -122,20 +93,20 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		// updated
 		if reactionType == model.ReactionTypeQuestion {
 			if reactionEnum == model.ReactionLike {
-				_, err = s.questionService.IncrementLikes(ctx, parent)
+				_, err = s.svc.Question().IncrementLikes(ctx, parent)
 				if err == nil {
 					var q *model.Question
-					q, err = s.questionService.DecrementDislikes(ctx, parent)
+					q, err = s.svc.Question().DecrementDislikes(ctx, parent)
 					if err == nil {
 						likes = q.Likes
 						dislikes = q.Dislikes
 					}
 				}
 			} else {
-				_, err = s.questionService.IncrementDislikes(ctx, parent)
+				_, err = s.svc.Question().IncrementDislikes(ctx, parent)
 				if err == nil {
 					var q *model.Question
-					q, err = s.questionService.DecrementLikes(ctx, parent)
+					q, err = s.svc.Question().DecrementLikes(ctx, parent)
 					if err == nil {
 						likes = q.Likes
 						dislikes = q.Dislikes
@@ -146,20 +117,20 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 
 		if reactionType == model.ReactionTypeUser {
 			if reactionEnum == model.ReactionLike {
-				_, err = s.userService.IncrementLikes(parent)
+				_, err = s.svc.User().IncrementLikes(ctx, parent)
 				if err == nil {
 					var u *model.User
-					u, err = s.userService.DecrementDislikes(parent)
+					u, err = s.svc.User().DecrementDislikes(ctx, parent)
 					if err == nil {
 						likes = u.Likes
 						dislikes = u.Dislikes
 					}
 				}
 			} else {
-				_, err = s.userService.IncrementDislikes(parent)
+				_, err = s.svc.User().IncrementDislikes(ctx, parent)
 				if err == nil {
 					var u *model.User
-					u, err = s.userService.DecrementLikes(parent)
+					u, err = s.svc.User().DecrementLikes(ctx, parent)
 					if err == nil {
 						likes = u.Likes
 						dislikes = u.Dislikes
@@ -170,20 +141,20 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 
 		if reactionType == model.ReactionTypeComment {
 			if reactionEnum == model.ReactionLike {
-				_, err = s.commentService.IncrementLikes(ctx, parent)
+				_, err = s.svc.Comment().IncrementLikes(ctx, parent)
 				if err == nil {
 					var c *model.Comment
-					c, err = s.commentService.DecrementDislikes(ctx, parent)
+					c, err = s.svc.Comment().DecrementDislikes(ctx, parent)
 					if err == nil {
 						likes = c.Likes
 						dislikes = c.Dislikes
 					}
 				}
 			} else {
-				_, err = s.commentService.IncrementDislikes(ctx, parent)
+				_, err = s.svc.Comment().IncrementDislikes(ctx, parent)
 				if err == nil {
 					var c *model.Comment
-					c, err = s.commentService.DecrementLikes(ctx, parent)
+					c, err = s.svc.Comment().DecrementLikes(ctx, parent)
 					if err == nil {
 						likes = c.Likes
 						dislikes = c.Dislikes
@@ -213,8 +184,8 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 	}, nil
 }
 
-func (s *reactionService) DeleteReaction(ctx context.Context, userId string, id string) error {
-	reaction, err := s.repository.GetReaction(ctx, id)
+func (s *ReactionService) DeleteReaction(ctx context.Context, userId string, id string) error {
+	reaction, err := s.data.Reaction().GetReaction(ctx, id)
 	if err != nil {
 		return err
 	}
@@ -223,34 +194,34 @@ func (s *reactionService) DeleteReaction(ctx context.Context, userId string, id 
 		return errors.New("user is not the owner of the reaction")
 	}
 
-	err = s.repository.DeleteReaction(ctx, id)
+	err = s.data.Reaction().DeleteReaction(ctx, id)
 	if err != nil {
 		return err
 	}
 
 	if reaction.Type == model.ReactionTypeQuestion {
 		if reaction.Reaction == model.ReactionLike {
-			_, err = s.questionService.DecrementLikes(ctx, reaction.Parent)
+			_, err = s.svc.Question().DecrementLikes(ctx, reaction.Parent)
 		} else {
-			_, err = s.questionService.DecrementDislikes(ctx, reaction.Parent)
+			_, err = s.svc.Question().DecrementDislikes(ctx, reaction.Parent)
 		}
 		return err
 	}
 
 	if reaction.Type == model.ReactionTypeUser {
 		if reaction.Reaction == model.ReactionLike {
-			_, err = s.userService.DecrementLikes(reaction.Parent)
+			_, err = s.svc.User().DecrementLikes(ctx, reaction.Parent)
 		} else {
-			_, err = s.userService.DecrementDislikes(reaction.Parent)
+			_, err = s.svc.User().DecrementDislikes(ctx, reaction.Parent)
 		}
 		return err
 	}
 
 	if reaction.Type == model.ReactionTypeComment {
 		if reaction.Reaction == model.ReactionLike {
-			_, err = s.commentService.DecrementLikes(ctx, reaction.Parent)
+			_, err = s.svc.Comment().DecrementLikes(ctx, reaction.Parent)
 		} else {
-			_, err = s.commentService.DecrementDislikes(ctx, reaction.Parent)
+			_, err = s.svc.Comment().DecrementDislikes(ctx, reaction.Parent)
 		}
 		return err
 	}

@@ -2,31 +2,15 @@ package main
 
 import (
 	"context"
-	"elek/api/aws"
-	"elek/api/blocked_user"
-	"elek/api/category"
-	"elek/api/chat"
-	"elek/api/comment"
 	"elek/api/database"
-	"elek/api/feed"
-	"elek/api/following"
-	"elek/api/identity"
-	"elek/api/image"
+	"elek/api/pkg/data"
 	"elek/api/pkg/service"
-	"elek/api/question"
-	"elek/api/queue"
-	"elek/api/reaction"
-	"elek/api/s3"
-	"elek/api/user"
-	"elek/api/vote"
 	"flag"
 	"fmt"
 	"log"
 	"math/rand"
 	"os"
 	"time"
-
-	"elek/api/badge"
 
 	"github.com/joho/godotenv"
 )
@@ -41,66 +25,24 @@ func main() {
 		log.Fatal("Email is required")
 	}
 
-	s3Session, err := aws.NewSession(os.Getenv("S3_ENDPOINT"), os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY"), os.Getenv("S3_REGION"))
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	client, err := database.Connect(os.Getenv("MONGO_URI"))
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	db := client.Database("elek_api")
-
-	svc := service.New(db)
-
-	userRepository := user.NewRepository(db)
-	identityRepository := identity.NewRepository(db)
-	categoryRepository := category.NewRepository(db)
-	questionRepository := question.NewRepository(db)
-	voteRepository := vote.NewRepository(db)
-	reactionRepository := reaction.NewRepository(db)
-	chatRepository := chat.NewRepository(db)
-	blockedUserRepository := blocked_user.NewRepository(db)
-	imageRepository := image.NewRepository(db)
-	feedRepository := feed.NewRepository(db)
-	followingRepository := following.NewRepository(db)
-	badgeRepository := badge.NewRepository(db)
-
-	awsSession, err := aws.NewSession("", os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"), os.Getenv("AWS_REGION"))
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	publisher := queue.NewPublisher(awsSession)
-
-	identityService := identity.NewService(identityRepository, publisher)
-	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
-	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
-	s3Service := s3.NewService(s3Session, os.Getenv("S3_BUCKET_NAME"))
-	imageService := image.NewService(imageRepository)
-	feedService := feed.NewService(feedRepository)
-	followingService := following.NewService(followingRepository, feedService)
-	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher, svc.Qdrant())
-	categoryService := category.NewService(categoryRepository)
-	voteService := vote.NewService(voteRepository, feedService, svc.Qdrant())
-	questionService := question.NewService(questionRepository, userRepository)
-	commentSvc := comment.NewService(comment.NewRepository(db), voteRepository, userRepository, feedService)
-	_ = service.NewReactionService(reactionRepository, userService, questionService, commentSvc, svc.Qdrant())
-	_ = chat.NewService(chatRepository)
-	_ = blocked_user.NewService(blockedUserRepository)
-	_ = badge.NewService(badgeRepository, feedService)
+	data := data.New(db)
+	svc := service.New(data)
 
 	// Create user
-	userId, err := userService.Register(*email)
+	userId, err := svc.User().Register(*email)
 	if err != nil {
 		log.Fatalf("Error creating user: %v", err)
 	}
 	fmt.Printf("User created with ID: %s\n", userId)
 
 	// Activate all categories
-	categories, err := categoryService.ListAllActive()
+	categories, err := svc.Category().ListAllActive()
 	if err != nil {
 		log.Fatalf("Error getting categories: %v", err)
 	}
@@ -110,7 +52,7 @@ func main() {
 		userCategoryIDs = append(userCategoryIDs, c.ID)
 	}
 
-	if _, err = userService.UpdateCategories(userId, userCategoryIDs); err != nil {
+	if _, err = svc.User().UpdateCategories(userId, userCategoryIDs); err != nil {
 		log.Fatalf("Error updating categories: %v", err)
 	}
 
@@ -119,7 +61,7 @@ func main() {
 	// Create votes
 	rand.Seed(time.Now().UnixNano())
 	for i := 0; i < *votes; i++ {
-		question, err := questionService.GetNextQuestion(context.Background(), userId)
+		question, err := svc.Question().GetNextQuestion(context.Background(), userId)
 		if err != nil {
 			log.Printf("Error getting next question: %v", err)
 			continue
@@ -136,7 +78,7 @@ func main() {
 		}
 
 		choiceId := question.Choices[rand.Intn(len(question.Choices))].ID
-		err = voteService.SaveVote(userId, question.ID, question.Category, choiceId)
+		err = svc.Vote().SaveVote(userId, question.ID, question.Category, choiceId)
 		if err != nil {
 			log.Printf("Error saving vote: %v", err)
 		} else {

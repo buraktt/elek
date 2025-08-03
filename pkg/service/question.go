@@ -1,0 +1,104 @@
+package service
+
+import (
+	"context"
+	"elek/api/pkg/data"
+	"elek/api/pkg/model"
+	"errors"
+	"math/rand"
+	"time"
+)
+
+type QuestionServiceInterface interface {
+	setSvc(svc ServiceInterface)
+	GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error)
+	GetNextQuestion(ctx context.Context, userId string) (*model.Question, error)
+	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
+	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
+	DecrementDislikes(ctx context.Context, id string) (*model.Question, error)
+}
+
+type QuestionService struct {
+	data data.DataInterface
+	svc  ServiceInterface
+}
+
+func NewQuestionService(data data.DataInterface) QuestionServiceInterface {
+	return &QuestionService{
+		data: data,
+	}
+}
+func (s *QuestionService) setSvc(svc ServiceInterface) {
+	s.svc = svc
+}
+
+func (s *QuestionService) GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error) {
+	userId := ctx.Value("userId").(string)
+
+	question, err := s.data.Question().GetMyQuestion(ctx, id, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	if question == nil {
+		return nil, errors.New("NOT_VOTED")
+	}
+
+	return question, nil
+}
+
+func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*model.Question, error) {
+	user, err := s.data.User().FindByID(userId)
+	if err != nil {
+		return nil, err
+	}
+	if user == nil {
+		return nil, errors.New("user not found")
+	}
+
+	return s.getQuestion(ctx, userId, user.Categories)
+}
+
+func (s *QuestionService) getQuestion(ctx context.Context, userId string, categories []string) (*model.Question, error) {
+	if len(categories) == 0 {
+		return nil, nil
+	}
+
+	r := rand.New(rand.NewSource(time.Now().Unix()))
+	randomCategory := categories[r.Intn(len(categories))]
+
+	question, err := s.data.Question().GetNextQuestion(ctx, userId, randomCategory)
+	if err != nil {
+		return nil, err
+	}
+
+	if question != nil {
+		return question, nil
+	}
+
+	var remainingCategories []string
+	for _, c := range categories {
+		if c != randomCategory {
+			remainingCategories = append(remainingCategories, c)
+		}
+	}
+
+	return s.getQuestion(ctx, userId, remainingCategories)
+}
+
+func (s *QuestionService) IncrementLikes(ctx context.Context, id string) (*model.Question, error) {
+	return s.data.Question().IncrementLikes(ctx, id)
+}
+
+func (s *QuestionService) DecrementLikes(ctx context.Context, id string) (*model.Question, error) {
+	return s.data.Question().DecrementLikes(ctx, id)
+}
+
+func (s *QuestionService) IncrementDislikes(ctx context.Context, id string) (*model.Question, error) {
+	return s.data.Question().IncrementDislikes(ctx, id)
+}
+
+func (s *QuestionService) DecrementDislikes(ctx context.Context, id string) (*model.Question, error) {
+	return s.data.Question().DecrementDislikes(ctx, id)
+}

@@ -1,0 +1,63 @@
+package data
+
+import (
+	"context"
+	"elek/api/pkg/model"
+	"log"
+	"sync"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+)
+
+type IdentityRepositoryInterface interface {
+	Create(identity *model.Identity) error
+	FindByIdentity(identity string) (*model.Identity, error)
+}
+
+type IdentityRepository struct {
+	collection *mongo.Collection
+	database   mongo.Database
+}
+
+const (
+	IDENTITY_COLLECTION_NAME = "identities"
+)
+
+var (
+	identityRepositoryInstance *IdentityRepository
+	identityRepositoryOnce     sync.Once
+)
+
+func NewIdentityRepository(db mongo.Database) IdentityRepositoryInterface {
+	identityRepositoryOnce.Do(func() {
+		collection := db.Collection(IDENTITY_COLLECTION_NAME)
+		identityRepositoryInstance = &IdentityRepository{
+			database:   db,
+			collection: collection,
+		}
+	})
+
+	return identityRepositoryInstance
+}
+
+func (r *IdentityRepository) Create(identity *model.Identity) error {
+	_, err := r.collection.InsertOne(context.Background(), identity)
+	return err
+}
+
+func (r *IdentityRepository) FindByIdentity(identityValue string) (*model.Identity, error) {
+	var identity model.Identity
+	log.Printf("Searching for identity: %s", identityValue)
+	err := r.collection.FindOne(context.Background(), bson.M{"identity": identityValue}).Decode(&identity)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			log.Println("Identity not found")
+			return nil, nil
+		}
+		log.Printf("Error finding identity: %v", err)
+		return nil, err
+	}
+	log.Printf("Identity found: %+v", identity)
+	return &identity, nil
+}
