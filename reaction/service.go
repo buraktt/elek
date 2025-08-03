@@ -11,7 +11,7 @@ import (
 )
 
 type ReactionService interface {
-	CreateReaction(ctx context.Context, userId string, reactionType model.Type, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error)
+	CreateReaction(ctx context.Context, userId string, reactionType model.ReactionType, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error)
 	DeleteReaction(ctx context.Context, userId string, id string) error
 }
 
@@ -33,7 +33,7 @@ func NewService(repository ReactionRepository, userService user.UserService, que
 	}
 }
 
-func (s *reactionService) CreateReaction(ctx context.Context, userId string, reactionType model.Type, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error) {
+func (s *reactionService) CreateReaction(ctx context.Context, userId string, reactionType model.ReactionType, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error) {
 	newReaction := &model.Reaction{
 		User:     userId,
 		Type:     reactionType,
@@ -50,7 +50,7 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 
 	if previousReaction == nil {
 		// created
-		if reactionType == model.TypeQuestion {
+		if reactionType == model.ReactionTypeQuestion {
 			var q *model.Question
 			if reactionEnum == model.ReactionLike {
 				q, err = s.questionService.IncrementLikes(ctx, parent)
@@ -63,7 +63,7 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 			}
 		}
 
-		if reactionType == model.TypeUser {
+		if reactionType == model.ReactionTypeUser {
 			var u *model.User
 			if reactionEnum == model.ReactionLike {
 				u, err = s.userService.IncrementLikes(parent)
@@ -76,7 +76,7 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 			}
 		}
 
-		if reactionType == model.TypeComment {
+		if reactionType == model.ReactionTypeComment {
 			var c *model.Comment
 			if reactionEnum == model.ReactionLike {
 				c, err = s.commentService.IncrementLikes(ctx, parent)
@@ -97,7 +97,7 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 		}
 
 		// updated
-		if reactionType == model.TypeQuestion {
+		if reactionType == model.ReactionTypeQuestion {
 			if reactionEnum == model.ReactionLike {
 				_, err = s.questionService.IncrementLikes(ctx, parent)
 				if err == nil {
@@ -121,7 +121,7 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 			}
 		}
 
-		if reactionType == model.TypeUser {
+		if reactionType == model.ReactionTypeUser {
 			if reactionEnum == model.ReactionLike {
 				_, err = s.userService.IncrementLikes(parent)
 				if err == nil {
@@ -145,7 +145,7 @@ func (s *reactionService) CreateReaction(ctx context.Context, userId string, rea
 			}
 		}
 
-		if reactionType == model.TypeComment {
+		if reactionType == model.ReactionTypeComment {
 			if reactionEnum == model.ReactionLike {
 				_, err = s.commentService.IncrementLikes(ctx, parent)
 				if err == nil {
@@ -205,7 +205,7 @@ func (s *reactionService) DeleteReaction(ctx context.Context, userId string, id 
 		return err
 	}
 
-	if reaction.Type == model.TypeQuestion {
+	if reaction.Type == model.ReactionTypeQuestion {
 		if reaction.Reaction == model.ReactionLike {
 			_, err = s.questionService.DecrementLikes(ctx, reaction.Parent)
 		} else {
@@ -214,7 +214,7 @@ func (s *reactionService) DeleteReaction(ctx context.Context, userId string, id 
 		return err
 	}
 
-	if reaction.Type == model.TypeUser {
+	if reaction.Type == model.ReactionTypeUser {
 		if reaction.Reaction == model.ReactionLike {
 			_, err = s.userService.DecrementLikes(reaction.Parent)
 		} else {
@@ -223,7 +223,7 @@ func (s *reactionService) DeleteReaction(ctx context.Context, userId string, id 
 		return err
 	}
 
-	if reaction.Type == model.TypeComment {
+	if reaction.Type == model.ReactionTypeComment {
 		if reaction.Reaction == model.ReactionLike {
 			_, err = s.commentService.DecrementLikes(ctx, reaction.Parent)
 		} else {

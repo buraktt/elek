@@ -41,7 +41,7 @@ func (h *ReactionHandler) CreateReaction(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	reactionResponse, err := h.service.CreateReaction(r.Context(), userId, model.Type(req.Type), req.Parent, model.ReactionEnum(req.Reaction))
+	reactionResponse, err := h.service.CreateReaction(r.Context(), userId, model.ReactionType(req.Type), req.Parent, model.ReactionEnum(req.Reaction))
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
 		return
