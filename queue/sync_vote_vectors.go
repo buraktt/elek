@@ -1,7 +1,7 @@
 package queue
 
 import (
-	"elek/api/qdrant"
+	"elek/api/pkg/model"
 	"fmt"
 	"log"
 )
@@ -25,10 +25,10 @@ func (c *Consumer) syncVoteVectors(message map[string]interface{}) error {
 		return err
 	}
 
-	// convert to qdrant.UserVote
-	qdrantVotes := make([]*qdrant.UserVote, 0, len(votes))
+	// convert to model.UserVote
+	qdrantVotes := make([]*model.UserVote, 0, len(votes))
 	for _, v := range votes {
-		qdrantVotes = append(qdrantVotes, &qdrant.UserVote{
+		qdrantVotes = append(qdrantVotes, &model.UserVote{
 			Question: v.Question,
 			Choice:   v.Choice,
 		})

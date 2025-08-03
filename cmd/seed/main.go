@@ -12,7 +12,7 @@ import (
 	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
-	"elek/api/qdrant"
+	"elek/api/pkg/service"
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
@@ -53,10 +53,7 @@ func main() {
 
 	db := client.Database("elek_api")
 
-	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_HOSTNAME"), os.Getenv("QDRANT_TLS_ENABLED"), os.Getenv("QDRANT_API_KEY"))
-	if err != nil {
-		log.Fatal(err)
-	}
+	svc := service.New(db)
 
 	userRepository := user.NewRepository(db)
 	identityRepository := identity.NewRepository(db)
@@ -85,12 +82,12 @@ func main() {
 	imageService := image.NewService(imageRepository)
 	feedService := feed.NewService(feedRepository)
 	followingService := following.NewService(followingRepository, feedService)
-	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher, qdrantService)
+	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher, svc.Qdrant())
 	categoryService := category.NewService(categoryRepository)
-	voteService := vote.NewService(voteRepository, feedService, qdrantService)
+	voteService := vote.NewService(voteRepository, feedService, svc.Qdrant())
 	questionService := question.NewService(questionRepository, userRepository)
 	_ = comment.NewService(comment.NewRepository(db), voteRepository, userRepository, feedService)
-	_ = reaction.NewService(reactionRepository, userService, questionService, comment.NewService(comment.NewRepository(db), voteRepository, userRepository, feedService), qdrantService)
+	_ = reaction.NewService(reactionRepository, userService, questionService, comment.NewService(comment.NewRepository(db), voteRepository, userRepository, feedService), svc.Qdrant())
 	_ = chat.NewService(chatRepository)
 	_ = blocked_user.NewService(blockedUserRepository)
 	_ = badge.NewService(badgeRepository, feedService)

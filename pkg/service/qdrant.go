@@ -1,10 +1,12 @@
-package qdrant
+package service
 
 import (
 	"context"
+	"elek/api/pkg/model"
 	"errors"
 	"hash/fnv"
 	"log"
+	"sync"
 
 	"github.com/qdrant/go-client/qdrant"
 )
@@ -14,28 +16,23 @@ const (
 	VECTOR_SIZE     = 12288
 )
 
-type UserVote struct {
-	Question string
-	Choice   string
-}
-
-type SimilarUser struct {
-	UserID string
-	Score  float32
-}
-
-type Service interface {
+type QdrantServiceInterface interface {
+	setSvc(svc ServiceInterface)
 	UpdateUserVector(userId string, questionId string, choiceId string) error
-	Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error)
+	Search(userId string, limit uint64, scoreThreshold float32) ([]*model.SimilarUser, error)
 	ResetVotesCollection() error
-	BuildAndUpsertUserVector(userId string, votes []*UserVote) error
+	BuildAndUpsertUserVector(userId string, votes []*model.UserVote) error
 }
 
 type qdrantService struct {
 	client *qdrant.Client
+	svc    ServiceInterface
 }
 
-func NewService(qdrantUrl, tlsEnabled, apiKey string) (Service, error) {
+var qdrantInstance *qdrantService
+var qdrantOnce = &sync.Once{}
+
+func NewQdrantService(qdrantUrl, tlsEnabled, apiKey string) QdrantServiceInterface {
 	client, err := qdrant.NewClient(&qdrant.Config{
 		Host:   qdrantUrl,
 		Port:   6334,
@@ -46,7 +43,8 @@ func NewService(qdrantUrl, tlsEnabled, apiKey string) (Service, error) {
 	})
 
 	if err != nil {
-		return nil, err
+		log.Fatal("Failed to create Qdrant client:", err)
+		return nil
 	}
 
 	s := &qdrantService{
@@ -54,12 +52,19 @@ func NewService(qdrantUrl, tlsEnabled, apiKey string) (Service, error) {
 	}
 
 	if err := s.ensureCollection(context.Background()); err != nil {
-		return nil, err
+		log.Fatal("Failed to ensure Qdrant collection:", err)
+		return nil
 	}
 
 	log.Printf("Qdrant service initialized with URL: %s, TLS enabled: %s", qdrantUrl, tlsEnabled)
 
-	return s, nil
+	qdrantOnce.Do(func() {
+		qdrantInstance = &qdrantService{
+			client: client,
+		}
+	})
+
+	return qdrantInstance
 }
 
 func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) error {
@@ -118,7 +123,7 @@ func hashToFloat(s string) float32 {
 	return (float32(h.Sum32()%20001)/10000.0 - 1.0)
 }
 
-func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float32) ([]*SimilarUser, error) {
+func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float32) ([]*model.SimilarUser, error) {
 	if s.client == nil {
 		return nil, errors.New("qdrant client is not initialized")
 	}
@@ -134,7 +139,7 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 	}
 
 	if len(points) == 0 {
-		return []*SimilarUser{}, nil
+		return []*model.SimilarUser{}, nil
 	}
 
 	userVector := points[0].GetVectors().GetVector().Data
@@ -151,11 +156,11 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 		return nil, err
 	}
 
-	var similarUsers []*SimilarUser
+	var similarUsers []*model.SimilarUser
 	for _, point := range searchResult {
 		foundUserId := point.GetPayload()["userId"].GetStringValue()
 		if foundUserId != userId {
-			similarUsers = append(similarUsers, &SimilarUser{
+			similarUsers = append(similarUsers, &model.SimilarUser{
 				UserID: foundUserId,
 				Score:  point.Score,
 			})
@@ -204,7 +209,7 @@ func (s *qdrantService) ResetVotesCollection() error {
 	return s.ensureCollection(context.Background())
 }
 
-func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVote) error {
+func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*model.UserVote) error {
 	if s.client == nil {
 		return errors.New("qdrant client is not initialized")
 	}
@@ -241,4 +246,8 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVot
 	}
 
 	return err
+}
+
+func (c *qdrantService) setSvc(svc ServiceInterface) {
+	c.svc = svc
 }

@@ -16,7 +16,7 @@ import (
 	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
-	"elek/api/qdrant"
+	"elek/api/pkg/service"
 	"elek/api/question"
 	"elek/api/queue"
 	"elek/api/reaction"
@@ -51,6 +51,8 @@ func main() {
 
 	db := client.Database("elek_api")
 
+	svc := service.New(db)
+
 	userRepository := user.NewRepository(db)
 	identityRepository := identity.NewRepository(db)
 	categoryRepository := category.NewRepository(db)
@@ -76,11 +78,6 @@ func main() {
 
 	publisher := queue.NewPublisher(awsSession)
 
-	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_HOSTNAME"), os.Getenv("QDRANT_TLS_ENABLED"), os.Getenv("QDRANT_API_KEY"))
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	identityService := identity.NewService(identityRepository, publisher)
 	refreshTokenRepository := identity.NewRefreshTokenRepository(db)
 	refreshTokenService := identity.NewRefreshTokenService(refreshTokenRepository)
@@ -88,13 +85,13 @@ func main() {
 	imageService := image.NewService(imageRepository)
 	feedService := feed.NewService(feedRepository)
 	followingService := following.NewService(followingRepository, feedService)
-	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher, qdrantService)
+	userService := user.NewService(userRepository, categoryRepository, identityService, refreshTokenService, imageService, s3Service, followingService, blockedUserRepository, publisher, svc.Qdrant())
 	categoryService := category.NewService(categoryRepository)
-	voteService := vote.NewService(voteRepository, feedService, qdrantService)
+	voteService := vote.NewService(voteRepository, feedService, svc.Qdrant())
 	questionService := question.NewService(questionRepository, userRepository)
 	commentRepository := comment.NewRepository(db)
 	commentService := comment.NewService(commentRepository, voteRepository, userRepository, feedService)
-	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService, qdrantService)
+	reactionService := reaction.NewService(reactionRepository, userService, questionService, commentService, svc.Qdrant())
 	chatService := chat.NewService(chatRepository)
 	blockedUserService := blocked_user.NewService(blockedUserRepository)
 	badgeService := badge.NewService(badgeRepository, feedService)
@@ -117,7 +114,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	consumer := queue.NewConsumer(awsSession, emailSvc, s3Service, imageService, voteRepository, qdrantService, publisher)
+	consumer := queue.NewConsumer(awsSession, emailSvc, s3Service, imageService, voteRepository, svc.Qdrant(), publisher)
 	go consumer.Consume()
 
 	mux := http.NewServeMux()

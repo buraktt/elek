@@ -3,7 +3,7 @@ package queue
 import (
 	"elek/api/email"
 	elekimage "elek/api/image"
-	"elek/api/qdrant"
+	"elek/api/pkg/service"
 	"elek/api/s3"
 	"elek/api/vote"
 	"encoding/json"
@@ -23,12 +23,12 @@ type Consumer struct {
 	s3Svc         *s3.Service
 	imageSvc      elekimage.ImageService
 	voteRepo      vote.VoteRepository
-	qdrantService qdrant.Service
+	qdrantService service.QdrantServiceInterface
 	publisher     *Publisher
 	taskHandlers  map[string]func(message map[string]interface{}) error
 }
 
-func NewConsumer(sess *session.Session, emailSvc email.Service, s3Svc *s3.Service, imageSvc elekimage.ImageService, voteRepo vote.VoteRepository, qdrantService qdrant.Service, publisher *Publisher) *Consumer {
+func NewConsumer(sess *session.Session, emailSvc email.Service, s3Svc *s3.Service, imageSvc elekimage.ImageService, voteRepo vote.VoteRepository, qdrantService service.QdrantServiceInterface, publisher *Publisher) *Consumer {
 	c := &Consumer{
 		sqsSvc:        sqs.New(sess),
 		queueURL:      os.Getenv("SQS_QUEUE_URL"),

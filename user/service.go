@@ -1,14 +1,13 @@
 package user
 
-import "elek/api/pkg/model"
-
 import (
 	"elek/api/blocked_user"
 	"elek/api/category"
 	"elek/api/following"
 	"elek/api/identity"
 	"elek/api/image"
-	"elek/api/qdrant"
+	"elek/api/pkg/model"
+	"elek/api/pkg/service"
 	"elek/api/queue"
 	"elek/api/s3"
 	"fmt"
@@ -51,10 +50,10 @@ type userService struct {
 	followingService      following.FollowingService
 	blockedUserRepository blocked_user.BlockedUserRepository
 	publisher             *queue.Publisher
-	qdrantService         qdrant.Service
+	qdrantService         service.QdrantServiceInterface
 }
 
-func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService, blockedUserRepository blocked_user.BlockedUserRepository, publisher *queue.Publisher, qdrantService qdrant.Service) UserService {
+func NewService(userRepository UserRepository, categoryRepository category.Repository, identityService identity.IdentityService, refreshTokenService identity.RefreshTokenService, imageService image.ImageService, s3Service *s3.Service, followingService following.FollowingService, blockedUserRepository blocked_user.BlockedUserRepository, publisher *queue.Publisher, qdrantService service.QdrantServiceInterface) UserService {
 	return &userService{
 		userRepository:        userRepository,
 		categoryRepository:    categoryRepository,

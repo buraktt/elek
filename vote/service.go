@@ -1,10 +1,9 @@
 package vote
 
-import "elek/api/pkg/model"
-
 import (
 	"elek/api/feed"
-	"elek/api/qdrant"
+	"elek/api/pkg/model"
+	"elek/api/pkg/service"
 	"log"
 	"time"
 )
@@ -20,10 +19,10 @@ type VoteService interface {
 type voteService struct {
 	repository    VoteRepository
 	feedService   feed.FeedService
-	qdrantService qdrant.Service
+	qdrantService service.QdrantServiceInterface
 }
 
-func NewService(repository VoteRepository, feedService feed.FeedService, qdrantService qdrant.Service) VoteService {
+func NewService(repository VoteRepository, feedService feed.FeedService, qdrantService service.QdrantServiceInterface) VoteService {
 	return &voteService{
 		repository:    repository,
 		feedService:   feedService,

@@ -1,11 +1,10 @@
 package reaction
 
-import "elek/api/pkg/model"
-
 import (
 	"context"
 	"elek/api/comment"
-	"elek/api/qdrant"
+	"elek/api/pkg/model"
+	"elek/api/pkg/service"
 	"elek/api/question"
 	"elek/api/user"
 	"errors"
@@ -21,10 +20,10 @@ type reactionService struct {
 	userService     user.UserService
 	questionService question.QuestionService
 	commentService  comment.CommentService
-	qdrantService   qdrant.Service
+	qdrantService   service.QdrantServiceInterface
 }
 
-func NewService(repository ReactionRepository, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService, qdrantService qdrant.Service) ReactionService {
+func NewService(repository ReactionRepository, userService user.UserService, questionService question.QuestionService, commentService comment.CommentService, qdrantService service.QdrantServiceInterface) ReactionService {
 	return &reactionService{
 		repository:      repository,
 		userService:     userService,
