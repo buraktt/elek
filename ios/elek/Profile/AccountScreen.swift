@@ -87,9 +87,7 @@ struct AccountScreen: View {
                             title: Text(LocalizedStrings.Account.logoutConfirmationTitle),
                             message: Text(LocalizedStrings.Account.logoutConfirmationMessage),
                             primaryButton: .destructive(Text(LocalizedStrings.Account.logoutConfirm)) {
-                                TokenStorage.shared.clearTokens()
                                 isLoggedIn = false
-                                userStore.user = nil
                             },
                             secondaryButton: .cancel(Text(LocalizedStrings.Account.logoutCancel))
                         )
