@@ -63,6 +63,7 @@
 		052F34892E7BC0E80055C24F /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34882E7BC0E80055C24F /* Config.swift */; };
 		052F348B2E7BC0E80055C24F /* Environment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F348A2E7BC0E80055C24F /* Environment.swift */; };
 		052F348D2E7BC0E80055C24F /* TokenStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F348C2E7BC0E80055C24F /* TokenStorage.swift */; };
+		052F348F2E7BC0E80055C24F /* .env in Resources */ = {isa = PBXBuildFile; fileRef = 052F348E2E7BC0E80055C24F /* .env */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -139,6 +140,7 @@
 		052F34882E7BC0E80055C24F /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		052F348A2E7BC0E80055C24F /* Environment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Environment.swift; sourceTree = "<group>"; };
 		052F348C2E7BC0E80055C24F /* TokenStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStorage.swift; sourceTree = "<group>"; };
+		052F348E2E7BC0E80055C24F /* .env */ = {isa = PBXFileReference; lastKnownFileType = text; path = .env; sourceTree = "<group>"; };
 		639142962E229D990044B502 /* elek.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = elek.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		639142A52E229D9B0044B502 /* elekTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = elekTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		639142AF2E229D9B0044B502 /* elekUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = elekUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -312,6 +314,7 @@
 				052F33E22E7BC0E80055C24F /* Main */,
 				052F33E32E7BC0E80055C24F /* Profile */,
 				052F33E42E7BC0E80055C24F /* Questions */,
+				052F348E2E7BC0E80055C24F /* .env */,
 			);
 			path = elek;
 			sourceTree = "<group>";
@@ -421,6 +424,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				052F34452E7BC0E80055C24F /* Assets.xcassets in Resources */,
+				052F348F2E7BC0E80055C24F /* .env in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
