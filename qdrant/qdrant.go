@@ -4,17 +4,14 @@ import (
 	"context"
 	"errors"
 	"hash/fnv"
-	"strings"
+	"log"
 
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
-
-	pb "github.com/qdrant/go-client/qdrant"
+	"github.com/qdrant/go-client/qdrant"
 )
 
 const (
 	COLLECTION_NAME = "votes"
-	VECTOR_SIZE     = 1024
+	VECTOR_SIZE     = 12288
 )
 
 type UserVote struct {
@@ -35,50 +32,32 @@ type Service interface {
 }
 
 type qdrantService struct {
-	conn   *grpc.ClientConn
-	client pb.PointsClient
+	client *qdrant.Client
 }
 
-type perRPCCredentials struct {
-	apiKey string
-}
+func NewService(qdrantUrl, tlsEnabled, apiKey string) (Service, error) {
+	client, err := qdrant.NewClient(&qdrant.Config{
+		Host:   qdrantUrl,
+		Port:   6334,
+		APIKey: apiKey,
+		UseTLS: tlsEnabled == "true",
+		// TLSConfig: &tls.Config{...},
+		// GrpcOptions: []grpc.DialOption{},
+	})
 
-func (c perRPCCredentials) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
-	return map[string]string{
-		"api-key": c.apiKey,
-	}, nil
-}
-
-func (c perRPCCredentials) RequireTransportSecurity() bool {
-	return false
-}
-
-func NewService(qdrantUrl, apiKey string) (Service, error) {
-	addr := strings.TrimPrefix(qdrantUrl, "http://")
-	addr = strings.TrimPrefix(addr, "https://")
-
-	opts := []grpc.DialOption{
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	}
-
-	if apiKey != "" {
-		opts = append(opts, grpc.WithPerRPCCredentials(perRPCCredentials{apiKey: apiKey}))
-	}
-
-	conn, err := grpc.NewClient(addr, opts...)
 	if err != nil {
 		return nil, err
 	}
 
 	s := &qdrantService{
-		conn:   conn,
-		client: pb.NewPointsClient(conn),
+		client: client,
 	}
 
-	err = s.ensureCollection(context.Background())
-	if err != nil {
+	if err := s.ensureCollection(context.Background()); err != nil {
 		return nil, err
 	}
+
+	log.Printf("Qdrant service initialized with URL: %s, TLS enabled: %s", qdrantUrl, tlsEnabled)
 
 	return s, nil
 }
@@ -89,18 +68,18 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	}
 
 	userPointId := hashToUint64(userId)
-	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+	points, err := s.client.Get(context.Background(), &qdrant.GetPoints{
 		CollectionName: COLLECTION_NAME,
-		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
-		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+		Ids:            []*qdrant.PointId{{PointIdOptions: &qdrant.PointId_Num{Num: userPointId}}},
+		WithVectors:    &qdrant.WithVectorsSelector{SelectorOptions: &qdrant.WithVectorsSelector_Enable{Enable: true}},
 	})
 	if err != nil {
 		return err
 	}
 
 	var userVector []float32
-	if len(points.GetResult()) > 0 && points.GetResult()[0].GetVectors() != nil {
-		userVector = points.GetResult()[0].GetVectors().GetVector().Data
+	if len(points) > 0 && points[0].GetVectors() != nil {
+		userVector = points[0].GetVectors().GetVector().Data
 	} else {
 		userVector = make([]float32, VECTOR_SIZE)
 	}
@@ -110,46 +89,15 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	userVector[questionIndex] = choiceValue
 
 	wait := true
-	_, err = s.client.Upsert(context.Background(), &pb.UpsertPoints{
+	_, err = s.client.Upsert(context.Background(), &qdrant.UpsertPoints{
 		CollectionName: COLLECTION_NAME,
 		Wait:           &wait,
-		Points: []*pb.PointStruct{
+		Points: []*qdrant.PointStruct{
 			{
-				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
-				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
-				Payload: map[string]*pb.Value{
-					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
-				},
-			},
-		},
-	})
-
-	return err
-}
-
-func (s *qdrantService) ensureCollection(ctx context.Context) error {
-	if s.conn == nil {
-		return errors.New("qdrant connection is not initialized")
-	}
-
-	collectionsClient := pb.NewCollectionsClient(s.conn)
-	rsp, err := collectionsClient.List(ctx, &pb.ListCollectionsRequest{})
-	if err != nil {
-		return err
-	}
-
-	for _, collection := range rsp.GetCollections() {
-		if collection.GetName() == COLLECTION_NAME {
-			return nil
-		}
-	}
-	_, err = collectionsClient.Create(ctx, &pb.CreateCollection{
-		CollectionName: COLLECTION_NAME,
-		VectorsConfig: &pb.VectorsConfig{
-			Config: &pb.VectorsConfig_Params{
-				Params: &pb.VectorParams{
-					Size:     VECTOR_SIZE,
-					Distance: pb.Distance_Dot,
+				Id:      &qdrant.PointId{PointIdOptions: &qdrant.PointId_Num{Num: userPointId}},
+				Vectors: &qdrant.Vectors{VectorsOptions: &qdrant.Vectors_Vector{Vector: &qdrant.Vector{Data: userVector}}},
+				Payload: map[string]*qdrant.Value{
+					"userId": {Kind: &qdrant.Value_StringValue{StringValue: userId}},
 				},
 			},
 		},
@@ -176,28 +124,27 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 	}
 
 	userPointId := hashToUint64(userId)
-	points, err := s.client.Get(context.Background(), &pb.GetPoints{
+	points, err := s.client.Get(context.Background(), &qdrant.GetPoints{
 		CollectionName: COLLECTION_NAME,
-		Ids:            []*pb.PointId{{PointIdOptions: &pb.PointId_Num{Num: userPointId}}},
-		WithVectors:    &pb.WithVectorsSelector{SelectorOptions: &pb.WithVectorsSelector_Enable{Enable: true}},
+		Ids:            []*qdrant.PointId{{PointIdOptions: &qdrant.PointId_Num{Num: userPointId}}},
+		WithVectors:    &qdrant.WithVectorsSelector{SelectorOptions: &qdrant.WithVectorsSelector_Enable{Enable: true}},
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	if len(points.GetResult()) == 0 {
+	if len(points) == 0 {
 		return []*SimilarUser{}, nil
 	}
 
-	userVector := points.GetResult()[0].GetVectors().GetVector().Data
+	userVector := points[0].GetVectors().GetVector().Data
 
-	searchResult, err := s.client.Search(context.Background(), &pb.SearchPoints{
+	limitPlusOne := limit + 1 // +1 to exclude the user himself
+	searchResult, err := s.client.Query(context.Background(), &qdrant.QueryPoints{
 		CollectionName: COLLECTION_NAME,
-		Vector:         userVector,
-		Limit:          limit + 1, // +1 to exclude the user himself
-		WithPayload: &pb.WithPayloadSelector{
-			SelectorOptions: &pb.WithPayloadSelector_Enable{Enable: true},
-		},
+		Query:          qdrant.NewQuery(userVector...),
+		Limit:          &limitPlusOne,
+		WithPayload:    qdrant.NewWithPayload(true),
 		ScoreThreshold: &scoreThreshold,
 	})
 	if err != nil {
@@ -205,7 +152,7 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 	}
 
 	var similarUsers []*SimilarUser
-	for _, point := range searchResult.GetResult() {
+	for _, point := range searchResult {
 		foundUserId := point.GetPayload()["userId"].GetStringValue()
 		if foundUserId != userId {
 			similarUsers = append(similarUsers, &SimilarUser{
@@ -218,16 +165,41 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 	return similarUsers, nil
 }
 
+func (s *qdrantService) ensureCollection(ctx context.Context) error {
+	if s.client == nil {
+		return errors.New("qdrant client is not initialized")
+	}
+
+	rsp, err := s.client.ListCollections(ctx)
+	if err != nil {
+		return err
+	}
+	for _, collection := range rsp {
+		if collection == COLLECTION_NAME {
+			return nil
+		}
+	}
+	err = s.client.CreateCollection(context.Background(), &qdrant.CreateCollection{
+		CollectionName: COLLECTION_NAME,
+		VectorsConfig: qdrant.NewVectorsConfig(&qdrant.VectorParams{
+			Size:     VECTOR_SIZE,
+			Distance: qdrant.Distance_Dot,
+		}),
+	})
+
+	return err
+}
+
 func (s *qdrantService) ResetVotesCollection() error {
-	if s.conn == nil {
+	if s.client == nil {
 		return errors.New("qdrant connection is not initialized")
 	}
 
-	collectionsClient := pb.NewCollectionsClient(s.conn)
+	err := s.client.DeleteCollection(context.Background(), COLLECTION_NAME)
 
-	_, _ = collectionsClient.Delete(context.Background(), &pb.DeleteCollection{
-		CollectionName: COLLECTION_NAME,
-	})
+	if err != nil {
+		return err
+	}
 
 	return s.ensureCollection(context.Background())
 }
@@ -250,16 +222,16 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*UserVot
 
 	wait := true
 	userPointId := hashToUint64(userId)
-	_, err := s.client.Upsert(context.Background(), &pb.UpsertPoints{
+	_, err := s.client.Upsert(context.Background(), &qdrant.UpsertPoints{
 		CollectionName: COLLECTION_NAME,
 		Wait:           &wait,
-		Points: []*pb.PointStruct{
+		Points: []*qdrant.PointStruct{
 			{
-				Id:      &pb.PointId{PointIdOptions: &pb.PointId_Num{Num: userPointId}},
-				Vectors: &pb.Vectors{VectorsOptions: &pb.Vectors_Vector{Vector: &pb.Vector{Data: userVector}}},
-				Payload: map[string]*pb.Value{
-					"userId": {Kind: &pb.Value_StringValue{StringValue: userId}},
-					// "norm":   {Kind: &pb.Value_DoubleValue{DoubleValue: float64(norm)}},
+				Id:      &qdrant.PointId{PointIdOptions: &qdrant.PointId_Num{Num: userPointId}},
+				Vectors: &qdrant.Vectors{VectorsOptions: &qdrant.Vectors_Vector{Vector: &qdrant.Vector{Data: userVector}}},
+				Payload: map[string]*qdrant.Value{
+					"userId": {Kind: &qdrant.Value_StringValue{StringValue: userId}},
+					// "norm":   {Kind: &qdrant.Value_DoubleValue{DoubleValue: float64(norm)}},
 				},
 			},
 		},

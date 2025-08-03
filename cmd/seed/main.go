@@ -53,7 +53,7 @@ func main() {
 
 	db := client.Database("elek_api")
 
-	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_GRPC_URL"), os.Getenv("QDRANT_API_KEY"))
+	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_HOSTNAME"), os.Getenv("QDRANT_TLS_ENABLED"), os.Getenv("QDRANT_API_KEY"))
 	if err != nil {
 		log.Fatal(err)
 	}

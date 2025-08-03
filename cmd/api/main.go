@@ -44,8 +44,6 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Printf("Connected to S3")
-
 	client, err := database.Connect(os.Getenv("MONGO_URI"))
 	if err != nil {
 		log.Fatal(err)
@@ -78,7 +76,7 @@ func main() {
 
 	publisher := queue.NewPublisher(awsSession)
 
-	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_GRPC_URL"), os.Getenv("QDRANT_API_KEY"))
+	qdrantService, err := qdrant.NewService(os.Getenv("QDRANT_HOSTNAME"), os.Getenv("QDRANT_TLS_ENABLED"), os.Getenv("QDRANT_API_KEY"))
 	if err != nil {
 		log.Fatal(err)
 	}
