@@ -40,6 +40,12 @@ struct ContentView: View {
                     showRegistrationDetail = false
                 }
             }
+            .onChange(of: isLoggedIn) { oldValue, newValue in
+                if !newValue {
+                    TokenStorage.shared.clearTokens()
+                    userStore.user = nil
+                }
+            }
             .onReceive(NotificationCenter.default.publisher(for: .didFailToRefreshToken)) { _ in
                 isLoggedIn = false
                 userStore.user = nil
