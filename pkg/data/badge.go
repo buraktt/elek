@@ -1,0 +1,64 @@
+package data
+
+import (
+	"context"
+	"elek/api/pkg/model"
+	"sync"
+	"time"
+
+	"github.com/segmentio/ksuid"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+)
+
+type BadgeRepositoryInterface interface {
+	Create(badge *model.Badge) error
+	GetByUser(userID string) ([]*model.Badge, error)
+}
+
+type BadgeRepository struct {
+	collection *mongo.Collection
+	database   mongo.Database
+}
+
+const (
+	BADGE_COLLECTION_NAME = "badges"
+)
+
+var (
+	badgeRepositoryInstance *BadgeRepository
+	badgeRepositoryOnce     sync.Once
+)
+
+func NewBadgeRepository(db mongo.Database) BadgeRepositoryInterface {
+	badgeRepositoryOnce.Do(func() {
+		collection := db.Collection(BADGE_COLLECTION_NAME)
+		badgeRepositoryInstance = &BadgeRepository{
+			database:   db,
+			collection: collection,
+		}
+	})
+
+	return badgeRepositoryInstance
+}
+
+func (r *BadgeRepository) Create(badge *model.Badge) error {
+	if badge.ID == "" {
+		badge.ID = ksuid.New().String()
+	}
+	badge.CreatedAt = time.Now()
+	_, err := r.collection.InsertOne(context.Background(), badge)
+	return err
+}
+
+func (r *BadgeRepository) GetByUser(userID string) ([]*model.Badge, error) {
+	var badges []*model.Badge
+	cursor, err := r.collection.Find(context.Background(), bson.M{"user": userID})
+	if err != nil {
+		return nil, err
+	}
+	if err = cursor.All(context.Background(), &badges); err != nil {
+		return nil, err
+	}
+	return badges, nil
+}

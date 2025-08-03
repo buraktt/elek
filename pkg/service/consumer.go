@@ -1,0 +1,260 @@
+package service
+
+import (
+	"bytes"
+	"elek/api/pkg/data"
+	"elek/api/pkg/model"
+	"encoding/json"
+	"fmt"
+	"image"
+	imagejpeg "image/jpeg"
+	"log"
+	"path/filepath"
+	"strings"
+
+	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/aws/session"
+	"github.com/aws/aws-sdk-go/service/sqs"
+	"github.com/nfnt/resize"
+)
+
+type ConsumerServiceInterface interface {
+	setSvc(svc ServiceInterface)
+	Consume()
+}
+
+type ConsumerService struct {
+	data         data.DataInterface
+	svc          ServiceInterface
+	sqsSvc       *sqs.SQS
+	queueURL     string
+	taskHandlers map[string]func(message map[string]interface{}) error
+}
+
+func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL string) ConsumerServiceInterface {
+	c := &ConsumerService{
+		data:     data,
+		sqsSvc:   sqs.New(sess),
+		queueURL: queueURL,
+	}
+	c.taskHandlers = map[string]func(message map[string]interface{}) error{
+		"sendEmail":        c.sendEmail,
+		"createThumbnail":  c.createThumbnail,
+		"resetVoteVectors": c.resetVoteVectors,
+		"syncVoteVectors":  c.syncVoteVectors,
+	}
+	go c.Consume()
+	return c
+}
+func (s *ConsumerService) setSvc(svc ServiceInterface) {
+	s.svc = svc
+}
+
+func (c *ConsumerService) Consume() {
+	log.Println("Starting consumer...")
+	for {
+		log.Println("Waiting for messages...")
+		output, err := c.sqsSvc.ReceiveMessage(&sqs.ReceiveMessageInput{
+			QueueUrl:        &c.queueURL,
+			WaitTimeSeconds: aws.Int64(20),
+		})
+		if err != nil {
+			log.Println("Error receiving message:", err)
+			continue
+		}
+
+		if len(output.Messages) == 0 {
+			log.Println("No messages received.")
+			continue
+		}
+
+		for _, message := range output.Messages {
+			log.Println("Received message:", *message.Body)
+			var messageBody map[string]interface{}
+			err := json.Unmarshal([]byte(*message.Body), &messageBody)
+			if err != nil {
+				log.Println("Error unmarshalling message:", err)
+				continue
+			}
+
+			task, ok := messageBody["task"].(string)
+			if !ok {
+				log.Println("Task not found in message")
+				continue
+			}
+
+			handler, ok := c.taskHandlers[task]
+			if !ok {
+				log.Println("No handler for task:", task)
+				continue
+			}
+
+			err = handler(messageBody)
+			if err != nil {
+				log.Println("Error handling message:", err)
+				continue
+			}
+
+			_, err = c.sqsSvc.DeleteMessage(&sqs.DeleteMessageInput{
+				QueueUrl:      &c.queueURL,
+				ReceiptHandle: message.ReceiptHandle,
+			})
+			if err != nil {
+				fmt.Println("Error deleting message:", err)
+			}
+		}
+	}
+}
+
+func (c *ConsumerService) createThumbnail(message map[string]interface{}) error {
+	payload, ok := message["payload"].(map[string]interface{})
+	if !ok {
+		log.Println("Payload not found in message")
+		return nil
+	}
+
+	imageId, ok := payload["imageId"].(string)
+	if !ok {
+		log.Println("Image ID not found in message")
+		return nil
+	}
+
+	log.Printf("Creating thumbnail for image %s", imageId)
+
+	// Get image from DB
+	img, err := c.svc.Image().GetImage(imageId)
+	if err != nil {
+		log.Printf("Error getting image %s: %v", imageId, err)
+		return err
+	}
+
+	// Download image from S3
+	file, err := c.svc.S3().DownloadFile(img.Path)
+	if err != nil {
+		log.Printf("Error downloading image %s from S3: %v", img.Path, err)
+		return err
+	}
+
+	// Decode image
+	originalImage, _, err := image.Decode(bytes.NewReader(file))
+	if err != nil {
+		log.Printf("Error decoding image %s: %v", imageId, err)
+		return err
+	}
+
+	// Resize image
+	thumbnail := resize.Thumbnail(128, 128, originalImage, resize.Lanczos3)
+
+	// Encode image to buffer
+	buf := new(bytes.Buffer)
+	err = imagejpeg.Encode(buf, thumbnail, nil)
+	if err != nil {
+		log.Printf("Error encoding thumbnail for image %s: %v", imageId, err)
+		return err
+	}
+
+	// Upload thumbnail to S3
+	thumbnailPath := strings.TrimSuffix(img.Path, filepath.Ext(img.Path)) + "_t" + filepath.Ext(img.Path)
+	_, err = c.svc.S3().UploadFile(thumbnailPath, "image/jpeg", bytes.NewReader(buf.Bytes()))
+	if err != nil {
+		log.Printf("Error uploading thumbnail for image %s to S3: %v", imageId, err)
+		return err
+	}
+
+	// Update image in DB
+	_, err = c.svc.Image().UpdateImage(img.CreatedBy, img.ID, true, *img.UploadedAt, &thumbnailPath)
+	if err != nil {
+		log.Printf("Error updating image %s with thumbnail path: %v", imageId, err)
+		return err
+	}
+
+	log.Printf("Thumbnail created for image %s", imageId)
+
+	return nil
+}
+
+func (c *ConsumerService) resetVoteVectors(message map[string]interface{}) error {
+	log.Println("Resetting vote vectors...")
+
+	err := c.svc.Qdrant().ResetVotesCollection()
+	if err != nil {
+		log.Printf("Failed to reset votes collection: %v", err)
+		return err
+	}
+
+	log.Println("Successfully reset votes collection.")
+
+	users, err := c.data.Vote().GetDistinctUsers()
+	if err != nil {
+		log.Printf("Failed to get distinct users: %v", err)
+		return err
+	}
+
+	log.Printf("Found %d users to sync.", len(users))
+
+	for _, userId := range users {
+		err := c.svc.Publisher().Publish("syncVoteVectors", map[string]interface{}{
+			"userId": userId,
+		})
+		if err != nil {
+			log.Printf("Failed to publish syncVoteVectors task for user %s: %v", userId, err)
+			// continue to next user
+		} else {
+			log.Printf("Successfully published syncVoteVectors task for user %s", userId)
+		}
+	}
+
+	log.Println("Finished publishing sync tasks.")
+	return nil
+}
+
+func (c *ConsumerService) syncVoteVectors(message map[string]interface{}) error {
+	payload, ok := message["payload"].(map[string]interface{})
+	if !ok {
+		return fmt.Errorf("payload not found in message")
+	}
+
+	userId, ok := payload["userId"].(string)
+	if !ok {
+		return fmt.Errorf("userId not found in message")
+	}
+
+	log.Printf("Syncing vote vector for user %s", userId)
+
+	votes, err := c.data.Vote().GetAllUserVotes(userId)
+	if err != nil {
+		log.Printf("Failed to get all user votes for user %s: %v", userId, err)
+		return err
+	}
+
+	// convert to model.UserVote
+	qdrantVotes := make([]*model.UserVote, 0, len(votes))
+	for _, v := range votes {
+		qdrantVotes = append(qdrantVotes, &model.UserVote{
+			Question: v.Question,
+			Choice:   v.Choice,
+		})
+	}
+
+	err = c.svc.Qdrant().BuildAndUpsertUserVector(userId, qdrantVotes)
+	if err != nil {
+		log.Printf("Failed to build and upsert user vector for user %s: %v", userId, err)
+		return err
+	}
+
+	log.Printf("Successfully synced vote vector for user %s", userId)
+
+	return nil
+}
+
+func (c *ConsumerService) sendEmail(message map[string]interface{}) error {
+	to, _ := message["to"].(string)
+	subject, _ := message["subject"].(string)
+	body, _ := message["body"].(string)
+	from, _ := message["from"].(string)
+	fromName, _ := message["fromName"].(string)
+
+	log.Printf("Sending email to %s", to)
+
+	return c.svc.Email().Send(to, subject, body, from, fromName)
+}

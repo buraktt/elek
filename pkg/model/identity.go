@@ -17,3 +17,10 @@ type Identity struct {
 	CreatedAt time.Time `bson:"createdAt"`
 	UpdatedAt time.Time `bson:"updatedAt"`
 }
+
+type RefreshToken struct {
+	ID        string    `bson:"_id,omitempty"`
+	Token     string    `bson:"token"`
+	UserID    string    `bson:"user"`
+	CreatedAt time.Time `bson:"createdAt"`
+}
