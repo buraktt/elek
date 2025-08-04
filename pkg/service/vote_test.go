@@ -1,0 +1,86 @@
+package service
+
+import (
+	datamocks "elek/api/pkg/data/mocks"
+	"elek/api/pkg/model"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/suite"
+)
+
+type VoteServiceTestSuite struct {
+	suite.Suite
+	voteService    VoteServiceInterface
+	mockData       *datamocks.MockData
+	mockVoteRepo   *datamocks.MockVoteRepository
+	mockFeedSvc    *MockFeedService
+	mockQdrantSvc  *MockQdrantService
+	mockService    *MockService
+}
+
+func (suite *VoteServiceTestSuite) SetupTest() {
+	suite.mockData = new(datamocks.MockData)
+	suite.mockVoteRepo = new(datamocks.MockVoteRepository)
+	suite.mockFeedSvc = new(MockFeedService)
+	suite.mockQdrantSvc = new(MockQdrantService)
+
+	suite.mockData.On("Vote").Return(suite.mockVoteRepo)
+
+	suite.voteService = NewVoteService(suite.mockData)
+
+	suite.mockService = new(MockService)
+	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
+	suite.mockService.On("Qdrant").Return(suite.mockQdrantSvc)
+
+	suite.voteService.setSvc(suite.mockService)
+}
+
+func (suite *VoteServiceTestSuite) TestSaveVote_Success() {
+	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "cat-1", "choice-1").Return(nil)
+	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
+	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
+
+	err := suite.voteService.SaveVote("user-1", "question-1", "cat-1", "choice-1")
+
+	assert.NoError(suite.T(), err)
+
+	time.Sleep(10 * time.Millisecond)
+
+	suite.mockVoteRepo.AssertExpectations(suite.T())
+	suite.mockFeedSvc.AssertExpectations(suite.T())
+	suite.mockQdrantSvc.AssertExpectations(suite.T())
+}
+
+func (suite *VoteServiceTestSuite) TestSaveVote_Error() {
+	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "cat-1", "choice-1").Return(errors.New("db error"))
+
+	err := suite.voteService.SaveVote("user-1", "question-1", "cat-1", "choice-1")
+
+	assert.Error(suite.T(), err)
+	assert.Equal(suite.T(), "db error", err.Error())
+	suite.mockVoteRepo.AssertExpectations(suite.T())
+	suite.mockFeedSvc.AssertNotCalled(suite.T(), "Create")
+	suite.mockQdrantSvc.AssertNotCalled(suite.T(), "UpdateUserVector")
+}
+
+func (suite *VoteServiceTestSuite) TestGetMyVotes_Success() {
+	expectedVotes := []model.MyVote{
+		{QuestionId: "q-1"},
+		{QuestionId: "q-2"},
+	}
+	suite.mockVoteRepo.On("GetMyVotes", "user-1", "", 10).Return(expectedVotes, nil)
+
+	votes, err := suite.voteService.GetMyVotes("user-1", "", 10)
+
+	assert.NoError(suite.T(), err)
+	assert.Equal(suite.T(), expectedVotes, votes)
+	suite.mockVoteRepo.AssertExpectations(suite.T())
+}
+
+func TestVoteService(t *testing.T) {
+	suite.Run(t, new(VoteServiceTestSuite))
+}
