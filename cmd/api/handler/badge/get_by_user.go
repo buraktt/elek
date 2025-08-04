@@ -6,22 +6,7 @@ import (
 	"strings"
 
 	"elek/api/error_response"
-	"elek/api/pkg/service"
 )
-
-type BadgeHandlerInterface interface {
-	GetByUser(w http.ResponseWriter, r *http.Request)
-}
-
-type BadgeHandler struct {
-	svc service.ServiceInterface
-}
-
-func New(service service.ServiceInterface) BadgeHandlerInterface {
-	return &BadgeHandler{
-		svc: service,
-	}
-}
 
 func (h *BadgeHandler) GetByUser(w http.ResponseWriter, r *http.Request) {
 	user := strings.TrimPrefix(r.URL.Path, "/badge/")

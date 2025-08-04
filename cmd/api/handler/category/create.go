@@ -1,27 +1,10 @@
 package categoryhandler
 
 import (
+	"elek/api/error_response"
 	"encoding/json"
 	"net/http"
-
-	"elek/api/error_response"
-	"elek/api/pkg/service"
 )
-
-type CategoryHandlerInterface interface {
-	Create(w http.ResponseWriter, r *http.Request)
-	ListAllActive(w http.ResponseWriter, r *http.Request)
-}
-
-type CategoryHandler struct {
-	svc service.ServiceInterface
-}
-
-func New(service service.ServiceInterface) CategoryHandlerInterface {
-	return &CategoryHandler{
-		svc: service,
-	}
-}
 
 func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req struct {
@@ -43,15 +26,4 @@ func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	json.NewEncoder(w).Encode(map[string]string{"id": id})
-}
-
-func (h *CategoryHandler) ListAllActive(w http.ResponseWriter, r *http.Request) {
-	categories, err := h.svc.Category().ListAllActive()
-	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(categories)
 }

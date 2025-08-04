@@ -1,0 +1,26 @@
+package chathandler
+
+import (
+	"elek/api/error_response"
+	"encoding/json"
+	"net/http"
+	"strings"
+)
+
+func (h *ChatHandler) GetChat(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimPrefix(r.URL.Path, "/chat/")
+
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		return
+	}
+
+	chat, err := h.svc.Chat().GetChat(r.Context(), id, userId)
+	if err != nil {
+		error_response.Write(w, http.StatusNotFound, "not_found", "chat not found")
+		return
+	}
+
+	json.NewEncoder(w).Encode(chat)
+}

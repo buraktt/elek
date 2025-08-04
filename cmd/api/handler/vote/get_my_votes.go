@@ -1,0 +1,26 @@
+package votehandler
+
+import (
+	"elek/api/error_response"
+	"encoding/json"
+	"net/http"
+)
+
+func (h *VoteHandler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		return
+	}
+
+	before := r.URL.Query().Get("before")
+
+	votes, err := h.svc.Vote().GetMyVotes(userId, before, 10)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(votes)
+}

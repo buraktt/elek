@@ -1,0 +1,44 @@
+package chathandler
+
+import (
+	"elek/api/error_response"
+	"encoding/json"
+	"net/http"
+	"strings"
+)
+
+type CreateMessageRequest struct {
+	Content string `json:"content"`
+}
+
+func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
+	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
+	chatID = strings.TrimSuffix(chatID, "/messages/create")
+
+	var req CreateMessageRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		error_response.Write(w, http.StatusBadRequest, "invalid_request", "invalid request body")
+		return
+	}
+
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		return
+	}
+
+	_, err := h.svc.Chat().GetChat(r.Context(), chatID, userId)
+	if err != nil {
+		error_response.Write(w, http.StatusNotFound, "not_found", "chat not found")
+		return
+	}
+
+	message, err := h.svc.Chat().CreateMessage(r.Context(), chatID, userId, req.Content)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not create message")
+		return
+	}
+
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(message)
+}

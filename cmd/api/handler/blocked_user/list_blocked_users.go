@@ -1,0 +1,27 @@
+package blockeduserhandler
+
+import (
+	"elek/api/error_response"
+	"encoding/json"
+	"net/http"
+)
+
+func (h *BlockedUserHandler) ListBlockedUsers(w http.ResponseWriter, r *http.Request) {
+	before := r.URL.Query().Get("before")
+	after := r.URL.Query().Get("after")
+
+	if after != "" {
+		before = ""
+	}
+
+	userID := r.Context().Value("userId").(string)
+
+	blockedUsers, err := h.svc.BlockedUser().GetBlockedUsers(userID, before, after, 10)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(blockedUsers)
+}

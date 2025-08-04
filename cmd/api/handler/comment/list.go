@@ -1,0 +1,35 @@
+package commenthandler
+
+import (
+	"elek/api/error_response"
+	"elek/api/pkg/model"
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+)
+
+func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
+	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/comment/"), "/")
+	if len(parts) != 2 {
+		error_response.Write(w, http.StatusBadRequest, "INVALID_URL", "Invalid URL")
+		return
+	}
+	commentType := model.EntityType(parts[0])
+	parent := parts[1]
+
+	before := r.URL.Query().Get("before")
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	if limit == 0 {
+		limit = 10
+	}
+	userId := r.Context().Value("userId").(string)
+	comments, err := h.svc.Comment().List(r.Context(), userId, commentType, parent, before, limit)
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(comments)
+}
