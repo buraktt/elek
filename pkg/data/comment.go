@@ -42,7 +42,7 @@ func NewCommentRepository(db mongo.Database) CommentRepositoryInterface {
 			Keys: bson.D{
 				{Key: "type", Value: 1},
 				{Key: "parent", Value: 1},
-				{Key: "createdBy", Value: 1},
+				{Key: "_id", Value: -1},
 			},
 		}
 		_, err := collection.Indexes().CreateOne(context.Background(), indexModel)

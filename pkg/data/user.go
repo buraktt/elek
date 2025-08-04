@@ -48,18 +48,6 @@ func NewUserRepository(db mongo.Database) UserRepositoryInterface {
 	userRepositoryOnce.Do(func() {
 		collection := db.Collection(USER_COLLECTION_NAME)
 
-		// index := mongo.IndexModel{
-		// 	Keys: bson.D{
-		// 		{Key: "user", Value: 1},
-		// 		{Key: "parent", Value: 1},
-		// 	},
-		// 	Options: options.Index().SetUnique(true),
-		// }
-
-		// _, err := collection.Indexes().CreateOne(context.Background(), index)
-		// if err != nil {
-		// 	panic(err)
-		// }
 		userRepositoryInstance = &UserRepository{
 			database:   db,
 			collection: collection,

@@ -35,10 +35,10 @@ func NewRefreshTokenRepository(db mongo.Database) RefreshTokenRepositoryInterfac
 	refreshTokenRepositoryOnce.Do(func() {
 		collection := db.Collection(REFRESH_TOKEN_COLLECTION_NAME)
 		indexes := []mongo.IndexModel{
-			// {
-			// 	Keys:    bson.D{{Key: "createdAt", Value: 1}},
-			// 	Options: options.Index().SetExpireAfterSeconds(86400),
-			// },
+			{
+				Keys:    bson.D{{Key: "createdAt", Value: 1}},
+				Options: options.Index().SetExpireAfterSeconds(86400),
+			},
 			{
 				Keys:    bson.D{{Key: "token", Value: 1}, {Key: "user", Value: 1}},
 				Options: options.Index().SetUnique(true),

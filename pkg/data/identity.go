@@ -8,6 +8,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type IdentityRepositoryInterface interface {
@@ -32,6 +33,14 @@ var (
 func NewIdentityRepository(db mongo.Database) IdentityRepositoryInterface {
 	identityRepositoryOnce.Do(func() {
 		collection := db.Collection(IDENTITY_COLLECTION_NAME)
+		index := mongo.IndexModel{
+			Keys:    bson.D{{Key: "identity", Value: 1}},
+			Options: options.Index().SetUnique(true),
+		}
+		_, err := collection.Indexes().CreateOne(context.Background(), index)
+		if err != nil {
+			panic(err)
+		}
 		identityRepositoryInstance = &IdentityRepository{
 			database:   db,
 			collection: collection,
