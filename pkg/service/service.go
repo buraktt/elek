@@ -1,7 +1,7 @@
 package service
 
 import (
-	"elek/api/aws"
+	"elek/api/pkg/util/aws"
 	"elek/api/pkg/data"
 	"log"
 	"os"
