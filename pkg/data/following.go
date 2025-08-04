@@ -10,7 +10,6 @@ import (
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type FollowingRepositoryInterface interface {
@@ -37,17 +36,6 @@ var (
 func NewFollowingRepository(db mongo.Database) FollowingRepositoryInterface {
 	followingRepositoryOnce.Do(func() {
 		collection := db.Collection(FOLLOWING_COLLECTION_NAME)
-		index := mongo.IndexModel{
-			Keys: bson.D{
-				{Key: "user", Value: 1},
-				{Key: "parent", Value: 1},
-			},
-			Options: options.Index().SetUnique(true),
-		}
-		_, err := db.Collection("followings").Indexes().CreateOne(context.Background(), index)
-		if err != nil {
-			panic(err)
-		}
 		followingRepositoryInstance = &FollowingRepository{
 			database:   db,
 			collection: collection,
