@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"elek/api/error_response"
+	"elek/api/pkg/util/error_response"
 )
 
 func (h *BadgeHandler) GetByUser(w http.ResponseWriter, r *http.Request) {

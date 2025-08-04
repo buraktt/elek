@@ -1,7 +1,7 @@
 package commenthandler
 
 import (
-	"elek/api/error_response"
+	"elek/api/pkg/util/error_response"
 	"elek/api/pkg/model"
 	"encoding/json"
 	"net/http"
