@@ -29,6 +29,7 @@ func TestCategoryRepositoryTestSuite(t *testing.T) {
 
 func (suite *CategoryRepositoryTestSuite) TestCreate() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewCategoryRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		category := &model.Category{
@@ -45,6 +46,7 @@ func (suite *CategoryRepositoryTestSuite) TestCreate() {
 
 func (suite *CategoryRepositoryTestSuite) TestListAllActive() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewCategoryRepository(*mt.DB)
 		cat1 := model.ListCategory{ID: "1", Label: "Active Category 1"}
 		cat2 := model.ListCategory{ID: "2", Label: "Active Category 2"}

@@ -10,6 +10,7 @@ import (
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type BlockedUserRepositoryInterface interface {
@@ -36,6 +37,18 @@ var (
 func NewBlockedUserRepository(db mongo.Database) BlockedUserRepositoryInterface {
 	blockedUserRepositoryOnce.Do(func() {
 		collection := db.Collection(BLOCKED_USER_COLLECTION_NAME)
+		indexModel := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "userId", Value: 1},
+				{Key: "blockedUserId", Value: 1},
+			},
+			Options: options.Index().SetUnique(true),
+		}
+		_, err := collection.Indexes().CreateOne(context.Background(), indexModel)
+		if err != nil {
+			panic(err)
+		}
+
 		blockedUserRepositoryInstance = &BlockedUserRepository{
 			database:   db,
 			collection: collection,

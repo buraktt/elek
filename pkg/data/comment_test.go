@@ -30,6 +30,7 @@ func TestCommentRepositoryTestSuite(t *testing.T) {
 
 func (suite *CommentRepositoryTestSuite) TestCreate() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewCommentRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		err := repo.Create(context.Background(), &model.Comment{})
@@ -39,6 +40,7 @@ func (suite *CommentRepositoryTestSuite) TestCreate() {
 
 func (suite *CommentRepositoryTestSuite) TestIncrementCommentCount() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewCommentRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse(bson.D{{Key: "n", Value: 1}}...))
 		err := repo.IncrementCommentCount(context.Background(), model.UserType, "user-1")
@@ -48,6 +50,7 @@ func (suite *CommentRepositoryTestSuite) TestIncrementCommentCount() {
 
 func (suite *CommentRepositoryTestSuite) TestList() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewCommentRepository(*mt.DB)
 		c1 := model.Comment{ID: "comment-1", Text: "Hello"}
 		c2 := model.Comment{ID: "comment-2", Text: "World"}
@@ -78,6 +81,7 @@ func (suite *CommentRepositoryTestSuite) TestReactionCounts() {
 	}
 
 	suite.mt.Run("increment likes", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewCommentRepository(*mt.DB)
 		mt.AddMockResponses(mockComment)
 		_, err := repo.IncrementLikes(context.Background(), "comment-1")
@@ -85,6 +89,7 @@ func (suite *CommentRepositoryTestSuite) TestReactionCounts() {
 	})
 
 	suite.mt.Run("increment dislikes", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		commentRepositoryInstance = nil
 		commentRepositoryOnce = sync.Once{}
 		repo := NewCommentRepository(*mt.DB)
@@ -94,6 +99,7 @@ func (suite *CommentRepositoryTestSuite) TestReactionCounts() {
 	})
 
 	suite.mt.Run("decrement likes", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		commentRepositoryInstance = nil
 		commentRepositoryOnce = sync.Once{}
 		repo := NewCommentRepository(*mt.DB)
@@ -103,6 +109,7 @@ func (suite *CommentRepositoryTestSuite) TestReactionCounts() {
 	})
 
 	suite.mt.Run("decrement dislikes", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		commentRepositoryInstance = nil
 		commentRepositoryOnce = sync.Once{}
 		repo := NewCommentRepository(*mt.DB)

@@ -29,6 +29,7 @@ func TestBlockedUserRepositoryTestSuite(t *testing.T) {
 
 func (suite *BlockedUserRepositoryTestSuite) TestBlockUser() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewBlockedUserRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 
@@ -40,6 +41,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestBlockUser() {
 
 func (suite *BlockedUserRepositoryTestSuite) TestRemoveBlock() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewBlockedUserRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse(bson.D{{Key: "n", Value: 1}}...))
 
@@ -51,6 +53,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestRemoveBlock() {
 
 func (suite *BlockedUserRepositoryTestSuite) TestIsBlocked() {
 	suite.mt.Run("is blocked", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewBlockedUserRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 1}}))
 
@@ -61,6 +64,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestIsBlocked() {
 	})
 
 	suite.mt.Run("is not blocked", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		// We need to reset the singleton here as well, because the test suite SetupTest is not run between sub-tests
 		blockedUserRepositoryInstance = nil
 		blockedUserRepositoryOnce = sync.Once{}
@@ -76,6 +80,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestIsBlocked() {
 
 func (suite *BlockedUserRepositoryTestSuite) TestGetBlockedUsers() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewBlockedUserRepository(*mt.DB)
 		user1 := model.BlockedUserWithUser{ID: "1", BlockedUserID: "user-2", Name: "User Two"}
 		user2 := model.BlockedUserWithUser{ID: "2", BlockedUserID: "user-3", Name: "User Three"}

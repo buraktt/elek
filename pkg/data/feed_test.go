@@ -29,6 +29,7 @@ func TestFeedRepositoryTestSuite(t *testing.T) {
 
 func (suite *FeedRepositoryTestSuite) TestCreate() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFeedRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		err := repo.Create(model.FeedItemDB{})
@@ -38,6 +39,7 @@ func (suite *FeedRepositoryTestSuite) TestCreate() {
 
 func (suite *FeedRepositoryTestSuite) TestList() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFeedRepository(*mt.DB)
 		item1 := model.FeedItemResponse{ID: "item-1"}
 		item2 := model.FeedItemResponse{ID: "item-2"}

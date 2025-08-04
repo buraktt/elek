@@ -30,6 +30,7 @@ func TestFollowingRepositoryTestSuite(t *testing.T) {
 
 func (suite *FollowingRepositoryTestSuite) TestFollow() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFollowingRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		err := repo.Follow(context.Background(), &model.Following{})
@@ -39,6 +40,7 @@ func (suite *FollowingRepositoryTestSuite) TestFollow() {
 
 func (suite *FollowingRepositoryTestSuite) TestUnfollow() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFollowingRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse(bson.D{{Key: "n", Value: 1}}...))
 		err := repo.Unfollow(context.Background(), "user-1", "user-2")
@@ -48,6 +50,7 @@ func (suite *FollowingRepositoryTestSuite) TestUnfollow() {
 
 func (suite *FollowingRepositoryTestSuite) TestGetFollowedUsers() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFollowingRepository(*mt.DB)
 		u1 := model.FollowedUser{UserId: "user-2", Name: "User Two"}
 		u2 := model.FollowedUser{UserId: "user-3", Name: "User Three"}
@@ -70,6 +73,7 @@ func (suite *FollowingRepositoryTestSuite) TestGetFollowedUsers() {
 
 func (suite *FollowingRepositoryTestSuite) TestGetFollowedQuestions() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFollowingRepository(*mt.DB)
 		q1 := model.FollowedQuestion{QuestionId: "q-1", Label: "Question 1"}
 		q2 := model.FollowedQuestion{QuestionId: "q-2", Label: "Question 2"}

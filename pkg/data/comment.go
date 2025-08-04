@@ -38,6 +38,17 @@ var (
 func NewCommentRepository(db mongo.Database) CommentRepositoryInterface {
 	commentRepositoryOnce.Do(func() {
 		collection := db.Collection(COMMENT_COLLECTION_NAME)
+		indexModel := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "type", Value: 1},
+				{Key: "parent", Value: 1},
+				{Key: "_id", Value: -1},
+			},
+		}
+		_, err := collection.Indexes().CreateOne(context.Background(), indexModel)
+		if err != nil {
+			panic(err)
+		}
 		commentRepositoryInstance = &CommentRepository{
 			database:   db,
 			collection: collection,

@@ -33,6 +33,18 @@ var (
 func NewBadgeRepository(db mongo.Database) BadgeRepositoryInterface {
 	badgeRepositoryOnce.Do(func() {
 		collection := db.Collection(BADGE_COLLECTION_NAME)
+
+		index := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "user", Value: 1},
+			},
+		}
+
+		_, err := collection.Indexes().CreateOne(context.Background(), index)
+		if err != nil {
+			panic(err)
+		}
+
 		badgeRepositoryInstance = &BadgeRepository{
 			database:   db,
 			collection: collection,

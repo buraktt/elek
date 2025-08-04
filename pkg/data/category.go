@@ -34,6 +34,15 @@ var (
 func NewCategoryRepository(db mongo.Database) CategoryRepositoryInterface {
 	categoryRepositoryOnce.Do(func() {
 		collection := db.Collection(CATEGORY_COLLECTION_NAME)
+		index := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "isActive", Value: 1},
+			},
+		}
+		_, err := collection.Indexes().CreateOne(context.Background(), index)
+		if err != nil {
+			panic(err)
+		}
 		categoryRepositoryInstance = &CategoryRepository{
 			database:   db,
 			collection: collection,

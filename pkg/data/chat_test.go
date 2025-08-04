@@ -30,6 +30,7 @@ func TestChatRepositoryTestSuite(t *testing.T) {
 
 func (suite *ChatRepositoryTestSuite) TestCreateChat() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewChatRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 
@@ -41,6 +42,7 @@ func (suite *ChatRepositoryTestSuite) TestCreateChat() {
 
 func (suite *ChatRepositoryTestSuite) TestUpdateLastViewedAt() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewChatRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse(bson.D{{Key: "n", Value: 1}}...))
 
@@ -52,6 +54,7 @@ func (suite *ChatRepositoryTestSuite) TestUpdateLastViewedAt() {
 
 func (suite *ChatRepositoryTestSuite) TestCreateMessage() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewChatRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse(bson.D{{Key: "n", Value: 1}}...))
 
@@ -63,6 +66,7 @@ func (suite *ChatRepositoryTestSuite) TestCreateMessage() {
 
 func (suite *ChatRepositoryTestSuite) TestGetChat() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewChatRepository(*mt.DB)
 		chat := model.Chat{ID: "chat-1"}
 		first := mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{
@@ -81,6 +85,7 @@ func (suite *ChatRepositoryTestSuite) TestGetChat() {
 
 func (suite *ChatRepositoryTestSuite) TestGetMessages() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewChatRepository(*mt.DB)
 		msg1 := model.Message{ID: "msg-1", Content: "Hello"}
 		msg2 := model.Message{ID: "msg-2", Content: "World"}
@@ -104,6 +109,7 @@ func (suite *ChatRepositoryTestSuite) TestGetMessages() {
 
 func (suite *ChatRepositoryTestSuite) TestGetChats() {
 	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewChatRepository(*mt.DB)
 		chat1 := model.Chat{ID: "chat-1"}
 		chat2 := model.Chat{ID: "chat-2"}
