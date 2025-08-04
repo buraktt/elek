@@ -3,7 +3,7 @@ package main
 import (
 	"elek/api/cmd/api/handler"
 	"elek/api/cmd/api/middleware/auth"
-	"elek/api/database"
+	"elek/api/pkg/util/database"
 	"elek/api/pkg/data"
 	"elek/api/pkg/service"
 	"fmt"
