@@ -24,8 +24,7 @@ type UserRepositoryInterface interface {
 	IncrementDislikes(ctx context.Context, id string) (*model.User, error)
 	DecrementDislikes(ctx context.Context, id string) (*model.User, error)
 	RemoveProfileImage(userId string) error
-	GetUserProfile(id string, currentUserId string) (*model.UserResponse, error)
-	ListByIDs(ids []string, currentUserId string) ([]*model.UserResponse, error)
+	GetUserProfile(id string, currentUserId string) (*model.UserProfile, error)
 	ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error)
 }
 
@@ -97,21 +96,46 @@ func (r *UserRepository) UpdateCategories(userId string, categories []string) (m
 	return *updatedUser, nil
 }
 
-func (r *UserRepository) GetUserProfile(id string, currentUserId string) (*model.UserResponse, error) {
+func (r *UserRepository) GetUserProfile(id string, currentUserId string) (*model.UserProfile, error) {
 	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}}
-	users, err := r.aggregate(match, currentUserId)
+	pipeline := mongo.Pipeline{
+		match,
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "followings"},
+			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$and", Value: []bson.D{
+							{{Key: "$eq", Value: []string{"$parent", "$$userId"}}},
+							{{Key: "$eq", Value: []string{"$user", currentUserId}}},
+						}},
+					}},
+				}}},
+			}},
+			{Key: "as", Value: "following"},
+		}}},
+		bson.D{{Key: "$addFields", Value: bson.D{
+			{Key: "isFollowing", Value: bson.D{{Key: "$gt", Value: []any{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
+			{Key: "age", Value: database.Age("$birthdate")},
+			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
+		}}},
+	}
+
+	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
 	if err != nil {
 		return nil, err
 	}
+
+	var users []*model.UserProfile
+	if err = cursor.All(context.Background(), &users); err != nil {
+		return nil, err
+	}
+
 	if len(users) == 0 {
 		return nil, model.ErrUserNotFound
 	}
 	return users[0], nil
-}
-
-func (r *UserRepository) ListByIDs(ids []string, currentUserId string) ([]*model.UserResponse, error) {
-	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}}}
-	return r.aggregate(match, currentUserId)
 }
 
 func (r *UserRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error) {
@@ -132,44 +156,6 @@ func (r *UserRepository) ListSimilarUsers(ids []string, currentUserId string) ([
 		addOrderField,
 		sort,
 		bson.D{{Key: "$addFields", Value: bson.D{
-			{Key: "age", Value: database.Age("$birthdate")},
-			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
-		}}},
-	}
-
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
-	if err != nil {
-		return nil, err
-	}
-
-	var users []*model.UserResponse
-	if err = cursor.All(context.Background(), &users); err != nil {
-		return nil, err
-	}
-
-	return users, nil
-}
-
-func (r *UserRepository) aggregate(match bson.D, currentUserId string) ([]*model.UserResponse, error) {
-	pipeline := mongo.Pipeline{
-		match,
-		bson.D{{Key: "$lookup", Value: bson.D{
-			{Key: "from", Value: "followings"},
-			{Key: "let", Value: bson.D{{Key: "userId", Value: "$_id"}}},
-			{Key: "pipeline", Value: mongo.Pipeline{
-				bson.D{{Key: "$match", Value: bson.D{
-					{Key: "$expr", Value: bson.D{
-						{Key: "$and", Value: []bson.D{
-							{{Key: "$eq", Value: []string{"$parent", "$$userId"}}},
-							{{Key: "$eq", Value: []string{"$user", currentUserId}}},
-						}},
-					}},
-				}}},
-			}},
-			{Key: "as", Value: "following"},
-		}}},
-		bson.D{{Key: "$addFields", Value: bson.D{
-			{Key: "isFollowing", Value: bson.D{{Key: "$gt", Value: []any{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
 			{Key: "age", Value: database.Age("$birthdate")},
 			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
 		}}},

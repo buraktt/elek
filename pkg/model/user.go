@@ -87,7 +87,16 @@ type UploadImageResponse struct {
 
 type UserResponse struct {
 	ID           string `bson:"_id" json:"id"`
-	Name         string `json:"name"`
-	Age          int    `json:"age"`
-	ProfileImage string `json:"profileImage,omitempty"`
+	Name         string `bson:"name" json:"name"`
+	Age          int    `bson:"age" json:"age"`
+	ProfileImage string `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
+}
+
+type UserProfile struct {
+	UserResponse `json:",inline" bson:",inline"`
+	Comments     int  `bson:"comments" json:"comments"`
+	Likes        int  `bson:"likes" json:"likes"`
+	Dislikes     int  `bson:"dislikes" json:"dislikes"`
+	Votes        int  `bson:"votes" json:"votes"`
+	IsFollowing  bool `bson:"isFollowing" json:"isFollowing"`
 }
