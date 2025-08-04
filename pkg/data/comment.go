@@ -2,8 +2,8 @@ package data
 
 import (
 	"context"
-	"elek/api/database"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/database"
 	"sync"
 
 	"go.mongodb.org/mongo-driver/bson"

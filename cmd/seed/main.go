@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"elek/api/database"
+	"elek/api/pkg/util/database"
 	"elek/api/pkg/data"
 	"elek/api/pkg/service"
 	"flag"
