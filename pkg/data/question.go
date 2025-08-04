@@ -39,18 +39,18 @@ func NewQuestionRepository(db mongo.Database) QuestionRepositoryInterface {
 	questionRepositoryOnce.Do(func() {
 		collection := db.Collection(QUESTION_COLLECTION_NAME)
 
-		// index := mongo.IndexModel{
-		// 	Keys: bson.D{
-		// 		{Key: "user", Value: 1},
-		// 		{Key: "parent", Value: 1},
-		// 	},
-		// 	Options: options.Index().SetUnique(true),
-		// }
+		index := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "category", Value: 1},
+				{Key: "isActive", Value: 1},
+				{Key: "_id", Value: 1},
+			},
+		}
 
-		// _, err := collection.Indexes().CreateOne(context.Background(), index)
-		// if err != nil {
-		// 	panic(err)
-		// }
+		_, err := collection.Indexes().CreateOne(context.Background(), index)
+		if err != nil {
+			panic(err)
+		}
 		questionRepositoryInstance = &QuestionRepository{
 			database:   db,
 			collection: collection,

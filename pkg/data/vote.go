@@ -42,6 +42,24 @@ func NewVoteRepository(db mongo.Database) VoteRepositoryInterface {
 	voteRepositoryOnce.Do(func() {
 		collection := db.Collection(VOTE_COLLECTION_NAME)
 
+		indexes := []mongo.IndexModel{
+			{
+				Keys:    bson.D{{Key: "user", Value: 1}, {Key: "question", Value: 1}},
+				Options: options.Index().SetUnique(true),
+			},
+			{
+				Keys: bson.D{{Key: "user", Value: 1}, {Key: "category", Value: 1}, {Key: "createdAt", Value: -1}},
+			},
+			{
+				Keys: bson.D{{Key: "choice", Value: 1}, {Key: "createdAt", Value: -1}},
+			},
+		}
+
+		_, err := collection.Indexes().CreateMany(context.Background(), indexes)
+		if err != nil {
+			panic(err)
+		}
+
 		voteRepositoryInstance = &VoteRepository{
 			database:   db,
 			collection: collection,

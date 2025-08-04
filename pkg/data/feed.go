@@ -35,6 +35,18 @@ func NewFeedRepository(db mongo.Database) FeedRepositoryInterface {
 	feedRepositoryOnce.Do(func() {
 		collection := db.Collection(FEED_COLLECTION_NAME)
 
+		index := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "entities", Value: 1},
+				{Key: "_id", Value: -1},
+			},
+		}
+
+		_, err := collection.Indexes().CreateOne(context.Background(), index)
+		if err != nil {
+			panic(err)
+		}
+
 		feedRepositoryInstance = &FeedRepository{
 			database:   db,
 			collection: collection,

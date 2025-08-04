@@ -38,6 +38,30 @@ var (
 func NewChatRepository(db mongo.Database) ChatRepositoryInterface {
 	chatRepositoryOnce.Do(func() {
 		collection := db.Collection(CHAT_COLLECTION_NAME)
+
+		chatIndex := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "participants.userId", Value: 1},
+				{Key: "updatedAt", Value: -1},
+			},
+		}
+		_, err := collection.Indexes().CreateOne(context.Background(), chatIndex)
+		if err != nil {
+			panic(err)
+		}
+
+		messagesCollection := db.Collection("messages")
+		messageIndex := mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "chatId", Value: 1},
+				{Key: "createdAt", Value: -1},
+			},
+		}
+		_, err = messagesCollection.Indexes().CreateOne(context.Background(), messageIndex)
+		if err != nil {
+			panic(err)
+		}
+
 		chatRepositoryInstance = &ChatRepository{
 			database:   db,
 			collection: collection,
