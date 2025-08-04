@@ -1,7 +1,7 @@
 package chathandler
 
 import (
-	"elek/api/error_response"
+	"elek/api/pkg/util/error_response"
 	"encoding/json"
 	"net/http"
 	"strings"

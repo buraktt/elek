@@ -1,7 +1,7 @@
 package reactionhandler
 
 import (
-	"elek/api/error_response"
+	"elek/api/pkg/util/error_response"
 	"net/http"
 	"strings"
 )
