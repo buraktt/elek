@@ -1,0 +1,18 @@
+package categoryhandler
+
+import (
+	"elek/api/error_response"
+	"encoding/json"
+	"net/http"
+)
+
+func (h *CategoryHandler) ListAllActive(w http.ResponseWriter, r *http.Request) {
+	categories, err := h.svc.Category().ListAllActive()
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(categories)
+}

@@ -1,26 +1,11 @@
 package feedhandler
 
 import (
+	"elek/api/error_response"
 	"encoding/json"
 	"net/http"
-
-	"elek/api/error_response"
-	"elek/api/pkg/service"
 )
 
-type FeedHandlerInterface interface {
-	List(w http.ResponseWriter, r *http.Request)
-}
-
-type FeedHandler struct {
-	svc service.ServiceInterface
-}
-
-func New(service service.ServiceInterface) FeedHandlerInterface {
-	return &FeedHandler{
-		svc: service,
-	}
-}
 func (h *FeedHandler) List(w http.ResponseWriter, r *http.Request) {
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {

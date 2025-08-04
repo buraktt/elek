@@ -1,0 +1,29 @@
+package followinghandler
+
+import (
+	"elek/api/error_response"
+	"elek/api/pkg/model"
+	"encoding/json"
+	"net/http"
+)
+
+func (h *FollowingHandler) Unfollow(w http.ResponseWriter, r *http.Request) {
+	var req model.FollowRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "invalid request body")
+		return
+	}
+
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok {
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		return
+	}
+
+	if err := h.svc.Following().Unfollow(r.Context(), userId, req.Parent); err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "FAILED_TO_UNFOLLOW", "failed to unfollow")
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}

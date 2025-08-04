@@ -3,41 +3,9 @@ package questionhandler
 import (
 	"elek/api/error_response"
 	"elek/api/pkg/model"
-	"elek/api/pkg/service"
 	"encoding/json"
 	"net/http"
-	"strings"
 )
-
-type QuestionHandlerInterface interface {
-	GetQuestion(w http.ResponseWriter, r *http.Request)
-	GetNextQuestion(w http.ResponseWriter, r *http.Request)
-}
-
-type QuestionHandler struct {
-	svc service.ServiceInterface
-}
-
-func New(service service.ServiceInterface) QuestionHandlerInterface {
-	return &QuestionHandler{
-		svc: service,
-	}
-}
-
-func (h *QuestionHandler) GetQuestion(w http.ResponseWriter, r *http.Request) {
-	id := strings.TrimPrefix(r.URL.Path, "/question/")
-	question, err := h.svc.Question().GetQuestion(r.Context(), id)
-	if err != nil {
-		if err.Error() == "NOT_VOTED" {
-			error_response.Write(w, http.StatusForbidden, "NOT_VOTED", "User has not voted for this question")
-			return
-		}
-		error_response.Write(w, http.StatusNotFound, "QUESTION_NOT_FOUND", "Question not found")
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(question)
-}
 
 func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
 	userId := r.Context().Value("userId").(string)
