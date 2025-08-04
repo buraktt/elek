@@ -5,12 +5,15 @@ struct ContentView: View {
     @State private var showRegistrationDetail = false
     @State private var isLoggedIn = false
     @State private var isShowingSplash = true
+    @State private var showApiDownScreen = false
 
     var body: some View {
         NavigationStack {
             VStack {
                 if isShowingSplash {
                     SplashScreen()
+                } else if showApiDownScreen {
+                    ApiDownScreen(retryAction: fetchUser)
                 } else if isLoggedIn {
                     if showRegistrationDetail {
                         RegistrationDetailScreen()
@@ -55,6 +58,7 @@ struct ContentView: View {
     }
 
     private func fetchUser() {
+        showApiDownScreen = false
         ApiService.shared.fetchUser { result in
             defer {
                 isShowingSplash = false
@@ -65,9 +69,13 @@ struct ContentView: View {
                 if !user.registrationCompleted {
                     showRegistrationDetail = true
                 }
-            case .failure:
-                userStore.user = nil
-                isLoggedIn = false
+            case .failure(let error):
+                if let nsError = error as NSError?, nsError.domain == "ApiService", nsError.code == 401 {
+                    userStore.user = nil
+                    isLoggedIn = false
+                } else {
+                    showApiDownScreen = true
+                }
             }
         }
     }
