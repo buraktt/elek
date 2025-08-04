@@ -81,20 +81,12 @@ func (m *MockUserRepository) RemoveProfileImage(userId string) error {
 	return args.Error(0)
 }
 
-func (m *MockUserRepository) GetUserProfile(id string, currentUserId string) (*model.UserResponse, error) {
+func (m *MockUserRepository) GetUserProfile(id string, currentUserId string) (*model.UserProfile, error) {
 	args := m.Called(id, currentUserId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*model.UserResponse), args.Error(1)
-}
-
-func (m *MockUserRepository) ListByIDs(ids []string, currentUserId string) ([]*model.UserResponse, error) {
-	args := m.Called(ids, currentUserId)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).([]*model.UserResponse), args.Error(1)
+	return args.Get(0).(*model.UserProfile), args.Error(1)
 }
 
 func (m *MockUserRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error) {
