@@ -4,31 +4,29 @@ struct MyQuestionsScreen: View {
     @StateObject private var viewModel = MyQuestionsViewModel()
 
     var body: some View {
-        NavigationView {
-            List(viewModel.votes) { vote in
-                NavigationLink(destination: QuestionScreen(questionId: vote.questionId)) {
-                    VStack(alignment: .leading) {
-                        Text(vote.question)
-                            .font(.headline)
-                        Text(vote.choice)
-                            .font(.subheadline)
-                    }
-                }
-                .onAppear {
-                    if self.viewModel.votes.last?.id == vote.id {
-                        self.viewModel.fetchMyVotedQuestions(before: vote.id)
-                    }
+        List(viewModel.votes) { vote in
+            NavigationLink(destination: QuestionScreen(questionId: vote.questionId)) {
+                VStack(alignment: .leading) {
+                    Text(vote.question)
+                        .font(.headline)
+                    Text(vote.choice)
+                        .font(.subheadline)
                 }
             }
-            .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
             .onAppear {
-                if viewModel.votes.isEmpty {
-                    viewModel.fetchMyVotedQuestions()
+                if self.viewModel.votes.last?.id == vote.id {
+                    self.viewModel.fetchMyVotedQuestions(before: vote.id)
                 }
             }
-            .refreshable {
-                await viewModel.refreshMyVotedQuestions()
+        }
+        .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
+        .onAppear {
+            if viewModel.votes.isEmpty {
+                viewModel.fetchMyVotedQuestions()
             }
+        }
+        .refreshable {
+            await viewModel.refreshMyVotedQuestions()
         }
     }
 }

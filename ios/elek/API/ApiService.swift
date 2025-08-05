@@ -66,6 +66,10 @@ class ApiService {
         request(endpoint: "/question/getNextQuestion", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func getLastQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
+        request(endpoint: "/question/getLastQuestion", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     func getQuestion(id: String, completion: @escaping (Result<Question, Error>) -> Void) {
         request(endpoint: "/question/\(id)", method: "GET", body: Optional<Data>.none, completion: completion)
     }

@@ -17,9 +17,9 @@ struct HomeScreen: View {
                             Label(LocalizedStrings.Home.homeTab, systemImage: "list.bullet.rectangle")
                         }
                         .tag(0)
-                    MyQuestionsScreen()
+                    QuestionScreen(questionId: nil)
                         .tabItem {
-                            Label(LocalizedStrings.Home.myQuestionsTab, systemImage: "questionmark.circle")
+                            Label(LocalizedStrings.Home.questionTab, systemImage: "questionmark.circle")
                         }
                         .tag(1)
                     Color.clear
