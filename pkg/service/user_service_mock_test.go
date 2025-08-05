@@ -19,8 +19,8 @@ func (m *MockUserService) Register(email string) (string, error) {
 	args := m.Called(email)
 	return args.String(0), args.Error(1)
 }
-func (m *MockUserService) LoginWithEmail(email, password string) (string, string, error) {
-	args := m.Called(email, password)
+func (m *MockUserService) LoginWithEmail(email, password string, userAgent string) (string, string, error) {
+	args := m.Called(email, password, userAgent)
 	return args.String(0), args.String(1), args.Error(2)
 }
 func (m *MockUserService) RefreshAccessToken(refreshToken string) (string, error) {

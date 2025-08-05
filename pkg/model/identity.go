@@ -20,7 +20,7 @@ type Identity struct {
 
 type RefreshToken struct {
 	ID        string    `bson:"_id,omitempty"`
-	Token     string    `bson:"token"`
 	UserID    string    `bson:"user"`
+	UserAgent string    `bson:"userAgent"`
 	CreatedAt time.Time `bson:"createdAt"`
 }

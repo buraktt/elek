@@ -76,9 +76,9 @@ func (suite *UserServiceTestSuite) TestRegister_InvalidEmail() {
 
 func (suite *UserServiceTestSuite) TestLoginWithEmail_Success() {
 	suite.mockIdentity.On("Login", "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
-	suite.mockRefreshToken.On("Create", "user-123").Return("new-refresh-token", nil)
+	suite.mockRefreshToken.On("Create", "user-123", "test-agent").Return("new-refresh-token", nil)
 
-	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "password123")
+	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "password123", "test-agent")
 
 	assert.NoError(suite.T(), err)
 	assert.NotEmpty(suite.T(), accessToken)
@@ -90,7 +90,7 @@ func (suite *UserServiceTestSuite) TestLoginWithEmail_Success() {
 func (suite *UserServiceTestSuite) TestLoginWithEmail_InvalidCredentials() {
 	suite.mockIdentity.On("Login", "test@example.com", "wrong-password").Return(nil, nil)
 
-	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "wrong-password")
+	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "wrong-password", "test-agent")
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), model.ErrInvalidCredentials, err)
@@ -101,9 +101,9 @@ func (suite *UserServiceTestSuite) TestLoginWithEmail_InvalidCredentials() {
 
 func (suite *UserServiceTestSuite) TestLoginWithEmail_RefreshTokenError() {
 	suite.mockIdentity.On("Login", "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
-	suite.mockRefreshToken.On("Create", "user-123").Return("", errors.New("token error"))
+	suite.mockRefreshToken.On("Create", "user-123", "test-agent").Return("", errors.New("token error"))
 
-	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "password123")
+	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "password123", "test-agent")
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), "token error", err.Error())

@@ -19,7 +19,7 @@ func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	accessToken, refreshToken, err := h.svc.User().LoginWithEmail(req.Email, req.Password)
+	accessToken, refreshToken, err := h.svc.User().LoginWithEmail(req.Email, req.Password, r.Header.Get("User-Agent"))
 	if err != nil {
 		switch err {
 		case model.ErrInvalidCredentials:

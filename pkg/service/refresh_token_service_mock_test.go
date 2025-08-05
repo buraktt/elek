@@ -12,8 +12,8 @@ func (m *MockRefreshTokenService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 
-func (m *MockRefreshTokenService) Create(userID string) (string, error) {
-	args := m.Called(userID)
+func (m *MockRefreshTokenService) Create(userID string, userAgent string) (string, error) {
+	args := m.Called(userID, userAgent)
 	return args.String(0), args.Error(1)
 }
 
