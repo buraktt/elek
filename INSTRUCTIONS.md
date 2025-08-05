@@ -64,3 +64,14 @@ Testing is a critical part of this project. The following patterns are used:
 - **Test Suites**: Tests are organized into test suites for better structure and setup/teardown logic.
 - **File Naming**: Test files are named with the `_test.go` suffix (e.g., `user_test.go`).
 - **Coverage**: Aim for high test coverage for all new code.
+
+## Bruno
+
+This project uses [Bruno](https://www.usebruno.com/) for API testing and documentation. Each handler should have a corresponding `.bru` file.
+
+### Best Practices
+
+- **File Naming**: The `.bru` file should be named after the API endpoint it tests (e.g., `update_categories.bru`).
+- **`meta` block**: The `meta` block should contain the `name`, `type` (http), and `seq` (sequence number for ordering).
+- **`http` block**: The block for the http method (e.g. `post`, `get`) should contain the `url`, `body` type (e.g., `json`), and `auth` (usually `inherit`).
+- **`body` block**: The `body` block should contain the request payload in the specified format.
