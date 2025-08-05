@@ -38,15 +38,18 @@ func (m *MockFeedService) Create(feedItem model.FeedItemDB) error {
 
 type ListFeedHandlerTestSuite struct {
 	suite.Suite
-	handler     FeedHandlerInterface
-	mockService *MockService
-	mockFeedSvc *MockFeedService
+	handler      FeedHandlerInterface
+	mockService  *MockService
+	mockFeedSvc  *MockFeedService
+	mockCacheSvc *MockCacheService
 }
 
 func (suite *ListFeedHandlerTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockFeedSvc = new(MockFeedService)
+	suite.mockCacheSvc = new(MockCacheService)
 	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
+	suite.mockService.On("Cache").Return(suite.mockCacheSvc)
 	suite.handler = New(suite.mockService)
 }
 

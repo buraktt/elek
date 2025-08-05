@@ -1,10 +1,31 @@
 package commenthandler
 
 import (
+	"context"
 	"elek/api/pkg/service"
+	"time"
 
 	"github.com/stretchr/testify/mock"
 )
+
+// MockCacheService is a mock type for the CacheServiceInterface
+type MockCacheService struct {
+	mock.Mock
+}
+
+func (m *MockCacheService) Get(ctx context.Context, key string) (string, error) {
+	args := m.Called(ctx, key)
+	return args.String(0), args.Error(1)
+}
+
+func (m *MockCacheService) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+	args := m.Called(ctx, key, value, expiration)
+	return args.Error(0)
+}
+
+func (m *MockCacheService) SetSvc(svc service.ServiceInterface) {
+	m.Called(svc)
+}
 
 // MockService is a mock type for the ServiceInterface
 type MockService struct {
@@ -104,4 +125,9 @@ func (m *MockService) Qdrant() service.QdrantServiceInterface {
 func (m *MockService) Image() service.ImageServiceInterface {
 	args := m.Called()
 	return args.Get(0).(service.ImageServiceInterface)
+}
+
+func (m *MockService) Cache() service.CacheServiceInterface {
+	args := m.Called()
+	return args.Get(0).(service.CacheServiceInterface)
 }

@@ -77,12 +77,15 @@ type CreateCommentHandlerTestSuite struct {
 	handler        CommentHandlerInterface
 	mockService    *MockService
 	mockCommentSvc *MockCommentService
+	mockCacheSvc   *MockCacheService
 }
 
 func (suite *CreateCommentHandlerTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockCommentSvc = new(MockCommentService)
+	suite.mockCacheSvc = new(MockCacheService)
 	suite.mockService.On("Comment").Return(suite.mockCommentSvc)
+	suite.mockService.On("Cache").Return(suite.mockCacheSvc)
 	suite.handler = New(suite.mockService)
 }
 

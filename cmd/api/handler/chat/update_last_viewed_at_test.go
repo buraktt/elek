@@ -14,15 +14,18 @@ import (
 
 type UpdateLastViewedAtHandlerTestSuite struct {
 	suite.Suite
-	handler     ChatHandlerInterface
-	mockService *MockService
-	mockChatSvc *MockChatService
+	handler      ChatHandlerInterface
+	mockService  *MockService
+	mockChatSvc  *MockChatService
+	mockCacheSvc *MockCacheService
 }
 
 func (suite *UpdateLastViewedAtHandlerTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockChatSvc = new(MockChatService)
+	suite.mockCacheSvc = new(MockCacheService)
 	suite.mockService.On("Chat").Return(suite.mockChatSvc)
+	suite.mockService.On("Cache").Return(suite.mockCacheSvc)
 	suite.handler = New(suite.mockService)
 }
 

@@ -1,4 +1,4 @@
-package cache
+package service
 
 import (
 	"context"
@@ -9,25 +9,31 @@ import (
 	"github.com/go-redis/redis/v8"
 )
 
-type Service interface {
+type CacheServiceInterface interface {
 	Get(ctx context.Context, key string) (string, error)
 	Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error
+	SetSvc(svc ServiceInterface)
 }
 
-type redisService struct {
+type cacheService struct {
 	client *redis.Client
+	svc    ServiceInterface
 }
 
-func NewRedisService(client *redis.Client) Service {
-	return &redisService{client: client}
+func NewCacheService(client *redis.Client) CacheServiceInterface {
+	return &cacheService{client: client}
 }
 
-func (s *redisService) Get(ctx context.Context, key string) (string, error) {
+func (s *cacheService) Get(ctx context.Context, key string) (string, error) {
 	return s.client.Get(ctx, key).Result()
 }
 
-func (s *redisService) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+func (s *cacheService) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
 	return s.client.Set(ctx, key, value, expiration).Err()
+}
+
+func (s *cacheService) SetSvc(svc ServiceInterface) {
+	s.svc = svc
 }
 
 func NewRedisClient(addr string) (*redis.Client, error) {

@@ -28,6 +28,7 @@ type ServiceInterface interface {
 	Consumer() ConsumerServiceInterface
 	Email() EmailServiceInterface
 	RefreshToken() RefreshTokenServiceInterface
+	Cache() CacheServiceInterface
 }
 
 type Service struct {
@@ -50,6 +51,7 @@ type Service struct {
 	publisher    PublisherServiceInterface
 	consumer     ConsumerServiceInterface
 	email        EmailServiceInterface
+	cache        CacheServiceInterface
 }
 
 var serviceInstance *Service
@@ -64,6 +66,11 @@ func New(data data.DataInterface) ServiceInterface {
 		}
 
 		s3Session, err := aws.NewSession(os.Getenv("S3_ENDPOINT"), os.Getenv("S3_ACCESS_KEY_ID"), os.Getenv("S3_SECRET_ACCESS_KEY"), os.Getenv("S3_REGION"))
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		redisClient, err := NewRedisClient(os.Getenv("REDIS_URL"))
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -88,6 +95,7 @@ func New(data data.DataInterface) ServiceInterface {
 			consumer:     NewConsumerService(data, awsSession, os.Getenv("SQS_QUEUE_URL")),
 			email:        NewEmailService(os.Getenv("AWS_REGION")),
 			refreshToken: NewRefreshTokenService(data),
+			cache:        NewCacheService(redisClient),
 		}
 		serviceInstance.qdrant.SetSvc(serviceInstance)
 		serviceInstance.reaction.SetSvc(serviceInstance)
@@ -108,9 +116,14 @@ func New(data data.DataInterface) ServiceInterface {
 		serviceInstance.consumer.SetSvc(serviceInstance)
 		serviceInstance.email.SetSvc(serviceInstance)
 		serviceInstance.refreshToken.SetSvc(serviceInstance)
+		serviceInstance.cache.SetSvc(serviceInstance)
 	})
 
 	return serviceInstance
+}
+
+func (s *Service) Cache() CacheServiceInterface {
+	return s.cache
 }
 
 func (s *Service) Qdrant() QdrantServiceInterface {
