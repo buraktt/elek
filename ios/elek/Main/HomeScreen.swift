@@ -3,7 +3,7 @@ import SwiftUI
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
     @EnvironmentObject var userStore: UserStore
-    @State private var showAnswerScreen = false
+    @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
     @State private var selectedTab = 0
@@ -49,7 +49,7 @@ struct HomeScreen: View {
                 VStack {
                     Spacer()
                     Button(action: {
-                        self.showAnswerScreen = true
+                        self.showVoteScreen = true
                     }) {
                         Image(systemName: "checkmark.rectangle.stack")
                             .font(.largeTitle)
@@ -72,10 +72,10 @@ struct HomeScreen: View {
             //         }
             //     }
             // )
-            .sheet(isPresented: $showAnswerScreen) {
-                AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
+            .sheet(isPresented: $showVoteScreen) {
+                VoteScreen(isPresented: $showVoteScreen, submittedQuestionId: $submittedQuestionId)
             }
-            .onChange(of: showAnswerScreen) { _, newValue in
+            .onChange(of: showVoteScreen) { _, newValue in
                 if !newValue, submittedQuestionId != nil {
                     isQuestionScreenActive = true
                 }
