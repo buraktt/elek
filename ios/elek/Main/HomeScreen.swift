@@ -3,21 +3,19 @@ import SwiftUI
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
     @EnvironmentObject var userStore: UserStore
+    @StateObject private var navigationState = NavigationState()
     @State private var showAnswerScreen = false
-    @State private var submittedQuestionId: String? = nil
-    @State private var isQuestionScreenActive = false
-    @State private var selectedTab = 0
 
     var body: some View {
         NavigationView {
             ZStack {
-                TabView(selection: $selectedTab) {
+                TabView(selection: $navigationState.selectedTab) {
                     FeedScreen()
                         .tabItem {
                             Label(LocalizedStrings.Home.homeTab, systemImage: "list.bullet.rectangle")
                         }
                         .tag(0)
-                    QuestionScreen(questionId: nil)
+                    QuestionScreen(questionId: navigationState.votedQuestionId)
                         .tabItem {
                             Label(LocalizedStrings.Home.questionTab, systemImage: "questionmark.circle")
                         }
@@ -40,9 +38,9 @@ struct HomeScreen: View {
                         }
                         .tag(4)
                 }
-                .onChange(of: selectedTab) { _, newValue in
+                .onChange(of: navigationState.selectedTab) { _, newValue in
                     if newValue == 2 {
-                        selectedTab = 1 // or 3, whichever you prefer as fallback
+                        navigationState.selectedTab = 1 // or 3, whichever you prefer as fallback
                     }
                 }
 
@@ -73,15 +71,7 @@ struct HomeScreen: View {
             //     }
             // )
             .sheet(isPresented: $showAnswerScreen) {
-                AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
-            }
-            .onChange(of: showAnswerScreen) { _, newValue in
-                if !newValue, submittedQuestionId != nil {
-                    isQuestionScreenActive = true
-                }
-            }
-            .navigationDestination(isPresented: $isQuestionScreenActive) {
-                QuestionScreen(questionId: submittedQuestionId ?? "")
+                AnswerScreen(isPresented: $showAnswerScreen, navigationState: navigationState)
             }
         }
     }

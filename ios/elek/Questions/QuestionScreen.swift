@@ -124,6 +124,9 @@ struct QuestionScreen: View {
             Spacer()
         }
         .onAppear(perform: loadQuestion)
+        .onChange(of: questionId) {
+            loadQuestion()
+        }
         .navigationBarItems(trailing:
             Button(action: {
                 self.showMyQuestions = true
