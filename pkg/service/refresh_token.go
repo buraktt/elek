@@ -9,7 +9,7 @@ import (
 
 type RefreshTokenServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	Create(userID string) (string, error)
+	Create(userID string, userAgent string) (string, error)
 	Validate(token string) (string, error)
 }
 
@@ -27,15 +27,18 @@ func (s *RefreshTokenService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *RefreshTokenService) Create(userID string) (string, error) {
+func (s *RefreshTokenService) Create(userID string, userAgent string) (string, error) {
 	token, err := generateRandomToken()
 	if err != nil {
 		return "", err
 	}
 
 	refreshToken := &model.RefreshToken{
-		Token:  token,
+		ID:     token,
 		UserID: userID,
+		Payload: model.RefreshTokenPayload{
+			UserAgent: userAgent,
+		},
 	}
 
 	err = s.data.RefreshToken().Create(refreshToken)
@@ -47,7 +50,7 @@ func (s *RefreshTokenService) Create(userID string) (string, error) {
 }
 
 func (s *RefreshTokenService) Validate(token string) (string, error) {
-	refreshToken, err := s.data.RefreshToken().FindByToken(token)
+	refreshToken, err := s.data.RefreshToken().FindByID(token)
 	if err != nil {
 		return "", err
 	}

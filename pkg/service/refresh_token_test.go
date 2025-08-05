@@ -30,7 +30,7 @@ func (suite *RefreshTokenServiceTestSuite) SetupTest() {
 func (suite *RefreshTokenServiceTestSuite) TestCreate_Success() {
 	suite.mockRefreshTokenRepo.On("Create", mock.AnythingOfType("*model.RefreshToken")).Return(nil)
 
-	token, err := suite.refreshTokenService.Create("user-1")
+	token, err := suite.refreshTokenService.Create("user-1", "test-agent")
 
 	assert.NoError(suite.T(), err)
 	assert.NotEmpty(suite.T(), token)
@@ -39,7 +39,7 @@ func (suite *RefreshTokenServiceTestSuite) TestCreate_Success() {
 
 func (suite *RefreshTokenServiceTestSuite) TestValidate_Success() {
 	token := &model.RefreshToken{UserID: "user-1"}
-	suite.mockRefreshTokenRepo.On("FindByToken", "valid-token").Return(token, nil)
+	suite.mockRefreshTokenRepo.On("FindByID", "valid-token").Return(token, nil)
 
 	userID, err := suite.refreshTokenService.Validate("valid-token")
 
@@ -49,7 +49,7 @@ func (suite *RefreshTokenServiceTestSuite) TestValidate_Success() {
 }
 
 func (suite *RefreshTokenServiceTestSuite) TestValidate_NotFound() {
-	suite.mockRefreshTokenRepo.On("FindByToken", "invalid-token").Return(nil, nil)
+	suite.mockRefreshTokenRepo.On("FindByID", "invalid-token").Return(nil, nil)
 
 	_, err := suite.refreshTokenService.Validate("invalid-token")
 
@@ -59,7 +59,7 @@ func (suite *RefreshTokenServiceTestSuite) TestValidate_NotFound() {
 }
 
 func (suite *RefreshTokenServiceTestSuite) TestValidate_Error() {
-	suite.mockRefreshTokenRepo.On("FindByToken", "error-token").Return(nil, errors.New("db error"))
+	suite.mockRefreshTokenRepo.On("FindByID", "error-token").Return(nil, errors.New("db error"))
 
 	_, err := suite.refreshTokenService.Validate("error-token")
 

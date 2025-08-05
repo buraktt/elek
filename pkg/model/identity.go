@@ -18,9 +18,13 @@ type Identity struct {
 	UpdatedAt time.Time `bson:"updatedAt"`
 }
 
+type RefreshTokenPayload struct {
+	UserAgent string `bson:"userAgent"`
+}
+
 type RefreshToken struct {
-	ID        string    `bson:"_id,omitempty"`
-	Token     string    `bson:"token"`
-	UserID    string    `bson:"user"`
-	CreatedAt time.Time `bson:"createdAt"`
+	ID        string              `bson:"_id,omitempty"`
+	UserID    string              `bson:"user"`
+	Payload   RefreshTokenPayload `bson:"payload"`
+	CreatedAt time.Time           `bson:"createdAt"`
 }

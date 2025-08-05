@@ -20,7 +20,7 @@ import (
 type UserServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	Register(email string) (string, error)
-	LoginWithEmail(email, password string) (string, string, error)
+	LoginWithEmail(email, password string, userAgent string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*model.User, error)
 	UpdateCategories(userId string, categories []string) (model.MeResponse, error)
@@ -83,7 +83,7 @@ func (s *UserService) Register(email string) (string, error) {
 	return userID, s.svc.Identity().Create(email, userID, "123456")
 }
 
-func (s *UserService) LoginWithEmail(email, password string) (string, string, error) {
+func (s *UserService) LoginWithEmail(email, password string, userAgent string) (string, string, error) {
 	identityResult, err := s.svc.Identity().Login(email, password)
 	if err != nil {
 		return "", "", err
@@ -98,7 +98,7 @@ func (s *UserService) LoginWithEmail(email, password string) (string, string, er
 		return "", "", err
 	}
 
-	refreshToken, err := s.svc.RefreshToken().Create(identityResult.User)
+	refreshToken, err := s.svc.RefreshToken().Create(identityResult.User, userAgent)
 	if err != nil {
 		return "", "", err
 	}

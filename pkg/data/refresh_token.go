@@ -6,7 +6,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -14,7 +13,7 @@ import (
 
 type RefreshTokenRepositoryInterface interface {
 	Create(token *model.RefreshToken) error
-	FindByToken(token string) (*model.RefreshToken, error)
+	FindByID(token string) (*model.RefreshToken, error)
 }
 
 type RefreshTokenRepository struct {
@@ -36,12 +35,8 @@ func NewRefreshTokenRepository(db mongo.Database) RefreshTokenRepositoryInterfac
 		collection := db.Collection(REFRESH_TOKEN_COLLECTION_NAME)
 		indexes := []mongo.IndexModel{
 			{
-				Keys:    bson.D{{Key: "createdAt", Value: 1}},
-				Options: options.Index().SetExpireAfterSeconds(86400),
-			},
-			{
-				Keys:    bson.D{{Key: "token", Value: 1}, {Key: "user", Value: 1}},
-				Options: options.Index().SetUnique(true),
+				Keys:    bson.D{{Key: "user", Value: 1}},
+				Options: options.Index().SetUnique(false),
 			},
 		}
 
@@ -60,15 +55,14 @@ func NewRefreshTokenRepository(db mongo.Database) RefreshTokenRepositoryInterfac
 }
 
 func (r *RefreshTokenRepository) Create(token *model.RefreshToken) error {
-	token.ID = ksuid.New().String()
 	token.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(context.Background(), token)
 	return err
 }
 
-func (r *RefreshTokenRepository) FindByToken(token string) (*model.RefreshToken, error) {
+func (r *RefreshTokenRepository) FindByID(id string) (*model.RefreshToken, error) {
 	var refreshToken model.RefreshToken
-	err := r.collection.FindOne(context.Background(), bson.M{"token": token}).Decode(&refreshToken)
+	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&refreshToken)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil
