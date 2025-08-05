@@ -40,7 +40,7 @@ func (suite *UserServiceTestSuite) SetupTest() {
 	suite.mockService.On("RefreshToken").Return(suite.mockRefreshToken)
 
 	// Set the mocked service container on the user service
-	suite.userService.setSvc(suite.mockService)
+	suite.userService.SetSvc(suite.mockService)
 }
 
 func (suite *UserServiceTestSuite) TestRegister_Success() {

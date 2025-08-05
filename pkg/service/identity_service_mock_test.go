@@ -10,7 +10,7 @@ type MockIdentityService struct {
 	mock.Mock
 }
 
-func (m *MockIdentityService) setSvc(svc ServiceInterface) {
+func (m *MockIdentityService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 

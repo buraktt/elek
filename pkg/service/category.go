@@ -6,7 +6,7 @@ import (
 )
 
 type CategoryServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Create(label string, createdBy string) (string, error)
 	ListAllActive() ([]model.ListCategory, error)
 }
@@ -21,7 +21,7 @@ func NewCategoryService(data data.DataInterface) CategoryServiceInterface {
 		data: data,
 	}
 }
-func (s *CategoryService) setSvc(svc ServiceInterface) {
+func (s *CategoryService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

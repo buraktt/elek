@@ -9,7 +9,7 @@ import (
 )
 
 type FollowingServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Follow(ctx context.Context, userId, parent string, aType model.FollowingType) error
 	Unfollow(ctx context.Context, userId, parent string) error
 	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error)
@@ -26,7 +26,7 @@ func NewFollowingService(data data.DataInterface) FollowingServiceInterface {
 		data: data,
 	}
 }
-func (s *FollowingService) setSvc(svc ServiceInterface) {
+func (s *FollowingService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

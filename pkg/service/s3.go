@@ -13,7 +13,7 @@ import (
 )
 
 type S3ServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	GetSignedUploadURL(key string) (string, error)
 	GetSignedDownloadURL(key string) (string, error)
 	DownloadFile(key string) ([]byte, error)
@@ -36,7 +36,7 @@ func NewS3Service(sess *session.Session, bucket string) *S3Service {
 	}
 }
 
-func (c *S3Service) setSvc(svc ServiceInterface) {
+func (c *S3Service) SetSvc(svc ServiceInterface) {
 	c.svc = svc
 }
 

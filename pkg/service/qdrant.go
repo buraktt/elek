@@ -17,7 +17,7 @@ const (
 )
 
 type QdrantServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	UpdateUserVector(userId string, questionId string, choiceId string) error
 	Search(userId string, limit uint64, scoreThreshold float32) ([]*model.SimilarUser, error)
 	ResetVotesCollection() error
@@ -248,6 +248,6 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*model.U
 	return err
 }
 
-func (c *qdrantService) setSvc(svc ServiceInterface) {
+func (c *qdrantService) SetSvc(svc ServiceInterface) {
 	c.svc = svc
 }

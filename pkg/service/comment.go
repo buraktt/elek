@@ -13,7 +13,7 @@ import (
 )
 
 type CommentServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Create(ctx context.Context, commentType model.EntityType, parent string, text string, createdBy string) (*model.Comment, error)
 	List(ctx context.Context, userId string, commentType model.EntityType, parent string, before string, limit int) ([]*model.Comment, error)
 	IncrementLikes(ctx context.Context, id string) (*model.Comment, error)
@@ -32,7 +32,7 @@ func NewCommentService(data data.DataInterface) CommentServiceInterface {
 		data: data,
 	}
 }
-func (s *CommentService) setSvc(svc ServiceInterface) {
+func (s *CommentService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

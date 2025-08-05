@@ -8,8 +8,8 @@ import (
 )
 
 func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
-	userId := r.Context().Value("userId").(string)
-	if userId == "" {
+	userId, ok := r.Context().Value("userId").(string)
+	if !ok || userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
 		return
 	}

@@ -1,0 +1,80 @@
+package commenthandler
+
+import (
+	"context"
+	"elek/api/pkg/model"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/suite"
+)
+
+type ListCommentsHandlerTestSuite struct {
+	suite.Suite
+	handler        CommentHandlerInterface
+	mockService    *MockService
+	mockCommentSvc *MockCommentService
+}
+
+func (suite *ListCommentsHandlerTestSuite) SetupTest() {
+	suite.mockService = new(MockService)
+	suite.mockCommentSvc = new(MockCommentService)
+	suite.mockService.On("Comment").Return(suite.mockCommentSvc)
+	suite.handler = New(suite.mockService)
+}
+
+func (suite *ListCommentsHandlerTestSuite) TestList_Success() {
+	expectedComments := []*model.Comment{
+		{Text: "comment 1"},
+		{Text: "comment 2"},
+	}
+	suite.mockCommentSvc.On("List", mock.Anything, "user-1", model.QuestionType, "parent-1", "", 10).Return(expectedComments, nil)
+
+	req := httptest.NewRequest(http.MethodGet, "/comment/question/parent-1", nil)
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.List(rr, req)
+
+	assert.Equal(suite.T(), http.StatusOK, rr.Code)
+
+	var actualComments []*model.Comment
+	err := json.NewDecoder(rr.Body).Decode(&actualComments)
+	assert.NoError(suite.T(), err)
+	assert.Equal(suite.T(), expectedComments, actualComments)
+
+	suite.mockCommentSvc.AssertExpectations(suite.T())
+}
+
+func (suite *ListCommentsHandlerTestSuite) TestList_InvalidURL() {
+	req := httptest.NewRequest(http.MethodGet, "/comment/invalid", nil)
+	rr := httptest.NewRecorder()
+
+	suite.handler.List(rr, req)
+
+	assert.Equal(suite.T(), http.StatusBadRequest, rr.Code)
+}
+
+func (suite *ListCommentsHandlerTestSuite) TestList_ServiceError() {
+	suite.mockCommentSvc.On("List", mock.Anything, "user-1", model.QuestionType, "parent-1", "", 10).Return(nil, errors.New("service error"))
+
+	req := httptest.NewRequest(http.MethodGet, "/comment/question/parent-1", nil)
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.List(rr, req)
+
+	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
+	suite.mockCommentSvc.AssertExpectations(suite.T())
+}
+
+func TestListCommentsHandler(t *testing.T) {
+	suite.Run(t, new(ListCommentsHandlerTestSuite))
+}

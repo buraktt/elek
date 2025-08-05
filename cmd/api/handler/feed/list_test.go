@@ -1,0 +1,102 @@
+package feedhandler
+
+import (
+	"context"
+	"elek/api/pkg/model"
+	"elek/api/pkg/service"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/suite"
+)
+
+type MockFeedService struct {
+	mock.Mock
+}
+
+func (m *MockFeedService) SetSvc(svc service.ServiceInterface) {
+	m.Called(svc)
+}
+
+func (m *MockFeedService) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
+	args := m.Called(userId, before, after, limit)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]model.FeedItemResponse), args.Error(1)
+}
+
+func (m *MockFeedService) Create(feedItem model.FeedItemDB) error {
+	args := m.Called(feedItem)
+	return args.Error(0)
+}
+
+type ListFeedHandlerTestSuite struct {
+	suite.Suite
+	handler     FeedHandlerInterface
+	mockService *MockService
+	mockFeedSvc *MockFeedService
+}
+
+func (suite *ListFeedHandlerTestSuite) SetupTest() {
+	suite.mockService = new(MockService)
+	suite.mockFeedSvc = new(MockFeedService)
+	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
+	suite.handler = New(suite.mockService)
+}
+
+func (suite *ListFeedHandlerTestSuite) TestList_Success() {
+	expectedFeedItems := []model.FeedItemResponse{
+		{Type: "vote"},
+		{Type: "comment"},
+	}
+	suite.mockFeedSvc.On("List", "user-1", "", "", 10).Return(expectedFeedItems, nil)
+
+	req := httptest.NewRequest(http.MethodGet, "/feed", nil)
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.List(rr, req)
+
+	assert.Equal(suite.T(), http.StatusOK, rr.Code)
+
+	var actualFeedItems []model.FeedItemResponse
+	err := json.NewDecoder(rr.Body).Decode(&actualFeedItems)
+	assert.NoError(suite.T(), err)
+	assert.Equal(suite.T(), expectedFeedItems, actualFeedItems)
+
+	suite.mockFeedSvc.AssertExpectations(suite.T())
+}
+
+func (suite *ListFeedHandlerTestSuite) TestList_Unauthorized() {
+	req := httptest.NewRequest(http.MethodGet, "/feed", nil)
+	rr := httptest.NewRecorder()
+
+	suite.handler.List(rr, req)
+
+	assert.Equal(suite.T(), http.StatusUnauthorized, rr.Code)
+}
+
+func (suite *ListFeedHandlerTestSuite) TestList_ServiceError() {
+	suite.mockFeedSvc.On("List", "user-1", "", "", 10).Return(nil, errors.New("service error"))
+
+	req := httptest.NewRequest(http.MethodGet, "/feed", nil)
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.List(rr, req)
+
+	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
+	suite.mockFeedSvc.AssertExpectations(suite.T())
+}
+
+func TestListFeedHandler(t *testing.T) {
+	suite.Run(t, new(ListFeedHandlerTestSuite))
+}

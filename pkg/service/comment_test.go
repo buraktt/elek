@@ -42,7 +42,7 @@ func (suite *CommentServiceTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
 
-	suite.commentService.setSvc(suite.mockService)
+	suite.commentService.SetSvc(suite.mockService)
 }
 
 func (suite *CommentServiceTestSuite) TestCreate_Success() {

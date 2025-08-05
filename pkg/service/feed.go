@@ -6,7 +6,7 @@ import (
 )
 
 type FeedServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
 	Create(feedItem model.FeedItemDB) error
 }
@@ -21,7 +21,7 @@ func NewFeedService(data data.DataInterface) FeedServiceInterface {
 		data: data,
 	}
 }
-func (s *FeedService) setSvc(svc ServiceInterface) {
+func (s *FeedService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

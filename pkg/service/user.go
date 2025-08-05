@@ -18,7 +18,7 @@ import (
 )
 
 type UserServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Register(email string) (string, error)
 	LoginWithEmail(email, password string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
@@ -46,7 +46,7 @@ func NewUserService(data data.DataInterface) UserServiceInterface {
 		data: data,
 	}
 }
-func (s *UserService) setSvc(svc ServiceInterface) {
+func (s *UserService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

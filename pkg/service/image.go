@@ -9,7 +9,7 @@ import (
 )
 
 type ImageServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	CreateImage(imageId string, createdBy string, path string) (*model.Image, error)
 	GetImage(id string) (*model.Image, error)
 	UpdateImage(userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*model.Image, error)
@@ -25,7 +25,7 @@ func NewImageService(data data.DataInterface) ImageServiceInterface {
 		data: data,
 	}
 }
-func (s *ImageService) setSvc(svc ServiceInterface) {
+func (s *ImageService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

@@ -10,7 +10,7 @@ import (
 )
 
 type BadgeServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Create(user, badge string, meta any) (*model.Badge, error)
 	GetByUser(userID string) ([]*model.Badge, error)
 }
@@ -25,7 +25,7 @@ func NewBadgeService(data data.DataInterface) BadgeServiceInterface {
 		data: data,
 	}
 }
-func (s *BadgeService) setSvc(svc ServiceInterface) {
+func (s *BadgeService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

@@ -35,7 +35,7 @@ func (suite *BadgeServiceTestSuite) SetupTest() {
 	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
 
 	// Set the mocked service container on the badge service
-	suite.badgeService.setSvc(suite.mockService)
+	suite.badgeService.SetSvc(suite.mockService)
 }
 
 func (suite *BadgeServiceTestSuite) TestCreate_Success() {

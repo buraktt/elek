@@ -34,7 +34,7 @@ func (suite *FollowingServiceTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
 
-	suite.followingService.setSvc(suite.mockService)
+	suite.followingService.SetSvc(suite.mockService)
 }
 
 func (suite *FollowingServiceTestSuite) TestFollow_Success() {
