@@ -6,7 +6,7 @@ struct VoteScreen: View {
     @State private var selectedChoiceId: String?
     @State private var isLoading = false
     @State private var errorMessage: String?
-    @Binding var submittedQuestionId: String?
+    @ObservedObject var navigationState: NavigationState
 
     var body: some View {
         VStack {
@@ -107,7 +107,8 @@ struct VoteScreen: View {
                             ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
                                 switch result {
                                 case .success:
-                                    self.submittedQuestionId = question.id
+                                    self.navigationState.votedQuestionId = question.id
+                                    self.navigationState.selectedTab = 1
                                     self.isPresented = false
                                 case .failure(let error):
                                     self.errorMessage = error.localizedDescription
@@ -159,7 +160,7 @@ struct VoteScreen: View {
 
 struct VoteScreen_Previews: PreviewProvider {
     static var previews: some View {
-        VoteScreen(isPresented: .constant(true), submittedQuestionId: .constant(nil))
+        VoteScreen(isPresented: .constant(true), navigationState: NavigationState())
     }
 }
 

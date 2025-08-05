@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MyQuestionsScreen: View {
     @StateObject private var viewModel = MyQuestionsViewModel()
+    @SwiftUI.Environment(\.presentationMode) var presentationMode
 
     var body: some View {
         NavigationView {
@@ -21,6 +22,9 @@ struct MyQuestionsScreen: View {
                 }
             }
             .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
+            .navigationBarItems(trailing: Button("Close") {
+                presentationMode.wrappedValue.dismiss()
+            })
             .onAppear {
                 if viewModel.votes.isEmpty {
                     viewModel.fetchMyVotedQuestions()

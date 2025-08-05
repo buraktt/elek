@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
     @EnvironmentObject var userStore: UserStore
+    @StateObject private var navigationState = NavigationState()
     @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
@@ -11,15 +12,15 @@ struct HomeScreen: View {
     var body: some View {
         NavigationView {
             ZStack {
-                TabView(selection: $selectedTab) {
+                TabView(selection: $navigationState.selectedTab) {
                     FeedScreen()
                         .tabItem {
                             Label(LocalizedStrings.Home.homeTab, systemImage: "list.bullet.rectangle")
                         }
                         .tag(0)
-                    MyQuestionsScreen()
+                    QuestionScreen(questionId: navigationState.votedQuestionId)
                         .tabItem {
-                            Label(LocalizedStrings.Home.myQuestionsTab, systemImage: "questionmark.circle")
+                            Label(LocalizedStrings.Home.questionTab, systemImage: "questionmark.circle")
                         }
                         .tag(1)
                     Color.clear
@@ -40,9 +41,9 @@ struct HomeScreen: View {
                         }
                         .tag(4)
                 }
-                .onChange(of: selectedTab) { _, newValue in
+                .onChange(of: navigationState.selectedTab) { _, newValue in
                     if newValue == 2 {
-                        selectedTab = 1 // or 3, whichever you prefer as fallback
+                        navigationState.selectedTab = 1 // or 3, whichever you prefer as fallback
                     }
                 }
 
@@ -73,7 +74,7 @@ struct HomeScreen: View {
             //     }
             // )
             .sheet(isPresented: $showVoteScreen) {
-                VoteScreen(isPresented: $showVoteScreen, submittedQuestionId: $submittedQuestionId)
+                VoteScreen(isPresented: $showVoteScreen, navigationState: navigationState)
             }
             .onChange(of: showVoteScreen) { _, newValue in
                 if !newValue, submittedQuestionId != nil {

@@ -14,7 +14,7 @@ struct LocalizedStrings {
         static let homeTab = "akış"
         static let accountTab = "ben"
         static let chatTab = "söyleşiler"
-        static let myQuestionsTab = "yanıtlarım"
+        static let questionTab = "soru"
         static let logoutButton = "çıkış"
         static let welcomeUser = "hoşgeldin, %@"
         static let loggedIn = "oturum açıldı"

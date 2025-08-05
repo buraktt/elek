@@ -1,17 +1,19 @@
 import SwiftUI
 
 struct QuestionScreen: View {
-    let questionId: String
+    let questionId: String?
     @State private var question: Question?
     @State private var errorMessage: String?
     @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
+    @State private var showMyQuestions = false
 
     var body: some View {
-        VStack {
-            if let question = question {
-                Text(question.category)
+        NavigationView {
+            VStack {
+                if let question = question {
+                    Text(question.category)
                     .font(.subheadline)
                     .foregroundColor(.gray)
                 Text(question.label)
@@ -56,7 +58,7 @@ struct QuestionScreen: View {
                             .foregroundColor(question.reaction == "like" ? .blue : .primary)
                             .onTapGesture {
                                 print("Like button tapped")
-                                ApiService.shared.createReaction(type: "question", parent: questionId, reaction: "like") { result in
+                                ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "like") { result in
                                     switch result {
                                     case .success(let response):
                                         if let response = response {
@@ -74,7 +76,7 @@ struct QuestionScreen: View {
                             .foregroundColor(question.reaction == "dislike" ? .blue : .primary)
                             .onTapGesture {
                                 print("Dislike button tapped")
-                                ApiService.shared.createReaction(type: "question", parent: questionId, reaction: "dislike") { result in
+                                ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "dislike") { result in
                                     switch result {
                                     case .success(let response):
                                         if let response = response {
@@ -93,7 +95,7 @@ struct QuestionScreen: View {
                     .background(Color.gray.opacity(0.2))
                     .cornerRadius(10)
 
-                    NavigationLink(destination: CommentsScreen(type: "question", parent: questionId)) {
+                    NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
                         HStack {
                             Image(systemName: "text.bubble.fill")
                             Text("\(question.comments ?? 0)")
@@ -122,15 +124,18 @@ struct QuestionScreen: View {
             Spacer()
         }
         .onAppear(perform: loadQuestion)
+        .onChange(of: questionId) {
+            loadQuestion()
+        }
         .navigationBarItems(trailing:
             Button(action: {
-                self.showVoteScreen = true
+                self.showMyQuestions = true
             }) {
-                Text(LocalizedStrings.Question.answer)
+                Image(systemName: "clock")
             }
         )
-        .sheet(isPresented: $showVoteScreen) {
-            VoteScreen(isPresented: $showVoteScreen, submittedQuestionId: $submittedQuestionId)
+        .sheet(isPresented: $showMyQuestions) {
+            MyQuestionsScreen()
         }
         .onChange(of: showVoteScreen) { _, newValue in
             if !newValue, submittedQuestionId != nil {
@@ -140,15 +145,26 @@ struct QuestionScreen: View {
         .navigationDestination(isPresented: $isQuestionScreenActive) {
             QuestionScreen(questionId: submittedQuestionId ?? "")
         }
-    }
+    }}
 
     private func loadQuestion() {
-        ApiService.shared.getQuestion(id: questionId) { result in
-            switch result {
-            case .success(let question):
-                self.question = question
-            case .failure(let error):
-                self.errorMessage = error.localizedDescription
+        if let questionId = questionId {
+            ApiService.shared.getQuestion(id: questionId) { result in
+                switch result {
+                case .success(let question):
+                    self.question = question
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        } else {
+            ApiService.shared.getLastQuestion() { result in
+                switch result {
+                case .success(let question):
+                    self.question = question
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
             }
         }
     }
