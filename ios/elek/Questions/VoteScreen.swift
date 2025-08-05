@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct AnswerScreen: View {
+struct VoteScreen: View {
     @Binding var isPresented: Bool
     @State private var question: Question?
     @State private var selectedChoiceId: String?
@@ -28,12 +28,12 @@ struct AnswerScreen: View {
                         .fontWeight(.black)
                         .padding(.bottom, 20)
 
-                    ForEach(question.choices) { choice in
+                    ForEach(Array(question.choices.enumerated()), id: \.element.id) { index, choice in
                         Button(action: {
                             self.selectedChoiceId = choice.id
                         }) {
                             HStack {
-                                Text(choice.label)
+                                Text("\(index + 1). \(choice.label)")
                                     .font(.headline)
                                     .multilineTextAlignment(.leading)
                                     .fontDesign(.rounded)
@@ -55,11 +55,38 @@ struct AnswerScreen: View {
 
                     Spacer()
 
+                    VStack {
+                        let chunkedChoices = Array(question.choices.enumerated()).chunked(into: 4)
+                        ForEach(chunkedChoices.indices, id: \.self) { rowIndex in
+                            HStack {
+                                let row = chunkedChoices[rowIndex]
+                                ForEach(row, id: \.element.id) { index, choice in
+                                    Button(action: {
+                                        self.selectedChoiceId = choice.id
+                                    }) {
+                                        Text("\(index + 1)")
+                                            .font(.headline)
+                                            .foregroundColor(.blue)
+                                            .padding()
+                                            .frame(width: 50, height: 50)
+                                            .background(Color.white)
+                                            .cornerRadius(25)
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 25)
+                                                    .stroke(Color.blue, lineWidth: 1)
+                                            )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(.bottom)
+
                     HStack {
                         Button(action: {
                             self.loadNextQuestion()
                         }) {
-                            Text(LocalizedStrings.Answer.skip)
+                            Text(LocalizedStrings.Vote.skip)
                                 .font(.headline)
                                 .foregroundColor(.blue)
                                 .padding()
@@ -84,7 +111,7 @@ struct AnswerScreen: View {
                                 }
                             }
                         }) {
-                            Text(LocalizedStrings.Answer.submit)
+                            Text(LocalizedStrings.Vote.submit)
                                 .font(.headline)
                                 .foregroundColor(.white)
                                 .padding()
@@ -98,7 +125,7 @@ struct AnswerScreen: View {
                 }
                 .padding()
             } else {
-                Text(LocalizedStrings.Answer.noQuestionAvailable)
+                Text(LocalizedStrings.Vote.noQuestionAvailable)
             }
         }
         .onAppear(perform: loadNextQuestion)
@@ -121,8 +148,16 @@ struct AnswerScreen: View {
     }
 }
 
-struct AnswerScreen_Previews: PreviewProvider {
+struct VoteScreen_Previews: PreviewProvider {
     static var previews: some View {
-        AnswerScreen(isPresented: .constant(true), submittedQuestionId: .constant(nil))
+        VoteScreen(isPresented: .constant(true), submittedQuestionId: .constant(nil))
+    }
+}
+
+extension Array {
+    func chunked(into size: Int) -> [[Element]] {
+        return stride(from: 0, to: count, by: size).map {
+            Array(self[$0 ..< Swift.min($0 + size, count)])
+        }
     }
 }

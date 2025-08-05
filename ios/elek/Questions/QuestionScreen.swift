@@ -4,7 +4,7 @@ struct QuestionScreen: View {
     let questionId: String
     @State private var question: Question?
     @State private var errorMessage: String?
-    @State private var showAnswerScreen = false
+    @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
 
@@ -124,15 +124,15 @@ struct QuestionScreen: View {
         .onAppear(perform: loadQuestion)
         .navigationBarItems(trailing:
             Button(action: {
-                self.showAnswerScreen = true
+                self.showVoteScreen = true
             }) {
                 Text(LocalizedStrings.Question.answer)
             }
         )
-        .sheet(isPresented: $showAnswerScreen) {
-            AnswerScreen(isPresented: $showAnswerScreen, submittedQuestionId: $submittedQuestionId)
+        .sheet(isPresented: $showVoteScreen) {
+            VoteScreen(isPresented: $showVoteScreen, submittedQuestionId: $submittedQuestionId)
         }
-        .onChange(of: showAnswerScreen) { _, newValue in
+        .onChange(of: showVoteScreen) { _, newValue in
             if !newValue, submittedQuestionId != nil {
                 isQuestionScreenActive = true
             }
