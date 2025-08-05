@@ -5,14 +5,16 @@ struct ProfileView: View {
     @State private var profile: Profile?
     @State private var isLoading = true
     @State private var errorMessage: String?
+    @State private var isUserNotFound = false
 
     var body: some View {
         VStack {
             if isLoading {
                 ProgressView()
+            } else if isUserNotFound {
+                ErrorView(imageName: "user-not-found", message: "User not found.")
             } else if let errorMessage = errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
+                ErrorView(imageName: "user-not-found", message: errorMessage)
             } else if let profile = profile {
                 AsyncImage(url: URL(string: profile.profileImage)) { image in
                     image.resizable()
@@ -52,7 +54,11 @@ struct ProfileView: View {
             case .success(let profile):
                 self.profile = profile
             case .failure(let error):
-                self.errorMessage = error.localizedDescription
+                if let apiError = error as? ApiError, apiError.code == "USER_NOT_FOUND" {
+                    self.isUserNotFound = true
+                } else {
+                    self.errorMessage = error.localizedDescription
+                }
             }
         }
     }
