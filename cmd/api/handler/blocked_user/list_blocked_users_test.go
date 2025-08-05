@@ -18,12 +18,15 @@ type ListBlockedUsersHandlerTestSuite struct {
 	handler        BlockedUserHandlerInterface
 	mockService    *MockService
 	mockBlockedSvc *MockBlockedUserService
+	mockCacheSvc   *MockCacheService
 }
 
 func (suite *ListBlockedUsersHandlerTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockBlockedSvc = new(MockBlockedUserService)
+	suite.mockCacheSvc = new(MockCacheService)
 	suite.mockService.On("BlockedUser").Return(suite.mockBlockedSvc)
+	suite.mockService.On("Cache").Return(suite.mockCacheSvc)
 	suite.handler = New(suite.mockService)
 }
 

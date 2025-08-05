@@ -1,6 +1,7 @@
 package badgehandler
 
 import (
+	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
 	"encoding/json"
@@ -8,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -37,6 +39,21 @@ func (m *MockBadgeService) Create(user, badge string, meta any) (*model.Badge, e
 
 func (m *MockBadgeService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
+}
+
+// MockCacheService is a mock type for the CacheServiceInterface
+type MockCacheService struct {
+	mock.Mock
+}
+
+func (m *MockCacheService) Get(ctx context.Context, key string) (string, error) {
+	args := m.Called(ctx, key)
+	return args.String(0), args.Error(1)
+}
+
+func (m *MockCacheService) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+	args := m.Called(ctx, key, value, expiration)
+	return args.Error(0)
 }
 
 // MockService is a mock type for the ServiceInterface
@@ -140,17 +157,25 @@ func (m *MockService) Image() service.ImageServiceInterface {
 	return args.Get(0).(service.ImageServiceInterface)
 }
 
+func (m *MockService) Cache() service.CacheServiceInterface {
+	args := m.Called()
+	return args.Get(0).(service.CacheServiceInterface)
+}
+
 type BadgeHandlerTestSuite struct {
 	suite.Suite
 	handler      BadgeHandlerInterface
 	mockService  *MockService
 	mockBadgeSvc *MockBadgeService
+	mockCacheSvc *MockCacheService
 }
 
 func (suite *BadgeHandlerTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockBadgeSvc = new(MockBadgeService)
+	suite.mockCacheSvc = new(MockCacheService)
 	suite.mockService.On("Badge").Return(suite.mockBadgeSvc)
+	suite.mockService.On("Cache").Return(suite.mockCacheSvc)
 	suite.handler = New(suite.mockService)
 }
 

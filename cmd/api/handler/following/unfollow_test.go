@@ -20,12 +20,15 @@ type UnfollowHandlerTestSuite struct {
 	handler        FollowingHandlerInterface
 	mockService    *MockService
 	mockFollowSvc  *MockFollowingService
+	mockCacheSvc  *MockCacheService
 }
 
 func (suite *UnfollowHandlerTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockFollowSvc = new(MockFollowingService)
+	suite.mockCacheSvc = new(MockCacheService)
 	suite.mockService.On("Following").Return(suite.mockFollowSvc)
+	suite.mockService.On("Cache").Return(suite.mockCacheSvc)
 	suite.handler = New(suite.mockService)
 }
 

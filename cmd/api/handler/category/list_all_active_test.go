@@ -17,12 +17,15 @@ type ListAllActiveHandlerTestSuite struct {
 	handler      CategoryHandlerInterface
 	mockService  *MockService
 	mockCatSvc   *MockCategoryService
+	mockCacheSvc    *MockCacheService
 }
 
 func (suite *ListAllActiveHandlerTestSuite) SetupTest() {
 	suite.mockService = new(MockService)
 	suite.mockCatSvc = new(MockCategoryService)
+	suite.mockCacheSvc = new(MockCacheService)
 	suite.mockService.On("Category").Return(suite.mockCatSvc)
+	suite.mockService.On("Cache").Return(suite.mockCacheSvc)
 	suite.handler = New(suite.mockService)
 }
 
