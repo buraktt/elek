@@ -105,3 +105,11 @@ func (m *MockService) Image() service.ImageServiceInterface {
 	args := m.Called()
 	return args.Get(0).(service.ImageServiceInterface)
 }
+
+func (m *MockService) Cache() service.CacheServiceInterface {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil
+	}
+	return args.Get(0).(service.CacheServiceInterface)
+}
