@@ -35,7 +35,7 @@ func NewRefreshTokenRepository(db mongo.Database) RefreshTokenRepositoryInterfac
 		collection := db.Collection(REFRESH_TOKEN_COLLECTION_NAME)
 		indexes := []mongo.IndexModel{
 			{
-				Keys:    bson.D{{Key: "user", Value: 1}},
+				Keys:    bson.D{{Key: "user", Value: 1}, {Key: "userAgent", Value: 1}},
 				Options: options.Index().SetUnique(false),
 			},
 		}

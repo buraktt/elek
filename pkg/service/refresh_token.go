@@ -34,11 +34,9 @@ func (s *RefreshTokenService) Create(userID string, userAgent string) (string, e
 	}
 
 	refreshToken := &model.RefreshToken{
-		ID:     token,
-		UserID: userID,
-		Payload: model.RefreshTokenPayload{
-			UserAgent: userAgent,
-		},
+		ID:        token,
+		UserID:    userID,
+		UserAgent: userAgent,
 	}
 
 	err = s.data.RefreshToken().Create(refreshToken)
