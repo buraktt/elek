@@ -13,6 +13,7 @@ type QuestionServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string) (*model.Question, error)
+	GetLastQuestion(ctx context.Context) (*model.Question, error)
 	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
 	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
@@ -85,6 +86,10 @@ func (s *QuestionService) getQuestion(ctx context.Context, userId string, catego
 	}
 
 	return s.getQuestion(ctx, userId, remainingCategories)
+}
+
+func (s *QuestionService) GetLastQuestion(ctx context.Context) (*model.Question, error) {
+	return s.data.Question().GetLastQuestion(ctx)
 }
 
 func (s *QuestionService) IncrementLikes(ctx context.Context, id string) (*model.Question, error) {

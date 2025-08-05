@@ -14,6 +14,7 @@ type QuestionRepositoryInterface interface {
 	GetQuestion(ctx context.Context, id string) (*model.Question, error)
 	GetMyQuestion(ctx context.Context, id string, userId string) (*model.MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string, categoryId string) (*model.Question, error)
+	GetLastQuestion(ctx context.Context) (*model.Question, error)
 	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
 	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
@@ -213,6 +214,16 @@ func (r *QuestionRepository) GetMyQuestion(ctx context.Context, id string, userI
 		return nil, err
 	}
 
+	return &question, nil
+}
+
+func (r *QuestionRepository) GetLastQuestion(ctx context.Context) (*model.Question, error) {
+	var question model.Question
+	opts := options.FindOne().SetSort(bson.D{{Key: "_id", Value: -1}})
+	err := r.collection.FindOne(ctx, bson.M{"isActive": true}, opts).Decode(&question)
+	if err != nil {
+		return nil, err
+	}
 	return &question, nil
 }
 

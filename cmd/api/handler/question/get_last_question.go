@@ -1,0 +1,19 @@
+package questionhandler
+
+import (
+	"elek/api/pkg/util/error_response"
+	"encoding/json"
+	"net/http"
+)
+
+func (h *QuestionHandler) GetLastQuestion(w http.ResponseWriter, r *http.Request) {
+	question, err := h.svc.Question().GetLastQuestion(r.Context())
+	if err != nil {
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "Error retrieving question")
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(question)
+}

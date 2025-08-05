@@ -1,0 +1,11 @@
+meta {
+  name: get last question
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{API_URL}}/question/getLastQuestion
+  body: none
+  auth: inherit
+}
