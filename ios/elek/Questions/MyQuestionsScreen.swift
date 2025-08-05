@@ -2,31 +2,37 @@ import SwiftUI
 
 struct MyQuestionsScreen: View {
     @StateObject private var viewModel = MyQuestionsViewModel()
+    @Environment(\.presentationMode) var presentationMode
 
     var body: some View {
-        List(viewModel.votes) { vote in
-            NavigationLink(destination: QuestionScreen(questionId: vote.questionId)) {
-                VStack(alignment: .leading) {
-                    Text(vote.question)
-                        .font(.headline)
-                    Text(vote.choice)
-                        .font(.subheadline)
+        NavigationView {
+            List(viewModel.votes) { vote in
+                NavigationLink(destination: QuestionScreen(questionId: vote.questionId)) {
+                    VStack(alignment: .leading) {
+                        Text(vote.question)
+                            .font(.headline)
+                        Text(vote.choice)
+                            .font(.subheadline)
+                    }
+                }
+                .onAppear {
+                    if self.viewModel.votes.last?.id == vote.id {
+                        self.viewModel.fetchMyVotedQuestions(before: vote.id)
+                    }
                 }
             }
+            .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
+            .navigationBarItems(trailing: Button("Close") {
+                presentationMode.wrappedValue.dismiss()
+            })
             .onAppear {
-                if self.viewModel.votes.last?.id == vote.id {
-                    self.viewModel.fetchMyVotedQuestions(before: vote.id)
+                if viewModel.votes.isEmpty {
+                    viewModel.fetchMyVotedQuestions()
                 }
             }
-        }
-        .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
-        .onAppear {
-            if viewModel.votes.isEmpty {
-                viewModel.fetchMyVotedQuestions()
+            .refreshable {
+                await viewModel.refreshMyVotedQuestions()
             }
-        }
-        .refreshable {
-            await viewModel.refreshMyVotedQuestions()
         }
     }
 }

@@ -10,9 +10,10 @@ struct QuestionScreen: View {
     @State private var showMyQuestions = false
 
     var body: some View {
-        VStack {
-            if let question = question {
-                Text(question.category)
+        NavigationView {
+            VStack {
+                if let question = question {
+                    Text(question.category)
                     .font(.subheadline)
                     .foregroundColor(.gray)
                 Text(question.label)
@@ -141,7 +142,7 @@ struct QuestionScreen: View {
         .navigationDestination(isPresented: $isQuestionScreenActive) {
             QuestionScreen(questionId: submittedQuestionId ?? "")
         }
-    }
+    }}
 
     private func loadQuestion() {
         if let questionId = questionId {
