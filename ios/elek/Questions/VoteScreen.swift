@@ -33,17 +33,16 @@ struct VoteScreen: View {
                             self.selectedChoiceId = choice.id
                         }) {
                             HStack {
-                                Text("\(index + 1). \(choice.label)")
+                                Text(choice.label)
                                     .font(.headline)
                                     .multilineTextAlignment(.leading)
                                     .fontDesign(.rounded)
                                     .fontWeight(.semibold)
-
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 if self.selectedChoiceId == choice.id {
-                                    Image(systemName: "checkmark.circle.fill")
+                                    Image(systemName: "\(index + 1).circle.fill")
                                 } else {
-                                    Image(systemName: "circle")
+                                    Image(systemName: "\(index + 1).circle")
                                 }
                             }
                             .padding()
@@ -64,22 +63,21 @@ struct VoteScreen: View {
                                     Button(action: {
                                         self.selectedChoiceId = choice.id
                                     }) {
-                                        Text("\(index + 1)")
-                                            .font(.headline)
-                                            .foregroundColor(.blue)
-                                            .padding()
-                                            .frame(width: 50, height: 50)
-                                            .background(Color.white)
-                                            .cornerRadius(25)
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 25)
-                                                    .stroke(Color.blue, lineWidth: 1)
-                                            )
+                                        if self.selectedChoiceId == choice.id {
+                                            Image(systemName: "\(index + 1).circle.fill")
+                                                .font(.largeTitle)
+                                                .foregroundColor(.blue)
+                                        } else {
+                                            Image(systemName: "\(index + 1).circle")
+                                                .font(.largeTitle)
+                                                .foregroundColor(.blue)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.bottom)
 
                     HStack {
