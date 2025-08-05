@@ -41,6 +41,7 @@ func main() {
 	mux.HandleFunc("GET /user/similar", auth.WithAuth(routeHandlers.User().Similar))
 	mux.HandleFunc("GET /user/{id}/similarity", auth.WithAuth(routeHandlers.Vote().Similarity))
 	mux.HandleFunc("/user/", auth.WithAuth(routeHandlers.User().GetUser))
+	mux.HandleFunc("/question/getLastQuestion", auth.WithAuth(routeHandlers.Question().GetLastQuestion))
 	mux.HandleFunc("/question/getNextQuestion", auth.WithAuth(routeHandlers.Question().GetNextQuestion))
 	mux.HandleFunc("/question/", auth.WithAuth(routeHandlers.Question().GetQuestion))
 	mux.HandleFunc("/category/create", auth.WithAuth(routeHandlers.Category().Create))
