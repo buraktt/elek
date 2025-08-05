@@ -17,7 +17,6 @@
 		052F342D2E7BC0E80055C24F /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F342C2E7BC0E80055C24F /* ProfileView.swift */; };
 		052F342F2E7BC0E80055C24F /* UpdateProfileImageResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F342E2E7BC0E80055C24F /* UpdateProfileImageResponse.swift */; };
 		052F34312E7BC0E80055C24F /* UserInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34302E7BC0E80055C24F /* UserInfoView.swift */; };
-		052F34332E7BC0E80055C24F /* AnswerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34322E7BC0E80055C24F /* AnswerScreen.swift */; };
 		052F34352E7BC0E80055C24F /* Comment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34342E7BC0E80055C24F /* Comment.swift */; };
 		052F34372E7BC0E80055C24F /* CommentsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34362E7BC0E80055C24F /* CommentsScreen.swift */; };
 		052F34392E7BC0E80055C24F /* FollowedQuestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34382E7BC0E80055C24F /* FollowedQuestion.swift */; };
@@ -67,6 +66,7 @@
 		6385AFF12E4098BD008F8D89 /* ApiDownScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */; };
 		638AFACF2E426A6D0092F9A2 /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFACE2E426A6D0092F9A2 /* ErrorView.swift */; };
 		052F34912E7BC0E80055C24F /* NavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34902E7BC0E80055C24F /* NavigationState.swift */; };
+		638AFAD32E4279C50092F9A2 /* VoteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFAD22E4279C50092F9A2 /* VoteScreen.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -97,7 +97,6 @@
 		052F342C2E7BC0E80055C24F /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		052F342E2E7BC0E80055C24F /* UpdateProfileImageResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateProfileImageResponse.swift; sourceTree = "<group>"; };
 		052F34302E7BC0E80055C24F /* UserInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInfoView.swift; sourceTree = "<group>"; };
-		052F34322E7BC0E80055C24F /* AnswerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerScreen.swift; sourceTree = "<group>"; };
 		052F34342E7BC0E80055C24F /* Comment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comment.swift; sourceTree = "<group>"; };
 		052F34362E7BC0E80055C24F /* CommentsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentsScreen.swift; sourceTree = "<group>"; };
 		052F34382E7BC0E80055C24F /* FollowedQuestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowedQuestion.swift; sourceTree = "<group>"; };
@@ -147,6 +146,7 @@
 		6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiDownScreen.swift; sourceTree = "<group>"; };
 		638AFACE2E426A6D0092F9A2 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
 		052F34902E7BC0E80055C24F /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
+		638AFAD22E4279C50092F9A2 /* VoteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoteScreen.swift; sourceTree = "<group>"; };
 		639142962E229D990044B502 /* elek.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = elek.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		639142A52E229D9B0044B502 /* elekTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = elekTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		639142AF2E229D9B0044B502 /* elekUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = elekUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -280,7 +280,7 @@
 		052F33E42E7BC0E80055C24F /* Questions */ = {
 			isa = PBXGroup;
 			children = (
-				052F34322E7BC0E80055C24F /* AnswerScreen.swift */,
+				638AFAD22E4279C50092F9A2 /* VoteScreen.swift */,
 				052F34342E7BC0E80055C24F /* Comment.swift */,
 				052F34362E7BC0E80055C24F /* CommentsScreen.swift */,
 				052F34382E7BC0E80055C24F /* FollowedQuestion.swift */,
@@ -479,6 +479,7 @@
 				052F34612E7BC0E80055C24F /* LocalizedStrings.swift in Sources */,
 				052F345F2E7BC0E80055C24F /* Item.swift in Sources */,
 				052F345D2E7BC0E80055C24F /* Date+Extensions.swift in Sources */,
+				638AFAD32E4279C50092F9A2 /* VoteScreen.swift in Sources */,
 				052F34792E7BC0E80055C24F /* Message.swift in Sources */,
 				052F34772E7BC0E80055C24F /* ChatScreen.swift in Sources */,
 				052F34752E7BC0E80055C24F /* ChatDetailScreen.swift in Sources */,
@@ -503,7 +504,6 @@
 				052F34392E7BC0E80055C24F /* FollowedQuestion.swift in Sources */,
 				052F34372E7BC0E80055C24F /* CommentsScreen.swift in Sources */,
 				052F34352E7BC0E80055C24F /* Comment.swift in Sources */,
-				052F34332E7BC0E80055C24F /* AnswerScreen.swift in Sources */,
 				052F34312E7BC0E80055C24F /* UserInfoView.swift in Sources */,
 				052F342F2E7BC0E80055C24F /* UpdateProfileImageResponse.swift in Sources */,
 				052F342D2E7BC0E80055C24F /* ProfileView.swift in Sources */,

@@ -4,7 +4,10 @@ struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
     @EnvironmentObject var userStore: UserStore
     @StateObject private var navigationState = NavigationState()
-    @State private var showAnswerScreen = false
+    @State private var showVoteScreen = false
+    @State private var submittedQuestionId: String? = nil
+    @State private var isQuestionScreenActive = false
+    @State private var selectedTab = 0
 
     var body: some View {
         NavigationView {
@@ -47,7 +50,7 @@ struct HomeScreen: View {
                 VStack {
                     Spacer()
                     Button(action: {
-                        self.showAnswerScreen = true
+                        self.showVoteScreen = true
                     }) {
                         Image(systemName: "checkmark.rectangle.stack")
                             .font(.largeTitle)
@@ -70,8 +73,16 @@ struct HomeScreen: View {
             //         }
             //     }
             // )
-            .sheet(isPresented: $showAnswerScreen) {
-                AnswerScreen(isPresented: $showAnswerScreen, navigationState: navigationState)
+            .sheet(isPresented: $showVoteScreen) {
+                VoteScreen(isPresented: $showVoteScreen, navigationState: navigationState)
+            }
+            .onChange(of: showVoteScreen) { _, newValue in
+                if !newValue, submittedQuestionId != nil {
+                    isQuestionScreenActive = true
+                }
+            }
+            .navigationDestination(isPresented: $isQuestionScreenActive) {
+                QuestionScreen(questionId: submittedQuestionId ?? "")
             }
         }
     }

@@ -73,10 +73,10 @@ struct LocalizedStrings {
         static let enterComment = "yorum yaz"
     }
 
-    struct Answer {
+    struct Vote {
         static let skip = "ötele"
-        static let submit = "hadi"
-        static let noQuestionAvailable = "No question available."
+        static let submit = "aynen"
+        static let noQuestionAvailable = "soru kalmadı."
     }
 
     struct Chat {

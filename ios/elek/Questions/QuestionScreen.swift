@@ -4,7 +4,7 @@ struct QuestionScreen: View {
     let questionId: String?
     @State private var question: Question?
     @State private var errorMessage: String?
-    @State private var showAnswerScreen = false
+    @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
     @State private var showMyQuestions = false
@@ -137,7 +137,7 @@ struct QuestionScreen: View {
         .sheet(isPresented: $showMyQuestions) {
             MyQuestionsScreen()
         }
-        .onChange(of: showAnswerScreen) { _, newValue in
+        .onChange(of: showVoteScreen) { _, newValue in
             if !newValue, submittedQuestionId != nil {
                 isQuestionScreenActive = true
             }
