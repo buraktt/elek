@@ -159,3 +159,11 @@ func (m *MockService) RefreshToken() RefreshTokenServiceInterface {
 	}
 	return args.Get(0).(RefreshTokenServiceInterface)
 }
+
+func (m *MockService) Cache() CacheServiceInterface {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil
+	}
+	return args.Get(0).(CacheServiceInterface)
+}
