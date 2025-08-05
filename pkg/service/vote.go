@@ -8,7 +8,7 @@ import (
 )
 
 type VoteServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
@@ -26,7 +26,7 @@ func NewVoteService(data data.DataInterface) VoteServiceInterface {
 		data: data,
 	}
 }
-func (s *VoteService) setSvc(svc ServiceInterface) {
+func (s *VoteService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

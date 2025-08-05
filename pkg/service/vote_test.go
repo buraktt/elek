@@ -36,7 +36,7 @@ func (suite *VoteServiceTestSuite) SetupTest() {
 	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
 	suite.mockService.On("Qdrant").Return(suite.mockQdrantSvc)
 
-	suite.voteService.setSvc(suite.mockService)
+	suite.voteService.SetSvc(suite.mockService)
 }
 
 func (suite *VoteServiceTestSuite) TestSaveVote_Success() {

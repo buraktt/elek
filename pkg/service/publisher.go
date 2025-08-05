@@ -9,7 +9,7 @@ import (
 )
 
 type PublisherServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Publish(task string, payload map[string]interface{}) error
 }
 
@@ -27,7 +27,7 @@ func NewPublisherService(sess *session.Session, queueURL string) PublisherServic
 	}
 }
 
-func (s *PublisherService) setSvc(svc ServiceInterface) {
+func (s *PublisherService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

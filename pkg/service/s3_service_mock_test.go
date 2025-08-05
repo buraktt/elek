@@ -11,7 +11,7 @@ type MockS3Service struct {
 	mock.Mock
 }
 
-func (m *MockS3Service) setSvc(svc ServiceInterface) {
+func (m *MockS3Service) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 

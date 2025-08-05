@@ -11,7 +11,7 @@ type MockImageService struct {
 	mock.Mock
 }
 
-func (m *MockImageService) setSvc(svc ServiceInterface) {
+func (m *MockImageService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 

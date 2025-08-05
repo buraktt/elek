@@ -10,7 +10,7 @@ type MockQdrantService struct {
 	mock.Mock
 }
 
-func (m *MockQdrantService) setSvc(svc ServiceInterface) {
+func (m *MockQdrantService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 

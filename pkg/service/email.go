@@ -10,7 +10,7 @@ import (
 )
 
 type EmailServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Send(to, subject, body, from, fromName string) error
 }
 
@@ -30,7 +30,7 @@ func NewEmailService(region string) EmailServiceInterface {
 	}
 
 }
-func (s *EmailService) setSvc(svc ServiceInterface) {
+func (s *EmailService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

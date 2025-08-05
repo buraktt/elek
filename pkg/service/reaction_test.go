@@ -38,7 +38,7 @@ func (suite *ReactionServiceTestSuite) SetupTest() {
 	suite.mockService.On("User").Return(suite.mockUserSvc)
 	suite.mockService.On("Comment").Return(suite.mockCommentSvc)
 
-	suite.reactionService.setSvc(suite.mockService)
+	suite.reactionService.SetSvc(suite.mockService)
 }
 
 func (suite *ReactionServiceTestSuite) TestCreateReaction_LikeQuestion_New() {

@@ -10,7 +10,7 @@ import (
 )
 
 type QuestionServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string) (*model.Question, error)
 	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
@@ -29,7 +29,7 @@ func NewQuestionService(data data.DataInterface) QuestionServiceInterface {
 		data: data,
 	}
 }
-func (s *QuestionService) setSvc(svc ServiceInterface) {
+func (s *QuestionService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

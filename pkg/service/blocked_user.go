@@ -6,7 +6,7 @@ import (
 )
 
 type BlockedUserServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	BlockUser(userID, blockedUserID string) error
 	RemoveBlock(userID, blockedUserID string) error
 	GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error)
@@ -22,7 +22,7 @@ func NewBlockedUserService(data data.DataInterface) BlockedUserServiceInterface 
 		data: data,
 	}
 }
-func (s *BlockedUserService) setSvc(svc ServiceInterface) {
+func (s *BlockedUserService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

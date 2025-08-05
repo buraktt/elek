@@ -1,0 +1,105 @@
+package categoryhandler
+
+import (
+	"bytes"
+	"context"
+	"elek/api/pkg/model"
+	"elek/api/pkg/service"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/suite"
+)
+
+type MockCategoryService struct {
+	mock.Mock
+}
+
+func (m *MockCategoryService) SetSvc(svc service.ServiceInterface) {
+	m.Called(svc)
+}
+
+func (m *MockCategoryService) Create(label string, createdBy string) (string, error) {
+	args := m.Called(label, createdBy)
+	return args.String(0), args.Error(1)
+}
+
+func (m *MockCategoryService) ListAllActive() ([]model.ListCategory, error) {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]model.ListCategory), args.Error(1)
+}
+
+type CreateCategoryHandlerTestSuite struct {
+	suite.Suite
+	handler      CategoryHandlerInterface
+	mockService  *MockService
+	mockCatSvc   *MockCategoryService
+}
+
+func (suite *CreateCategoryHandlerTestSuite) SetupTest() {
+	suite.mockService = new(MockService)
+	suite.mockCatSvc = new(MockCategoryService)
+	suite.mockService.On("Category").Return(suite.mockCatSvc)
+	suite.handler = New(suite.mockService)
+}
+
+func (suite *CreateCategoryHandlerTestSuite) TestCreate_Success() {
+	suite.mockCatSvc.On("Create", "new-cat", "user_id").Return("new-id", nil)
+
+	reqBody := map[string]string{"label": "new-cat"}
+	body, _ := json.Marshal(reqBody)
+	req := httptest.NewRequest(http.MethodPost, "/categories", bytes.NewReader(body))
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.Create(rr, req)
+
+	assert.Equal(suite.T(), http.StatusOK, rr.Code)
+
+	var res map[string]string
+	err := json.NewDecoder(rr.Body).Decode(&res)
+	assert.NoError(suite.T(), err)
+	assert.Equal(suite.T(), "new-id", res["id"])
+
+	suite.mockCatSvc.AssertExpectations(suite.T())
+}
+
+func (suite *CreateCategoryHandlerTestSuite) TestCreate_InvalidBody() {
+	req := httptest.NewRequest(http.MethodPost, "/categories", bytes.NewReader([]byte("invalid json")))
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.Create(rr, req)
+
+	assert.Equal(suite.T(), http.StatusBadRequest, rr.Code)
+}
+
+func (suite *CreateCategoryHandlerTestSuite) TestCreate_ServiceError() {
+	suite.mockCatSvc.On("Create", "new-cat", "user_id").Return("", errors.New("service error"))
+
+	reqBody := map[string]string{"label": "new-cat"}
+	body, _ := json.Marshal(reqBody)
+	req := httptest.NewRequest(http.MethodPost, "/categories", bytes.NewReader(body))
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.Create(rr, req)
+
+	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
+	suite.mockCatSvc.AssertExpectations(suite.T())
+}
+
+func TestCreateCategoryHandler(t *testing.T) {
+	suite.Run(t, new(CreateCategoryHandlerTestSuite))
+}

@@ -9,7 +9,7 @@ import (
 )
 
 type ChatServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	CreateChat(ctx context.Context, participantIDs []string) (*model.Chat, error)
 	GetChat(ctx context.Context, id string, userID string) (*model.Chat, error)
 	GetChats(ctx context.Context, userID string, before *string) ([]model.Chat, error)
@@ -28,7 +28,7 @@ func NewChatService(data data.DataInterface) ChatServiceInterface {
 		data: data,
 	}
 }
-func (s *ChatService) setSvc(svc ServiceInterface) {
+func (s *ChatService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

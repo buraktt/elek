@@ -48,7 +48,7 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 	suite.mockService.On("S3").Return(suite.mockS3Svc)
 	suite.mockService.On("Qdrant").Return(suite.mockQdrantSvc)
 
-	suite.consumerService.setSvc(suite.mockService)
+	suite.consumerService.SetSvc(suite.mockService)
 	suite.consumerService.taskHandlers = map[string]func(message map[string]interface{}) error{
 		"createThumbnail":  suite.consumerService.createThumbnail,
 		"resetVoteVectors": suite.consumerService.resetVoteVectors,

@@ -8,7 +8,7 @@ import (
 )
 
 type ReactionServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	CreateReaction(ctx context.Context, userId string, reactionType model.ReactionType, parent string, reactionEnum model.ReactionEnum) (*model.ReactionResponse, error)
 	DeleteReaction(ctx context.Context, userId string, id string) error
 }
@@ -23,7 +23,7 @@ func NewReactionService(data data.DataInterface) ReactionServiceInterface {
 		data: data,
 	}
 }
-func (s *ReactionService) setSvc(svc ServiceInterface) {
+func (s *ReactionService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

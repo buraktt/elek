@@ -8,7 +8,7 @@ type MockRefreshTokenService struct {
 	mock.Mock
 }
 
-func (m *MockRefreshTokenService) setSvc(svc ServiceInterface) {
+func (m *MockRefreshTokenService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 

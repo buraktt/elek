@@ -19,7 +19,7 @@ import (
 )
 
 type ConsumerServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Consume()
 }
 
@@ -46,7 +46,7 @@ func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL
 	go c.Consume()
 	return c
 }
-func (s *ConsumerService) setSvc(svc ServiceInterface) {
+func (s *ConsumerService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

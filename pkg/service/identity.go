@@ -11,7 +11,7 @@ import (
 )
 
 type IdentityServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Create(identity, userID, password string) error
 	FindByIdentity(identity string) (*model.Identity, error)
 	Login(email, password string) (*model.Identity, error)
@@ -27,7 +27,7 @@ func NewIdentityService(data data.DataInterface) IdentityServiceInterface {
 		data: data,
 	}
 }
-func (s *IdentityService) setSvc(svc ServiceInterface) {
+func (s *IdentityService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 

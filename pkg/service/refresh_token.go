@@ -8,7 +8,7 @@ import (
 )
 
 type RefreshTokenServiceInterface interface {
-	setSvc(svc ServiceInterface)
+	SetSvc(svc ServiceInterface)
 	Create(userID string) (string, error)
 	Validate(token string) (string, error)
 }
@@ -23,7 +23,7 @@ func NewRefreshTokenService(data data.DataInterface) RefreshTokenServiceInterfac
 		data: data,
 	}
 }
-func (s *RefreshTokenService) setSvc(svc ServiceInterface) {
+func (s *RefreshTokenService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
