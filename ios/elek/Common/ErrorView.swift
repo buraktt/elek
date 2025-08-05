@@ -9,9 +9,11 @@ struct ErrorView: View {
             Image(imageName)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 150, height: 150)
+                .frame(width: 200, height: 200)
             Text(message)
-                .font(.headline)
+                .font(.system(size: 11))
+                .fontDesign(.monospaced)
+                .fontWeight(.regular)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
         }

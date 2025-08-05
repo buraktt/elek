@@ -15,13 +15,18 @@ struct QuestionScreen: View {
                     .font(.subheadline)
                     .foregroundColor(.gray)
                 Text(question.label)
-                    .font(.title)
+                    .font(.title2)
+                    .fontDesign(.rounded)
+                    .fontWeight(.black)
                     .padding()
                 List(question.choices) { choice in
                     NavigationLink(destination: VotersScreen(question: question.label, choice: choice.label, choiceId: choice.id)) {
                         VStack(alignment: .leading) {
                             HStack {
                                 Text(choice.label)
+                                    .font(.headline)
+                                    .fontDesign(.rounded)
+                                    .fontWeight(.semibold)
                                 Spacer()
                                 if (choice.votes ?? 0) > 0 {
                                     Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))

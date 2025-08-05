@@ -23,8 +23,9 @@ struct AnswerScreen: View {
                         .padding(.bottom, 2)
 
                     Text(question.label)
-                        .font(.title)
-                        .fontWeight(.bold)
+                        .font(.title2)
+                        .fontDesign(.rounded)
+                        .fontWeight(.black)
                         .padding(.bottom, 20)
 
                     ForEach(question.choices) { choice in
@@ -33,6 +34,11 @@ struct AnswerScreen: View {
                         }) {
                             HStack {
                                 Text(choice.label)
+                                    .font(.headline)
+                                    .multilineTextAlignment(.leading)
+                                    .fontDesign(.rounded)
+                                    .fontWeight(.semibold)
+
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 if self.selectedChoiceId == choice.id {
                                     Image(systemName: "checkmark.circle.fill")

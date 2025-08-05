@@ -65,6 +65,7 @@
 		052F348D2E7BC0E80055C24F /* TokenStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F348C2E7BC0E80055C24F /* TokenStorage.swift */; };
 		052F348F2E7BC0E80055C24F /* .env in Resources */ = {isa = PBXBuildFile; fileRef = 052F348E2E7BC0E80055C24F /* .env */; };
 		6385AFF12E4098BD008F8D89 /* ApiDownScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */; };
+		638AFACF2E426A6D0092F9A2 /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFACE2E426A6D0092F9A2 /* ErrorView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -143,6 +144,7 @@
 		052F348C2E7BC0E80055C24F /* TokenStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStorage.swift; sourceTree = "<group>"; };
 		052F348E2E7BC0E80055C24F /* .env */ = {isa = PBXFileReference; lastKnownFileType = text; path = .env; sourceTree = "<group>"; };
 		6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiDownScreen.swift; sourceTree = "<group>"; };
+		638AFACE2E426A6D0092F9A2 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
 		639142962E229D990044B502 /* elek.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = elek.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		639142A52E229D9B0044B502 /* elekTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = elekTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		639142AF2E229D9B0044B502 /* elekUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = elekUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -211,6 +213,7 @@
 		052F33E02E7BC0E80055C24F /* Common */ = {
 			isa = PBXGroup;
 			children = (
+				638AFACE2E426A6D0092F9A2 /* ErrorView.swift */,
 				052F345C2E7BC0E80055C24F /* Date+Extensions.swift */,
 				052F345E2E7BC0E80055C24F /* Item.swift */,
 				052F34602E7BC0E80055C24F /* LocalizedStrings.swift */,
@@ -490,6 +493,7 @@
 				052F34412E7BC0E80055C24F /* QuestionScreen.swift in Sources */,
 				052F343F2E7BC0E80055C24F /* Question.swift in Sources */,
 				052F343D2E7BC0E80055C24F /* MyQuestionsScreen.swift in Sources */,
+				638AFACF2E426A6D0092F9A2 /* ErrorView.swift in Sources */,
 				6385AFF12E4098BD008F8D89 /* ApiDownScreen.swift in Sources */,
 				052F343B2E7BC0E80055C24F /* FollowedQuestionsScreen.swift in Sources */,
 				052F34392E7BC0E80055C24F /* FollowedQuestion.swift in Sources */,
