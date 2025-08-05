@@ -2,7 +2,7 @@ import SwiftUI
 
 struct MyQuestionsScreen: View {
     @StateObject private var viewModel = MyQuestionsViewModel()
-    @Environment(\.presentationMode) var presentationMode
+    @SwiftUI.Environment(\.presentationMode) var presentationMode
 
     var body: some View {
         NavigationView {
