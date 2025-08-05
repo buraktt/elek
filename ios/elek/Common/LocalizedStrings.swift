@@ -75,7 +75,7 @@ struct LocalizedStrings {
 
     struct Vote {
         static let skip = "ötele"
-        static let submit = "hadi"
+        static let submit = "aynen"
         static let noQuestionAvailable = "soru kalmadı."
     }
 

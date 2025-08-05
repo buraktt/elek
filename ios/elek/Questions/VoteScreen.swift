@@ -86,16 +86,21 @@ struct VoteScreen: View {
                         }) {
                             Text(LocalizedStrings.Vote.skip)
                                 .font(.headline)
-                                .foregroundColor(.blue)
+                                .fontDesign(.monospaced)
+                                .fontWeight(.black)
+                                .foregroundColor(.gray)
                                 .padding()
-                                .frame(maxWidth: .infinity)
-                                .background(Color.white)
+                                // .frame(maxWidth: .infinity)
+                                .background(Color.gray.opacity(0.1))
                                 .cornerRadius(10)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.blue, lineWidth: 1)
+                                        .stroke(Color.gray, lineWidth: 1)
                                 )
                         }
+
+                        Spacer()
+                            .frame(maxWidth: .infinity) 
 
                         Button(action: {
                             guard let choiceId = selectedChoiceId else { return }
@@ -110,12 +115,18 @@ struct VoteScreen: View {
                             }
                         }) {
                             Text(LocalizedStrings.Vote.submit)
-                                .font(.headline)
+                                .font(.body)
+                                .fontDesign(.monospaced)
+                                .fontWeight(.black)
                                 .foregroundColor(.white)
                                 .padding()
-                                .frame(maxWidth: .infinity)
+                                // .frame(maxWidth: .infinity)
                                 .background(Color.blue)
-                                .cornerRadius(10)
+                                .cornerRadius(5)
+                                        .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .buttonBorderShape(.automatic)
+
                         }
                         .disabled(selectedChoiceId == nil)
                     }
