@@ -31,12 +31,12 @@ func (m *MockQuestionService) GetNextQuestion(ctx context.Context, userId string
 	return args.Get(0).(*model.Question), args.Error(1)
 }
 
-func (m *MockQuestionService) GetLastQuestion(ctx context.Context) (*model.Question, error) {
+func (m *MockQuestionService) GetLastQuestion(ctx context.Context) (*model.MyQuestion, error) {
 	args := m.Called(ctx)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*model.Question), args.Error(1)
+	return args.Get(0).(*model.MyQuestion), args.Error(1)
 }
 
 func (m *MockQuestionService) IncrementLikes(ctx context.Context, id string) (*model.Question, error) {

@@ -19,12 +19,12 @@ func (m *MockQuestionRepository) GetQuestion(ctx context.Context, id string) (*m
 	return args.Get(0).(*model.Question), args.Error(1)
 }
 
-func (m *MockQuestionRepository) GetLastQuestion(ctx context.Context) (*model.Question, error) {
-	args := m.Called(ctx)
+func (m *MockQuestionRepository) GetLastQuestion(ctx context.Context, userId string) (*model.MyQuestion, error) {
+	args := m.Called(ctx, userId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*model.Question), args.Error(1)
+	return args.Get(0).(*model.MyQuestion), args.Error(1)
 }
 
 func (m *MockQuestionRepository) GetMyQuestion(ctx context.Context, id string, userId string) (*model.MyQuestion, error) {
