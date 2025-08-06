@@ -14,7 +14,7 @@ type QuestionRepositoryInterface interface {
 	GetQuestion(ctx context.Context, id string) (*model.Question, error)
 	GetMyQuestion(ctx context.Context, id string, userId string) (*model.MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string, categoryId string) (*model.Question, error)
-	GetLastQuestion(ctx context.Context) (*model.Question, error)
+	GetLastQuestion(ctx context.Context, userId string) (*model.MyQuestion, error)
 	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
 	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.Question, error)
@@ -217,14 +217,21 @@ func (r *QuestionRepository) GetMyQuestion(ctx context.Context, id string, userI
 	return &question, nil
 }
 
-func (r *QuestionRepository) GetLastQuestion(ctx context.Context) (*model.Question, error) {
-	var question model.Question
-	opts := options.FindOne().SetSort(bson.D{{Key: "_id", Value: -1}})
-	err := r.collection.FindOne(ctx, bson.M{"isActive": true}, opts).Decode(&question)
+func (r *QuestionRepository) GetLastQuestion(ctx context.Context, userId string) (*model.MyQuestion, error) {
+	votesCollection := r.database.Collection("votes")
+
+	var lastVote model.Vote
+	opts := options.FindOne().SetSort(bson.D{{Key: "createdAt", Value: -1}})
+	err := votesCollection.FindOne(ctx, bson.M{"user": userId}, opts).Decode(&lastVote)
+
 	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
 		return nil, err
 	}
-	return &question, nil
+
+	return r.GetMyQuestion(ctx, lastVote.Question, userId)
 }
 
 func (r *QuestionRepository) IncrementLikes(ctx context.Context, id string) (*model.Question, error) {

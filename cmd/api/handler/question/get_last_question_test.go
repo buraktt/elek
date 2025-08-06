@@ -30,7 +30,7 @@ func (suite *GetLastQuestionHandlerTestSuite) SetupTest() {
 }
 
 func (suite *GetLastQuestionHandlerTestSuite) TestGetLastQuestion_Success() {
-	expectedQuestion := &model.Question{ID: "q-1", Label: "Question 1"}
+	expectedQuestion := &model.MyQuestion{ID: "q-1", Label: "Question 1"}
 	suite.mockQuestionSvc.On("GetLastQuestion", mock.Anything).Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/question/getLastQuestion", nil)
@@ -42,7 +42,7 @@ func (suite *GetLastQuestionHandlerTestSuite) TestGetLastQuestion_Success() {
 
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
-	var actualQuestion model.Question
+	var actualQuestion model.MyQuestion
 	err := json.NewDecoder(rr.Body).Decode(&actualQuestion)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), *expectedQuestion, actualQuestion)
