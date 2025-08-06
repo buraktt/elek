@@ -27,7 +27,7 @@ struct VotersScreen: View {
                 List(voters) { voter in
                     NavigationLink(destination: ProfileView(userId: voter.id)) {
                         HStack {
-                            ProfileImageView(imageUrl: voter.profileImage, size: 50)
+                            ProfileImageView(imageUrl: voter.profileImage, size: 40, useThumbnail: true)
                             VStack(alignment: .leading) {
                                 Text(voter.name)
                                     .font(.headline)

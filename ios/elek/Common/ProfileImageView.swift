@@ -12,7 +12,7 @@ struct ProfileImageView: View {
             AsyncImage(url: url) { image in
                 image.resizable()
             } placeholder: {
-                Image(systemName: "person.circle")
+                Image(systemName: "person.circle.fill")
                     .resizable()
                     .foregroundColor(.teal)
             }
@@ -20,7 +20,7 @@ struct ProfileImageView: View {
             .frame(width: size, height: size)
             .clipShape(Circle())
         } else {
-            Image(systemName: "person.circle")
+            Image(systemName: "person.circle.fill")
                 .resizable()
                 .foregroundColor(.teal)
                 .frame(width: size, height: size)

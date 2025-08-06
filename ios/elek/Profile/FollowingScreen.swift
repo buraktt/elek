@@ -9,7 +9,7 @@ struct FollowingScreen: View {
                 ForEach(viewModel.users) { user in
                     NavigationLink(destination: ProfileView(userId: user.userId)) {
                         HStack {
-                            ProfileImageView(imageUrl: user.profileImage, size: 40)
+                            ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
                             VStack(alignment: .leading) {
                                 Text(user.name)
                                     .font(.headline)
