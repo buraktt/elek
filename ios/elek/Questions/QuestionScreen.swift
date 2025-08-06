@@ -137,14 +137,6 @@ struct QuestionScreen: View {
         .sheet(isPresented: $showMyQuestions) {
             MyQuestionsScreen()
         }
-        .onChange(of: showVoteScreen) { _, newValue in
-            if !newValue, submittedQuestionId != nil {
-                isQuestionScreenActive = true
-            }
-        }
-        .navigationDestination(isPresented: $isQuestionScreenActive) {
-            QuestionScreen(questionId: submittedQuestionId ?? "")
-        }
     }}
 
     private func loadQuestion() {
