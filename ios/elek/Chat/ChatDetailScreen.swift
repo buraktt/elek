@@ -142,20 +142,7 @@ struct ChatDetailScreen: View {
                 HStack {
                     if let participant = viewModel.participant {
                         NavigationLink(destination: ProfileView(userId: participant.id)) {
-                            if let imageUrl = participant.profileImage {
-                                AsyncImage(url: getThumbnailURL(from: imageUrl)) { image in
-                                    image.resizable()
-                                } placeholder: {
-                                    Color.gray
-                                }
-                                .frame(width: 30, height: 30)
-                                .clipShape(Circle())
-                            } else {
-                                Image(systemName: "person.circle.fill")
-                                    .resizable()
-                                    .frame(width: 30, height: 30)
-                                    .foregroundColor(.gray)
-                            }
+                            ProfileImageView(imageUrl: participant.profileImage, size: 30, useThumbnail: true)
                             Text(participant.name)
                                 .font(.headline)
                         }
