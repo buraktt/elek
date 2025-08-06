@@ -43,7 +43,7 @@ struct FollowingFeedItemView: View {
                     UserInfoView(user: user, createdAt: item.createdAt)
                 }
                 Spacer()
-                if let questionId = item.question {
+                if item.question != nil {
                     FeedTypeTagView(text: LocalizedStrings.Feed.startedFollowingQuestion, icon: "magnifyingglass", backgroundColor: Color.red.opacity(0.5))
                 } else {
                     FeedTypeTagView(text: LocalizedStrings.Feed.startedFollowingUser, icon: "person.crop.badge.magnifyingglass", backgroundColor: Color.red.opacity(0.5))
