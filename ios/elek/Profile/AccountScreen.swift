@@ -14,26 +14,7 @@ struct AccountScreen: View {
                 if let user = userStore.user {
                     NavigationLink(destination: ProfileView(userId: user.id)) {
                         ZStack(alignment: .bottomTrailing) {
-                            if let profileImage = user.profileImage {
-                                AsyncImage(url: URL(string: profileImage)) { image in
-                                    image.resizable()
-                                } placeholder: {
-                                    Image(systemName: "person.circle.fill")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: 200, height: 200)
-                                        .foregroundColor(.gray)
-                                }
-                                .scaledToFill()
-                                .frame(width: 200, height: 200)
-                                .clipShape(Circle())
-                            } else {
-                                Image(systemName: "person.circle.fill")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 200, height: 200)
-                                    .foregroundColor(.gray)
-                            }
+                            ProfileImageView(imageUrl: user.profileImage, size: 200)
 
                             Button(action: {
                                 showingActionSheet = true

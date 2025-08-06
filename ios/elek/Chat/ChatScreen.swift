@@ -12,34 +12,11 @@ struct ChatScreen: View {
                         VStack(alignment: .leading) {
                             HStack {
                                 if let participant = chat.participants.first(where: { $0.userId != userStore.user?.id }) {
-                                    if let imageUrl = participant.profileImage {
-                                        AsyncImage(url: getThumbnailURL(from: imageUrl)) { image in
-                                            image.resizable()
-                                        } placeholder: {
-                                            Image(systemName: "person.circle.fill")
-                                                .resizable()
-                                                .aspectRatio(contentMode: .fit)
-                                                .frame(width: 40, height: 40)
-                                                .foregroundColor(.gray)
-                                        }
-                                        .aspectRatio(contentMode: .fill)
-                                        .frame(width: 40, height: 40)
-                                        .clipShape(Circle())
-                                    } else {
-                                        Image(systemName: "person.circle.fill")
-                                            .resizable()
-                                            .aspectRatio(contentMode: .fit)
-                                            .frame(width: 40, height: 40)
-                                            .foregroundColor(.gray)
-                                    }
+                                    ProfileImageView(imageUrl: participant.profileImage, size: 40, useThumbnail: true)
                                     Text(participant.name)
                                         .font(.headline)
                                 } else {
-                                    Image(systemName: "person.circle.fill")
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fit)
-                                        .frame(width: 40, height: 40)
-                                        .foregroundColor(.gray)
+                                    ProfileImageView(imageUrl: nil, size: 40, useThumbnail: true)
                                     Text(LocalizedStrings.Chat.unknownUser)
                                         .font(.headline)
                                 }

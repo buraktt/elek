@@ -9,26 +9,7 @@ struct FollowingScreen: View {
                 ForEach(viewModel.users) { user in
                     NavigationLink(destination: ProfileView(userId: user.userId)) {
                         HStack {
-                            if let profileImage = user.profileImage {
-                                AsyncImage(url: URL(string: profileImage)) { image in
-                                    image.resizable()
-                                } placeholder: {
-                                    Image(systemName: "person.circle.fill")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: 40, height: 40)
-                                        .foregroundColor(.gray)
-                                }
-                                .scaledToFill()
-                                .frame(width: 40, height: 40)
-                                .clipShape(Circle())
-                            } else {
-                                Image(systemName: "person.circle.fill")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 40, height: 40)
-                                    .foregroundColor(.gray)
-                            }
+                            ProfileImageView(imageUrl: user.profileImage, size: 40)
                             VStack(alignment: .leading) {
                                 Text(user.name)
                                     .font(.headline)

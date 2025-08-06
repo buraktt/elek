@@ -16,14 +16,7 @@ struct ProfileView: View {
             } else if let errorMessage = errorMessage {
                 ErrorView(imageName: "user-not-found", message: errorMessage)
             } else if let profile = profile {
-                AsyncImage(url: URL(string: profile.profileImage)) { image in
-                    image.resizable()
-                } placeholder: {
-                    ProgressView()
-                }
-                .frame(width: 100, height: 100)
-                .clipShape(Circle())
-
+                ProfileImageView(imageUrl: profile.profileImage, size: 100)
                 Text(profile.name)
                     .font(.title)
                 Text("Age: \(profile.age)")

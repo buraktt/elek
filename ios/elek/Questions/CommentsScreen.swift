@@ -23,26 +23,7 @@ struct CommentsScreen: View {
             List(comments) { comment in
                 VStack(alignment: .leading) {
                     HStack {
-                        if let profileImage = comment.profileImage {
-                            AsyncImage(url: getThumbnailURL(from: profileImage)) { image in
-                                image.resizable()
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(width: 40, height: 40)
-                                    .clipShape(Circle())
-                            } placeholder: {
-                                Image(systemName: "person.circle.fill")
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(width: 40, height: 40)
-                                    .clipShape(Circle())
-                            }
-                        } else {
-                            Image(systemName: "person.circle.fill")
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: 40, height: 40)
-                                .clipShape(Circle())
-                        }
+                        ProfileImageView(imageUrl: comment.profileImage, size: 40, useThumbnail: true)
                         Text(comment.name)
                             .font(.headline)
                     }

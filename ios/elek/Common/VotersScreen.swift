@@ -27,14 +27,7 @@ struct VotersScreen: View {
                 List(voters) { voter in
                     NavigationLink(destination: ProfileView(userId: voter.id)) {
                         HStack {
-                            AsyncImage(url: URL(string: voter.profileImage)) { image in
-                                image.resizable()
-                            } placeholder: {
-                                ProgressView()
-                            }
-                            .frame(width: 50, height: 50)
-                            .clipShape(Circle())
-
+                            ProfileImageView(imageUrl: voter.profileImage, size: 50)
                             VStack(alignment: .leading) {
                                 Text(voter.name)
                                     .font(.headline)
