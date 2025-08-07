@@ -11,6 +11,7 @@ type Participant struct {
 	Name         string     `bson:"name" json:"name"`
 	LastViewedAt *time.Time `bson:"lastViewedAt,omitempty" json:"lastViewedAt,omitempty"`
 	ProfileImage *string    `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
+	Age          int        `bson:"age,omitempty" json:"age,omitempty"`
 }
 
 type Chat struct {

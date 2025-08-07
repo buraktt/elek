@@ -3,7 +3,7 @@ package data
 import (
 	"context"
 	"elek/api/pkg/model"
-	"os"
+	"elek/api/pkg/util/database"
 	"sync"
 	"time"
 
@@ -19,6 +19,7 @@ type ChatRepositoryInterface interface {
 	GetChats(ctx context.Context, userID string, before *string) ([]model.Chat, error)
 	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
 	CreateMessage(ctx context.Context, message *model.Message) error
+	GetByParticipants(ctx context.Context, participantIDs []string) (*model.Chat, error)
 }
 
 type ChatRepository struct {
@@ -99,27 +100,9 @@ func (r *ChatRepository) GetChat(ctx context.Context, id string, userID string) 
 		}}},
 		{{Key: "$unwind", Value: "$userDetails"}},
 		{{Key: "$addFields", Value: bson.M{
-			"participants.name": "$userDetails.name",
-			"participants.profileImage": bson.M{
-				"$cond": bson.M{
-					"if": bson.M{
-						"$eq": []any{"$participants.userId", userID},
-					},
-					"then": "$userDetails.profileImage",
-					"else": bson.M{
-						"$cond": bson.M{
-							"if": bson.M{
-								"$and": []bson.M{
-									{"$ne": []any{"$participants.userId", userID}},
-									{"$eq": []any{"$userDetails.isProfileImageSafe", true}},
-								},
-							},
-							"then": "$userDetails.profileImage",
-							"else": nil,
-						},
-					},
-				},
-			},
+			"participants.name":         "$userDetails.name",
+			"participants.age":          database.Age("$userDetails.birthdate"),
+			"participants.profileImage": database.ProfileImage(userID, "$userDetails._id", "$userDetails.profileImage", "$userDetails.isProfileImageSafe"),
 		}}},
 		{{Key: "$group", Value: bson.M{
 			"_id":                "$_id",
@@ -199,27 +182,10 @@ func (r *ChatRepository) GetChats(ctx context.Context, userID string, before *st
 		}}},
 		{{Key: "$unwind", Value: "$userDetails"}},
 		{{Key: "$addFields", Value: bson.M{
-			"participants.name": "$userDetails.name",
-			"participants.profileImage": bson.M{
-				"$cond": bson.M{
-					"if": bson.M{
-						"$eq": []any{"$participants.userId", userID},
-					},
-					"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$userDetails.profileImage"}},
-					"else": bson.M{
-						"$cond": bson.M{
-							"if": bson.M{
-								"$and": []bson.M{
-									{"$ne": []any{"$participants.userId", userID}},
-									{"$eq": []any{"$userDetails.isProfileImageSafe", true}},
-								},
-							},
-							"then": bson.M{"$concat": []string{os.Getenv("S3_PUBLIC_URL"), "/", "$userDetails.profileImage"}},
-							"else": nil,
-						},
-					},
-				},
-			}}}},
+			"participants.name":         "$userDetails.name",
+			"participants.age":          database.Age("$userDetails.birthdate"),
+			"participants.profileImage": database.ProfileImage(userID, "$userDetails._id", "$userDetails.profileImage", "$userDetails.isProfileImageSafe"),
+		}}},
 		{{Key: "$group", Value: bson.M{
 			"_id":                "$_id",
 			"participants":       bson.M{"$push": "$participants"},
@@ -251,6 +217,22 @@ func (r *ChatRepository) UpdateLastViewedAt(ctx context.Context, chatID string, 
 		bson.M{"$set": bson.M{"participants.$.lastViewedAt": time.Now()}},
 	)
 	return err
+}
+
+func (r *ChatRepository) GetByParticipants(ctx context.Context, participantIDs []string) (*model.Chat, error) {
+	var chat model.Chat
+	err := r.collection.FindOne(ctx, bson.M{
+		"participants.userId": bson.M{
+			"$all": participantIDs,
+		},
+	}).Decode(&chat)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &chat, nil
 }
 
 func (r *ChatRepository) CreateMessage(ctx context.Context, message *model.Message) error {

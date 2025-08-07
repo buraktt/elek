@@ -10,6 +10,7 @@ type BlockedUserServiceInterface interface {
 	BlockUser(userID, blockedUserID string) error
 	RemoveBlock(userID, blockedUserID string) error
 	GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error)
+	IsBlocked(userID, blockedUserID string) (bool, error)
 }
 
 type BlockedUserService struct {
@@ -36,4 +37,8 @@ func (s *BlockedUserService) RemoveBlock(userID, blockedUserID string) error {
 
 func (s *BlockedUserService) GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
 	return s.data.BlockedUser().GetBlockedUsers(userID, before, after, limit)
+}
+
+func (s *BlockedUserService) IsBlocked(userID, blockedUserID string) (bool, error) {
+	return s.data.BlockedUser().IsBlocked(userID, blockedUserID)
 }

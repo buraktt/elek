@@ -128,3 +128,22 @@ func (suite *ChatRepositoryTestSuite) TestGetChats() {
 		assert.Len(suite.T(), chats, 2)
 	})
 }
+
+func (suite *ChatRepositoryTestSuite) TestGetByParticipants() {
+	suite.mt.Run("success", func(mt *mtest.T) {
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
+		repo := NewChatRepository(*mt.DB)
+		chat := model.Chat{ID: "chat-1"}
+		first := mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{
+			{Key: "_id", Value: chat.ID},
+		})
+		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
+		mt.AddMockResponses(first, killCursors)
+
+		result, err := repo.GetByParticipants(context.Background(), []string{"user-1", "user-2"})
+
+		assert.NoError(suite.T(), err)
+		assert.NotNil(suite.T(), result)
+		assert.Equal(suite.T(), "chat-1", result.ID)
+	})
+}

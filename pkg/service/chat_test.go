@@ -14,9 +14,11 @@ import (
 
 type ChatServiceTestSuite struct {
 	suite.Suite
-	chatService    ChatServiceInterface
-	mockData       *datamocks.MockData
-	mockChatRepo   *datamocks.MockChatRepository
+	chatService         ChatServiceInterface
+	mockData            *datamocks.MockData
+	mockChatRepo        *datamocks.MockChatRepository
+	mockBlockedUserRepo *datamocks.MockBlockedUserRepository
+	mockSvc             *MockService
 }
 
 func (suite *ChatServiceTestSuite) SetupTest() {
@@ -24,22 +26,63 @@ func (suite *ChatServiceTestSuite) SetupTest() {
 
 	suite.mockData = new(datamocks.MockData)
 	suite.mockChatRepo = new(datamocks.MockChatRepository)
+	suite.mockBlockedUserRepo = new(datamocks.MockBlockedUserRepository)
 
 	suite.mockData.On("Chat").Return(suite.mockChatRepo)
+	suite.mockData.On("BlockedUser").Return(suite.mockBlockedUserRepo)
 
 	suite.chatService = NewChatService(suite.mockData)
+
+	// mock service locator
+	suite.mockSvc = new(MockService)
+	blockedUserService := NewBlockedUserService(suite.mockData)
+	suite.mockSvc.On("BlockedUser").Return(blockedUserService)
+	suite.chatService.SetSvc(suite.mockSvc)
 }
 
-func (suite *ChatServiceTestSuite) TestCreateChat_Success() {
+func (suite *ChatServiceTestSuite) TestCreateChat_Success_NewChat() {
+	suite.mockBlockedUserRepo.On("IsBlocked", "user-1", "user-2").Return(false, nil)
+	suite.mockBlockedUserRepo.On("IsBlocked", "user-2", "user-1").Return(false, nil)
+	suite.mockChatRepo.On("GetByParticipants", mock.Anything, []string{"user-1", "user-2"}).Return(nil, nil)
 	suite.mockChatRepo.On("CreateChat", mock.Anything, mock.AnythingOfType("*model.Chat")).Return(nil)
+	suite.mockChatRepo.On("CreateMessage", mock.Anything, mock.AnythingOfType("*model.Message")).Return(nil)
 
 	ctx := context.WithValue(context.Background(), "userId", "user-1")
-	chat, err := suite.chatService.CreateChat(ctx, []string{"user-1", "user-2"})
+	chat, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")
 
 	assert.NoError(suite.T(), err)
 	assert.NotNil(suite.T(), chat)
 	assert.Len(suite.T(), chat.Participants, 2)
 	suite.mockChatRepo.AssertExpectations(suite.T())
+	suite.mockBlockedUserRepo.AssertExpectations(suite.T())
+}
+
+func (suite *ChatServiceTestSuite) TestCreateChat_Success_ExistingChat() {
+	existingChat := &model.Chat{ID: "chat-1"}
+	suite.mockBlockedUserRepo.On("IsBlocked", "user-1", "user-2").Return(false, nil)
+	suite.mockBlockedUserRepo.On("IsBlocked", "user-2", "user-1").Return(false, nil)
+	suite.mockChatRepo.On("GetByParticipants", mock.Anything, []string{"user-1", "user-2"}).Return(existingChat, nil)
+	suite.mockChatRepo.On("CreateMessage", mock.Anything, mock.AnythingOfType("*model.Message")).Return(nil)
+
+	ctx := context.WithValue(context.Background(), "userId", "user-1")
+	chat, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")
+
+	assert.NoError(suite.T(), err)
+	assert.NotNil(suite.T(), chat)
+	assert.Equal(suite.T(), "chat-1", chat.ID)
+	suite.mockChatRepo.AssertExpectations(suite.T())
+	suite.mockBlockedUserRepo.AssertExpectations(suite.T())
+}
+
+func (suite *ChatServiceTestSuite) TestCreateChat_Blocked() {
+	suite.mockBlockedUserRepo.On("IsBlocked", "user-1", "user-2").Return(true, nil)
+
+	ctx := context.WithValue(context.Background(), "userId", "user-1")
+	_, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")
+
+	assert.Error(suite.T(), err)
+	assert.IsType(suite.T(), &model.ErrBlocked{}, err)
+	suite.mockBlockedUserRepo.AssertExpectations(suite.T())
 }
 
 func (suite *ChatServiceTestSuite) TestGetChat_Success() {
