@@ -12,6 +12,10 @@ type CreateChatRequest struct {
 	Message string `json:"message"`
 }
 
+type CreateChatResponse struct {
+	ID string `json:"id"`
+}
+
 func (h *ChatHandler) CreateChat(w http.ResponseWriter, r *http.Request) {
 	var req CreateChatRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -40,5 +44,5 @@ func (h *ChatHandler) CreateChat(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(chat)
+	json.NewEncoder(w).Encode(CreateChatResponse{ID: chat.ID})
 }
