@@ -6,9 +6,13 @@ import (
 	"strings"
 
 	"elek/api/pkg/util/error_response"
+	"elek/api/pkg/util/http_util"
 )
 
 func (h *BadgeHandler) GetByUser(w http.ResponseWriter, r *http.Request) {
+	if !http_util.CheckMethod(w, r, http.MethodGet) {
+		return
+	}
 	user := strings.TrimPrefix(r.URL.Path, "/badge/")
 	badges, err := h.svc.Badge().GetByUser(user)
 	if err != nil {

@@ -1,16 +1,16 @@
 package userhandler
 
 import (
-	"elek/api/pkg/util/error_response"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/error_response"
+	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 	"time"
 )
 
 func (h *UserHandler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
+	if !http_util.CheckMethod(w, r, http.MethodPost) {
 		return
 	}
 

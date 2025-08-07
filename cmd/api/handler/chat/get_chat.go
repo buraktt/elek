@@ -2,12 +2,16 @@ package chathandler
 
 import (
 	"elek/api/pkg/util/error_response"
+	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 	"strings"
 )
 
 func (h *ChatHandler) GetChat(w http.ResponseWriter, r *http.Request) {
+	if !http_util.CheckMethod(w, r, http.MethodGet) {
+		return
+	}
 	id := strings.TrimPrefix(r.URL.Path, "/chat/")
 
 	userId, ok := r.Context().Value("userId").(string)

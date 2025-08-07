@@ -29,7 +29,7 @@ func (suite *DeleteReactionHandlerTestSuite) SetupTest() {
 func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Success() {
 	suite.mockReactionSvc.On("DeleteReaction", mock.Anything, "user-1", "reaction-1").Return(nil)
 
-	req := httptest.NewRequest(http.MethodDelete, "/reaction/remove/reaction-1", nil)
+	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -41,7 +41,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Success() {
 }
 
 func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Unauthorized() {
-	req := httptest.NewRequest(http.MethodDelete, "/reaction/remove/reaction-1", nil)
+	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
 	rr := httptest.NewRecorder()
 
 	suite.handler.DeleteReaction(rr, req)
@@ -52,7 +52,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Unauthorized() {
 func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Forbidden() {
 	suite.mockReactionSvc.On("DeleteReaction", mock.Anything, "user-1", "reaction-1").Return(errors.New("user is not the owner of the reaction"))
 
-	req := httptest.NewRequest(http.MethodDelete, "/reaction/remove/reaction-1", nil)
+	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -66,7 +66,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Forbidden() {
 func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_ServiceError() {
 	suite.mockReactionSvc.On("DeleteReaction", mock.Anything, "user-1", "reaction-1").Return(errors.New("service error"))
 
-	req := httptest.NewRequest(http.MethodDelete, "/reaction/remove/reaction-1", nil)
+	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

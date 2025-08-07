@@ -1,8 +1,9 @@
 package commenthandler
 
 import (
-	"elek/api/pkg/util/error_response"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/error_response"
+	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -10,6 +11,9 @@ import (
 )
 
 func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
+	if !http_util.CheckMethod(w, r, http.MethodGet) {
+		return
+	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/comment/"), "/")
 	if len(parts) != 2 {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_URL", "Invalid URL")
