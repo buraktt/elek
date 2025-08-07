@@ -1,13 +1,15 @@
 package chathandler
 
 import (
+	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
 	"encoding/json"
 	"net/http"
 )
 
 type CreateChatRequest struct {
-	Participants []string `json:"participants"`
+	With    string `json:"with"`
+	Message string `json:"message"`
 }
 
 func (h *ChatHandler) CreateChat(w http.ResponseWriter, r *http.Request) {
@@ -17,16 +19,22 @@ func (h *ChatHandler) CreateChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userId, ok := r.Context().Value("userId").(string)
-	if !ok {
-		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+	if req.With == "" {
+		error_response.Write(w, http.StatusBadRequest, "invalid_request", "with is required")
 		return
 	}
 
-	participants := append(req.Participants, userId)
+	if req.Message == "" {
+		error_response.Write(w, http.StatusBadRequest, "invalid_request", "message is required")
+		return
+	}
 
-	chat, err := h.svc.Chat().CreateChat(r.Context(), participants)
+	chat, err := h.svc.Chat().CreateChat(r.Context(), req.With, req.Message)
 	if err != nil {
+		if _, ok := err.(*model.ErrBlocked); ok {
+			error_response.Write(w, http.StatusForbidden, "user_blocked", "user is blocked")
+			return
+		}
 		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not create chat")
 		return
 	}

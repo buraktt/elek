@@ -49,3 +49,11 @@ func (m *MockChatRepository) CreateMessage(ctx context.Context, message *model.M
 	args := m.Called(ctx, message)
 	return args.Error(0)
 }
+
+func (m *MockChatRepository) GetByParticipants(ctx context.Context, participantIDs []string) (*model.Chat, error) {
+	args := m.Called(ctx, participantIDs)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*model.Chat), args.Error(1)
+}

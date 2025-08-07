@@ -24,8 +24,8 @@ func (m *MockChatService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }
 
-func (m *MockChatService) CreateChat(ctx context.Context, participantIDs []string) (*model.Chat, error) {
-	args := m.Called(ctx, participantIDs)
+func (m *MockChatService) CreateChat(ctx context.Context, withID string, message string) (*model.Chat, error) {
+	args := m.Called(ctx, withID, message)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
@@ -87,9 +87,9 @@ func (suite *CreateChatHandlerTestSuite) SetupTest() {
 }
 
 func (suite *CreateChatHandlerTestSuite) TestCreateChat_Success() {
-	suite.mockChatSvc.On("CreateChat", mock.Anything, []string{"user-2", "user-1"}).Return(&model.Chat{ID: "new-chat-id"}, nil)
+	suite.mockChatSvc.On("CreateChat", mock.Anything, "user-2", "Hello").Return(&model.Chat{ID: "new-chat-id"}, nil)
 
-	reqBody := CreateChatRequest{Participants: []string{"user-2"}}
+	reqBody := CreateChatRequest{With: "user-2", Message: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chats", bytes.NewReader(body))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
@@ -118,9 +118,9 @@ func (suite *CreateChatHandlerTestSuite) TestCreateChat_InvalidBody() {
 }
 
 func (suite *CreateChatHandlerTestSuite) TestCreateChat_ServiceError() {
-	suite.mockChatSvc.On("CreateChat", mock.Anything, []string{"user-2", "user-1"}).Return(nil, errors.New("service error"))
+	suite.mockChatSvc.On("CreateChat", mock.Anything, "user-2", "Hello").Return(nil, errors.New("service error"))
 
-	reqBody := CreateChatRequest{Participants: []string{"user-2"}}
+	reqBody := CreateChatRequest{With: "user-2", Message: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chats", bytes.NewReader(body))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
@@ -130,6 +130,22 @@ func (suite *CreateChatHandlerTestSuite) TestCreateChat_ServiceError() {
 	suite.handler.CreateChat(rr, req)
 
 	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
+	suite.mockChatSvc.AssertExpectations(suite.T())
+}
+
+func (suite *CreateChatHandlerTestSuite) TestCreateChat_BlockedError() {
+	suite.mockChatSvc.On("CreateChat", mock.Anything, "user-2", "Hello").Return(nil, &model.ErrBlocked{})
+
+	reqBody := CreateChatRequest{With: "user-2", Message: "Hello"}
+	body, _ := json.Marshal(reqBody)
+	req := httptest.NewRequest(http.MethodPost, "/chats", bytes.NewReader(body))
+	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.CreateChat(rr, req)
+
+	assert.Equal(suite.T(), http.StatusForbidden, rr.Code)
 	suite.mockChatSvc.AssertExpectations(suite.T())
 }
 

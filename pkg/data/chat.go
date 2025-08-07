@@ -19,6 +19,7 @@ type ChatRepositoryInterface interface {
 	GetChats(ctx context.Context, userID string, before *string) ([]model.Chat, error)
 	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
 	CreateMessage(ctx context.Context, message *model.Message) error
+	GetByParticipants(ctx context.Context, participantIDs []string) (*model.Chat, error)
 }
 
 type ChatRepository struct {
@@ -251,6 +252,22 @@ func (r *ChatRepository) UpdateLastViewedAt(ctx context.Context, chatID string, 
 		bson.M{"$set": bson.M{"participants.$.lastViewedAt": time.Now()}},
 	)
 	return err
+}
+
+func (r *ChatRepository) GetByParticipants(ctx context.Context, participantIDs []string) (*model.Chat, error) {
+	var chat model.Chat
+	err := r.collection.FindOne(ctx, bson.M{
+		"participants.userId": bson.M{
+			"$all": participantIDs,
+		},
+	}).Decode(&chat)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &chat, nil
 }
 
 func (r *ChatRepository) CreateMessage(ctx context.Context, message *model.Message) error {
