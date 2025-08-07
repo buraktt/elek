@@ -2,14 +2,14 @@ package userhandler
 
 import (
 	"elek/api/pkg/util/error_response"
+	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 	"strconv"
 )
 
 func (h *UserHandler) Similar(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		error_response.Write(w, http.StatusMethodNotAllowed, "INVALID_REQUEST_METHOD", "Invalid request method")
+	if !http_util.CheckMethod(w, r, http.MethodGet) {
 		return
 	}
 

@@ -2,6 +2,7 @@ package chathandler
 
 import (
 	"elek/api/pkg/util/error_response"
+	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -12,6 +13,9 @@ type CreateMessageRequest struct {
 }
 
 func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
+	if !http_util.CheckMethod(w, r, http.MethodPost) {
+		return
+	}
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/messages/create")
 

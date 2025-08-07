@@ -2,11 +2,15 @@ package chathandler
 
 import (
 	"elek/api/pkg/util/error_response"
+	"elek/api/pkg/util/http_util"
 	"net/http"
 	"strings"
 )
 
 func (h *ChatHandler) UpdateLastViewedAt(w http.ResponseWriter, r *http.Request) {
+	if !http_util.CheckMethod(w, r, http.MethodPost) {
+		return
+	}
 	chatID := strings.TrimPrefix(r.URL.Path, "/chat/")
 	chatID = strings.TrimSuffix(chatID, "/view")
 
