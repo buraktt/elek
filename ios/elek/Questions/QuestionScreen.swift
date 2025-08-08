@@ -148,34 +148,8 @@ struct QuestionScreen: View {
                         ChoicesListView(question: question)
                         QuestionStatsView(
                             question: question,
-                            onLike: {
-                                ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "like") { result in
-                                    switch result {
-                                    case .success(let response):
-                                        if let response = response {
-                                            self.question?.likes = response.likes
-                                            self.question?.dislikes = response.dislikes
-                                            self.question?.reaction = "like"
-                                        }
-                                    case .failure(let error):
-                                        self.errorMessage = error.localizedDescription
-                                    }
-                                }
-                            },
-                            onDislike: {
-                                ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "dislike") { result in
-                                    switch result {
-                                    case .success(let response):
-                                        if let response = response {
-                                            self.question?.likes = response.likes
-                                            self.question?.dislikes = response.dislikes
-                                            self.question?.reaction = "dislike"
-                                        }
-                                    case .failure(let error):
-                                        self.errorMessage = error.localizedDescription
-                                    }
-                                }
-                            }
+                            onLike: likeQuestion,
+                            onDislike: dislikeQuestion
                         )
                         FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
                     } else if let errorMessage = errorMessage {
@@ -281,4 +255,37 @@ struct QuestionScreen: View {
             }
         }
     }
+
+    private func likeQuestion() {
+        guard let question = question else { return }
+        ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "like") { result in
+            switch result {
+            case .success(let response):
+                if let response = response {
+                    self.question?.likes = response.likes
+                    self.question?.dislikes = response.dislikes
+                    self.question?.reaction = "like"
+                }
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func dislikeQuestion() {
+        guard let question = question else { return }
+        ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "dislike") { result in
+            switch result {
+            case .success(let response):
+                if let response = response {
+                    self.question?.likes = response.likes
+                    self.question?.dislikes = response.dislikes
+                    self.question?.reaction = "dislike"
+                }
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
 }

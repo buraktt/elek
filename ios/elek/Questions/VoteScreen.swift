@@ -29,19 +29,7 @@ struct VoteScreen: View {
 
                     VoteActionsView(
                         skipAction: loadNextQuestion,
-                        submitAction: {
-                            guard let choiceId = selectedChoiceId else { return }
-                            ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
-                                switch result {
-                                case .success:
-                                    self.navigationState.votedQuestionId = question.id
-                                    self.navigationState.selectedTab = 1
-                                    self.isPresented = false
-                                case .failure(let error):
-                                    self.errorMessage = error.localizedDescription
-                                }
-                            }
-                        },
+                        submitAction: submitVote,
                         submitDisabled: selectedChoiceId == nil
                     )
                     .padding(.horizontal)
@@ -64,6 +52,20 @@ struct VoteScreen: View {
             switch result {
             case .success(let question):
                 self.question = question
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func submitVote() {
+        guard let question = question, let choiceId = selectedChoiceId else { return }
+        ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
+            switch result {
+            case .success:
+                self.navigationState.votedQuestionId = question.id
+                self.navigationState.selectedTab = 1
+                self.isPresented = false
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }
