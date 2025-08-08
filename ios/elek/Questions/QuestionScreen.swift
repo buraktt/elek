@@ -1,18 +1,9 @@
 import SwiftUI
 
 struct QuestionHeaderView: View {
-    let category: String
     let label: String
     var body: some View {
         VStack(spacing: 8) {
-            Text(category.uppercased())
-                .font(.caption)
-                .foregroundColor(.white)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
-                .background(LinearGradient(gradient: Gradient(colors: [.blue, .purple]), startPoint: .leading, endPoint: .trailing))
-                .cornerRadius(12)
-                .shadow(color: .purple.opacity(0.2), radius: 4, x: 0, y: 2)
             Text(label)
                 .font(.system(size: 28, weight: .bold, design: .rounded))
                 .foregroundColor(.primary)
@@ -81,23 +72,13 @@ struct QuestionStatsView: View {
     let onLike: () -> Void
     let onDislike: () -> Void
     var body: some View {
-        HStack(spacing: 16) {
-            HStack(spacing: 8) {
-                Image(systemName: "chart.bar.fill")
-                    .foregroundColor(.blue)
-                Text("\(question.votes ?? 0)")
-                    .font(.subheadline)
-                Image(systemName: "arrow.right.to.line")
-                    .foregroundColor(.gray)
-                Text("\(question.skips ?? 0)")
-                    .font(.subheadline)
+        VStack(spacing: 16) {
+            HStack(spacing: 16) {
+                StatCard(number: question.votes ?? 0, label: "Votes")
+                StatCard(number: question.skips ?? 0, label: "Skips")
+                StatCard(number: question.comments ?? 0, label: "Comments")
             }
-            .padding(10)
-            .background(Color(.systemGray6))
-            .cornerRadius(12)
-            .shadow(color: .gray.opacity(0.08), radius: 2, x: 0, y: 1)
-            Spacer()
-            HStack(spacing: 8) {
+            HStack(spacing: 16) {
                 Button(action: onLike) {
                     HStack(spacing: 4) {
                         Image(systemName: "hand.thumbsup.fill")
@@ -114,22 +95,14 @@ struct QuestionStatsView: View {
                             .font(.subheadline)
                     }
                 }
-            }
-            .padding(10)
-            .background(Color(.systemGray6))
-            .cornerRadius(12)
-            .shadow(color: .gray.opacity(0.08), radius: 2, x: 0, y: 1)
-            NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
-                HStack(spacing: 4) {
-                    Image(systemName: "text.bubble.fill")
-                        .foregroundColor(.purple)
-                    Text("\(question.comments ?? 0)")
-                        .font(.subheadline)
+                NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "text.bubble.fill")
+                            .foregroundColor(.purple)
+                        Text("Comments")
+                            .font(.subheadline)
+                    }
                 }
-                .padding(10)
-                .background(Color(.systemGray6))
-                .cornerRadius(12)
-                .shadow(color: .gray.opacity(0.08), radius: 2, x: 0, y: 1)
             }
         }
         .padding(.horizontal)
@@ -171,7 +144,7 @@ struct QuestionScreen: View {
                     .ignoresSafeArea()
                 VStack(spacing: 24) {
                     if let question = question {
-                        QuestionHeaderView(category: question.category, label: question.label)
+                        QuestionHeaderView(label: question.label)
                         ChoicesListView(question: question)
                         QuestionStatsView(
                             question: question,
@@ -227,19 +200,34 @@ struct QuestionScreen: View {
             .onChange(of: questionId) {
                 loadQuestion()
             }
-            .navigationBarItems(trailing:
-                Button(action: {
-                    self.showMyQuestions = true
-                }) {
-                    Image(systemName: "clock")
-                        .font(.title2)
-                        .foregroundColor(.blue)
-                        .padding(8)
-                        .background(Color(.systemGray6))
-                        .cornerRadius(12)
-                        .shadow(color: .blue.opacity(0.08), radius: 2, x: 0, y: 1)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    if let question = question {
+                        Text(question.category.uppercased())
+                            .font(.caption)
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                            .background(LinearGradient(gradient: Gradient(colors: [.blue, .purple]), startPoint: .leading, endPoint: .trailing))
+                            .cornerRadius(12)
+                            .shadow(color: .purple.opacity(0.2), radius: 4, x: 0, y: 2)
+                    }
                 }
-            )
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: {
+                        self.showMyQuestions = true
+                    }) {
+                        Image(systemName: "clock")
+                            .font(.title2)
+                            .foregroundColor(.blue)
+                            .padding(8)
+                            .background(Color(.systemGray6))
+                            .cornerRadius(12)
+                            .shadow(color: .blue.opacity(0.08), radius: 2, x: 0, y: 1)
+                    }
+                }
+            }
             .sheet(isPresented: $showMyQuestions) {
                 MyQuestionsScreen()
             }
