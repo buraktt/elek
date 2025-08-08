@@ -4,10 +4,10 @@ import (
 	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
-	"encoding/json"
 	"fmt"
 	"log"
 	"sort"
+	"strconv"
 	"time"
 )
 
@@ -85,12 +85,11 @@ func (s *VoteService) GetSimilarity(currentUserId string, userId string) (*model
 	cached, err := s.svc.Cache().Get(context.Background(), cacheKey)
 	if err == nil {
 		// Cache hit
-		var similarity model.SimilarityResponse
-		err = json.Unmarshal([]byte(cached), &similarity)
+		similarityValue, err := strconv.ParseFloat(cached, 64)
 		if err == nil {
-			return &similarity, nil
+			return &model.SimilarityResponse{Similarity: similarityValue}, nil
 		}
-		// if json unmarshal fails, proceed to calculate
+		// if parse fails, proceed to calculate
 	}
 
 	// 3. Cache miss, calculate similarity
@@ -101,12 +100,9 @@ func (s *VoteService) GetSimilarity(currentUserId string, userId string) (*model
 
 	// 4. Store in cache
 	if similarity != nil {
-		serialized, err := json.Marshal(similarity)
-		if err == nil {
-			err = s.svc.Cache().Set(context.Background(), cacheKey, serialized, 1*time.Hour)
-			if err != nil {
-				log.Printf("failed to cache similarity: %v", err)
-			}
+		err = s.svc.Cache().Set(context.Background(), cacheKey, similarity.Similarity, 1*time.Hour)
+		if err != nil {
+			log.Printf("failed to cache similarity: %v", err)
 		}
 	}
 
