@@ -25,7 +25,7 @@ struct ProfileView: View {
                 Text("Dislikes: \(profile.dislikes)")
                 Text("Votes: \(profile.votes)")
                 if let similarity = profile.similarity, similarity > 0 {
-                    Text("Similarity: \(Int(similarity * 100))%")
+                    Text("Similarity: \(Int(similarity))%")
                 } else {
                     Text("Similarity: ?")
                 }
