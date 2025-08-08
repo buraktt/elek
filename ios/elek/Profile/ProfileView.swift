@@ -16,29 +16,64 @@ struct ProfileView: View {
             } else if let errorMessage = errorMessage {
                 ErrorView(imageName: "user-not-found", message: errorMessage)
             } else if let profile = profile {
-                ProfileImageView(imageUrl: profile.profileImage, size: 100)
-                Text(profile.name)
-                    .font(.title)
-                Text("Age: \(profile.age)")
-                Text("Comments: \(profile.comments)")
-                Text("Likes: \(profile.likes)")
-                Text("Dislikes: \(profile.dislikes)")
-                Text("Votes: \(profile.votes)")
+                ProfileImageView(imageUrl: profile.profileImage, size: 150)
+
+                Text("\(profile.name), \(profile.age)")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(.black)
+
                 if let similarity = profile.similarity, similarity > 0 {
-                    Text("Similarity: \(Int(similarity))%")
-                } else {
-                    Text("Similarity: ?")
+                                    VStack(alignment: .leading, spacing: 6) {
+                    Text("Similarity Score")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.black)
+
+                    ProgressView(value: similarity)
+                        .accentColor(Color.purple)
+                        .tint(Color.purple)
                 }
+                .padding(.horizontal, 16)
+                }
+
+
+
+                // Stats Grid
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 16) {
+                StatCard(number: profile.votes, label: "Votes")
+                StatCard(number: profile.likes, label: "Likes")
+                StatCard(number: profile.dislikes, label: "Dislikes")
+                StatCard(number: profile.comments, label: "Comments")
+                // StatCard(number: profile.questions, label: "Questions")
+                // StatCard(number: profile.followers, label: "Followers")
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+
+                // Text("Comments: \(profile.comments)")
+                // Text("Likes: \(profile.likes)")
+                // Text("Dislikes: \(profile.dislikes)")
+                // Text("Votes: \(profile.votes)")
+                // if let similarity = profile.similarity, similarity > 0 {
+                //     Text("Similarity: \(Int(similarity))%")
+                // } else {
+                //     Text("Similarity: ?")
+                // }
 
                 Button(action: {
                     toggleFollow()
                 }) {
                     Text(profile.isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
-                        .padding()
-                        .background(profile.isFollowing ? Color.gray : Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
-                }
+                    .font(.system(size: 18, weight: .medium))
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.purple)
+                    .foregroundColor(.white)
+                    .cornerRadius(12)
+            }
+            .padding(.horizontal, 24)
+
+
+
             }
         }
         .onAppear(perform: fetchProfile)
@@ -93,5 +128,33 @@ struct ProfileView: View {
                 }
             }
         }
+    }
+}
+
+struct StatCard: View {
+    var number: Int
+    var label: String
+    
+    var body: some View {
+        VStack(spacing: 4) {
+            Text("\(number)")
+                .font(.system(size: 20, weight: .bold))
+                	.fontDesign(.monospaced)
+
+                .foregroundColor(.black)
+            Text(label)
+                .font(.system(size: 14))
+                .foregroundColor(Color.purple.opacity(0.8))
+                	.fontDesign(.monospaced)
+
+        }
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(Color.white)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.black.opacity(0.2), lineWidth: 1) // Border
+        )
+        .cornerRadius(12)
     }
 }
