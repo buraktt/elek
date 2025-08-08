@@ -1,9 +1,13 @@
 package service
 
 import (
+	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"encoding/json"
+	"fmt"
 	"log"
+	"sort"
 	"time"
 )
 
@@ -72,5 +76,39 @@ func (s *VoteService) FindByUserAndQuestion(userId string, questionId string) (*
 }
 
 func (s *VoteService) GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error) {
-	return s.data.Vote().GetSimilarity(currentUserId, userId)
+	// 1. Generate cache key
+	ids := []string{currentUserId, userId}
+	sort.Strings(ids)
+	cacheKey := fmt.Sprintf("similarity:%s:%s", ids[0], ids[1])
+
+	// 2. Check cache
+	cached, err := s.svc.Cache().Get(context.Background(), cacheKey)
+	if err == nil {
+		// Cache hit
+		var similarity model.SimilarityResponse
+		err = json.Unmarshal([]byte(cached), &similarity)
+		if err == nil {
+			return &similarity, nil
+		}
+		// if json unmarshal fails, proceed to calculate
+	}
+
+	// 3. Cache miss, calculate similarity
+	similarity, err := s.data.Vote().GetSimilarity(currentUserId, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	// 4. Store in cache
+	if similarity != nil {
+		serialized, err := json.Marshal(similarity)
+		if err == nil {
+			err = s.svc.Cache().Set(context.Background(), cacheKey, serialized, 1*time.Hour)
+			if err != nil {
+				log.Printf("failed to cache similarity: %v", err)
+			}
+		}
+	}
+
+	return similarity, nil
 }
