@@ -24,6 +24,11 @@ struct ProfileView: View {
                 Text("Likes: \(profile.likes)")
                 Text("Dislikes: \(profile.dislikes)")
                 Text("Votes: \(profile.votes)")
+                if let similarity = profile.similarity, similarity > 0 {
+                    Text("Similarity: \(Int(similarity * 100))%")
+                } else {
+                    Text("Similarity: ?")
+                }
 
                 Button(action: {
                     toggleFollow()
@@ -44,8 +49,16 @@ struct ProfileView: View {
         ApiService.shared.fetchProfile(userId: userId) { result in
             isLoading = false
             switch result {
-            case .success(let profile):
-                self.profile = profile
+            case .success(var profile):
+                ApiService.shared.fetchSimilarity(userId: self.userId) { result in
+                    switch result {
+                    case .success(let similarity):
+                        profile.similarity = similarity.similarity
+                        self.profile = profile
+                    case .failure:
+                        self.profile = profile
+                    }
+                }
             case .failure(let error):
                 if let apiError = error as? ApiError, apiError.code == "USER_NOT_FOUND" {
                     self.isUserNotFound = true
