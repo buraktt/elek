@@ -11,7 +11,7 @@ type MockCommentService struct {
 	mock.Mock
 }
 
-func (m *MockCommentService) setSvc(svc ServiceInterface) {
+func (m *MockCommentService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 

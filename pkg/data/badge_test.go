@@ -29,7 +29,7 @@ func TestBadgeRepositoryTestSuite(t *testing.T) {
 
 func (suite *BadgeRepositoryTestSuite) TestCreate() {
 	suite.mt.Run("success", func(mt *mtest.T) {
-		mt.AddMockResponses(mtest.CreateSuccessResponse())
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewBadgeRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		badge := &model.Badge{
@@ -46,7 +46,7 @@ func (suite *BadgeRepositoryTestSuite) TestCreate() {
 
 func (suite *BadgeRepositoryTestSuite) TestGetByUser() {
 	suite.mt.Run("success", func(mt *mtest.T) {
-		mt.AddMockResponses(mtest.CreateSuccessResponse())
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewBadgeRepository(*mt.DB)
 		badge1 := model.Badge{ID: "1", User: "user-123", Badge: "badge1"}
 		badge2 := model.Badge{ID: "2", User: "user-123", Badge: "badge2"}

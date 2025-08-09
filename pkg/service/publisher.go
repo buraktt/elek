@@ -1,7 +1,6 @@
 package service
 
 import (
-	"elek/api/pkg/data"
 	"encoding/json"
 
 	"github.com/aws/aws-sdk-go/aws/session"
@@ -14,7 +13,6 @@ type PublisherServiceInterface interface {
 }
 
 type PublisherService struct {
-	data     data.DataInterface
 	svc      ServiceInterface
 	sqsSvc   *sqs.SQS
 	queueURL string

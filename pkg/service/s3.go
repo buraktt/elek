@@ -3,7 +3,6 @@ package service
 import (
 	"bytes"
 	"io"
-	"sync"
 	"time"
 
 	"github.com/aws/aws-sdk-go/aws"
@@ -25,9 +24,6 @@ type S3Service struct {
 	bucket string
 	svc    ServiceInterface
 }
-
-var s3Instance *S3Service
-var s3Once = &sync.Once{}
 
 func NewS3Service(sess *session.Session, bucket string) *S3Service {
 	return &S3Service{

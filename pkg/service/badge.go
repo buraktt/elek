@@ -2,9 +2,9 @@ package service
 
 import (
 	"context"
-	"encoding/json"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"encoding/json"
 	"fmt"
 	"log"
 	"time"
@@ -15,8 +15,8 @@ import (
 type BadgeServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	Create(user, badge string, meta any) (*model.Badge, error)
-	GetByUser(userID string) ([]*model.Badge, error)
-	HasBadge(userID, badge string) (bool, error)
+	GetByUser(userID string) ([]*model.UserBadgeResponse, error)
+	HasBadges(userID string, mustHave, mustNotHave []string) (bool, error)
 }
 
 type BadgeService struct {
@@ -58,14 +58,14 @@ func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error
 	return b, nil
 }
 
-func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
+func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
 	cacheKey := fmt.Sprintf("user:%s:badges", userID)
 	ctx := context.Background()
 
 	// Try to get from cache
 	cachedBadges, err := s.svc.Cache().Get(ctx, cacheKey)
 	if err == nil {
-		var badges []*model.Badge
+		var badges []*model.UserBadgeResponse
 		if err := json.Unmarshal([]byte(cachedBadges), &badges); err == nil {
 			return badges, nil
 		}
@@ -76,27 +76,68 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
 	if err != nil {
 		return nil, err
 	}
+	cacheTime := time.Hour * 24
 
-	// Cache the result
+	// find the soonest expiring badge
+	var soonest *model.UserBadgeResponse
+	for _, b := range badges {
+		if b.ExpiresAt != nil {
+			if soonest == nil || (soonest.ExpiresAt != nil && b.ExpiresAt.Before(*soonest.ExpiresAt)) || soonest.ExpiresAt == nil {
+				soonest = b
+			}
+		}
+	}
+
+	if soonest != nil && soonest.ExpiresAt != nil && soonest.ExpiresAt.After(time.Now()) {
+		cacheTime = time.Until(*soonest.ExpiresAt)
+	}
+
 	serializedBadges, err := json.Marshal(badges)
 	if err == nil {
-		s.svc.Cache().Set(ctx, cacheKey, serializedBadges, time.Hour*24)
+		go func() {
+			err := s.svc.Cache().Set(ctx, cacheKey, serializedBadges, cacheTime)
+			if err != nil {
+				log.Printf("Failed to set cache for user badges: %v", err)
+			}
+		}()
 	}
 
 	return badges, nil
 }
 
-func (s *BadgeService) HasBadge(userID, badge string) (bool, error) {
+func (s *BadgeService) HasBadges(userID string, mustHave, mustNotHave []string) (bool, error) {
 	badges, err := s.GetByUser(userID)
 	if err != nil {
 		return false, err
 	}
 
+	activeBadges := make(map[string]bool)
 	for _, b := range badges {
-		if b.Badge == badge {
-			return true, nil
+		if b.ExpiresAt == nil || b.ExpiresAt.After(time.Now()) {
+			activeBadges[b.Badge] = true
 		}
 	}
 
-	return false, nil
+	if len(mustHave) > 0 {
+		foundMustHave := false
+		for _, badgeName := range mustHave {
+			if activeBadges[badgeName] {
+				foundMustHave = true
+				break
+			}
+		}
+		if !foundMustHave {
+			return false, nil
+		}
+	}
+
+	if len(mustNotHave) > 0 {
+		for _, badgeName := range mustNotHave {
+			if activeBadges[badgeName] {
+				return false, nil
+			}
+		}
+	}
+
+	return true, nil
 }

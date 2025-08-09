@@ -74,9 +74,9 @@ func (suite *BadgeServiceTestSuite) TestCreate_RepoError() {
 }
 
 func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheMiss() {
-	expectedBadges := []*model.Badge{
-		{ID: "badge-1", User: "user-123", Badge: "badge1"},
-		{ID: "badge-2", User: "user-123", Badge: "badge2"},
+	expectedBadges := []*model.UserBadgeResponse{
+		{Badge: "badge1", Meta: nil, ExpiresAt: nil},
+		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
 	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return("", errors.New("cache miss"))
 	suite.mockBadgeRepo.On("GetByUser", "user-123").Return(expectedBadges, nil)
@@ -90,9 +90,9 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheMiss() {
 }
 
 func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheHit() {
-	expectedBadges := []*model.Badge{
-		{ID: "badge-1", User: "user-123", Badge: "badge1"},
-		{ID: "badge-2", User: "user-123", Badge: "badge2"},
+	expectedBadges := []*model.UserBadgeResponse{
+		{Badge: "badge1", Meta: nil, ExpiresAt: nil},
+		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
 	cachedBadges, _ := json.Marshal(expectedBadges)
 	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return(string(cachedBadges), nil)
@@ -116,28 +116,127 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Error() {
 	suite.mockBadgeRepo.AssertExpectations(suite.T())
 }
 
-func (suite *BadgeServiceTestSuite) TestHasBadge_True() {
-	expectedBadges := []*model.Badge{
-		{ID: "badge-1", User: "user-123", Badge: "badge1"},
+func (suite *BadgeServiceTestSuite) TestHasBadges() {
+	now := time.Now()
+	expiredTime := now.Add(-time.Hour)
+	futureTime := now.Add(time.Hour)
+
+	mockBadges := []*model.UserBadgeResponse{
+		{Badge: "active_badge", Meta: nil, ExpiresAt: nil},
+		{Badge: "expired_badge", Meta: nil, ExpiresAt: &expiredTime},
+		{Badge: "future_badge", Meta: nil, ExpiresAt: &futureTime},
 	}
-	cachedData, _ := json.Marshal(expectedBadges)
-	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return(string(cachedData), nil)
 
-	has, err := suite.badgeService.HasBadge("user-123", "badge1")
-	assert.NoError(suite.T(), err)
-	assert.True(suite.T(), has)
-}
-
-func (suite *BadgeServiceTestSuite) TestHasBadge_False() {
-	expectedBadges := []*model.Badge{
-		{ID: "badge-1", User: "user-123", Badge: "badge1"},
+	// Test cases
+	testCases := []struct {
+		name          string
+		mustHave      []string
+		mustNotHave   []string
+		expected      bool
+		expectedErr   bool
+		mockError     error
+		initialBadges []*model.UserBadgeResponse
+	}{
+		{
+			name:          "MustHave Met",
+			mustHave:      []string{"active_badge"},
+			mustNotHave:   []string{},
+			expected:      true,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "MustHave Met (future)",
+			mustHave:      []string{"future_badge"},
+			mustNotHave:   []string{},
+			expected:      true,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "MustHave Met (but expired)",
+			mustHave:      []string{"expired_badge"},
+			mustNotHave:   []string{},
+			expected:      false,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "MustHave Not Met",
+			mustHave:      []string{"non_existent_badge"},
+			mustNotHave:   []string{},
+			expected:      false,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "MustNotHave Met",
+			mustHave:      []string{},
+			mustNotHave:   []string{"active_badge"},
+			expected:      false,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "MustNotHave Met (but expired)",
+			mustHave:      []string{},
+			mustNotHave:   []string{"expired_badge"},
+			expected:      true,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "MustNotHave Not Met",
+			mustHave:      []string{},
+			mustNotHave:   []string{"non_existent_badge"},
+			expected:      true,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "Complex - MustHave met, MustNotHave not met",
+			mustHave:      []string{"active_badge"},
+			mustNotHave:   []string{"non_existent_badge"},
+			expected:      true,
+			initialBadges: mockBadges,
+		},
+		{
+			name:          "Complex - MustHave met, MustNotHave met",
+			mustHave:      []string{"active_badge"},
+			mustNotHave:   []string{"future_badge"},
+			expected:      false,
+			initialBadges: mockBadges,
+		},
+		{
+			name:        "GetByUser returns error",
+			expected:    false,
+			expectedErr: true,
+			mockError:   errors.New("db error"),
+		},
+		{
+			name:          "Empty requirements",
+			expected:      true,
+			initialBadges: mockBadges,
+		},
 	}
-	cachedData, _ := json.Marshal(expectedBadges)
-	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return(string(cachedData), nil)
 
-	has, err := suite.badgeService.HasBadge("user-123", "badge2")
-	assert.NoError(suite.T(), err)
-	assert.False(suite.T(), has)
+	for _, tc := range testCases {
+		suite.T().Run(tc.name, func(t *testing.T) {
+			// Reset mock for each sub-test
+			suite.SetupTest()
+
+			// Mock GetByUser
+			if tc.mockError != nil {
+				suite.mockCache.On("Get", mock.Anything, mock.Anything).Return("", tc.mockError)
+				suite.mockBadgeRepo.On("GetByUser", "user-123").Return(nil, tc.mockError)
+			} else {
+				cachedBadges, _ := json.Marshal(tc.initialBadges)
+				suite.mockCache.On("Get", mock.Anything, mock.Anything).Return(string(cachedBadges), nil)
+			}
+
+			has, err := suite.badgeService.HasBadges("user-123", tc.mustHave, tc.mustNotHave)
+
+			if tc.expectedErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
+			assert.Equal(t, tc.expected, has)
+		})
+	}
 }
 
 func TestBadgeService(t *testing.T) {
