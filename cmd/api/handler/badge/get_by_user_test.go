@@ -21,12 +21,12 @@ type MockBadgeService struct {
 	mock.Mock
 }
 
-func (m *MockBadgeService) GetByUser(userId string) ([]*model.Badge, error) {
+func (m *MockBadgeService) GetByUser(userId string) ([]*model.UserBadgeResponse, error) {
 	args := m.Called(userId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]*model.Badge), args.Error(1)
+	return args.Get(0).([]*model.UserBadgeResponse), args.Error(1)
 }
 
 func (m *MockBadgeService) Create(user, badge string, meta any) (*model.Badge, error) {
@@ -186,9 +186,9 @@ func (suite *BadgeHandlerTestSuite) SetupTest() {
 
 func (suite *BadgeHandlerTestSuite) TestGetByUser_Success() {
 	// Arrange
-	expectedBadges := []*model.Badge{
-		{ID: "badge-1", User: "user-123", Badge: "badge1"},
-		{ID: "badge-2", User: "user-123", Badge: "badge2"},
+	expectedBadges := []*model.UserBadgeResponse{
+		{Badge: "badge1", Meta: nil, ExpiresAt: nil},
+		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
 	suite.mockBadgeSvc.On("GetByUser", "user-123").Return(expectedBadges, nil)
 
@@ -201,7 +201,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_Success() {
 	// Assert
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
-	var actualBadges []*model.Badge
+	var actualBadges []*model.UserBadgeResponse
 	err := json.NewDecoder(rr.Body).Decode(&actualBadges)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedBadges, actualBadges)

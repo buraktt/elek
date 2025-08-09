@@ -2,10 +2,10 @@ package service
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
+	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 
@@ -74,9 +74,9 @@ func (suite *BadgeServiceTestSuite) TestCreate_RepoError() {
 }
 
 func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheMiss() {
-	expectedBadges := []*model.Badge{
-		{ID: "badge-1", User: "user-123", Badge: "badge1"},
-		{ID: "badge-2", User: "user-123", Badge: "badge2"},
+	expectedBadges := []*model.UserBadgeResponse{
+		{Badge: "badge1", Meta: nil, ExpiresAt: nil},
+		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
 	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return("", errors.New("cache miss"))
 	suite.mockBadgeRepo.On("GetByUser", "user-123").Return(expectedBadges, nil)
@@ -90,9 +90,9 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheMiss() {
 }
 
 func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheHit() {
-	expectedBadges := []*model.Badge{
-		{ID: "badge-1", User: "user-123", Badge: "badge1"},
-		{ID: "badge-2", User: "user-123", Badge: "badge2"},
+	expectedBadges := []*model.UserBadgeResponse{
+		{Badge: "badge1", Meta: nil, ExpiresAt: nil},
+		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
 	cachedBadges, _ := json.Marshal(expectedBadges)
 	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return(string(cachedBadges), nil)
@@ -121,10 +121,10 @@ func (suite *BadgeServiceTestSuite) TestHasBadges() {
 	expiredTime := now.Add(-time.Hour)
 	futureTime := now.Add(time.Hour)
 
-	mockBadges := []*model.Badge{
-		{Badge: "active_badge"},
-		{Badge: "expired_badge", ExpiresAt: &expiredTime},
-		{Badge: "future_badge", ExpiresAt: &futureTime},
+	mockBadges := []*model.UserBadgeResponse{
+		{Badge: "active_badge", Meta: nil, ExpiresAt: nil},
+		{Badge: "expired_badge", Meta: nil, ExpiresAt: &expiredTime},
+		{Badge: "future_badge", Meta: nil, ExpiresAt: &futureTime},
 	}
 
 	// Test cases
@@ -135,7 +135,7 @@ func (suite *BadgeServiceTestSuite) TestHasBadges() {
 		expected      bool
 		expectedErr   bool
 		mockError     error
-		initialBadges []*model.Badge
+		initialBadges []*model.UserBadgeResponse
 	}{
 		{
 			name:          "MustHave Met",

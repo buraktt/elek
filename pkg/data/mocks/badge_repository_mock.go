@@ -15,10 +15,10 @@ func (m *MockBadgeRepository) Create(badge *model.Badge) error {
 	return args.Error(0)
 }
 
-func (m *MockBadgeRepository) GetByUser(userID string) ([]*model.Badge, error) {
+func (m *MockBadgeRepository) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
 	args := m.Called(userID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]*model.Badge), args.Error(1)
+	return args.Get(0).([]*model.UserBadgeResponse), args.Error(1)
 }
