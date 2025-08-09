@@ -29,7 +29,7 @@ func TestBadgeRepositoryTestSuite(t *testing.T) {
 
 func (suite *BadgeRepositoryTestSuite) TestCreate() {
 	suite.mt.Run("success", func(mt *mtest.T) {
-		mt.AddMockResponses(mtest.CreateSuccessResponse())
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewBadgeRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		badge := &model.Badge{
@@ -46,7 +46,7 @@ func (suite *BadgeRepositoryTestSuite) TestCreate() {
 
 func (suite *BadgeRepositoryTestSuite) TestGetByUser() {
 	suite.mt.Run("success", func(mt *mtest.T) {
-		mt.AddMockResponses(mtest.CreateSuccessResponse())
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
 		repo := NewBadgeRepository(*mt.DB)
 		badge1 := model.Badge{ID: "1", User: "user-123", Badge: "badge1"}
 		badge2 := model.Badge{ID: "2", User: "user-123", Badge: "badge2"}
@@ -70,5 +70,65 @@ func (suite *BadgeRepositoryTestSuite) TestGetByUser() {
 		assert.Len(suite.T(), badges, 2)
 		assert.Equal(suite.T(), "badge1", badges[0].Badge)
 		assert.Equal(suite.T(), "badge2", badges[1].Badge)
+	})
+}
+
+func (suite *BadgeRepositoryTestSuite) TestHasBadges() {
+	suite.mt.Run("must have", func(mt *mtest.T) {
+		badgeRepositoryInstance = nil
+		badgeRepositoryOnce = sync.Once{}
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
+		repo := NewBadgeRepository(*mt.DB)
+		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 1}}))
+		has, err := repo.HasBadges("user-123", []string{"badge1"}, []string{})
+		assert.NoError(suite.T(), err)
+		assert.True(suite.T(), has)
+	})
+
+	suite.mt.Run("must not have", func(mt *mtest.T) {
+		badgeRepositoryInstance = nil
+		badgeRepositoryOnce = sync.Once{}
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
+		repo := NewBadgeRepository(*mt.DB)
+		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 0}}))
+		has, err := repo.HasBadges("user-123", []string{}, []string{"badge1"})
+		assert.NoError(suite.T(), err)
+		assert.True(suite.T(), has)
+	})
+
+	suite.mt.Run("must have and must not have", func(mt *mtest.T) {
+		badgeRepositoryInstance = nil
+		badgeRepositoryOnce = sync.Once{}
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
+		repo := NewBadgeRepository(*mt.DB)
+		mt.AddMockResponses(
+			mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 1}}),
+			mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 0}}),
+		)
+		has, err := repo.HasBadges("user-123", []string{"badge1"}, []string{"badge2"})
+		assert.NoError(suite.T(), err)
+		assert.True(suite.T(), has)
+	})
+
+	suite.mt.Run("returns false when must have not met", func(mt *mtest.T) {
+		badgeRepositoryInstance = nil
+		badgeRepositoryOnce = sync.Once{}
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
+		repo := NewBadgeRepository(*mt.DB)
+		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 0}}))
+		has, err := repo.HasBadges("user-123", []string{"badge1"}, []string{})
+		assert.NoError(suite.T(), err)
+		assert.False(suite.T(), has)
+	})
+
+	suite.mt.Run("returns false when must not have met", func(mt *mtest.T) {
+		badgeRepositoryInstance = nil
+		badgeRepositoryOnce = sync.Once{}
+		mt.AddMockResponses(mtest.CreateSuccessResponse(), mtest.CreateSuccessResponse())
+		repo := NewBadgeRepository(*mt.DB)
+		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 1}}))
+		has, err := repo.HasBadges("user-123", []string{}, []string{"badge1"})
+		assert.NoError(suite.T(), err)
+		assert.False(suite.T(), has)
 	})
 }
