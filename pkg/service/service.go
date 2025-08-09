@@ -75,6 +75,7 @@ func New(data data.DataInterface) ServiceInterface {
 			log.Fatal(err)
 		}
 
+		cache := NewCacheService(redisClient)
 		serviceInstance = &Service{
 			qdrant:       NewQdrantService(os.Getenv("QDRANT_HOSTNAME"), os.Getenv("QDRANT_TLS_ENABLED"), os.Getenv("QDRANT_API_KEY")),
 			reaction:     NewReactionService(data),
@@ -86,7 +87,7 @@ func New(data data.DataInterface) ServiceInterface {
 			comment:      NewCommentService(data),
 			identity:     NewIdentityService(data),
 			blocked:      NewBlockedUserService(data),
-			badge:        NewBadgeService(data),
+			badge:        NewBadgeService(data, cache),
 			category:     NewCategoryService(data),
 			chat:         NewChatService(data),
 			image:        NewImageService(data),
@@ -95,7 +96,7 @@ func New(data data.DataInterface) ServiceInterface {
 			consumer:     NewConsumerService(data, awsSession, os.Getenv("SQS_QUEUE_URL")),
 			email:        NewEmailService(os.Getenv("AWS_REGION")),
 			refreshToken: NewRefreshTokenService(data),
-			cache:        NewCacheService(redisClient),
+			cache:        cache,
 		}
 		serviceInstance.qdrant.SetSvc(serviceInstance)
 		serviceInstance.reaction.SetSvc(serviceInstance)
