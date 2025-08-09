@@ -32,11 +32,12 @@ func (suite *BadgeServiceTestSuite) SetupTest() {
 
 	suite.mockData.On("Badge").Return(suite.mockBadgeRepo)
 
-	suite.badgeService = NewBadgeService(suite.mockData, suite.mockCache)
+	suite.badgeService = NewBadgeService(suite.mockData)
 
 	// Mock the service container
 	suite.mockService = new(MockService)
 	suite.mockService.On("Feed").Return(suite.mockFeedSvc)
+	suite.mockService.On("Cache").Return(suite.mockCache)
 
 	// Set the mocked service container on the badge service
 	suite.badgeService.SetSvc(suite.mockService)

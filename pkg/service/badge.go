@@ -20,15 +20,13 @@ type BadgeServiceInterface interface {
 }
 
 type BadgeService struct {
-	data  data.DataInterface
-	svc   ServiceInterface
-	cache CacheServiceInterface
+	data data.DataInterface
+	svc  ServiceInterface
 }
 
-func NewBadgeService(data data.DataInterface, cache CacheServiceInterface) BadgeServiceInterface {
+func NewBadgeService(data data.DataInterface) BadgeServiceInterface {
 	return &BadgeService{
-		data:  data,
-		cache: cache,
+		data: data,
 	}
 }
 func (s *BadgeService) SetSvc(svc ServiceInterface) {
@@ -65,7 +63,7 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
 	ctx := context.Background()
 
 	// Try to get from cache
-	cachedBadges, err := s.cache.Get(ctx, cacheKey)
+	cachedBadges, err := s.svc.Cache().Get(ctx, cacheKey)
 	if err == nil {
 		var badges []*model.Badge
 		if err := json.Unmarshal([]byte(cachedBadges), &badges); err == nil {
@@ -82,7 +80,7 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
 	// Cache the result
 	serializedBadges, err := json.Marshal(badges)
 	if err == nil {
-		s.cache.Set(ctx, cacheKey, serializedBadges, time.Hour*24)
+		s.svc.Cache().Set(ctx, cacheKey, serializedBadges, time.Hour*24)
 	}
 
 	return badges, nil
