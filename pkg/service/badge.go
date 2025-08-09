@@ -94,7 +94,12 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, err
 
 	serializedBadges, err := json.Marshal(badges)
 	if err == nil {
-		s.svc.Cache().Set(ctx, cacheKey, serializedBadges, cacheTime)
+		go func() {
+			err := s.svc.Cache().Set(ctx, cacheKey, serializedBadges, cacheTime)
+			if err != nil {
+				log.Printf("Failed to set cache for user badges: %v", err)
+			}
+		}()
 	}
 
 	return badges, nil
