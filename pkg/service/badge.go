@@ -76,6 +76,27 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, err
 	if err != nil {
 		return nil, err
 	}
+	cacheTime := time.Hour * 24
+
+	// find the soonest expiring badge
+	var soonest *model.UserBadgeResponse
+	for _, b := range badges {
+		if b.ExpiresAt != nil {
+			if soonest == nil || (soonest.ExpiresAt != nil && b.ExpiresAt.Before(*soonest.ExpiresAt)) || soonest.ExpiresAt == nil {
+				soonest = b
+			}
+		}
+	}
+
+	if soonest != nil && soonest.ExpiresAt != nil && soonest.ExpiresAt.After(time.Now()) {
+		cacheTime = time.Until(*soonest.ExpiresAt)
+	}
+
+	serializedBadges, err := json.Marshal(badges)
+	if err == nil {
+		s.svc.Cache().Set(ctx, cacheKey, serializedBadges, cacheTime)
+	}
+
 	return badges, nil
 }
 
