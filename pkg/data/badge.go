@@ -15,7 +15,6 @@ import (
 type BadgeRepositoryInterface interface {
 	Create(badge *model.Badge) error
 	GetByUser(userID string) ([]*model.Badge, error)
-	HasBadges(userID string, mustHave, mustNotHave []string) (bool, error)
 }
 
 type BadgeRepository struct {
@@ -86,44 +85,4 @@ func (r *BadgeRepository) GetByUser(userID string) ([]*model.Badge, error) {
 		return nil, err
 	}
 	return badges, nil
-}
-
-func (r *BadgeRepository) HasBadges(userID string, mustHave, mustNotHave []string) (bool, error) {
-	// If there are badges that the user must have
-	if len(mustHave) > 0 {
-		// Check if the user has any of the required badges
-		query := bson.M{
-			"user": userID,
-			"badge": bson.M{
-				"$in": mustHave,
-			},
-		}
-		count, err := r.collection.CountDocuments(context.Background(), query)
-		if err != nil {
-			return false, err
-		}
-		if count == 0 {
-			return false, nil
-		}
-	}
-
-	// If there are badges that the user must not have
-	if len(mustNotHave) > 0 {
-		// Check if the user has any of the forbidden badges
-		query := bson.M{
-			"user": userID,
-			"badge": bson.M{
-				"$in": mustNotHave,
-			},
-		}
-		count, err := r.collection.CountDocuments(context.Background(), query)
-		if err != nil {
-			return false, err
-		}
-		if count > 0 {
-			return false, nil
-		}
-	}
-
-	return true, nil
 }

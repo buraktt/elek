@@ -1,8 +1,11 @@
 package service
 
 import (
+	"context"
+	"encoding/json"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"fmt"
 	"log"
 	"time"
 
@@ -56,9 +59,66 @@ func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error
 }
 
 func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
-	return s.data.Badge().GetByUser(userID)
+	cacheKey := fmt.Sprintf("user:%s:badges", userID)
+	ctx := context.Background()
+
+	// Try to get from cache
+	cachedBadges, err := s.svc.Cache().Get(ctx, cacheKey)
+	if err == nil {
+		var badges []*model.Badge
+		if err := json.Unmarshal([]byte(cachedBadges), &badges); err == nil {
+			return badges, nil
+		}
+	}
+
+	// Get from DB
+	badges, err := s.data.Badge().GetByUser(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Cache the result
+	serializedBadges, err := json.Marshal(badges)
+	if err == nil {
+		s.svc.Cache().Set(ctx, cacheKey, serializedBadges, time.Hour*24)
+	}
+
+	return badges, nil
 }
 
 func (s *BadgeService) HasBadges(userID string, mustHave, mustNotHave []string) (bool, error) {
-	return s.data.Badge().HasBadges(userID, mustHave, mustNotHave)
+	badges, err := s.GetByUser(userID)
+	if err != nil {
+		return false, err
+	}
+
+	activeBadges := make(map[string]bool)
+	for _, b := range badges {
+		if b.ExpiresAt == nil || b.ExpiresAt.After(time.Now()) {
+			activeBadges[b.Badge] = true
+		}
+	}
+
+	if len(mustHave) > 0 {
+		foundMustHave := false
+		for _, badgeName := range mustHave {
+			if activeBadges[badgeName] {
+				foundMustHave = true
+				break
+			}
+		}
+		if !foundMustHave {
+			return false, nil
+		}
+	}
+
+	if len(mustNotHave) > 0 {
+		for _, badgeName := range mustNotHave {
+			if activeBadges[badgeName] {
+				return false, nil
+			}
+		}
+	}
+
+	return true, nil
 }

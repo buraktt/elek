@@ -22,8 +22,3 @@ func (m *MockBadgeRepository) GetByUser(userID string) ([]*model.Badge, error) {
 	}
 	return args.Get(0).([]*model.Badge), args.Error(1)
 }
-
-func (m *MockBadgeRepository) HasBadges(userID string, mustHave []string, mustNotHave []string) (bool, error) {
-	args := m.Called(userID, mustHave, mustNotHave)
-	return args.Bool(0), args.Error(1)
-}
