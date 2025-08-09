@@ -1,8 +1,11 @@
 package service
 
 import (
+	"context"
+	"encoding/json"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"fmt"
 	"log"
 	"time"
 
@@ -13,6 +16,7 @@ type BadgeServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	Create(user, badge string, meta any) (*model.Badge, error)
 	GetByUser(userID string) ([]*model.Badge, error)
+	HasBadge(userID, badge string) (bool, error)
 }
 
 type BadgeService struct {
@@ -55,5 +59,44 @@ func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error
 }
 
 func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
-	return s.data.Badge().GetByUser(userID)
+	cacheKey := fmt.Sprintf("user:%s:badges", userID)
+	ctx := context.Background()
+
+	// Try to get from cache
+	cachedBadges, err := s.svc.Cache().Get(ctx, cacheKey)
+	if err == nil {
+		var badges []*model.Badge
+		if err := json.Unmarshal([]byte(cachedBadges), &badges); err == nil {
+			return badges, nil
+		}
+	}
+
+	// Get from DB
+	badges, err := s.data.Badge().GetByUser(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Cache the result
+	serializedBadges, err := json.Marshal(badges)
+	if err == nil {
+		s.svc.Cache().Set(ctx, cacheKey, serializedBadges, time.Hour*24)
+	}
+
+	return badges, nil
+}
+
+func (s *BadgeService) HasBadge(userID, badge string) (bool, error) {
+	badges, err := s.GetByUser(userID)
+	if err != nil {
+		return false, err
+	}
+
+	for _, b := range badges {
+		if b.Badge == badge {
+			return true, nil
+		}
+	}
+
+	return false, nil
 }

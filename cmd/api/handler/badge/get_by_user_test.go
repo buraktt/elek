@@ -41,6 +41,11 @@ func (m *MockBadgeService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }
 
+func (m *MockBadgeService) HasBadge(userID, badge string) (bool, error) {
+	args := m.Called(userID, badge)
+	return args.Bool(0), args.Error(1)
+}
+
 // MockCacheService is a mock type for the CacheServiceInterface
 type MockCacheService struct {
 	mock.Mock
