@@ -14,7 +14,7 @@ import (
 
 type BadgeRepositoryInterface interface {
 	Create(badge *model.Badge) error
-	GetByUser(userID string) ([]*model.Badge, error)
+	GetByUser(userID string) ([]*model.UserBadgeResponse, error)
 }
 
 type BadgeRepository struct {
@@ -75,8 +75,8 @@ func (r *BadgeRepository) Create(badge *model.Badge) error {
 	return err
 }
 
-func (r *BadgeRepository) GetByUser(userID string) ([]*model.Badge, error) {
-	var badges []*model.Badge
+func (r *BadgeRepository) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
+	var badges []*model.UserBadgeResponse
 	cursor, err := r.collection.Find(context.Background(), bson.M{"user": userID})
 	if err != nil {
 		return nil, err

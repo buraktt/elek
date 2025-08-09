@@ -2,9 +2,9 @@ package service
 
 import (
 	"context"
-	"encoding/json"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"encoding/json"
 	"fmt"
 	"log"
 	"time"
@@ -15,7 +15,7 @@ import (
 type BadgeServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	Create(user, badge string, meta any) (*model.Badge, error)
-	GetByUser(userID string) ([]*model.Badge, error)
+	GetByUser(userID string) ([]*model.UserBadgeResponse, error)
 	HasBadges(userID string, mustHave, mustNotHave []string) (bool, error)
 }
 
@@ -58,14 +58,14 @@ func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error
 	return b, nil
 }
 
-func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
+func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
 	cacheKey := fmt.Sprintf("user:%s:badges", userID)
 	ctx := context.Background()
 
 	// Try to get from cache
 	cachedBadges, err := s.svc.Cache().Get(ctx, cacheKey)
 	if err == nil {
-		var badges []*model.Badge
+		var badges []*model.UserBadgeResponse
 		if err := json.Unmarshal([]byte(cachedBadges), &badges); err == nil {
 			return badges, nil
 		}
@@ -76,13 +76,6 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.Badge, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	// Cache the result
-	serializedBadges, err := json.Marshal(badges)
-	if err == nil {
-		s.svc.Cache().Set(ctx, cacheKey, serializedBadges, time.Hour*24)
-	}
-
 	return badges, nil
 }
 

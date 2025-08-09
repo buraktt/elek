@@ -10,3 +10,9 @@ type Badge struct {
 	Meta      any        `bson:"meta,omitempty" json:"meta,omitempty"`
 	ExpiresAt *time.Time `bson:"expiresAt,omitempty" json:"expiresAt,omitempty"`
 }
+
+type UserBadgeResponse struct {
+	Badge     string     `json:"badge"`
+	Meta      any        `json:"meta,omitempty"`
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+}
