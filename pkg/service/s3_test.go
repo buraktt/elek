@@ -15,8 +15,8 @@ import (
 
 type S3ServiceTestSuite struct {
 	suite.Suite
-	s3Service   *S3Service
-	mockS3      *MockS3Client
+	s3Service *S3Service
+	mockS3    *MockS3Client
 }
 
 func (suite *S3ServiceTestSuite) SetupTest() {

@@ -12,7 +12,7 @@ type MockUserService struct {
 	mock.Mock
 }
 
-func (m *MockUserService) setSvc(svc ServiceInterface) {
+func (m *MockUserService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 func (m *MockUserService) Register(email string) (string, error) {
