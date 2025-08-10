@@ -21,6 +21,16 @@ func (m *MockCacheService) Set(ctx context.Context, key string, value interface{
 	return args.Error(0)
 }
 
+func (m *MockCacheService) Incr(ctx context.Context, key string) (int64, error) {
+	args := m.Called(ctx, key)
+	return args.Get(0).(int64), args.Error(1)
+}
+
+func (m *MockCacheService) Expire(ctx context.Context, key string, expiration time.Duration) error {
+	args := m.Called(ctx, key, expiration)
+	return args.Error(0)
+}
+
 func (m *MockCacheService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }

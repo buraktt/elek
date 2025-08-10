@@ -6,6 +6,7 @@ import (
 	"elek/api/pkg/model"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -78,9 +79,9 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheMiss() {
 		{Badge: "badge1", Meta: nil, ExpiresAt: nil},
 		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
-	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return("", errors.New("cache miss"))
+	suite.mockCache.On("Get", mock.Anything, fmt.Sprintf(model.UserBadgeCacheKey, "user-123")).Return("", errors.New("cache miss"))
 	suite.mockBadgeRepo.On("GetByUser", "user-123").Return(expectedBadges, nil)
-	suite.mockCache.On("Set", context.Background(), "user:user-123:badges", mock.Anything, time.Hour*24).Return(nil)
+	suite.mockCache.On("Set", context.Background(), fmt.Sprintf(model.UserBadgeCacheKey, "user-123"), mock.Anything, time.Hour*24).Return(nil)
 
 	badges, err := suite.badgeService.GetByUser("user-123")
 
@@ -95,7 +96,7 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheHit() {
 		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
 	cachedBadges, _ := json.Marshal(expectedBadges)
-	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return(string(cachedBadges), nil)
+	suite.mockCache.On("Get", mock.Anything, fmt.Sprintf(model.UserBadgeCacheKey, "user-123")).Return(string(cachedBadges), nil)
 
 	badges, err := suite.badgeService.GetByUser("user-123")
 
@@ -105,7 +106,7 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheHit() {
 }
 
 func (suite *BadgeServiceTestSuite) TestGetByUser_Error() {
-	suite.mockCache.On("Get", mock.Anything, "user:user-123:badges").Return("", errors.New("cache miss"))
+	suite.mockCache.On("Get", mock.Anything, fmt.Sprintf(model.UserBadgeCacheKey, "user-123")).Return("", errors.New("cache miss"))
 	suite.mockBadgeRepo.On("GetByUser", "user-123").Return(nil, errors.New("db error"))
 
 	badges, err := suite.badgeService.GetByUser("user-123")
