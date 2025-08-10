@@ -40,6 +40,14 @@ func (s *VoteService) SaveVote(userId string, questionId string, categoryId stri
 		return err
 	}
 
+	go func() {
+		cacheKey := fmt.Sprintf("vote_count:%s", userId)
+		newCount, err := s.svc.Cache().Incr(context.Background(), cacheKey)
+		if err == nil && newCount == 1 {
+			s.svc.Cache().Expire(context.Background(), cacheKey, 24*time.Hour)
+		}
+	}()
+
 	if choiceId != "" {
 		go func() {
 			s.svc.Feed().Create(model.FeedItemDB{
