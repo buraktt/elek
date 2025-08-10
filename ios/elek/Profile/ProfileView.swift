@@ -45,6 +45,17 @@ struct ProfileView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
 
+                NavigationLink(destination: BadgesScreen(userId: userId)) {
+                    Text("View Badges")
+                        .font(Font.custom("HelvetiHand", size: 25))
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue)
+                        .foregroundColor(Color(UIColor.systemBackground))
+                        .cornerRadius(12)
+                }
+                .padding(.horizontal, 24)
+
                 Button(action: {
                     toggleFollow()
                 }) {
