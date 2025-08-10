@@ -41,7 +41,7 @@ func (s *VoteService) SaveVote(userId string, questionId string, categoryId stri
 	}
 
 	go func() {
-		cacheKey := fmt.Sprintf("vote_count:%s", userId)
+		cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 		newCount, err := s.svc.Cache().Incr(context.Background(), cacheKey)
 		if err == nil && newCount == 1 {
 			s.svc.Cache().Expire(context.Background(), cacheKey, 24*time.Hour)
@@ -87,7 +87,7 @@ func (s *VoteService) GetSimilarity(currentUserId string, userId string) (*model
 	// 1. Generate cache key
 	ids := []string{currentUserId, userId}
 	sort.Strings(ids)
-	cacheKey := fmt.Sprintf("similarity:%s:%s", ids[0], ids[1])
+	cacheKey := fmt.Sprintf(model.SimilarityCacheKey, ids[0], ids[1])
 
 	// 2. Check cache
 	cached, err := s.svc.Cache().Get(context.Background(), cacheKey)

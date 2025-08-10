@@ -59,7 +59,7 @@ func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error
 }
 
 func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
-	cacheKey := fmt.Sprintf("user:%s:badges", userID)
+	cacheKey := fmt.Sprintf(model.UserBadgeCacheKey, userID)
 	ctx := context.Background()
 
 	// Try to get from cache
