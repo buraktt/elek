@@ -14,18 +14,22 @@ func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request
 	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok || userId == "" {
-		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return
 	}
 
 	question, err := h.svc.Question().GetNextQuestion(r.Context(), userId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		if err == model.ErrBadge {
+			error_response.Write(w, http.StatusForbidden, model.ErrCodeBadgeNotSatisfied, err.Error(), map[string]interface{}{"mustNotHave": model.BadgeVoteNotAllowed})
+			return
+		}
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 
 	if question == nil {
-		error_response.Write(w, http.StatusNotFound, "NO_MORE_QUESTIONS", "No more questions available in the selected categories.")
+		error_response.Write(w, http.StatusNotFound, "NO_MORE_QUESTIONS", "No more questions available in the selected categories.", nil)
 		return
 	}
 

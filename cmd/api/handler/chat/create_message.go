@@ -21,25 +21,25 @@ func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 
 	var req CreateMessageRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "invalid_request", "invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "invalid_request", "invalid request body", nil)
 		return
 	}
 
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
-		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized", nil)
 		return
 	}
 
 	_, err := h.svc.Chat().GetChat(r.Context(), chatID, userId)
 	if err != nil {
-		error_response.Write(w, http.StatusNotFound, "not_found", "chat not found")
+		error_response.Write(w, http.StatusNotFound, "not_found", "chat not found", nil)
 		return
 	}
 
 	message, err := h.svc.Chat().CreateMessage(r.Context(), chatID, userId, req.Content)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not create message")
+		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not create message", nil)
 		return
 	}
 

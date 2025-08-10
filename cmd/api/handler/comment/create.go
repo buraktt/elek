@@ -1,8 +1,8 @@
 package commenthandler
 
 import (
-	"elek/api/pkg/util/error_response"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/error_response"
 	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
@@ -20,19 +20,19 @@ func (h *CommentHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok || userId == "" {
-		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return
 	}
 
 	var req CreateCommentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body", nil)
 		return
 	}
 
 	comment, err := h.svc.Comment().Create(r.Context(), req.Type, req.Parent, req.Text, userId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

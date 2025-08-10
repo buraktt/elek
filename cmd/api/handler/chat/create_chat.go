@@ -23,27 +23,27 @@ func (h *ChatHandler) CreateChat(w http.ResponseWriter, r *http.Request) {
 	}
 	var req CreateChatRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "invalid_request", "invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "invalid_request", "invalid request body", nil)
 		return
 	}
 
 	if req.With == "" {
-		error_response.Write(w, http.StatusBadRequest, "invalid_request", "with is required")
+		error_response.Write(w, http.StatusBadRequest, "invalid_request", "with is required", nil)
 		return
 	}
 
 	if req.Message == "" {
-		error_response.Write(w, http.StatusBadRequest, "invalid_request", "message is required")
+		error_response.Write(w, http.StatusBadRequest, "invalid_request", "message is required", nil)
 		return
 	}
 
 	chat, err := h.svc.Chat().CreateChat(r.Context(), req.With, req.Message)
 	if err != nil {
 		if err == model.ErrBlocked {
-			error_response.Write(w, http.StatusForbidden, "user_blocked", "user is blocked")
+			error_response.Write(w, http.StatusForbidden, "user_blocked", "user is blocked", nil)
 			return
 		}
-		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not create chat")
+		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not create chat", nil)
 		return
 	}
 

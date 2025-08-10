@@ -17,12 +17,12 @@ func (h *BlockedUserHandler) RemoveBlock(w http.ResponseWriter, r *http.Request)
 
 	var req model.BlockUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body", nil)
 		return
 	}
 
 	if err := h.svc.BlockedUser().RemoveBlock(userID, req.BlockedUserID); err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

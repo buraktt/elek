@@ -1,8 +1,8 @@
 package reactionhandler
 
 import (
-	"elek/api/pkg/util/error_response"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/error_response"
 	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
@@ -20,20 +20,20 @@ func (h *ReactionHandler) CreateReaction(w http.ResponseWriter, r *http.Request)
 	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok || userId == "" {
-		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return
 	}
 
 	var req CreateReactionRequest
 	err := json.NewDecoder(r.Body).Decode(&req)
 	if err != nil {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST", "Invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST", "Invalid request body", nil)
 		return
 	}
 
 	reactionResponse, err := h.svc.Reaction().CreateReaction(r.Context(), userId, model.ReactionType(req.Type), req.Parent, model.ReactionEnum(req.Reaction))
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

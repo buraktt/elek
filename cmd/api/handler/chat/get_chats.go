@@ -13,7 +13,7 @@ func (h *ChatHandler) GetChats(w http.ResponseWriter, r *http.Request) {
 	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
-		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized", nil)
 		return
 	}
 
@@ -24,7 +24,7 @@ func (h *ChatHandler) GetChats(w http.ResponseWriter, r *http.Request) {
 
 	chats, err := h.svc.Chat().GetChats(r.Context(), userId, before)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not get chats")
+		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not get chats", nil)
 		return
 	}
 

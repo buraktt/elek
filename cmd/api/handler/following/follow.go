@@ -14,19 +14,19 @@ func (h *FollowingHandler) Follow(w http.ResponseWriter, r *http.Request) {
 	}
 	var req model.FollowRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "invalid request body", nil)
 
 		return
 	}
 
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
-		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return
 	}
 
 	if err := h.svc.Following().Follow(r.Context(), userId, req.Parent, req.Type); err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "FAILED_TO_FOLLOW", "failed to follow")
+		error_response.Write(w, http.StatusInternalServerError, "FAILED_TO_FOLLOW", "failed to follow", nil)
 		return
 	}
 

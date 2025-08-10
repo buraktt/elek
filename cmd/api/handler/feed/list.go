@@ -13,7 +13,7 @@ func (h *FeedHandler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
-		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return
 	}
 
@@ -26,7 +26,7 @@ func (h *FeedHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	feedItems, err := h.svc.Feed().List(userId, before, after, 10)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

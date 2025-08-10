@@ -15,7 +15,7 @@ func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 
 	var req model.LoginWithEmailRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body", nil)
 		return
 	}
 
@@ -23,9 +23,9 @@ func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch err {
 		case model.ErrInvalidCredentials:
-			error_response.Write(w, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Invalid credentials")
+			error_response.Write(w, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Invalid credentials", nil)
 		default:
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		}
 		return
 	}

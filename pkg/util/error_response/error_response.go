@@ -8,13 +8,15 @@ import (
 type ErrorResponse struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+	Data    any    `json:"data,omitempty"`
 }
 
-func Write(w http.ResponseWriter, statusCode int, code string, message string) {
+func Write(w http.ResponseWriter, statusCode int, code string, message string, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 	json.NewEncoder(w).Encode(ErrorResponse{
 		Code:    code,
 		Message: message,
+		Data:    data,
 	})
 }

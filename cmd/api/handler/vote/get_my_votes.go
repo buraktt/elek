@@ -13,7 +13,7 @@ func (h *VoteHandler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
 	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
-		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return
 	}
 
@@ -21,7 +21,7 @@ func (h *VoteHandler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
 
 	votes, err := h.svc.Vote().GetMyVotes(userId, before, 10)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

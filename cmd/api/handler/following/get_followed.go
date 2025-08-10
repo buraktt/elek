@@ -14,7 +14,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 	}
 	aType := r.PathValue("type")
 	if aType == "" {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "invalid type")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "invalid type", nil)
 		return
 	}
 
@@ -27,14 +27,14 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok {
-		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return
 	}
 
 	if model.FollowingType(aType) == model.FollowingTypeUser {
 		followed, err := h.svc.Following().GetFollowedUsers(r.Context(), userId, before, after, 10)
 		if err != nil {
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -45,7 +45,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 	if model.FollowingType(aType) == model.FollowingTypeQuestion {
 		followed, err := h.svc.Following().GetFollowedQuestions(r.Context(), userId, before, after, 10)
 		if err != nil {
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -53,5 +53,5 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "invalid type")
+	error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "invalid type", nil)
 }

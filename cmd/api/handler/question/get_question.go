@@ -16,10 +16,10 @@ func (h *QuestionHandler) GetQuestion(w http.ResponseWriter, r *http.Request) {
 	question, err := h.svc.Question().GetQuestion(r.Context(), id)
 	if err != nil {
 		if err.Error() == "NOT_VOTED" {
-			error_response.Write(w, http.StatusForbidden, "NOT_VOTED", "User has not voted for this question")
+			error_response.Write(w, http.StatusForbidden, "NOT_VOTED", "User has not voted for this question", nil)
 			return
 		}
-		error_response.Write(w, http.StatusNotFound, "QUESTION_NOT_FOUND", "Question not found")
+		error_response.Write(w, http.StatusNotFound, "QUESTION_NOT_FOUND", "Question not found", nil)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")

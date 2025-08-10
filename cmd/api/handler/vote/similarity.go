@@ -16,7 +16,7 @@ func (h *VoteHandler) Similarity(w http.ResponseWriter, r *http.Request) {
 
 	user, err := h.svc.Vote().GetSimilarity(currentUserId, userId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

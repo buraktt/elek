@@ -16,7 +16,7 @@ func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/comment/"), "/")
 	if len(parts) != 2 {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_URL", "Invalid URL")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_URL", "Invalid URL", nil)
 		return
 	}
 	commentType := model.EntityType(parts[0])
@@ -30,7 +30,7 @@ func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
 	userId := r.Context().Value("userId").(string)
 	comments, err := h.svc.Comment().List(r.Context(), userId, commentType, parent, before, limit)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

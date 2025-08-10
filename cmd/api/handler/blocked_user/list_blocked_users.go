@@ -18,7 +18,7 @@ func (h *BlockedUserHandler) ListBlockedUsers(w http.ResponseWriter, r *http.Req
 
 	blockedUsers, err := h.svc.BlockedUser().GetBlockedUsers(userID, before, after, 10)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

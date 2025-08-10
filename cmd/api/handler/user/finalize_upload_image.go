@@ -17,13 +17,13 @@ func (h *UserHandler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request
 
 	var req model.FinalizeUploadImageRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body", nil)
 		return
 	}
 
 	profileImage, isProfileImageSafe, err := h.svc.User().FinalizeUploadImage(userId, req.ImageId)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 

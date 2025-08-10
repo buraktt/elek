@@ -20,9 +20,9 @@ func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch err {
 		case model.ErrUserNotFound:
-			error_response.Write(w, http.StatusNotFound, "USER_NOT_FOUND", "User not found")
+			error_response.Write(w, http.StatusNotFound, "USER_NOT_FOUND", "User not found", nil)
 		default:
-			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		}
 		return
 	}

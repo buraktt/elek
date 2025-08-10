@@ -13,7 +13,7 @@ func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
 	}
 	choiceId := r.PathValue("choiceId")
 	if choiceId == "" {
-		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "Invalid choiceId")
+		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "Invalid choiceId", nil)
 		return
 	}
 
@@ -27,7 +27,7 @@ func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
 
 	voters, err := h.svc.Vote().GetVoters(userId, choiceId, before, after, 10)
 	if err != nil {
-		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error())
+		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}
 
