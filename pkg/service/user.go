@@ -5,6 +5,7 @@ import (
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	jwtutil "elek/api/pkg/util/jwt"
+	"encoding/json"
 	"fmt"
 	"log"
 	"math/rand"
@@ -34,6 +35,7 @@ type UserServiceInterface interface {
 	RemoveProfileImage(userId string) error
 	GetUser(id string, currentUserId string) (*model.UserProfile, error)
 	GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error)
+	GetCategoriesByUser(userID string) ([]string, error)
 }
 
 type UserService struct {
@@ -222,13 +224,14 @@ func (s *UserService) FinalizeUploadImage(userId, imageId string) (string, bool,
 		return "", false, err
 	}
 
-	err = s.svc.Publisher().Publish("createThumbnail", map[string]interface{}{
-		"imageId": imageId,
-	})
-
-	if err != nil {
-		log.Printf("Error publishing createThumbnail task: %v", err)
-	}
+	go func() {
+		err := s.svc.Publisher().Publish("createThumbnail", map[string]interface{}{
+			"imageId": imageId,
+		})
+		if err != nil {
+			log.Printf("Error publishing createThumbnail task: %v", err)
+		}
+	}()
 
 	return os.Getenv("S3_PUBLIC_URL") + "/" + image.Path, image.IsSafe, nil
 }
@@ -273,4 +276,36 @@ func (s *UserService) GetSimilarUsers(userId string, limit uint64) ([]*model.Use
 	}
 
 	return s.data.User().ListSimilarUsers(similarUserIds, userId)
+}
+
+func (s *UserService) GetCategoriesByUser(userID string) ([]string, error) {
+	cacheKey := fmt.Sprintf(model.UserCategoriesCacheKey, userID)
+	ctx := context.Background()
+
+	cachedCategories, err := s.svc.Cache().Get(ctx, cacheKey)
+	if err == nil {
+		var categories []string
+		if err := json.Unmarshal([]byte(cachedCategories), &categories); err == nil {
+			return categories, nil
+		}
+	}
+
+	user, err := s.data.User().FindByID(userID)
+	if err != nil {
+		return nil, err
+	}
+	categories := user.Categories
+	cacheTime := time.Hour * 24
+
+	serializedCategories, err := json.Marshal(categories)
+	if err == nil {
+		go func() {
+			err := s.svc.Cache().Set(ctx, cacheKey, serializedCategories, cacheTime)
+			if err != nil {
+				log.Printf("Failed to set cache for user categories: %v", err)
+			}
+		}()
+	}
+
+	return categories, nil
 }

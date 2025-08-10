@@ -64,7 +64,7 @@ func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*
 	voteCount, err := s.svc.Cache().Get(ctx, fmt.Sprintf(model.UserVoteCountCacheKey, userId))
 	if err == nil {
 		count, err := strconv.Atoi(voteCount)
-		if err == nil && count >= 5 {
+		if err == nil && count >= 30 {
 			hasUnlimited, err := s.svc.Badge().HasBadges(userId, []string{model.BadgeUnlimitedVotes}, nil)
 			if err != nil {
 				return nil, err
@@ -75,15 +75,12 @@ func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*
 		}
 	}
 
-	user, err := s.data.User().FindByID(userId)
+	userCategories, err := s.svc.User().GetCategoriesByUser(userId)
 	if err != nil {
 		return nil, err
 	}
-	if user == nil {
-		return nil, errors.New("user not found")
-	}
 
-	return s.getQuestion(ctx, userId, user.Categories)
+	return s.getQuestion(ctx, userId, userCategories)
 }
 
 func (s *QuestionService) getQuestion(ctx context.Context, userId string, categories []string) (*model.Question, error) {
