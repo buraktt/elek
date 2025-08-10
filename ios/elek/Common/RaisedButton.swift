@@ -42,8 +42,7 @@ struct RaisedButton: View {
                 // .frame(maxWidth: .infinity)
                 .background(backgroundColor)
                 .cornerRadius(10)
-                .shadow(color: shadowColor, radius: 0, x: 0, y: 4)
-                .padding(.horizontal, 24)
+                .shadow(color: shadowColor, radius: 0, x: 0, y: 1)
         }
     }
 }

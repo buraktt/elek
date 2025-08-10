@@ -17,9 +17,10 @@ struct VoteScreen: View {
                     .foregroundColor(.red)
             } else if let question = question {
                 VStack(alignment: .leading) {
-                    VoteQuestionLabelView(question: question)
-
+                    CategoryTag(category: question.category).padding(.bottom, 8)
+                    QuestionLabel(label: question.label).padding(.bottom, 16)
                     VoteChoicesListView(choices: question.choices, selectedChoiceId: $selectedChoiceId)
+                        // .padding(.top, 8)
 
                     Spacer()
 
@@ -73,45 +74,31 @@ struct VoteScreen: View {
     }
 }
 
-struct VoteQuestionLabelView: View {
-    let question: Question
-    var body: some View {
-        VStack(alignment: .leading) {
-                CategoryTag(category: question.category)
-            Text(question.label)
-                .font(Font.custom("HelvetiHand", size: 30))
-                .padding(.bottom, 20)
-                .fontWeight(.bold)
-        }
-    }
-}
 
 struct VoteChoicesListView: View {
     let choices: [Choice]
     @Binding var selectedChoiceId: String?
-    var body: some View {
+    var body: some View {   
         // Precompute enumerated choices to help type-checker
         let enumeratedChoices = Array(choices.enumerated())
         ForEach(enumeratedChoices, id: \ .element.id) { index, choice in
             Button(action: {
                 self.selectedChoiceId = choice.id
             }) {
-                HStack {
-                    Text(choice.label)
-                        .font(.headline)
-                        .multilineTextAlignment(.leading)
-                        .fontDesign(.rounded)
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if self.selectedChoiceId == choice.id {
-                        Image(systemName: "\(index + 1).circle.fill")
-                    } else {
-                        Image(systemName: "\(index + 1).circle")
+                RaisedBox(boxColor: self.selectedChoiceId == choice.id ? Color(red: 116/255, green: 192/255, blue: 252/255) : Color.clear) {
+                    HStack {
+                        Text(choice.label)
+                            .font(Font.custom("HelvetiHand", size: 16))
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if self.selectedChoiceId == choice.id {
+                            Image(systemName: "\(index + 1).circle.fill")
+                        } else {
+                            Image(systemName: "\(index + 1).circle")
+                        }
                     }
+                    .padding(12)
                 }
-                .padding()
-                .background(self.selectedChoiceId == choice.id ? Color.blue.opacity(0.1) : Color.clear)
-                .cornerRadius(10)
             }
             .foregroundColor(.primary)
         }
