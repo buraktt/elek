@@ -152,6 +152,79 @@ func (m *MockCacheServiceInterface) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
 
+// MockUserServiceInterface is a mock of UserServiceInterface
+type MockUserServiceInterface struct {
+	mock.Mock
+}
+
+func (m *MockUserServiceInterface) SetSvc(svc ServiceInterface) {
+	m.Called(svc)
+}
+func (m *MockUserServiceInterface) Register(email string) (string, error) {
+	args := m.Called(email)
+	return args.String(0), args.Error(1)
+}
+func (m *MockUserServiceInterface) LoginWithEmail(email, password string, userAgent string) (string, string, error) {
+	args := m.Called(email, password, userAgent)
+	return args.String(0), args.String(1), args.Error(2)
+}
+func (m *MockUserServiceInterface) RefreshAccessToken(refreshToken string) (string, error) {
+	args := m.Called(refreshToken)
+	return args.String(0), args.Error(1)
+}
+func (m *MockUserServiceInterface) GetMe(id string) (*model.User, error) {
+	args := m.Called(id)
+	return args.Get(0).(*model.User), args.Error(1)
+}
+func (m *MockUserServiceInterface) UpdateCategories(userId string, categories []string) (model.MeResponse, error) {
+	args := m.Called(userId, categories)
+	return args.Get(0).(model.MeResponse), args.Error(1)
+}
+func (m *MockUserServiceInterface) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.MeResponse, error) {
+	args := m.Called(userId, name, birthdate, orientation)
+	return args.Get(0).(model.MeResponse), args.Error(1)
+}
+func (m *MockUserServiceInterface) IncrementLikes(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
+	return args.Get(0).(*model.User), args.Error(1)
+}
+func (m *MockUserServiceInterface) DecrementLikes(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
+	return args.Get(0).(*model.User), args.Error(1)
+}
+func (m *MockUserServiceInterface) IncrementDislikes(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
+	return args.Get(0).(*model.User), args.Error(1)
+}
+func (m *MockUserServiceInterface) DecrementDislikes(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
+	return args.Get(0).(*model.User), args.Error(1)
+}
+func (m *MockUserServiceInterface) UploadImage(userId string) (string, string, error) {
+	args := m.Called(userId)
+	return args.String(0), args.String(1), args.Error(2)
+}
+func (m *MockUserServiceInterface) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
+	args := m.Called(userId, imageId)
+	return args.String(0), args.Bool(1), args.Error(2)
+}
+func (m *MockUserServiceInterface) RemoveProfileImage(userId string) error {
+	args := m.Called(userId)
+	return args.Error(0)
+}
+func (m *MockUserServiceInterface) GetUser(id string, currentUserId string) (*model.UserProfile, error) {
+	args := m.Called(id, currentUserId)
+	return args.Get(0).(*model.UserProfile), args.Error(1)
+}
+func (m *MockUserServiceInterface) GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error) {
+	args := m.Called(userId, limit)
+	return args.Get(0).([]*model.UserResponse), args.Error(1)
+}
+func (m *MockUserServiceInterface) GetCategoriesByUser(userID string) ([]string, error) {
+	args := m.Called(userID)
+	return args.Get(0).([]string), args.Error(1)
+}
+
 type QuestionServiceTestSuite struct {
 	suite.Suite
 	questionService    QuestionServiceInterface
@@ -161,6 +234,7 @@ type QuestionServiceTestSuite struct {
 	mockSvc            *MockServiceInterface
 	mockBadgeSvc       *MockBadgeServiceInterface
 	mockCacheSvc       *MockCacheServiceInterface
+	mockUserService    *MockUserServiceInterface
 }
 
 func (suite *QuestionServiceTestSuite) SetupTest() {
@@ -170,6 +244,7 @@ func (suite *QuestionServiceTestSuite) SetupTest() {
 	suite.mockSvc = new(MockServiceInterface)
 	suite.mockBadgeSvc = new(MockBadgeServiceInterface)
 	suite.mockCacheSvc = new(MockCacheServiceInterface)
+	suite.mockUserService = new(MockUserServiceInterface)
 
 	suite.mockData.On("Question").Return(suite.mockQuestionRepo)
 	suite.mockData.On("User").Return(suite.mockUserRepo)
@@ -179,6 +254,7 @@ func (suite *QuestionServiceTestSuite) SetupTest() {
 
 	suite.mockSvc.On("Badge").Return(suite.mockBadgeSvc)
 	suite.mockSvc.On("Cache").Return(suite.mockCacheSvc)
+	suite.mockSvc.On("User").Return(suite.mockUserService)
 }
 
 func (suite *QuestionServiceTestSuite) TestGetQuestion_Success() {
@@ -200,8 +276,8 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	user := &model.User{Categories: []string{"cat-1"}}
-	suite.mockUserRepo.On("FindByID", userId).Return(user, nil)
+	suite.mockUserService.On("GetCategoriesByUser", userId).Return([]string{"cat-1"}, nil)
+
 	expectedQuestion := &model.Question{Label: "Next Question"}
 	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, "cat-1").Return(expectedQuestion, nil)
 
@@ -209,7 +285,6 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedQuestion, q)
-	suite.mockUserRepo.AssertExpectations(suite.T())
 	suite.mockQuestionRepo.AssertExpectations(suite.T())
 }
 
@@ -220,14 +295,12 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	user := &model.User{Categories: []string{}}
-	suite.mockUserRepo.On("FindByID", userId).Return(user, nil)
+	suite.mockUserService.On("GetCategoriesByUser", userId).Return([]string{}, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
 	assert.NoError(suite.T(), err)
 	assert.Nil(suite.T(), q)
-	suite.mockUserRepo.AssertExpectations(suite.T())
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
@@ -237,15 +310,13 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	user := &model.User{Categories: []string{"cat-1", "cat-2"}}
-	suite.mockUserRepo.On("FindByID", userId).Return(user, nil)
+	suite.mockUserService.On("GetCategoriesByUser", userId).Return([]string{"cat-1", "cat-2"}, nil)
 	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, mock.AnythingOfType("string")).Return(nil, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
 	assert.NoError(suite.T(), err)
 	assert.Nil(suite.T(), q)
-	suite.mockUserRepo.AssertExpectations(suite.T())
 	// we expect it to be called twice, once for each category
 	suite.mockQuestionRepo.AssertNumberOfCalls(suite.T(), "GetNextQuestion", 2)
 }
@@ -266,7 +337,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_VoteLimitReached() {
 	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, []string{model.BadgeVoteNotAllowed}).Return(true, nil)
-	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("5", nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("30", nil)
 	suite.mockBadgeSvc.On("HasBadges", userId, []string{model.BadgeUnlimitedVotes}, mock.Anything).Return(false, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
