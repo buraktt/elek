@@ -8,4 +8,8 @@ struct Badge: Decodable, Identifiable, Hashable {
     private enum CodingKeys: String, CodingKey {
         case badge, expiresAt
     }
+
+    var info: BadgeInfo {
+        return BadgeInfo.allBadges.first { $0.badge == self.badge }!
+    }
 }
