@@ -10,6 +10,6 @@ struct Badge: Decodable, Identifiable, Hashable {
     }
 
     var info: BadgeInfo {
-        return BadgeInfo.allBadges.first { $0.badge == self.badge }!
+        return BadgeInfo.allBadges.first { $0.badge == self.badge } ?? BadgeInfo.defaultBadge
     }
 }

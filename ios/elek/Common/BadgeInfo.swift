@@ -12,4 +12,6 @@ struct BadgeInfo: Identifiable {
         BadgeInfo(badge: "kurtlu", image: "worm", type: "temporary", description: "A sample description", howToGet: "You can get kurtlu by doing XYZ"),
         BadgeInfo(badge: "origamici", image: "origami", type: "permanent", description: "A sample description", howToGet: "You can get origamici by doing XYZ")
     ]
+
+    static let defaultBadge = BadgeInfo(badge: "unknown", image: "error", type: "unknown", description: "This badge does not exist.", howToGet: "N/A")
 }
