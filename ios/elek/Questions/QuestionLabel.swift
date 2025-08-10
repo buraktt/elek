@@ -3,10 +3,10 @@ import SwiftUI
 struct QuestionLabel: View {
     let label: String
     var body: some View {
-        ColoredBox(boxColor:Color(red: 99/255, green: 230/255, blue: 190/255)) {
+        RaisedBox(boxColor:Color(red: 99/255, green: 230/255, blue: 190/255)) {
             Text(label)
                 .font(Font.custom("HelvetiHand", size: 22))
-                .foregroundColor(.white)
+                .foregroundColor(.black)
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
                 .padding(.horizontal, 16)

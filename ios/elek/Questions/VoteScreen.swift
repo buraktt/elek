@@ -156,54 +156,10 @@ struct VoteActionsView: View {
     let submitDisabled: Bool
     var body: some View {
         HStack(spacing: 20) {
-            Button(action: skipAction) {
-                HStack {
-                    Text(LocalizedStrings.Vote.skip)
-                        .font(Font.custom("HelvetiHand", size: 20))
-                        .fontWeight(.bold)
-                }
-                .foregroundColor(.gray)
-                .padding(.vertical, 12)
-                .padding(.horizontal, 24)
-                .background(
-                    LinearGradient(
-                        gradient: Gradient(colors: [Color.gray.opacity(0.15), Color.gray.opacity(0.05)]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .cornerRadius(12)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                )
-                .shadow(color: Color.gray.opacity(0.08), radius: 4, x: 0, y: 2)
-            }
-
+            RaisedButton(title: LocalizedStrings.Vote.skip, backgroundColor: Color(red: 0.9, green: 0.9, blue: 0.9), action: skipAction)
             Spacer(minLength: 0)
+            RaisedButton(title: LocalizedStrings.Vote.submit, backgroundColor: submitDisabled ? Color(red: 0.9, green: 0.9, blue: 0.9) : Color(red: 0.62, green: 0.83, blue: 1.0), action: submitAction)
 
-            Button(action: submitAction) {
-                HStack {
-
-                    Text(LocalizedStrings.Vote.submit)
-                        .font(Font.custom("HelvetiHand", size: 20))
-                        .fontWeight(.bold)
-                }
-                .foregroundColor(.white)
-                .padding(.vertical, 12)
-                .padding(.horizontal, 32)
-                .background(
-                    LinearGradient(
-                        gradient: Gradient(colors: [Color.blue, Color.purple]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .cornerRadius(12)
-                .shadow(color: Color.blue.opacity(0.18), radius: 6, x: 0, y: 3)
-            }
-            .disabled(submitDisabled)
-            .opacity(submitDisabled ? 0.5 : 1.0)
         }
         .padding(.vertical, 8)
     }

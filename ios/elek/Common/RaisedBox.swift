@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ColoredBox<Content: View>: View {
+struct RaisedBox<Content: View>: View {
     let content: Content
     let boxColor: Color
 

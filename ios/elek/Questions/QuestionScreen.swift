@@ -99,17 +99,7 @@ struct FollowButtonView: View {
     let isFollowing: Bool
     let onToggle: () -> Void
     var body: some View {
-        Button(action: onToggle) {
-            Text(isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
-                .font(.headline)
-                .padding(.vertical, 12)
-                .padding(.horizontal, 32)
-                .background(isFollowing ? LinearGradient(gradient: Gradient(colors: [.gray, .secondary]), startPoint: .leading, endPoint: .trailing) : LinearGradient(gradient: Gradient(colors: [.blue, .purple]), startPoint: .leading, endPoint: .trailing))
-                .foregroundColor(.white)
-                .cornerRadius(20)
-                .shadow(color: .blue.opacity(0.12), radius: 8, x: 0, y: 4)
-        }
-        .padding(.vertical, 8)
+        RaisedButton(title: isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow, backgroundColor: isFollowing ? Color(red: 255/255, green: 135/255, blue: 135/255) : Color.blue, action: onToggle)
     }
 }
 
