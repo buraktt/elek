@@ -5,11 +5,151 @@ import (
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
+
+// MockServiceInterface is a mock of ServiceInterface
+type MockServiceInterface struct {
+	mock.Mock
+}
+
+func (m *MockServiceInterface) User() UserServiceInterface {
+	args := m.Called()
+	return args.Get(0).(UserServiceInterface)
+}
+func (m *MockServiceInterface) Vote() VoteServiceInterface {
+	args := m.Called()
+	return args.Get(0).(VoteServiceInterface)
+}
+func (m *MockServiceInterface) Question() QuestionServiceInterface {
+	args := m.Called()
+	return args.Get(0).(QuestionServiceInterface)
+}
+func (m *MockServiceInterface) Category() CategoryServiceInterface {
+	args := m.Called()
+	return args.Get(0).(CategoryServiceInterface)
+}
+func (m *MockServiceInterface) Following() FollowingServiceInterface {
+	args := m.Called()
+	return args.Get(0).(FollowingServiceInterface)
+}
+func (m *MockServiceInterface) Reaction() ReactionServiceInterface {
+	args := m.Called()
+	return args.Get(0).(ReactionServiceInterface)
+}
+func (m *MockServiceInterface) Comment() CommentServiceInterface {
+	args := m.Called()
+	return args.Get(0).(CommentServiceInterface)
+}
+func (m *MockServiceInterface) Feed() FeedServiceInterface {
+	args := m.Called()
+	return args.Get(0).(FeedServiceInterface)
+}
+func (m *MockServiceInterface) Badge() BadgeServiceInterface {
+	args := m.Called()
+	return args.Get(0).(BadgeServiceInterface)
+}
+func (m *MockServiceInterface) Chat() ChatServiceInterface {
+	args := m.Called()
+	return args.Get(0).(ChatServiceInterface)
+}
+func (m *MockServiceInterface) BlockedUser() BlockedUserServiceInterface {
+	args := m.Called()
+	return args.Get(0).(BlockedUserServiceInterface)
+}
+func (m *MockServiceInterface) Cache() CacheServiceInterface {
+	args := m.Called()
+	return args.Get(0).(CacheServiceInterface)
+}
+func (m *MockServiceInterface) Identity() IdentityServiceInterface {
+	args := m.Called()
+	return args.Get(0).(IdentityServiceInterface)
+}
+func (m *MockServiceInterface) RefreshToken() RefreshTokenServiceInterface {
+	args := m.Called()
+	return args.Get(0).(RefreshTokenServiceInterface)
+}
+func (m *MockServiceInterface) Publisher() PublisherServiceInterface {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil
+	}
+	return args.Get(0).(PublisherServiceInterface)
+}
+func (m *MockServiceInterface) Consumer() ConsumerServiceInterface {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil
+	}
+	return args.Get(0).(ConsumerServiceInterface)
+}
+
+func (m *MockServiceInterface) Email() EmailServiceInterface {
+	args := m.Called()
+	return args.Get(0).(EmailServiceInterface)
+}
+func (m *MockServiceInterface) Image() ImageServiceInterface {
+	args := m.Called()
+	return args.Get(0).(ImageServiceInterface)
+}
+func (m *MockServiceInterface) S3() S3ServiceInterface {
+	args := m.Called()
+	return args.Get(0).(S3ServiceInterface)
+}
+func (m *MockServiceInterface) Qdrant() QdrantServiceInterface {
+	args := m.Called()
+	return args.Get(0).(QdrantServiceInterface)
+}
+
+// MockBadgeServiceInterface is a mock of BadgeServiceInterface
+type MockBadgeServiceInterface struct {
+	mock.Mock
+}
+
+func (m *MockBadgeServiceInterface) SetSvc(svc ServiceInterface) {
+	m.Called(svc)
+}
+func (m *MockBadgeServiceInterface) Create(user, badge string, meta any) (*model.Badge, error) {
+	args := m.Called(user, badge, meta)
+	return args.Get(0).(*model.Badge), args.Error(1)
+}
+func (m *MockBadgeServiceInterface) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
+	args := m.Called(userID)
+	return args.Get(0).([]*model.UserBadgeResponse), args.Error(1)
+}
+func (m *MockBadgeServiceInterface) HasBadges(userID string, mustHave, mustNotHave []string) (bool, error) {
+	args := m.Called(userID, mustHave, mustNotHave)
+	return args.Bool(0), args.Error(1)
+}
+
+// MockCacheServiceInterface is a mock of CacheServiceInterface
+type MockCacheServiceInterface struct {
+	mock.Mock
+}
+
+func (m *MockCacheServiceInterface) Get(ctx context.Context, key string) (string, error) {
+	args := m.Called(ctx, key)
+	return args.String(0), args.Error(1)
+}
+func (m *MockCacheServiceInterface) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+	args := m.Called(ctx, key, value, expiration)
+	return args.Error(0)
+}
+func (m *MockCacheServiceInterface) Incr(ctx context.Context, key string) (int64, error) {
+	args := m.Called(ctx, key)
+	return args.Get(0).(int64), args.Error(1)
+}
+func (m *MockCacheServiceInterface) Expire(ctx context.Context, key string, expiration time.Duration) error {
+	args := m.Called(ctx, key, expiration)
+	return args.Error(0)
+}
+func (m *MockCacheServiceInterface) SetSvc(svc ServiceInterface) {
+	m.Called(svc)
+}
 
 type QuestionServiceTestSuite struct {
 	suite.Suite
@@ -17,17 +157,27 @@ type QuestionServiceTestSuite struct {
 	mockData           *datamocks.MockData
 	mockQuestionRepo   *datamocks.MockQuestionRepository
 	mockUserRepo       *datamocks.MockUserRepository
+	mockSvc            *MockServiceInterface
+	mockBadgeSvc       *MockBadgeServiceInterface
+	mockCacheSvc       *MockCacheServiceInterface
 }
 
 func (suite *QuestionServiceTestSuite) SetupTest() {
 	suite.mockData = new(datamocks.MockData)
 	suite.mockQuestionRepo = new(datamocks.MockQuestionRepository)
 	suite.mockUserRepo = new(datamocks.MockUserRepository)
+	suite.mockSvc = new(MockServiceInterface)
+	suite.mockBadgeSvc = new(MockBadgeServiceInterface)
+	suite.mockCacheSvc = new(MockCacheServiceInterface)
 
 	suite.mockData.On("Question").Return(suite.mockQuestionRepo)
 	suite.mockData.On("User").Return(suite.mockUserRepo)
 
 	suite.questionService = NewQuestionService(suite.mockData)
+	suite.questionService.SetSvc(suite.mockSvc)
+
+	suite.mockSvc.On("Badge").Return(suite.mockBadgeSvc)
+	suite.mockSvc.On("Cache").Return(suite.mockCacheSvc)
 }
 
 func (suite *QuestionServiceTestSuite) TestGetQuestion_Success() {
@@ -43,6 +193,9 @@ func (suite *QuestionServiceTestSuite) TestGetQuestion_Success() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
+	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("0", nil)
+
 	user := &model.User{Categories: []string{"cat-1"}}
 	suite.mockUserRepo.On("FindByID", "user-1").Return(user, nil)
 	expectedQuestion := &model.Question{Label: "Next Question"}
@@ -57,6 +210,9 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
+	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("0", nil)
+
 	user := &model.User{Categories: []string{}}
 	suite.mockUserRepo.On("FindByID", "user-1").Return(user, nil)
 
@@ -68,6 +224,9 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
+	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("0", nil)
+
 	user := &model.User{Categories: []string{"cat-1", "cat-2"}}
 	suite.mockUserRepo.On("FindByID", "user-1").Return(user, nil)
 	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, "user-1", mock.AnythingOfType("string")).Return(nil, nil)
@@ -79,6 +238,30 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
 	suite.mockUserRepo.AssertExpectations(suite.T())
 	// we expect it to be called twice, once for each category
 	suite.mockQuestionRepo.AssertNumberOfCalls(suite.T(), "GetNextQuestion", 2)
+}
+
+func (suite *QuestionServiceTestSuite) TestGetNextQuestion_BlockedByBadge() {
+	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(false, nil)
+
+	q, err := suite.questionService.GetNextQuestion(context.Background(), "user-1")
+
+	assert.Error(suite.T(), err)
+	assert.Equal(suite.T(), model.ErrBadge, err)
+	assert.Nil(suite.T(), q)
+	suite.mockBadgeSvc.AssertExpectations(suite.T())
+}
+
+func (suite *QuestionServiceTestSuite) TestGetNextQuestion_VoteLimitReached() {
+	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, []string{model.BadgeVoteNotAllowed}).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("5", nil)
+	suite.mockBadgeSvc.On("HasBadges", "user-1", []string{model.BadgeUnlimitedVotes}, mock.Anything).Return(false, nil)
+
+	q, err := suite.questionService.GetNextQuestion(context.Background(), "user-1")
+
+	assert.Error(suite.T(), err)
+	assert.Equal(suite.T(), model.ErrBadge, err)
+	assert.Nil(suite.T(), q)
+	suite.mockBadgeSvc.AssertExpectations(suite.T())
 }
 
 func (suite *QuestionServiceTestSuite) TestGetQuestion_NotVoted() {
