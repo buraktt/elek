@@ -18,12 +18,19 @@ struct BadgesScreen: View {
                     if !expiringBadges.isEmpty {
                         Section(header: Text("Expiring")) {
                             ForEach(expiringBadges) { badge in
-                                VStack(alignment: .leading) {
-                                    Text(badge.badge)
-                                    if let expiresAt = badge.expiresAt {
-                                        Text("Expires: \(formattedDate(from: expiresAt))")
-                                            .font(.caption)
-                                            .foregroundColor(.secondary)
+                                NavigationLink(destination: BadgeDetailScreen(badgeInfo: badge.info)) {
+                                    HStack {
+                                        Image(badge.info.image)
+                                            .resizable()
+                                            .frame(width: 30, height: 30)
+                                        VStack(alignment: .leading) {
+                                            Text(badge.badge)
+                                            if let expiresAt = badge.expiresAt {
+                                                Text("Expires: \(formattedDate(from: expiresAt))")
+                                                    .font(.caption)
+                                                    .foregroundColor(.secondary)
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -32,7 +39,14 @@ struct BadgesScreen: View {
                     if !permanentBadges.isEmpty {
                         Section(header: Text("Permanent")) {
                             ForEach(permanentBadges) { badge in
-                                Text(badge.badge)
+                                NavigationLink(destination: BadgeDetailScreen(badgeInfo: badge.info)) {
+                                    HStack {
+                                        Image(badge.info.image)
+                                            .resizable()
+                                            .frame(width: 30, height: 30)
+                                        Text(badge.badge)
+                                    }
+                                }
                             }
                         }
                     }
