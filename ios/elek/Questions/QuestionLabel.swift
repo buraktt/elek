@@ -8,7 +8,7 @@ struct QuestionLabel: View {
                 .font(Font.custom("HelvetiHand", size: 22))
                 .foregroundColor(.black)
                 .multilineTextAlignment(.center)
-                .padding(.top, 4)
+                .padding(.vertical, 16)
                 .padding(.horizontal, 16)
         }
     }

@@ -3,16 +3,34 @@ import SwiftUI
 struct ChoicesListView: View {
     let question: Question
     var body: some View {
-        VStack(spacing: 16) {
+        VStack() {
             ForEach(question.choices) { choice in
                 NavigationLink(destination: VotersScreen(question: question.label, choice: choice.label, choiceId: choice.id)) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    let maxVotes = question.choices.map { $0.votes ?? 0 }.max() ?? 0
+                    RaisedBox(
+                        boxColor: choice.votes == maxVotes && maxVotes > 0
+                            ? Color(red: 250/255, green: 176/255, blue: 5/255)
+                            : (question.choice == choice.id
+                                ? Color(red: 116/255, green: 192/255, blue: 252/255)
+                                : Color(red: 240/255, green: 241/255, blue: 243/255))
+                    ) {
+                        if (choice.votes ?? 0) > 0 {
+                            ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
+                                .progressViewStyle(LinearProgressViewStyle(tint: .blue))
+                                .frame(height: 8)
+                                .cornerRadius(4)
+                                .padding(.horizontal, 12)
+                                .padding(.top, 12)
+                                .padding(.bottom, 0)
+                        }
                         HStack {
                             Text(choice.label)
                                 .font(Font.custom("HelvetiHand", size: 14))
-                                .fontWeight(.semibold)
                                 .foregroundColor(.primary)
                                 .multilineTextAlignment(.leading)
+                                .padding(.leading, 12)
+                                .padding(.bottom, 12)
+                                .padding(.top, 12)
 
                             Spacer()
                             if (choice.votes ?? 0) > 0 {
@@ -25,22 +43,20 @@ struct ChoicesListView: View {
                                         .foregroundColor(.blue)
                                 }
                                 .frame(minWidth: 60, alignment: .trailing)
+                                .padding(.trailing, 12)
+                                .padding(.bottom, 12)
                             }
                         }
-                        ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
-                            .progressViewStyle(LinearProgressViewStyle(tint: .blue))
-                            .frame(height: 8)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(4)
                     }
-                    .padding()
-                    .background(choiceBackground(isSelected: question.choice == choice.id))
-                    .cornerRadius(16)
-                    .shadow(color: .gray.opacity(0.05), radius: 4, x: 0, y: 2)
+                    .padding(.bottom, 4)
+                    // .padding()
+                    // .background(choiceBackground(isSelected: question.choice == choice.id))
+                    // .cornerRadius(16)
+                    // .shadow(color: .gray.opacity(0.05), radius: 4, x: 0, y: 2)
                 }
             }
         }
-        .padding(.horizontal)
+        // .padding(.horizontal)
     }
     
     private func choiceBackground(isSelected: Bool) -> AnyView {
@@ -118,10 +134,14 @@ struct QuestionScreen: View {
                 LinearGradient(gradient: Gradient(colors: [.white, .blue.opacity(0.08), .purple.opacity(0.08)]), startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea()
                 ScrollView {
-                    VStack(spacing: 24) {
+                    VStack(spacing: 16) {
                         if let question = question {
-                            QuestionLabel(label: question.label)
-                            ChoicesListView(question: question)
+                            HStack {
+                                CategoryTag(category: question.category)
+                                Spacer()
+                            }
+                            QuestionLabel(label: question.label).padding(.bottom, 8)
+                            ChoicesListView(question: question).padding(.bottom, 16)
                             QuestionStatsView(
                                 question: question,
                                 onLike: likeQuestion,
@@ -144,7 +164,7 @@ struct QuestionScreen: View {
                         }
                         Spacer()
                     }
-                    .padding(.top, 24)
+                    .padding()
                 }
             }
             .onAppear(perform: loadQuestion)
@@ -153,11 +173,6 @@ struct QuestionScreen: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    if let question = question {
-                        CategoryTag(category: question.category)
-                    }
-                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
                         self.showMyQuestions = true

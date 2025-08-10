@@ -27,13 +27,11 @@ struct RaisedBox<Content: View>: View {
         VStack(spacing: 8) {
             content
         }
-        .padding(8)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(boxColor)
                 .shadow(color: shadowColor, radius: 0, x: 0, y: 4)
-                .padding(.horizontal, 8)
         )
     }
 }
