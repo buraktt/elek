@@ -4,6 +4,7 @@ import (
 	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
+	"fmt"
 	"testing"
 	"time"
 
@@ -193,15 +194,18 @@ func (suite *QuestionServiceTestSuite) TestGetQuestion_Success() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
-	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(true, nil)
-	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("0", nil)
+	userId := "user-1"
+	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
+
+	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
 	user := &model.User{Categories: []string{"cat-1"}}
-	suite.mockUserRepo.On("FindByID", "user-1").Return(user, nil)
+	suite.mockUserRepo.On("FindByID", userId).Return(user, nil)
 	expectedQuestion := &model.Question{Label: "Next Question"}
-	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, "user-1", "cat-1").Return(expectedQuestion, nil)
+	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, "cat-1").Return(expectedQuestion, nil)
 
-	q, err := suite.questionService.GetNextQuestion(context.Background(), "user-1")
+	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedQuestion, q)
@@ -210,13 +214,16 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
-	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(true, nil)
-	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("0", nil)
+	userId := "user-1"
+	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
+
+	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
 	user := &model.User{Categories: []string{}}
-	suite.mockUserRepo.On("FindByID", "user-1").Return(user, nil)
+	suite.mockUserRepo.On("FindByID", userId).Return(user, nil)
 
-	q, err := suite.questionService.GetNextQuestion(context.Background(), "user-1")
+	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
 	assert.NoError(suite.T(), err)
 	assert.Nil(suite.T(), q)
@@ -224,14 +231,17 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
-	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(true, nil)
-	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("0", nil)
+	userId := "user-1"
+	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
+
+	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
 	user := &model.User{Categories: []string{"cat-1", "cat-2"}}
-	suite.mockUserRepo.On("FindByID", "user-1").Return(user, nil)
-	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, "user-1", mock.AnythingOfType("string")).Return(nil, nil)
+	suite.mockUserRepo.On("FindByID", userId).Return(user, nil)
+	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, mock.AnythingOfType("string")).Return(nil, nil)
 
-	q, err := suite.questionService.GetNextQuestion(context.Background(), "user-1")
+	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
 	assert.NoError(suite.T(), err)
 	assert.Nil(suite.T(), q)
@@ -252,11 +262,14 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_BlockedByBadge() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_VoteLimitReached() {
-	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, []string{model.BadgeVoteNotAllowed}).Return(true, nil)
-	suite.mockCacheSvc.On("Get", mock.Anything, "user:user-1:vote_count").Return("5", nil)
-	suite.mockBadgeSvc.On("HasBadges", "user-1", []string{model.BadgeUnlimitedVotes}, mock.Anything).Return(false, nil)
+	userId := "user-1"
+	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 
-	q, err := suite.questionService.GetNextQuestion(context.Background(), "user-1")
+	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, []string{model.BadgeVoteNotAllowed}).Return(true, nil)
+	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("5", nil)
+	suite.mockBadgeSvc.On("HasBadges", userId, []string{model.BadgeUnlimitedVotes}, mock.Anything).Return(false, nil)
+
+	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), model.ErrBadge, err)
