@@ -10,53 +10,53 @@ struct ProfileView: View {
     var body: some View {
         VStack {
             if isLoading {
-            ProgressView()
+                ProgressView()
             } else if isUserNotFound {
-            ErrorView(imageName: "user-not-found", message: "User not found.")
+                ErrorView(imageName: "wind", message: "User not found.")
             } else if let errorMessage = errorMessage {
-            ErrorView(imageName: "user-not-found", message: errorMessage)
+                ErrorView(imageName: "wind", message: errorMessage)
             } else if let profile = profile {
-            ProfileImageView(imageUrl: profile.profileImage, size: 150)
+                ProfileImageView(imageUrl: profile.profileImage, size: 150)
 
-            Text("\(profile.name), \(profile.age)")
-                .font(.system(size: 24, weight: .bold))
-                .foregroundColor(Color.primary)
-
-            if let similarity = profile.similarity, similarity > 0 {
-                VStack(alignment: .leading, spacing: 6) {
-                Text("Similarity Score")
-                    .font(.system(size: 16, weight: .medium))
+                Text("\(profile.name), \(profile.age)")
+                    .font(.system(size: 24, weight: .bold))
                     .foregroundColor(Color.primary)
 
-                ProgressView(value: similarity)
-                    .accentColor(Color.purple)
-                    .tint(Color.purple)
+                if let similarity = profile.similarity, similarity > 0 {
+                    VStack(alignment: .leading, spacing: 6) {
+                    Text("Similarity Score")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(Color.primary)
+
+                    ProgressView(value: similarity)
+                        .accentColor(Color.purple)
+                        .tint(Color.purple)
+                    }
+                    .padding(.horizontal, 16)
+                }
+
+                // Stats Grid
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 16) {
+                    StatCard(number: profile.votes, label: "Votes")
+                    StatCard(number: profile.likes, label: "Likes")
+                    StatCard(number: profile.dislikes, label: "Dislikes")
+                    StatCard(number: profile.comments, label: "Comments")
                 }
                 .padding(.horizontal, 16)
-            }
+                .padding(.top, 8)
 
-            // Stats Grid
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 16) {
-                StatCard(number: profile.votes, label: "Votes")
-                StatCard(number: profile.likes, label: "Likes")
-                StatCard(number: profile.dislikes, label: "Dislikes")
-                StatCard(number: profile.comments, label: "Comments")
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-
-            Button(action: {
-                toggleFollow()
-            }) {
-                Text(profile.isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
-                .font(.system(size: 18, weight: .medium))
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.purple)
-                .foregroundColor(Color(UIColor.systemBackground))
-                .cornerRadius(12)
-            }
-            .padding(.horizontal, 24)
+                Button(action: {
+                    toggleFollow()
+                }) {
+                    Text(profile.isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
+                    .font(Font.custom("HelvetiHand", size: 25))
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.purple)
+                    .foregroundColor(Color(UIColor.systemBackground))
+                    .cornerRadius(12)
+                }
+                .padding(.horizontal, 24)
             }
         }
         .background(Color(UIColor.systemBackground))
@@ -121,13 +121,11 @@ struct StatCard: View {
     var body: some View {
         VStack(spacing: 4) {
             Text("\(number)")
-                .font(.system(size: 20, weight: .bold))
-                .fontDesign(.monospaced)
+                .font(Font.custom("HelvetiHand", size: 20))
                 .foregroundColor(Color.primary)
             Text(label)
-                .font(.system(size: 14))
+                .font(Font.custom("HelvetiHand", size: 14))
                 .foregroundColor(Color.purple.opacity(0.8))
-                .fontDesign(.monospaced)
         }
         .frame(maxWidth: .infinity)
         .padding()

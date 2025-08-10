@@ -1,24 +1,5 @@
 import SwiftUI
 
-struct QuestionHeaderView: View {
-    let label: String
-    var body: some View {
-        VStack(spacing: 8) {
-            Text(label)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundColor(.primary)
-                .multilineTextAlignment(.center)
-                .padding(.top, 4)
-        }
-        .padding(.vertical, 16)
-        .frame(maxWidth: .infinity)
-        .background(Color(.systemBackground).opacity(0.8))
-        .cornerRadius(24)
-        .shadow(color: .gray.opacity(0.08), radius: 12, x: 0, y: 4)
-        .padding(.horizontal)
-    }
-}
-
 struct ChoicesListView: View {
     let question: Question
     var body: some View {
@@ -28,18 +9,22 @@ struct ChoicesListView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text(choice.label)
-                                .font(.headline)
-                                .fontDesign(.rounded)
+                                .font(Font.custom("HelvetiHand", size: 14))
                                 .fontWeight(.semibold)
                                 .foregroundColor(.primary)
+                                .multilineTextAlignment(.leading)
+
                             Spacer()
                             if (choice.votes ?? 0) > 0 {
-                                Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
-                                    .font(.caption2)
-                                    .foregroundColor(.blue)
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
+                                        .font(Font.custom("HelvetiHand", size: 11))
+                                        .foregroundColor(.secondary)
+                                    Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                                        .font(Font.custom("HelvetiHand", size: 11))
+                                        .foregroundColor(.blue)
+                                }
+                                .frame(minWidth: 60, alignment: .trailing)
                             }
                         }
                         ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
@@ -142,33 +127,35 @@ struct QuestionScreen: View {
             ZStack {
                 LinearGradient(gradient: Gradient(colors: [.white, .blue.opacity(0.08), .purple.opacity(0.08)]), startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea()
-                VStack(spacing: 24) {
-                    if let question = question {
-                        QuestionHeaderView(label: question.label)
-                        ChoicesListView(question: question)
-                        QuestionStatsView(
-                            question: question,
-                            onLike: likeQuestion,
-                            onDislike: dislikeQuestion
-                        )
-                        FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
-                    } else if let errorMessage = errorMessage {
-                        Text(errorMessage)
-                            .foregroundColor(.red)
-                            .font(.headline)
-                            .padding()
-                            .background(Color(.systemGray6))
-                            .cornerRadius(16)
-                            .shadow(color: .red.opacity(0.08), radius: 4, x: 0, y: 2)
-                    } else {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .blue))
-                            .scaleEffect(1.5)
-                            .padding(32)
+                ScrollView {
+                    VStack(spacing: 24) {
+                        if let question = question {
+                            QuestionLabel(label: question.label)
+                            ChoicesListView(question: question)
+                            QuestionStatsView(
+                                question: question,
+                                onLike: likeQuestion,
+                                onDislike: dislikeQuestion
+                            )
+                            FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
+                        } else if let errorMessage = errorMessage {
+                            Text(errorMessage)
+                                .foregroundColor(.red)
+                                .font(.headline)
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .cornerRadius(16)
+                                .shadow(color: .red.opacity(0.08), radius: 4, x: 0, y: 2)
+                        } else {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: .blue))
+                                .scaleEffect(1.5)
+                                .padding(32)
+                        }
+                        Spacer()
                     }
-                    Spacer()
+                    .padding(.top, 24)
                 }
-                .padding(.top, 24)
             }
             .onAppear(perform: loadQuestion)
             .onChange(of: questionId) {
@@ -178,14 +165,7 @@ struct QuestionScreen: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     if let question = question {
-                        Text(question.category.uppercased())
-                            .font(.caption)
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 4)
-                            .background(LinearGradient(gradient: Gradient(colors: [.blue, .purple]), startPoint: .leading, endPoint: .trailing))
-                            .cornerRadius(12)
-                            .shadow(color: .purple.opacity(0.2), radius: 4, x: 0, y: 2)
+                        CategoryTag(category: question.category)
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -288,4 +268,8 @@ struct QuestionScreen: View {
         }
     }
 
+}
+
+#Preview {
+    QuestionScreen(questionId: "sample-question-id")
 }

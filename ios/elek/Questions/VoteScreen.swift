@@ -77,15 +77,11 @@ struct VoteQuestionLabelView: View {
     let question: Question
     var body: some View {
         VStack(alignment: .leading) {
-            Text(question.category)
-                .font(.caption)
-                .foregroundColor(.gray)
-                .padding(.bottom, 2)
+                CategoryTag(category: question.category)
             Text(question.label)
-                .font(.title2)
-                .fontDesign(.rounded)
-                .fontWeight(.black)
+                .font(Font.custom("HelvetiHand", size: 30))
                 .padding(.bottom, 20)
+                .fontWeight(.bold)
         }
     }
 }
@@ -159,38 +155,57 @@ struct VoteActionsView: View {
     let submitAction: () -> Void
     let submitDisabled: Bool
     var body: some View {
-        HStack {
+        HStack(spacing: 20) {
             Button(action: skipAction) {
-                Text(LocalizedStrings.Vote.skip)
-                    .font(.headline)
-                    .fontDesign(.monospaced)
-                    .fontWeight(.black)
-                    .foregroundColor(.gray)
-                    .padding()
-                    .background(Color.gray.opacity(0.1))
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color.gray, lineWidth: 1)
+                HStack {
+                    Text(LocalizedStrings.Vote.skip)
+                        .font(Font.custom("HelvetiHand", size: 20))
+                        .fontWeight(.bold)
+                }
+                .foregroundColor(.gray)
+                .padding(.vertical, 12)
+                .padding(.horizontal, 24)
+                .background(
+                    LinearGradient(
+                        gradient: Gradient(colors: [Color.gray.opacity(0.15), Color.gray.opacity(0.05)]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
                     )
+                )
+                .cornerRadius(12)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                )
+                .shadow(color: Color.gray.opacity(0.08), radius: 4, x: 0, y: 2)
             }
-            Spacer()
-                .frame(maxWidth: .infinity)
+
+            Spacer(minLength: 0)
+
             Button(action: submitAction) {
-                Text(LocalizedStrings.Vote.submit)
-                    .font(.body)
-                    .fontDesign(.monospaced)
-                    .fontWeight(.black)
-                    .foregroundColor(.white)
-                    .padding()
-                    .background(Color.blue)
-                    .cornerRadius(5)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    .buttonBorderShape(.automatic)
+                HStack {
+
+                    Text(LocalizedStrings.Vote.submit)
+                        .font(Font.custom("HelvetiHand", size: 20))
+                        .fontWeight(.bold)
+                }
+                .foregroundColor(.white)
+                .padding(.vertical, 12)
+                .padding(.horizontal, 32)
+                .background(
+                    LinearGradient(
+                        gradient: Gradient(colors: [Color.blue, Color.purple]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .cornerRadius(12)
+                .shadow(color: Color.blue.opacity(0.18), radius: 6, x: 0, y: 3)
             }
             .disabled(submitDisabled)
+            .opacity(submitDisabled ? 0.5 : 1.0)
         }
+        .padding(.vertical, 8)
     }
 }
 

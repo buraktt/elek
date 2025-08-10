@@ -5,11 +5,7 @@ struct ApiDownScreen: View {
 
     var body: some View {
         VStack {
-            Text("Could not connect to the server.")
-                .font(.headline)
-                .foregroundColor(.gray)
-                .padding()
-
+            ErrorView(imageName: "error", message: "Could not connect to the server.")
             Button(action: retryAction) {
                 Text("Retry")
                     .font(.headline)
@@ -23,7 +19,7 @@ struct ApiDownScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white)
-        .edgesIgnoringSafeArea(.all)
+        // .edgesIgnoringSafeArea(.all)
     }
 }
 
