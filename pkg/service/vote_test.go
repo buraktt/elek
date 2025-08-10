@@ -4,6 +4,7 @@ import (
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -14,13 +15,13 @@ import (
 
 type VoteServiceTestSuite struct {
 	suite.Suite
-	voteService    VoteServiceInterface
-	mockData       *datamocks.MockData
-	mockVoteRepo   *datamocks.MockVoteRepository
-	mockFeedSvc    *MockFeedService
-	mockQdrantSvc  *MockQdrantService
-	mockCacheSvc   *MockCacheService
-	mockService    *MockService
+	voteService   VoteServiceInterface
+	mockData      *datamocks.MockData
+	mockVoteRepo  *datamocks.MockVoteRepository
+	mockFeedSvc   *MockFeedService
+	mockQdrantSvc *MockQdrantService
+	mockCacheSvc  *MockCacheService
+	mockService   *MockService
 }
 
 func (suite *VoteServiceTestSuite) SetupTest() {
@@ -46,7 +47,7 @@ func (suite *VoteServiceTestSuite) TestSaveVote_Success() {
 	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "cat-1", "choice-1").Return(nil)
 	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
-	suite.mockCacheSvc.On("Incr", mock.Anything, "vote_count:user-1").Return(int64(2), nil)
+	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(2), nil)
 
 	err := suite.voteService.SaveVote("user-1", "question-1", "cat-1", "choice-1")
 
@@ -89,8 +90,8 @@ func (suite *VoteServiceTestSuite) TestSaveVote_Cache() {
 	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "cat-1", "choice-1").Return(nil)
 	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
-	suite.mockCacheSvc.On("Incr", mock.Anything, "vote_count:user-1").Return(int64(1), nil)
-	suite.mockCacheSvc.On("Expire", mock.Anything, "vote_count:user-1", 24*time.Hour).Return(nil)
+	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(1), nil)
+	suite.mockCacheSvc.On("Expire", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1"), 24*time.Hour).Return(nil)
 
 	err := suite.voteService.SaveVote("user-1", "question-1", "cat-1", "choice-1")
 
