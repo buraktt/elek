@@ -16,3 +16,12 @@ var (
 	UserBadgeCacheKey     = "user:%s:badge"
 	SimilarityCacheKey    = "similarity:%s:%s"
 )
+
+const (
+	BadgeVoteNotAllowed = "voteNotAllowed"
+	BadgeUnlimitedVotes = "unlimitedVotes"
+)
+
+var (
+	ErrBadge = errors.New("badge error")
+)

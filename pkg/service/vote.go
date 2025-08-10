@@ -43,8 +43,27 @@ func (s *VoteService) SaveVote(userId string, questionId string, categoryId stri
 	go func() {
 		cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 		newCount, err := s.svc.Cache().Incr(context.Background(), cacheKey)
-		if err == nil && newCount == 1 {
+		if err != nil {
+			log.Printf("failed to increment vote count for user %s: %v", userId, err)
+			return
+		}
+
+		if newCount == 1 {
 			s.svc.Cache().Expire(context.Background(), cacheKey, 24*time.Hour)
+		}
+
+		if newCount == 5 {
+			hasUnlimited, err := s.svc.Badge().HasBadges(userId, []string{model.BadgeUnlimitedVotes}, nil)
+			if err != nil {
+				log.Printf("failed to check for unlimited votes badge for user %s: %v", userId, err)
+				return
+			}
+			if !hasUnlimited {
+				_, err := s.svc.Badge().Create(userId, model.BadgeVoteNotAllowed, nil)
+				if err != nil {
+					log.Printf("failed to create vote not allowed badge for user %s: %v", userId, err)
+				}
+			}
 		}
 	}()
 

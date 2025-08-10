@@ -5,7 +5,9 @@ import (
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	"errors"
+	"fmt"
 	"math/rand"
+	"strconv"
 	"time"
 )
 
@@ -50,6 +52,29 @@ func (s *QuestionService) GetQuestion(ctx context.Context, id string) (*model.My
 }
 
 func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*model.Question, error) {
+	canContinue, err := s.svc.Badge().HasBadges(userId, nil, []string{model.BadgeVoteNotAllowed})
+	if err != nil {
+		return nil, err
+	}
+
+	if !canContinue {
+		return nil, model.ErrBadge
+	}
+
+	voteCount, err := s.svc.Cache().Get(ctx, fmt.Sprintf(model.UserVoteCountCacheKey, userId))
+	if err == nil {
+		count, err := strconv.Atoi(voteCount)
+		if err == nil && count >= 5 {
+			hasUnlimited, err := s.svc.Badge().HasBadges(userId, []string{model.BadgeUnlimitedVotes}, nil)
+			if err != nil {
+				return nil, err
+			}
+			if !hasUnlimited {
+				return nil, model.ErrBadge
+			}
+		}
+	}
+
 	user, err := s.data.User().FindByID(userId)
 	if err != nil {
 		return nil, err
