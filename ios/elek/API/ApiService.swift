@@ -33,6 +33,10 @@ class ApiService {
         request(endpoint: "/user/\(userId)", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func fetchSimilarity(userId: String, completion: @escaping (Result<Similarity, Error>) -> Void) {
+        request(endpoint: "/user/\(userId)/similarity", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     func updateUserInfo(updateInfo: [String: String], completion: @escaping (Result<User, Error>) -> Void) {
         guard let body = try? JSONSerialization.data(withJSONObject: updateInfo) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))

@@ -17,120 +17,21 @@ struct VoteScreen: View {
                     .foregroundColor(.red)
             } else if let question = question {
                 VStack(alignment: .leading) {
-                    Text(question.category)
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                        .padding(.bottom, 2)
+                    VoteQuestionLabelView(question: question)
 
-                    Text(question.label)
-                        .font(.title2)
-                        .fontDesign(.rounded)
-                        .fontWeight(.black)
-                        .padding(.bottom, 20)
-
-                    ForEach(Array(question.choices.enumerated()), id: \.element.id) { index, choice in
-                        Button(action: {
-                            self.selectedChoiceId = choice.id
-                        }) {
-                            HStack {
-                                Text(choice.label)
-                                    .font(.headline)
-                                    .multilineTextAlignment(.leading)
-                                    .fontDesign(.rounded)
-                                    .fontWeight(.semibold)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                if self.selectedChoiceId == choice.id {
-                                    Image(systemName: "\(index + 1).circle.fill")
-                                } else {
-                                    Image(systemName: "\(index + 1).circle")
-                                }
-                            }
-                            .padding()
-                            .background(self.selectedChoiceId == choice.id ? Color.blue.opacity(0.1) : Color.clear)
-                            .cornerRadius(10)
-                        }
-                        .foregroundColor(.primary)
-                    }
+                    VoteChoicesListView(choices: question.choices, selectedChoiceId: $selectedChoiceId)
 
                     Spacer()
 
-                    VStack {
-                        let chunkedChoices = Array(question.choices.enumerated()).chunked(into: 4)
-                        ForEach(chunkedChoices.indices, id: \.self) { rowIndex in
-                            HStack {
-                                let row = chunkedChoices[rowIndex]
-                                ForEach(row, id: \.element.id) { index, choice in
-                                    Button(action: {
-                                        self.selectedChoiceId = choice.id
-                                    }) {
-                                        if self.selectedChoiceId == choice.id {
-                                            Image(systemName: "\(index + 1).circle.fill")
-                                                .font(.largeTitle)
-                                                .foregroundColor(.blue)
-                                        } else {
-                                            Image(systemName: "\(index + 1).circle")
-                                                .font(.largeTitle)
-                                                .foregroundColor(.blue)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.bottom)
+                    VoteChoicesGridView(choices: question.choices, selectedChoiceId: $selectedChoiceId)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.bottom)
 
-                    HStack {
-                        Button(action: {
-                            self.loadNextQuestion()
-                        }) {
-                            Text(LocalizedStrings.Vote.skip)
-                                .font(.headline)
-                                .fontDesign(.monospaced)
-                                .fontWeight(.black)
-                                .foregroundColor(.gray)
-                                .padding()
-                                // .frame(maxWidth: .infinity)
-                                .background(Color.gray.opacity(0.1))
-                                .cornerRadius(10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.gray, lineWidth: 1)
-                                )
-                        }
-
-                        Spacer()
-                            .frame(maxWidth: .infinity) 
-
-                        Button(action: {
-                            guard let choiceId = selectedChoiceId else { return }
-                            ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
-                                switch result {
-                                case .success:
-                                    self.navigationState.votedQuestionId = question.id
-                                    self.navigationState.selectedTab = 1
-                                    self.isPresented = false
-                                case .failure(let error):
-                                    self.errorMessage = error.localizedDescription
-                                }
-                            }
-                        }) {
-                            Text(LocalizedStrings.Vote.submit)
-                                .font(.body)
-                                .fontDesign(.monospaced)
-                                .fontWeight(.black)
-                                .foregroundColor(.white)
-                                .padding()
-                                // .frame(maxWidth: .infinity)
-                                .background(Color.blue)
-                                .cornerRadius(5)
-                                        .buttonStyle(.borderedProminent)
-                                .controlSize(.small)
-                                .buttonBorderShape(.automatic)
-
-                        }
-                        .disabled(selectedChoiceId == nil)
-                    }
+                    VoteActionsView(
+                        skipAction: loadNextQuestion,
+                        submitAction: submitVote,
+                        submitDisabled: selectedChoiceId == nil
+                    )
                     .padding(.horizontal)
                 }
                 .padding()
@@ -155,6 +56,112 @@ struct VoteScreen: View {
                 self.errorMessage = error.localizedDescription
             }
         }
+    }
+
+    private func submitVote() {
+        guard let question = question, let choiceId = selectedChoiceId else { return }
+        ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
+            switch result {
+            case .success:
+                self.navigationState.votedQuestionId = question.id
+                self.navigationState.selectedTab = 1
+                self.isPresented = false
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+}
+
+struct VoteQuestionLabelView: View {
+    let question: Question
+    var body: some View {
+        VStack(alignment: .leading) {
+                CategoryTag(category: question.category)
+            Text(question.label)
+                .font(Font.custom("HelvetiHand", size: 30))
+                .padding(.bottom, 20)
+                .fontWeight(.bold)
+        }
+    }
+}
+
+struct VoteChoicesListView: View {
+    let choices: [Choice]
+    @Binding var selectedChoiceId: String?
+    var body: some View {
+        // Precompute enumerated choices to help type-checker
+        let enumeratedChoices = Array(choices.enumerated())
+        ForEach(enumeratedChoices, id: \ .element.id) { index, choice in
+            Button(action: {
+                self.selectedChoiceId = choice.id
+            }) {
+                HStack {
+                    Text(choice.label)
+                        .font(.headline)
+                        .multilineTextAlignment(.leading)
+                        .fontDesign(.rounded)
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if self.selectedChoiceId == choice.id {
+                        Image(systemName: "\(index + 1).circle.fill")
+                    } else {
+                        Image(systemName: "\(index + 1).circle")
+                    }
+                }
+                .padding()
+                .background(self.selectedChoiceId == choice.id ? Color.blue.opacity(0.1) : Color.clear)
+                .cornerRadius(10)
+            }
+            .foregroundColor(.primary)
+        }
+    }
+}
+
+struct VoteChoicesGridView: View {
+    let choices: [Choice]
+    @Binding var selectedChoiceId: String?
+    var body: some View {
+        // Precompute chunked choices to help type-checker
+        let enumeratedChoices = Array(choices.enumerated())
+        let chunkedChoices = enumeratedChoices.chunked(into: 4)
+        VStack {
+            ForEach(chunkedChoices.indices, id: \ .self) { rowIndex in
+                let row = chunkedChoices[rowIndex]
+                HStack {
+                    ForEach(row, id: \ .element.id) { index, choice in
+                        Button(action: {
+                            self.selectedChoiceId = choice.id
+                        }) {
+                            if self.selectedChoiceId == choice.id {
+                                Image(systemName: "\(index + 1).circle.fill")
+                                    .font(.largeTitle)
+                                    .foregroundColor(.blue)
+                            } else {
+                                Image(systemName: "\(index + 1).circle")
+                                    .font(.largeTitle)
+                                    .foregroundColor(.blue)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct VoteActionsView: View {
+    let skipAction: () -> Void
+    let submitAction: () -> Void
+    let submitDisabled: Bool
+    var body: some View {
+        HStack(spacing: 20) {
+            RaisedButton(title: LocalizedStrings.Vote.skip, backgroundColor: Color(red: 0.9, green: 0.9, blue: 0.9), action: skipAction)
+            Spacer(minLength: 0)
+            RaisedButton(title: LocalizedStrings.Vote.submit, backgroundColor: submitDisabled ? Color(red: 0.9, green: 0.9, blue: 0.9) : Color(red: 0.62, green: 0.83, blue: 1.0), action: submitAction)
+
+        }
+        .padding(.vertical, 8)
     }
 }
 

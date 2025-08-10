@@ -10,4 +10,9 @@ struct Profile: Codable {
     let dislikes: Int
     let votes: Int
     var isFollowing: Bool
+    var similarity: Double?
+}
+
+struct Similarity: Codable {
+    let similarity: Double
 }

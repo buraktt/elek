@@ -12,30 +12,54 @@ struct ProfileView: View {
             if isLoading {
                 ProgressView()
             } else if isUserNotFound {
-                ErrorView(imageName: "user-not-found", message: "User not found.")
+                ErrorView(imageName: "wind", message: "User not found.")
             } else if let errorMessage = errorMessage {
-                ErrorView(imageName: "user-not-found", message: errorMessage)
+                ErrorView(imageName: "wind", message: errorMessage)
             } else if let profile = profile {
-                ProfileImageView(imageUrl: profile.profileImage, size: 100)
-                Text(profile.name)
-                    .font(.title)
-                Text("Age: \(profile.age)")
-                Text("Comments: \(profile.comments)")
-                Text("Likes: \(profile.likes)")
-                Text("Dislikes: \(profile.dislikes)")
-                Text("Votes: \(profile.votes)")
+                ProfileImageView(imageUrl: profile.profileImage, size: 150)
+
+                Text("\(profile.name), \(profile.age)")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(Color.primary)
+
+                if let similarity = profile.similarity, similarity > 0 {
+                    VStack(alignment: .leading, spacing: 6) {
+                    Text("Similarity Score")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(Color.primary)
+
+                    ProgressView(value: similarity)
+                        .accentColor(Color.purple)
+                        .tint(Color.purple)
+                    }
+                    .padding(.horizontal, 16)
+                }
+
+                // Stats Grid
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 16) {
+                    StatCard(number: profile.votes, label: "Votes")
+                    StatCard(number: profile.likes, label: "Likes")
+                    StatCard(number: profile.dislikes, label: "Dislikes")
+                    StatCard(number: profile.comments, label: "Comments")
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
 
                 Button(action: {
                     toggleFollow()
                 }) {
                     Text(profile.isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
-                        .padding()
-                        .background(profile.isFollowing ? Color.gray : Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
+                    .font(Font.custom("HelvetiHand", size: 25))
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.purple)
+                    .foregroundColor(Color(UIColor.systemBackground))
+                    .cornerRadius(12)
                 }
+                .padding(.horizontal, 24)
             }
         }
+        .background(Color(UIColor.systemBackground))
         .onAppear(perform: fetchProfile)
         .navigationTitle("Profile")
     }
@@ -44,8 +68,16 @@ struct ProfileView: View {
         ApiService.shared.fetchProfile(userId: userId) { result in
             isLoading = false
             switch result {
-            case .success(let profile):
-                self.profile = profile
+            case .success(var profile):
+                ApiService.shared.fetchSimilarity(userId: self.userId) { result in
+                    switch result {
+                    case .success(let similarity):
+                        profile.similarity = similarity.similarity
+                        self.profile = profile
+                    case .failure:
+                        self.profile = profile
+                    }
+                }
             case .failure(let error):
                 if let apiError = error as? ApiError, apiError.code == "USER_NOT_FOUND" {
                     self.isUserNotFound = true
@@ -58,7 +90,6 @@ struct ProfileView: View {
 
     private func toggleFollow() {
         guard var profile = profile else { return }
-
         if profile.isFollowing {
             ApiService.shared.unfollow(type: "user", parent: userId) { result in
                 switch result {
@@ -80,5 +111,29 @@ struct ProfileView: View {
                 }
             }
         }
+    }
+}
+
+struct StatCard: View {
+    var number: Int
+    var label: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text("\(number)")
+                .font(Font.custom("HelvetiHand", size: 20))
+                .foregroundColor(Color.primary)
+            Text(label)
+                .font(Font.custom("HelvetiHand", size: 14))
+                .foregroundColor(Color.purple.opacity(0.8))
+        }
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(Color(UIColor.systemBackground))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+        )
+        .cornerRadius(12)
     }
 }
