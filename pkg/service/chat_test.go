@@ -81,7 +81,7 @@ func (suite *ChatServiceTestSuite) TestCreateChat_Blocked() {
 	_, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")
 
 	assert.Error(suite.T(), err)
-	assert.IsType(suite.T(), &model.ErrBlocked{}, err)
+	assert.Equal(suite.T(), model.ErrBlocked, err)
 	suite.mockBlockedUserRepo.AssertExpectations(suite.T())
 }
 

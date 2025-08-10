@@ -40,7 +40,7 @@ func (s *ChatService) CreateChat(ctx context.Context, withID string, message str
 		return nil, err
 	}
 	if isBlocked {
-		return nil, &model.ErrBlocked{}
+		return nil, model.ErrBlocked
 	}
 
 	isBlocked, err = s.svc.BlockedUser().IsBlocked(withID, currentUserID)
@@ -48,7 +48,7 @@ func (s *ChatService) CreateChat(ctx context.Context, withID string, message str
 		return nil, err
 	}
 	if isBlocked {
-		return nil, &model.ErrBlocked{}
+		return nil, model.ErrBlocked
 	}
 
 	// check if chat already exists

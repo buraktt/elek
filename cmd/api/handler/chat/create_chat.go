@@ -39,7 +39,7 @@ func (h *ChatHandler) CreateChat(w http.ResponseWriter, r *http.Request) {
 
 	chat, err := h.svc.Chat().CreateChat(r.Context(), req.With, req.Message)
 	if err != nil {
-		if _, ok := err.(*model.ErrBlocked); ok {
+		if err == model.ErrBlocked {
 			error_response.Write(w, http.StatusForbidden, "user_blocked", "user is blocked")
 			return
 		}

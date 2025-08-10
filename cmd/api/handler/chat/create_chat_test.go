@@ -134,7 +134,7 @@ func (suite *CreateChatHandlerTestSuite) TestCreateChat_ServiceError() {
 }
 
 func (suite *CreateChatHandlerTestSuite) TestCreateChat_BlockedError() {
-	suite.mockChatSvc.On("CreateChat", mock.Anything, "user-2", "Hello").Return(nil, &model.ErrBlocked{})
+	suite.mockChatSvc.On("CreateChat", mock.Anything, "user-2", "Hello").Return(nil, model.ErrBlocked)
 
 	reqBody := CreateChatRequest{With: "user-2", Message: "Hello"}
 	body, _ := json.Marshal(reqBody)
