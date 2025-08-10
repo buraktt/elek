@@ -8,6 +8,6 @@ var (
 )
 
 const (
-	BadgeVoteNotAllowed = "voteNotAllowed"
-	BadgeUnlimitedVotes = "unlimitedVotes"
+	BadgeVoteNotAllowed = "kurtlu"
+	BadgeModerator      = "origamici"
 )

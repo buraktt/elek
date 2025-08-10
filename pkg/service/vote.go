@@ -53,7 +53,7 @@ func (s *VoteService) SaveVote(userId string, questionId string, categoryId stri
 		}
 
 		if newCount == 5 {
-			hasUnlimited, err := s.svc.Badge().HasBadges(userId, []string{model.BadgeUnlimitedVotes}, nil)
+			hasUnlimited, err := s.svc.Badge().HasBadges(userId, []string{model.BadgeModerator}, nil)
 			if err != nil {
 				log.Printf("failed to check for unlimited votes badge for user %s: %v", userId, err)
 				return

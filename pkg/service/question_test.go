@@ -227,14 +227,14 @@ func (m *MockUserServiceInterface) GetCategoriesByUser(userID string) ([]string,
 
 type QuestionServiceTestSuite struct {
 	suite.Suite
-	questionService    QuestionServiceInterface
-	mockData           *datamocks.MockData
-	mockQuestionRepo   *datamocks.MockQuestionRepository
-	mockUserRepo       *datamocks.MockUserRepository
-	mockSvc            *MockServiceInterface
-	mockBadgeSvc       *MockBadgeServiceInterface
-	mockCacheSvc       *MockCacheServiceInterface
-	mockUserService    *MockUserServiceInterface
+	questionService  QuestionServiceInterface
+	mockData         *datamocks.MockData
+	mockQuestionRepo *datamocks.MockQuestionRepository
+	mockUserRepo     *datamocks.MockUserRepository
+	mockSvc          *MockServiceInterface
+	mockBadgeSvc     *MockBadgeServiceInterface
+	mockCacheSvc     *MockCacheServiceInterface
+	mockUserService  *MockUserServiceInterface
 }
 
 func (suite *QuestionServiceTestSuite) SetupTest() {
@@ -338,7 +338,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_VoteLimitReached() {
 
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, []string{model.BadgeVoteNotAllowed}).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("30", nil)
-	suite.mockBadgeSvc.On("HasBadges", userId, []string{model.BadgeUnlimitedVotes}, mock.Anything).Return(false, nil)
+	suite.mockBadgeSvc.On("HasBadges", userId, []string{model.BadgeModerator}, mock.Anything).Return(false, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 

@@ -12,3 +12,7 @@ var (
 	ErrBadge              = errors.New("badge error")
 	ErrBlocked            = errors.New("user is blocked")
 )
+
+var (
+	ErrCodeBadgeNotSatisfied = "BADGE_NOT_SATISFIED"
+)
