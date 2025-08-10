@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var isLoggedIn = false
     @State private var isShowingSplash = true
     @State private var showApiDownScreen = false
+    @StateObject private var errorState = ErrorState.shared
 
     var body: some View {
         NavigationStack {
@@ -54,6 +55,9 @@ struct ContentView: View {
                 userStore.user = nil
                 TokenStorage.shared.clearTokens()
             }
+        }
+        .sheet(item: $errorState.badgeErrorData) { data in
+            BadgeErrorView(mustHave: data.mustHave, mustNotHave: data.mustNotHave)
         }
     }
 
