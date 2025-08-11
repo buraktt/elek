@@ -14,7 +14,9 @@ struct VoteScreen: View {
             if isLoading {
                 ProgressView()
             } else if let badgeErrorData = badgeErrorData {
-                BadgeErrorView(mustHave: badgeErrorData.mustHave, mustNotHave: badgeErrorData.mustNotHave)
+                NavigationView {
+                    BadgeErrorView(mustHave: badgeErrorData.mustHave, mustNotHave: badgeErrorData.mustNotHave)
+                }
             } else if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
