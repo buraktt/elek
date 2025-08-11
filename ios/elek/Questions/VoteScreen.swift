@@ -6,12 +6,17 @@ struct VoteScreen: View {
     @State private var selectedChoiceId: String?
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var badgeErrorData: BadgeErrorData?
     @ObservedObject var navigationState: NavigationState
 
     var body: some View {
         VStack {
             if isLoading {
                 ProgressView()
+            } else if let badgeErrorData = badgeErrorData {
+                NavigationView {
+                    BadgeErrorView(mustHave: badgeErrorData.mustHave, mustNotHave: badgeErrorData.mustNotHave)
+                }
             } else if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
@@ -54,7 +59,11 @@ struct VoteScreen: View {
             case .success(let question):
                 self.question = question
             case .failure(let error):
-                self.errorMessage = error.localizedDescription
+                if let apiError = error as? ApiError, apiError.code == "BADGE_NOT_SATISFIED" {
+                    self.badgeErrorData = apiError.data
+                } else {
+                    self.errorMessage = error.localizedDescription
+                }
             }
         }
     }

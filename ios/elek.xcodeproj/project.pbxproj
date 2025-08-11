@@ -75,6 +75,9 @@
 		63EE9B902E485C360056D954 /* RaisedButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B8F2E485C360056D954 /* RaisedButton.swift */; };
 		63EE9B922E4866A10056D954 /* BadgesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B912E4866A10056D954 /* BadgesScreen.swift */; };
 		63EE9B942E4866B80056D954 /* Badge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B932E4866B80056D954 /* Badge.swift */; };
+		63EE9BAE2E49C1300056D954 /* BadgeDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9BAD2E49C1300056D954 /* BadgeDetailScreen.swift */; };
+		63EE9BB12E49C15B0056D954 /* BadgeErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9BAF2E49C15B0056D954 /* BadgeErrorView.swift */; };
+		63EE9BB22E49C15B0056D954 /* BadgeInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9BB02E49C15B0056D954 /* BadgeInfo.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -167,6 +170,9 @@
 		63EE9B8F2E485C360056D954 /* RaisedButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedButton.swift; sourceTree = "<group>"; };
 		63EE9B912E4866A10056D954 /* BadgesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgesScreen.swift; sourceTree = "<group>"; };
 		63EE9B932E4866B80056D954 /* Badge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Badge.swift; sourceTree = "<group>"; };
+		63EE9BAD2E49C1300056D954 /* BadgeDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeDetailScreen.swift; sourceTree = "<group>"; };
+		63EE9BAF2E49C15B0056D954 /* BadgeErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeErrorView.swift; sourceTree = "<group>"; };
+		63EE9BB02E49C15B0056D954 /* BadgeInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeInfo.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -232,6 +238,8 @@
 		052F33E02E7BC0E80055C24F /* Common */ = {
 			isa = PBXGroup;
 			children = (
+				63EE9BAF2E49C15B0056D954 /* BadgeErrorView.swift */,
+				63EE9BB02E49C15B0056D954 /* BadgeInfo.swift */,
 				63EE9B932E4866B80056D954 /* Badge.swift */,
 				63EE9B8F2E485C360056D954 /* RaisedButton.swift */,
 				63EE9B8D2E4855EC0056D954 /* RaisedBox.swift */,
@@ -284,6 +292,7 @@
 		052F33E32E7BC0E80055C24F /* Profile */ = {
 			isa = PBXGroup;
 			children = (
+				63EE9BAD2E49C1300056D954 /* BadgeDetailScreen.swift */,
 				63EE9B912E4866A10056D954 /* BadgesScreen.swift */,
 				052F341E2E7BC0E80055C24F /* AccountScreen.swift */,
 				052F34202E7BC0E80055C24F /* BlockedUser.swift */,
@@ -501,6 +510,8 @@
 				052F34712E7BC0E80055C24F /* VotersScreen.swift in Sources */,
 				052F346F2E7BC0E80055C24F /* Voter.swift in Sources */,
 				052F346D2E7BC0E80055C24F /* Vote.swift in Sources */,
+				63EE9BB12E49C15B0056D954 /* BadgeErrorView.swift in Sources */,
+				63EE9BB22E49C15B0056D954 /* BadgeInfo.swift in Sources */,
 				052F346B2E7BC0E80055C24F /* Utils.swift in Sources */,
 				052F34692E7BC0E80055C24F /* UserStore.swift in Sources */,
 				63EE9B922E4866A10056D954 /* BadgesScreen.swift in Sources */,
@@ -547,6 +558,7 @@
 				052F34252E7BC0E80055C24F /* FollowedUser.swift in Sources */,
 				052F34232E7BC0E80055C24F /* BlockedUsersScreen.swift in Sources */,
 				052F34212E7BC0E80055C24F /* BlockedUser.swift in Sources */,
+				63EE9BAE2E49C1300056D954 /* BadgeDetailScreen.swift in Sources */,
 				052F341F2E7BC0E80055C24F /* AccountScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
