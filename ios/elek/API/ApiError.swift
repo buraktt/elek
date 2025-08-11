@@ -10,14 +10,9 @@ struct ApiError: Decodable, LocalizedError {
     }
 }
 
-struct BadgeErrorData: Decodable, Identifiable {
-    let id = UUID()
+struct BadgeErrorData: Decodable {
     let mustHave: [String]?
     let mustNotHave: [String]?
-
-    private enum CodingKeys: String, CodingKey {
-        case mustHave, mustNotHave
-    }
 }
 
 struct EmptyResponse: Decodable {}

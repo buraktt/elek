@@ -284,9 +284,6 @@ class ApiService {
                         } else {
                             do {
                                 let apiError = try JSONDecoder().decode(ApiError.self, from: data)
-                                if apiError.code == "BADGE_NOT_SATISFIED" {
-                                    ErrorState.shared.handleBadgeError(data: apiError.data)
-                                }
                                 completion(.failure(apiError))
                             } catch {
                                 // If we can't decode the API error, create a generic error with the status code
