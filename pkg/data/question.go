@@ -271,32 +271,51 @@ func (r *QuestionRepository) DecrementDislikes(ctx context.Context, id string) (
 }
 
 func (r *QuestionRepository) GetNextQuestion(ctx context.Context, userId string, categoryId string) (*model.Question, error) {
-	votesCollection := r.database.Collection("votes")
-
-	var lastVote model.Vote
-	opts := options.FindOne().SetSort(bson.D{{Key: "createdAt", Value: -1}})
-	err := votesCollection.FindOne(ctx, bson.M{"user": userId, "category": categoryId}, opts).Decode(&lastVote)
-
-	query := bson.M{
-		"category": categoryId,
-		"isActive": true,
+	pipeline := mongo.Pipeline{
+		// Step 1: Pick a category (pass in from app after randomizing)
+		bson.D{{Key: "$match", Value: bson.D{
+			{Key: "category", Value: categoryId},
+			{Key: "isActive", Value: true},
+		}}},
+		// Step 2: Join with user_answers to see if already answered
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "user_answers"},
+			{Key: "let", Value: bson.D{{Key: "qid", Value: "$_id"}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$and", Value: bson.A{
+							bson.D{{Key: "$eq", Value: bson.A{"$question_id", "$$qid"}}},
+							bson.D{{Key: "$eq", Value: bson.A{"$user_id", userId}}},
+						}},
+					}},
+				}}},
+				bson.D{{Key: "$limit", Value: 1}},
+			}},
+			{Key: "as", Value: "ua"},
+		}}},
+		// Step 3: Keep only unanswered
+		bson.D{{Key: "$match", Value: bson.D{
+			{Key: "ua", Value: bson.D{{Key: "$size", Value: 0}}},
+		}}},
+		// Step 4: Sort by k-sortable _id ascending (fixed order)
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: 1}}}},
+		// Step 5: Take the next question in order
+		bson.D{{Key: "$limit", Value: 1}},
+		// Optional: remove the joined array from output
+		bson.D{{Key: "$project", Value: bson.D{{Key: "ua", Value: 0}}}},
 	}
 
-	if err == nil {
-		query["_id"] = bson.M{"$gt": lastVote.Question}
-	}
-
-	findOpts := options.FindOne().SetSort(bson.D{{Key: "_id", Value: 1}})
-
-	var question model.Question
-	err = r.collection.FindOne(ctx, query, findOpts).Decode(&question)
-
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return nil, nil
-		}
 		return nil, err
 	}
-
+	if !cursor.Next(ctx) {
+		return nil, nil
+	}
+	var question model.Question
+	if err := cursor.Decode(&question); err != nil {
+		return nil, err
+	}
 	return &question, nil
 }
