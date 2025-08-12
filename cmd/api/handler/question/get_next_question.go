@@ -21,7 +21,7 @@ func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request
 	question, err := h.svc.Question().GetNextQuestion(r.Context(), userId)
 	if err != nil {
 		if err == model.ErrBadge {
-			error_response.Write(w, http.StatusForbidden, model.ErrCodeBadgeNotSatisfied, err.Error(), map[string]interface{}{"mustNotHave": model.BadgeVoteNotAllowed})
+			error_response.Write(w, http.StatusBadRequest, model.ErrCodeBadgeNotSatisfied, err.Error(), map[string]interface{}{"mustNotHave": []string{model.BadgeVoteNotAllowed}})
 			return
 		}
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
