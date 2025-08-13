@@ -6,12 +6,8 @@ struct MessageBubbleView: View {
     @ObservedObject var viewModel: ChatDetailViewModel
     @EnvironmentObject var userStore: UserStore
 
-    private var repliedMessage: Message? {
-        viewModel.repliedMessageMap[message.id]
-    }
-
     private var repliedMessageSenderName: String? {
-        guard let repliedMessage = repliedMessage else { return nil }
+        guard let repliedMessage = message.replyToMessage else { return nil }
         if repliedMessage.senderId == userStore.user?.id {
             return "You"
         } else {
@@ -21,7 +17,7 @@ struct MessageBubbleView: View {
 
     var body: some View {
         VStack(alignment: isCurrentUser ? .trailing : .leading, spacing: 4) {
-            if let repliedMessage = repliedMessage, let senderName = repliedMessageSenderName {
+            if let repliedMessage = message.replyToMessage, let senderName = repliedMessageSenderName {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(senderName)
                         .font(.caption.bold())
@@ -65,19 +61,19 @@ struct ReplyPreviewView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .center) {
             Rectangle()
                 .fill(Color.blue)
                 .frame(width: 4)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Replying to \(senderName)")
-                    .font(.subheadline.bold())
+                    .font(.caption.bold())
                     .foregroundColor(.blue)
                 Text(message.content)
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundColor(.secondary)
-                    .lineLimit(2)
+                    .lineLimit(1)
             }
 
             Spacer()
@@ -87,9 +83,10 @@ struct ReplyPreviewView: View {
                     .foregroundColor(.secondary)
             }
         }
-        .padding()
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .background(Color(UIColor.systemGray6))
-        .cornerRadius(12)
+        .cornerRadius(8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .padding(.horizontal)
     }
@@ -285,7 +282,6 @@ class ChatDetailViewModel: ObservableObject {
     @Published var chat: Chat?
     @Published var participant: Participant?
     @Published var replyingToMessage: Message?
-    @Published var repliedMessageMap = [String: Message]()
     private let chatId: String
     private let userStore = UserStore.shared
 
@@ -429,9 +425,9 @@ class ChatDetailViewModel: ObservableObject {
 
         ApiService.shared.createMessage(chatId: chatId, content: content, replyTo: replyToId) { result in
             switch result {
-            case .success(let message):
-                if let repliedMessage = self.replyingToMessage {
-                    self.repliedMessageMap[message.id] = repliedMessage
+            case .success(var message):
+                if let replyingTo = self.replyingToMessage {
+                    message.replyToMessage = RepliedMessage(id: replyingTo.id, chatId: replyingTo.chatId, senderId: replyingTo.senderId, content: replyingTo.content, createdAt: replyingTo.createdAt)
                 }
                 self.messages.append(message)
                 self.sortMessages()
@@ -450,19 +446,7 @@ class ChatDetailViewModel: ObservableObject {
         }
     }
 
-    private func processMessages() {
-        let messageDict = Dictionary(messages.map { ($0.id, $0) }, uniquingKeysWith: { (first, _) in first })
-        var newMap = [String: Message]()
-        for message in messages {
-            if let replyToId = message.replyTo, let repliedMessage = messageDict[replyToId] {
-                newMap[message.id] = repliedMessage
-            }
-        }
-        self.repliedMessageMap = newMap
-    }
-
     func sortMessages() {
-        processMessages()
         sortedMessages = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
     }
 }

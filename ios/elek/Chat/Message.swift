@@ -1,5 +1,13 @@
 import Foundation
 
+struct RepliedMessage: Codable, Identifiable, Equatable, Hashable {
+    let id: String
+    let chatId: String
+    let senderId: String
+    let content: String
+    let createdAt: String
+}
+
 struct Message: Codable, Identifiable, Equatable, Hashable {
     let id: String
     let chatId: String
@@ -7,6 +15,7 @@ struct Message: Codable, Identifiable, Equatable, Hashable {
     let content: String
     let createdAt: String
     let replyTo: String?
+    var replyToMessage: RepliedMessage?
 
     // Make messages equatable by ID
     static func == (lhs: Message, rhs: Message) -> Bool {
