@@ -112,7 +112,7 @@ func (suite *ChatServiceTestSuite) TestGetMessages_Success() {
 func (suite *ChatServiceTestSuite) TestCreateMessage_Success() {
 	suite.mockChatRepo.On("CreateMessage", mock.Anything, mock.AnythingOfType("*model.Message")).Return(nil)
 
-	msg, err := suite.chatService.CreateMessage(context.Background(), "chat-1", "user-1", "Hello")
+	msg, err := suite.chatService.CreateMessage(context.Background(), "chat-1", "user-1", "Hello", nil)
 
 	assert.NoError(suite.T(), err)
 	assert.NotNil(suite.T(), msg)

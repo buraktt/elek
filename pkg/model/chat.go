@@ -24,11 +24,13 @@ type Chat struct {
 }
 
 type Message struct {
-	ID        string    `bson:"_id,omitempty" json:"id"`
-	ChatID    string    `bson:"chatId" json:"chatId"`
-	SenderID  string    `bson:"senderId" json:"senderId"`
-	Content   string    `bson:"content" json:"content"`
-	CreatedAt time.Time `bson:"createdAt" json:"createdAt"`
+	ID             string    `bson:"_id,omitempty" json:"id"`
+	ChatID         string    `bson:"chatId" json:"chatId"`
+	SenderID       string    `bson:"senderId" json:"senderId"`
+	Content        string    `bson:"content" json:"content"`
+	CreatedAt      time.Time `bson:"createdAt" json:"createdAt"`
+	ReplyTo        *string   `bson:"replyTo,omitempty" json:"replyTo,omitempty"`
+	ReplyToMessage *Message  `bson:"replyToMessage,omitempty" json:"replyToMessage,omitempty"`
 }
 
 func (c *Chat) BeforeCreate() {

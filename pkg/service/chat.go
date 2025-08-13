@@ -13,7 +13,7 @@ type ChatServiceInterface interface {
 	GetChat(ctx context.Context, id string, userID string) (*model.Chat, error)
 	GetChats(ctx context.Context, userID string, before *string) ([]model.Chat, error)
 	GetMessages(ctx context.Context, chatID string, before *string) ([]model.Message, error)
-	CreateMessage(ctx context.Context, chatID, senderID, content string) (*model.Message, error)
+	CreateMessage(ctx context.Context, chatID, senderID, content string, replyTo *string) (*model.Message, error)
 	UpdateLastViewedAt(ctx context.Context, chatID string, userID string) error
 }
 
@@ -58,7 +58,7 @@ func (s *ChatService) CreateChat(ctx context.Context, withID string, message str
 	}
 
 	if chat != nil {
-		_, err := s.CreateMessage(ctx, chat.ID, currentUserID, message)
+		_, err := s.CreateMessage(ctx, chat.ID, currentUserID, message, nil)
 		if err != nil {
 			return nil, err
 		}
@@ -84,7 +84,7 @@ func (s *ChatService) CreateChat(ctx context.Context, withID string, message str
 		return nil, err
 	}
 
-	_, err = s.CreateMessage(ctx, newChat.ID, currentUserID, message)
+	_, err = s.CreateMessage(ctx, newChat.ID, currentUserID, message, nil)
 	if err != nil {
 		// Here we might want to delete the chat we just created
 		return nil, err
@@ -109,11 +109,12 @@ func (s *ChatService) UpdateLastViewedAt(ctx context.Context, chatID string, use
 	return s.data.Chat().UpdateLastViewedAt(ctx, chatID, userID)
 }
 
-func (s *ChatService) CreateMessage(ctx context.Context, chatID, senderID, content string) (*model.Message, error) {
+func (s *ChatService) CreateMessage(ctx context.Context, chatID, senderID, content string, replyTo *string) (*model.Message, error) {
 	message := &model.Message{
 		ChatID:   chatID,
 		SenderID: senderID,
 		Content:  content,
+		ReplyTo:  replyTo,
 	}
 	err := s.data.Chat().CreateMessage(ctx, message)
 	if err != nil {
