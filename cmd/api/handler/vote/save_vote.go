@@ -25,7 +25,7 @@ func (h *VoteHandler) SaveVote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.svc.Vote().SaveVote(userId, req.QuestionId, req.CategoryId, req.ChoiceId)
+	err := h.svc.Vote().SaveVote(userId, req.QuestionId, req.ChoiceId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

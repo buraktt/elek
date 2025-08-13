@@ -29,9 +29,9 @@ func (suite *SaveVoteHandlerTestSuite) SetupTest() {
 }
 
 func (suite *SaveVoteHandlerTestSuite) TestSaveVote_Success() {
-	suite.mockVoteSvc.On("SaveVote", "user-1", "q-1", "cat-1", "choice-1").Return(nil)
+	suite.mockVoteSvc.On("SaveVote", "user-1", "q-1", "choice-1").Return(nil)
 
-	reqBody := model.SaveVoteRequest{QuestionId: "q-1", CategoryId: "cat-1", ChoiceId: "choice-1"}
+	reqBody := model.SaveVoteRequest{QuestionId: "q-1", ChoiceId: "choice-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/votes", bytes.NewReader(body))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
@@ -56,7 +56,7 @@ func (suite *SaveVoteHandlerTestSuite) TestSaveVote_InvalidBody() {
 }
 
 func (suite *SaveVoteHandlerTestSuite) TestSaveVote_Unauthorized() {
-	reqBody := model.SaveVoteRequest{QuestionId: "q-1", CategoryId: "cat-1", ChoiceId: "choice-1"}
+	reqBody := model.SaveVoteRequest{QuestionId: "q-1", ChoiceId: "choice-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/votes", bytes.NewReader(body))
 	rr := httptest.NewRecorder()
@@ -67,9 +67,9 @@ func (suite *SaveVoteHandlerTestSuite) TestSaveVote_Unauthorized() {
 }
 
 func (suite *SaveVoteHandlerTestSuite) TestSaveVote_ServiceError() {
-	suite.mockVoteSvc.On("SaveVote", "user-1", "q-1", "cat-1", "choice-1").Return(errors.New("service error"))
+	suite.mockVoteSvc.On("SaveVote", "user-1", "q-1", "choice-1").Return(errors.New("service error"))
 
-	reqBody := model.SaveVoteRequest{QuestionId: "q-1", CategoryId: "cat-1", ChoiceId: "choice-1"}
+	reqBody := model.SaveVoteRequest{QuestionId: "q-1", ChoiceId: "choice-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/votes", bytes.NewReader(body))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")

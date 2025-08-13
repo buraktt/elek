@@ -44,12 +44,12 @@ func (suite *VoteServiceTestSuite) SetupTest() {
 }
 
 func (suite *VoteServiceTestSuite) TestSaveVote_Success() {
-	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "cat-1", "choice-1").Return(nil)
+	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(2), nil)
 
-	err := suite.voteService.SaveVote("user-1", "question-1", "cat-1", "choice-1")
+	err := suite.voteService.SaveVote("user-1", "question-1", "choice-1")
 
 	assert.NoError(suite.T(), err)
 
@@ -61,9 +61,9 @@ func (suite *VoteServiceTestSuite) TestSaveVote_Success() {
 }
 
 func (suite *VoteServiceTestSuite) TestSaveVote_Error() {
-	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "cat-1", "choice-1").Return(errors.New("db error"))
+	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "choice-1").Return(errors.New("db error"))
 
-	err := suite.voteService.SaveVote("user-1", "question-1", "cat-1", "choice-1")
+	err := suite.voteService.SaveVote("user-1", "question-1", "choice-1")
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), "db error", err.Error())
@@ -87,13 +87,13 @@ func (suite *VoteServiceTestSuite) TestGetMyVotes_Success() {
 }
 
 func (suite *VoteServiceTestSuite) TestSaveVote_Cache() {
-	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "cat-1", "choice-1").Return(nil)
+	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(1), nil)
 	suite.mockCacheSvc.On("Expire", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1"), 24*time.Hour).Return(nil)
 
-	err := suite.voteService.SaveVote("user-1", "question-1", "cat-1", "choice-1")
+	err := suite.voteService.SaveVote("user-1", "question-1", "choice-1")
 
 	assert.NoError(suite.T(), err)
 
