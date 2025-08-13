@@ -208,8 +208,12 @@ class ApiService {
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    func createMessage(chatId: String, content: String, completion: @escaping (Result<Message, Error>) -> Void) {
-        let body = ["content": content]
+    func createMessage(chatId: String, content: String, replyTo: String?, completion: @escaping (Result<Message, Error>) -> Void) {
+        var body: [String: String] = ["content": content]
+        if let replyTo = replyTo {
+            body["replyTo"] = replyTo
+        }
+
         guard let bodyData = try? JSONEncoder().encode(body) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
