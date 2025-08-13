@@ -34,7 +34,7 @@ func (suite *CreateMessageHandlerTestSuite) SetupTest() {
 
 func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_Success() {
 	suite.mockChatSvc.On("GetChat", mock.Anything, "chat-1", "user-1").Return(&model.Chat{}, nil)
-	suite.mockChatSvc.On("CreateMessage", mock.Anything, "chat-1", "user-1", "Hello").Return(&model.Message{Content: "Hello"}, nil)
+	suite.mockChatSvc.On("CreateMessage", mock.Anything, "chat-1", "user-1", "Hello", (*string)(nil)).Return(&model.Message{Content: "Hello"}, nil)
 
 	reqBody := CreateMessageRequest{Content: "Hello"}
 	body, _ := json.Marshal(reqBody)
@@ -84,7 +84,7 @@ func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_ChatNotFound() {
 
 func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_ServiceError() {
 	suite.mockChatSvc.On("GetChat", mock.Anything, "chat-1", "user-1").Return(&model.Chat{}, nil)
-	suite.mockChatSvc.On("CreateMessage", mock.Anything, "chat-1", "user-1", "Hello").Return(nil, errors.New("service error"))
+	suite.mockChatSvc.On("CreateMessage", mock.Anything, "chat-1", "user-1", "Hello", (*string)(nil)).Return(nil, errors.New("service error"))
 
 	reqBody := CreateMessageRequest{Content: "Hello"}
 	body, _ := json.Marshal(reqBody)

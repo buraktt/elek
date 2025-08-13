@@ -9,7 +9,8 @@ import (
 )
 
 type CreateMessageRequest struct {
-	Content string `json:"content"`
+	Content string  `json:"content"`
+	ReplyTo *string `json:"replyTo,omitempty"`
 }
 
 func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
@@ -37,7 +38,7 @@ func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	message, err := h.svc.Chat().CreateMessage(r.Context(), chatID, userId, req.Content)
+	message, err := h.svc.Chat().CreateMessage(r.Context(), chatID, userId, req.Content, req.ReplyTo)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "internal_error", "could not create message", nil)
 		return

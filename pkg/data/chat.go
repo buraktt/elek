@@ -9,7 +9,6 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type ChatRepositoryInterface interface {
@@ -141,9 +140,20 @@ func (r *ChatRepository) GetMessages(ctx context.Context, chatID string, before 
 		filter["_id"] = bson.M{"$lt": *before}
 	}
 
-	opts := options.Find().SetSort(bson.M{"createdAt": -1}).SetLimit(20)
+	pipeline := mongo.Pipeline{
+		{{Key: "$match", Value: filter}},
+		{{Key: "$sort", Value: bson.M{"createdAt": -1}}},
+		{{Key: "$limit", Value: 20}},
+		{{Key: "$lookup", Value: bson.M{
+			"from":         "messages",
+			"localField":   "replyTo",
+			"foreignField": "_id",
+			"as":           "replyToMessage",
+		}}},
+		{{Key: "$unwind", Value: bson.M{"path": "$replyToMessage", "preserveNullAndEmptyArrays": true}}},
+	}
 
-	cursor, err := r.database.Collection("messages").Find(ctx, filter, opts)
+	cursor, err := r.database.Collection("messages").Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
