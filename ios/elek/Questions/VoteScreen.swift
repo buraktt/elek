@@ -70,7 +70,7 @@ struct VoteScreen: View {
 
     private func submitVote() {
         guard let question = question, let choiceId = selectedChoiceId else { return }
-        ApiService.shared.saveVote(questionId: question.id, categoryId: question.category, choiceId: choiceId) { result in
+        ApiService.shared.saveVote(questionId: question.id, choiceId: choiceId) { result in
             switch result {
             case .success:
                 self.navigationState.votedQuestionId = question.id
