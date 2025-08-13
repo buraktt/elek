@@ -1,5 +1,96 @@
 import SwiftUI
 
+struct MessageBubbleView: View {
+    let message: Message
+    let isCurrentUser: Bool
+    @ObservedObject var viewModel: ChatDetailViewModel
+    @EnvironmentObject var userStore: UserStore
+
+    private var repliedMessageSenderName: String? {
+        guard let repliedMessage = message.repliedMessage else { return nil }
+        if repliedMessage.senderId == userStore.user?.id {
+            return "You"
+        } else {
+            return viewModel.participant?.name
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: isCurrentUser ? .trailing : .leading, spacing: 4) {
+            if let repliedMessage = message.repliedMessage, let senderName = repliedMessageSenderName {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(senderName)
+                        .font(.caption.bold())
+                        .foregroundColor(isCurrentUser ? .white : .blue)
+                    Text(repliedMessage.content)
+                        .font(.caption)
+                        .foregroundColor(isCurrentUser ? Color.white.opacity(0.8) : Color.black.opacity(0.8))
+                        .lineLimit(3)
+                }
+                .padding(EdgeInsets(top: 5, leading: 8, bottom: 5, trailing: 8))
+                .background(isCurrentUser ? Color.white.opacity(0.2) : Color.black.opacity(0.05))
+                .cornerRadius(8)
+                .frame(maxWidth: 250, alignment: .leading)
+            }
+
+            Text(message.content)
+                .padding(8)
+                .background(isCurrentUser ? Color.blue : Color(UIColor.systemGray5))
+                .foregroundColor(isCurrentUser ? .white : .primary)
+                .cornerRadius(8)
+
+            Text(message.getCreationDate().toHourAndMinute())
+                .font(.caption2.smallCaps())
+                .foregroundColor(.gray)
+        }
+    }
+}
+
+struct ReplyPreviewView: View {
+    let message: Message
+    let onCancel: () -> Void
+    @ObservedObject var viewModel: ChatDetailViewModel
+    @EnvironmentObject var userStore: UserStore
+
+    private var senderName: String {
+        if message.senderId == userStore.user?.id {
+            return "You"
+        } else {
+            return viewModel.participant?.name ?? "User"
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top) {
+            Rectangle()
+                .fill(Color.blue)
+                .frame(width: 4)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Replying to \(senderName)")
+                    .font(.subheadline.bold())
+                    .foregroundColor(.blue)
+                Text(message.content)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2)
+            }
+
+            Spacer()
+
+            Button(action: onCancel) {
+                Image(systemName: "xmark")
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding()
+        .background(Color(UIColor.systemGray6))
+        .cornerRadius(12)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .padding(.horizontal)
+    }
+}
+
 struct ChatDetailScreen: View {
     let chatId: String
     @StateObject private var viewModel: ChatDetailViewModel
@@ -41,26 +132,9 @@ struct ChatDetailScreen: View {
                                 HStack {
                                     if message.senderId == userStore.user?.id {
                                         Spacer()
-                                        VStack(alignment: .trailing, spacing: 4) {
-                                            Text(message.content)
-                                                .padding(8)
-                                                .background(Color.blue)
-                                                .foregroundColor(.white)
-                                                .cornerRadius(8)
-                                            Text(message.getCreationDate().toHourAndMinute())
-                                                .font(.caption2.smallCaps())
-                                                .foregroundColor(.gray)
-                                        }
+                                        MessageBubbleView(message: message, isCurrentUser: true, viewModel: viewModel)
                                     } else {
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            Text(message.content)
-                                                .padding(8)
-                                                .background(Color(UIColor.systemGray5))
-                                                .cornerRadius(8)
-                                            Text(message.getCreationDate().toHourAndMinute())
-                                                .font(.caption2.smallCaps())
-                                                .foregroundColor(.gray)
-                                        }
+                                        MessageBubbleView(message: message, isCurrentUser: false, viewModel: viewModel)
                                         Spacer()
                                     }
                                 }
@@ -68,6 +142,13 @@ struct ChatDetailScreen: View {
                                 .rotationEffect(.degrees(180))
                                 .scaleEffect(x: -1, y: 1, anchor: .center)
                                 .id(message.id)
+                                .contextMenu {
+                                    Button {
+                                        viewModel.selectMessageToReply(message)
+                                    } label: {
+                                        Label("Reply", systemImage: "arrowshape.turn.up.left")
+                                    }
+                                }
                                 .onAppear {
                                     if !viewModel.messages.isEmpty {
                                         let sortedMessages = viewModel.messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
@@ -110,6 +191,11 @@ struct ChatDetailScreen: View {
             .rotationEffect(.degrees(180))
             .scaleEffect(x: -1, y: 1, anchor: .center)
 
+            if let replyingToMessage = viewModel.replyingToMessage {
+                ReplyPreviewView(message: replyingToMessage, onCancel: {
+                    viewModel.cancelReply()
+                }, viewModel: viewModel)
+            }
 
             HStack {
                 TextField(LocalizedStrings.ChatDetail.enterMessage, text: $messageContent, axis: .vertical)
@@ -194,11 +280,20 @@ class ChatDetailViewModel: ObservableObject {
     @Published var canLoadMore = true
     @Published var chat: Chat?
     @Published var participant: Participant?
+    @Published var replyingToMessage: Message?
     private let chatId: String
     private let userStore = UserStore.shared
 
     init(chatId: String) {
         self.chatId = chatId
+    }
+
+    func selectMessageToReply(_ message: Message) {
+        replyingToMessage = message
+    }
+
+    func cancelReply() {
+        replyingToMessage = nil
     }
 
     func fetchChatAndMessages() {
@@ -325,11 +420,17 @@ class ChatDetailViewModel: ObservableObject {
             return
         }
         
-        ApiService.shared.createMessage(chatId: chatId, content: content) { result in
+        let replyToId = replyingToMessage?.id
+
+        ApiService.shared.createMessage(chatId: chatId, content: content, replyTo: replyToId) { result in
             switch result {
-            case .success(let message):
+            case .success(var message):
+                if let repliedMessage = self.replyingToMessage {
+                    message.repliedMessage = repliedMessage
+                }
                 self.messages.append(message)
                 self.sortMessages()
+                self.cancelReply()
             case .failure(let error):
                 print("Error creating message: \(error)")
             }
@@ -344,7 +445,18 @@ class ChatDetailViewModel: ObservableObject {
         }
     }
 
+    private func processMessages() {
+        let messageDict = Dictionary(messages.map { ($0.id, $0) }, uniquingKeysWith: { (first, _) in first })
+
+        for i in 0..<messages.count {
+            if let replyToId = messages[i].replyTo {
+                messages[i].repliedMessage = messageDict[replyToId]
+            }
+        }
+    }
+
     func sortMessages() {
+        processMessages()
         sortedMessages = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
     }
 }

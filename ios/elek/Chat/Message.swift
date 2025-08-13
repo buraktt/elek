@@ -6,6 +6,12 @@ struct Message: Codable, Identifiable, Equatable, Hashable {
     let senderId: String
     let content: String
     let createdAt: String
+    let replyTo: String?
+    var repliedMessage: Message?
+
+    enum CodingKeys: String, CodingKey {
+        case id, chatId, senderId, content, createdAt, replyTo
+    }
     
     // Make messages equatable by ID
     static func == (lhs: Message, rhs: Message) -> Bool {
