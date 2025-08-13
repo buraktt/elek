@@ -14,34 +14,76 @@ struct MessageBubbleView: View {
             return viewModel.participant?.name
         }
     }
+    
+    // Intelligent line limit based on content length and readability
+    private func intelligentLineLimit(for content: String) -> Int {
+        let contentLength = content.count
+        let screenWidth = UIScreen.main.bounds.width
+        
+        // For very short messages, allow single line
+        if contentLength <= 30 {
+            return 1
+        }
+        // For medium messages, use 2 lines for good context
+        else if contentLength <= 80 {
+            return 2
+        }
+        // For longer messages, use more lines on larger screens
+        else {
+            if screenWidth >= 768 { // iPad and larger
+                return 3
+            } else if screenWidth >= 414 { // Large phones
+                return 2
+            } else { // Small phones
+                return 2
+            }
+        }
+    }
 
     var body: some View {
-        VStack(alignment: isCurrentUser ? .trailing : .leading, spacing: 4) {
+        VStack(alignment: isCurrentUser ? .trailing : .leading, spacing: 6) {
             if let repliedMessage = message.replyToMessage, let senderName = repliedMessageSenderName {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 3) {
+                    // Enhanced sender name with better visual hierarchy
                     Text(senderName)
-                        .font(.caption.bold())
-                        .foregroundColor(isCurrentUser ? .white : .blue)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(isCurrentUser ? Color.white.opacity(0.9) : Color.blue.opacity(0.8))
+                        .textCase(.uppercase)
+                        .tracking(0.5)
+                    
+                    // Enhanced replied message content with intelligent truncation
                     Text(repliedMessage.content)
                         .font(.caption)
-                        .foregroundColor(isCurrentUser ? Color.white.opacity(0.8) : Color.black.opacity(0.8))
-                        .lineLimit(3)
+                        .fontWeight(.regular)
+                        .foregroundColor(isCurrentUser ? Color.black.opacity(0.75) : Color.primary.opacity(0.7))
+                        .lineLimit(intelligentLineLimit(for: repliedMessage.content))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(EdgeInsets(top: 5, leading: 8, bottom: 5, trailing: 8))
-                .background(isCurrentUser ? Color.white.opacity(0.2) : Color.black.opacity(0.05))
-                .cornerRadius(8)
-                .frame(maxWidth: 250, alignment: .leading)
+                .padding(EdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 10))
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(isCurrentUser ? Color.white.opacity(0.15) : Color.gray.opacity(0.08))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(isCurrentUser ? Color.white.opacity(0.2) : Color.gray.opacity(0.15), lineWidth: 0.5)
+                        )
+                )
+                .frame(maxWidth: 240, alignment: .leading)
             }
 
             Text(message.content)
-                .padding(8)
+                .font(.body)
+                .fontWeight(.regular)
+                .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
                 .background(isCurrentUser ? Color.blue : Color(UIColor.systemGray5))
                 .foregroundColor(isCurrentUser ? .white : .primary)
-                .cornerRadius(8)
+                .cornerRadius(12)
 
             Text(message.getCreationDate().toHourAndMinute())
-                .font(.caption2.smallCaps())
-                .foregroundColor(.gray)
+                .font(.caption2.weight(.medium))
+                .foregroundColor(.secondary)
+                .opacity(0.8)
         }
     }
 }
@@ -61,34 +103,150 @@ struct ReplyPreviewView: View {
     }
 
     var body: some View {
-        HStack(alignment: .center) {
-            Rectangle()
-                .fill(Color.blue)
-                .frame(width: 4)
+        GeometryReader { geometry in
+            HStack(alignment: .center, spacing: 8) {
+                Rectangle()
+                    .fill(Color.blue)
+                    .frame(width: 4)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Replying to \(senderName)")
-                    .font(.caption.bold())
-                    .foregroundColor(.blue)
-                Text(message.content)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Replying to \(senderName)")
+                        .font(responsiveHeaderFont(for: geometry.size))
+                        .foregroundColor(.blue)
+                        .lineLimit(1)
+                    
+                    Text(intelligentlyTruncatedContent(message.content, for: geometry.size))
+                        .font(responsiveContentFont(for: geometry.size))
+                        .foregroundColor(.secondary)
+                        .lineLimit(responsiveLineLimit(for: geometry.size))
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button(action: onCancel) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: responsiveIconSize(for: geometry.size)))
+                        .foregroundColor(.secondary)
+                        .frame(width: 44, height: 44) // Ensure minimum touch target
+                        .contentShape(Rectangle()) // Expand touch area
+                }
+                .buttonStyle(PlainButtonStyle())
             }
-
-            Spacer()
-
-            Button(action: onCancel) {
-                Image(systemName: "xmark")
-                    .foregroundColor(.secondary)
-            }
+            .padding(.horizontal, responsiveHorizontalPadding(for: geometry.size))
+            .padding(.vertical, responsiveVerticalPadding(for: geometry.size))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .frame(maxHeight: responsiveMaxHeight())
+        // .fixedSize(horizontal: false, vertical: true)
         .background(Color(UIColor.systemGray6))
         .cornerRadius(8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .padding(.horizontal)
+    }
+    
+    // MARK: - Responsive Layout Helpers
+    
+    private func responsiveMaxHeight() -> CGFloat {
+        // Use screen bounds to determine appropriate max height
+        let screenHeight = UIScreen.main.bounds.height
+        
+        // Adjust max height based on screen size
+        if screenHeight <= 568 { // iPhone SE and smaller
+            return screenHeight * 0.18 // 18% for very small screens
+        } else if screenHeight <= 667 { // iPhone 8 and similar
+            return screenHeight * 0.16 // 16% for small screens
+        } else if screenHeight <= 844 { // iPhone 14 and similar
+            return screenHeight * 0.15 // 15% for standard screens
+        } else { // iPad and larger screens
+            return screenHeight * 0.12 // 12% for large screens
+        }
+    }
+    
+    private func responsiveHeaderFont(for size: CGSize) -> Font {
+        if size.width <= 375 { // Small screens
+            return .caption2.bold()
+        } else if size.width <= 414 { // Medium screens
+            return .caption.bold()
+        } else { // Large screens
+            return .footnote.bold()
+        }
+    }
+    
+    private func responsiveContentFont(for size: CGSize) -> Font {
+        if size.width <= 375 { // Small screens
+            return .caption2
+        } else if size.width <= 414 { // Medium screens
+            return .caption
+        } else { // Large screens
+            return .footnote
+        }
+    }
+    
+    private func responsiveLineLimit(for size: CGSize) -> Int {
+        // Ensure minimum 2 lines for meaningful context as per requirement 2.2
+        // Allow more lines on larger screens if height permits
+        if size.width >= 768 { // iPad and larger
+            return 3
+        } else if size.width >= 414 { // Medium screens (iPhone 14 Plus, etc.)
+            return 2
+        } else { // Small screens
+            return 2 // Minimum 2 lines even on small screens for meaningful context
+        }
+    }
+    
+    private func responsiveIconSize(for size: CGSize) -> CGFloat {
+        if size.width <= 375 { // Small screens
+            return 14
+        } else if size.width <= 414 { // Medium screens
+            return 16
+        } else { // Large screens
+            return 18
+        }
+    }
+    
+    private func responsiveHorizontalPadding(for size: CGSize) -> CGFloat {
+        if size.width <= 375 { // Small screens
+            return 10
+        } else if size.width <= 414 { // Medium screens
+            return 12
+        } else { // Large screens
+            return 16
+        }
+    }
+    
+    private func responsiveVerticalPadding(for size: CGSize) -> CGFloat {
+        if size.width <= 375 { // Small screens
+            return 6
+        } else { // Medium and large screens
+            return 8
+        }
+    }
+    
+    // Intelligently truncate content while preserving meaningful context
+    private func intelligentlyTruncatedContent(_ content: String, for size: CGSize) -> String {
+        let lineLimit = responsiveLineLimit(for: size)
+        let estimatedCharsPerLine = Int(size.width / 8) // Rough estimate based on font size
+        let maxChars = estimatedCharsPerLine * lineLimit
+        
+        // If content fits within limits, return as-is
+        if content.count <= maxChars {
+            return content
+        }
+        
+        // Find a good truncation point that preserves word boundaries
+        let truncationPoint = min(maxChars - 3, content.count) // Leave space for "..."
+        let truncatedContent = String(content.prefix(truncationPoint))
+        
+        // Try to truncate at word boundary for better readability
+        if let lastSpaceIndex = truncatedContent.lastIndex(of: " ") {
+            let wordBoundaryTruncation = String(truncatedContent[..<lastSpaceIndex])
+            // Only use word boundary if it doesn't remove too much content
+            if wordBoundaryTruncation.count >= maxChars * 2 / 3 {
+                return wordBoundaryTruncation + "..."
+            }
+        }
+        
+        // Fallback to character-based truncation
+        return truncatedContent + "..."
     }
 }
 
@@ -325,9 +483,11 @@ class ChatDetailViewModel: ObservableObject {
                 } else {
                     self.messages = newMessages
                     self.canLoadMore = newMessages.count == 20
+                    self.populateReplyToMessages()
                     self.sortMessages()
                 }
-            case .failure(_):
+            case .failure(let error):
+                print("Error fetching messages: \(error)")
                 break
             }
             group.leave()
@@ -407,6 +567,7 @@ class ChatDetailViewModel: ObservableObject {
                         self.messages.append(contentsOf: uniqueNewMessages)
                         self.canLoadMore = newMessages.count == 20
                         self.removeDuplicateMessages()
+                        self.populateReplyToMessages()
                         self.sortMessages()
                     }
                 }
@@ -448,5 +609,24 @@ class ChatDetailViewModel: ObservableObject {
 
     func sortMessages() {
         sortedMessages = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+    }
+    
+    // Helper function to populate replyToMessage data for messages that have replyTo but missing replyToMessage
+    private func populateReplyToMessages() {
+        let messageDict = Dictionary(uniqueKeysWithValues: messages.map { ($0.id, $0) })
+        
+        for i in 0..<messages.count {
+            if let replyToId = messages[i].replyTo, messages[i].replyToMessage == nil {
+                if let referencedMessage = messageDict[replyToId] {
+                    messages[i].replyToMessage = RepliedMessage(
+                        id: referencedMessage.id,
+                        chatId: referencedMessage.chatId,
+                        senderId: referencedMessage.senderId,
+                        content: referencedMessage.content,
+                        createdAt: referencedMessage.createdAt
+                    )
+                }
+            }
+        }
     }
 }
