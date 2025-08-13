@@ -6,8 +6,12 @@ struct MessageBubbleView: View {
     @ObservedObject var viewModel: ChatDetailViewModel
     @EnvironmentObject var userStore: UserStore
 
+    private var repliedMessage: Message? {
+        viewModel.repliedMessageMap[message.id]
+    }
+
     private var repliedMessageSenderName: String? {
-        guard let repliedMessage = message.repliedMessage else { return nil }
+        guard let repliedMessage = repliedMessage else { return nil }
         if repliedMessage.senderId == userStore.user?.id {
             return "You"
         } else {
@@ -17,7 +21,7 @@ struct MessageBubbleView: View {
 
     var body: some View {
         VStack(alignment: isCurrentUser ? .trailing : .leading, spacing: 4) {
-            if let repliedMessage = message.repliedMessage, let senderName = repliedMessageSenderName {
+            if let repliedMessage = repliedMessage, let senderName = repliedMessageSenderName {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(senderName)
                         .font(.caption.bold())
@@ -281,6 +285,7 @@ class ChatDetailViewModel: ObservableObject {
     @Published var chat: Chat?
     @Published var participant: Participant?
     @Published var replyingToMessage: Message?
+    @Published var repliedMessageMap = [String: Message]()
     private let chatId: String
     private let userStore = UserStore.shared
 
@@ -424,9 +429,9 @@ class ChatDetailViewModel: ObservableObject {
 
         ApiService.shared.createMessage(chatId: chatId, content: content, replyTo: replyToId) { result in
             switch result {
-            case .success(var message):
+            case .success(let message):
                 if let repliedMessage = self.replyingToMessage {
-                    message.repliedMessage = repliedMessage
+                    self.repliedMessageMap[message.id] = repliedMessage
                 }
                 self.messages.append(message)
                 self.sortMessages()
@@ -447,12 +452,13 @@ class ChatDetailViewModel: ObservableObject {
 
     private func processMessages() {
         let messageDict = Dictionary(messages.map { ($0.id, $0) }, uniquingKeysWith: { (first, _) in first })
-
-        for i in 0..<messages.count {
-            if let replyToId = messages[i].replyTo {
-                messages[i].repliedMessage = messageDict[replyToId]
+        var newMap = [String: Message]()
+        for message in messages {
+            if let replyToId = message.replyTo, let repliedMessage = messageDict[replyToId] {
+                newMap[message.id] = repliedMessage
             }
         }
+        self.repliedMessageMap = newMap
     }
 
     func sortMessages() {
