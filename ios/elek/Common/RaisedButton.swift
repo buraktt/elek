@@ -5,6 +5,20 @@ struct RaisedButton: View {
     let backgroundColor: Color
     let action: () -> Void
 
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(Font.custom("HelvetiHand", size: 16))
+                .padding()
+                .padding(.horizontal, 24)
+        }
+        .buttonStyle(RaisedButtonStyle(backgroundColor: backgroundColor))
+    }
+}
+
+struct RaisedButtonStyle: ButtonStyle {
+    let backgroundColor: Color
+
     var shadowColor: Color {
         let uiColor = UIColor(backgroundColor)
         var hue: CGFloat = 0
@@ -19,6 +33,7 @@ struct RaisedButton: View {
             return backgroundColor
         }
     }
+
     var foregroundColor: Color {
         let uiColor = UIColor(backgroundColor)
         var red: CGFloat = 0
@@ -33,16 +48,25 @@ struct RaisedButton: View {
         return luminance > 0.5 ? .black : .white
     }
 
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(Font.custom("HelvetiHand", size: 16))
-                .foregroundColor(foregroundColor)
-                .padding()
-                // .frame(maxWidth: .infinity)
-                .background(backgroundColor)
-                .cornerRadius(10)
-                .shadow(color: shadowColor, radius: 0, x: 0, y: 1)
-        }
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundColor(foregroundColor)
+            .background(backgroundColor)
+            .cornerRadius(16)
+            .shadow(color: shadowColor, radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+struct RaisedButton_Previews: PreviewProvider {
+    static var previews: some View {
+        RaisedButton(
+            title: "Preview Button",
+            backgroundColor: .blue,
+            action: {}
+        )
+        .padding()
+        .previewLayout(.sizeThatFits)
     }
 }

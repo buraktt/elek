@@ -9,7 +9,7 @@ struct ChoicesListView: View {
                     let maxVotes = question.choices.map { $0.votes ?? 0 }.max() ?? 0
                     RaisedBox(
                         boxColor: choice.votes == maxVotes && maxVotes > 0
-                            ? Color(red: 250/255, green: 176/255, blue: 5/255)
+                            ? Color(red: 99/255, green: 230/255, blue: 190/255)
                             : (question.choice == choice.id
                                 ? Color(red: 116/255, green: 192/255, blue: 252/255)
                                 : Color(red: 240/255, green: 241/255, blue: 243/255))
