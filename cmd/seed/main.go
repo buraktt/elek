@@ -78,7 +78,7 @@ func main() {
 		}
 
 		choiceId := question.Choices[rand.Intn(len(question.Choices))].ID
-		err = svc.Vote().SaveVote(userId, question.ID, question.Category, choiceId)
+		err = svc.Vote().SaveVote(userId, question.ID, choiceId)
 		if err != nil {
 			log.Printf("Error saving vote: %v", err)
 		} else {

@@ -279,14 +279,14 @@ func (r *QuestionRepository) GetNextQuestion(ctx context.Context, userId string,
 		}}},
 		// Step 2: Join with user_answers to see if already answered
 		bson.D{{Key: "$lookup", Value: bson.D{
-			{Key: "from", Value: "user_answers"},
+			{Key: "from", Value: "votes"},
 			{Key: "let", Value: bson.D{{Key: "qid", Value: "$_id"}}},
 			{Key: "pipeline", Value: mongo.Pipeline{
 				bson.D{{Key: "$match", Value: bson.D{
 					{Key: "$expr", Value: bson.D{
 						{Key: "$and", Value: bson.A{
-							bson.D{{Key: "$eq", Value: bson.A{"$question_id", "$$qid"}}},
-							bson.D{{Key: "$eq", Value: bson.A{"$user_id", userId}}},
+							bson.D{{Key: "$eq", Value: bson.A{"$question", "$$qid"}}},
+							bson.D{{Key: "$eq", Value: bson.A{"$user", userId}}},
 						}},
 					}},
 				}}},

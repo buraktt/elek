@@ -13,7 +13,7 @@ import (
 
 type VoteServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
+	SaveVote(userId string, questionId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
 	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
@@ -34,8 +34,8 @@ func (s *VoteService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *VoteService) SaveVote(userId string, questionId string, categoryId string, choiceId string) error {
-	err := s.data.Vote().SaveVote(userId, questionId, categoryId, choiceId)
+func (s *VoteService) SaveVote(userId string, questionId string, choiceId string) error {
+	err := s.data.Vote().SaveVote(userId, questionId, choiceId)
 	if err != nil {
 		return err
 	}

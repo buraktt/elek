@@ -15,7 +15,7 @@ import (
 )
 
 type VoteRepositoryInterface interface {
-	SaveVote(userId string, questionId string, categoryId string, choiceId string) error
+	SaveVote(userId string, questionId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
 	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
@@ -48,9 +48,6 @@ func NewVoteRepository(db mongo.Database) VoteRepositoryInterface {
 				Options: options.Index().SetUnique(true),
 			},
 			{
-				Keys: bson.D{{Key: "user", Value: 1}, {Key: "category", Value: 1}, {Key: "createdAt", Value: -1}},
-			},
-			{
 				Keys: bson.D{{Key: "choice", Value: 1}, {Key: "createdAt", Value: -1}},
 			},
 		}
@@ -69,7 +66,7 @@ func NewVoteRepository(db mongo.Database) VoteRepositoryInterface {
 	return voteRepositoryInstance
 }
 
-func (r *VoteRepository) SaveVote(userId string, questionId string, categoryId string, choiceId string) error {
+func (r *VoteRepository) SaveVote(userId string, questionId string, choiceId string) error {
 	session, err := r.database.Client().StartSession()
 	if err != nil {
 		return err
@@ -86,7 +83,6 @@ func (r *VoteRepository) SaveVote(userId string, questionId string, categoryId s
 				"_id":       ksuid.New().String(),
 				"question":  questionId,
 				"user":      userId,
-				"category":  categoryId,
 				"createdAt": time.Now(),
 			},
 		}
@@ -167,8 +163,8 @@ func (r *VoteRepository) SaveVote(userId string, questionId string, categoryId s
 
 			// Update lastQuestionId
 			_, err = usersCollection.UpdateOne(ctx,
-				bson.M{"_id": userId, "categories._id": categoryId},
-				bson.M{"$set": bson.M{"categories.$.lastQuestionId": questionId}},
+				bson.M{"_id": userId},
+				bson.M{"$set": bson.M{"lastQuestionId": questionId}},
 			)
 			return nil, err
 		}
@@ -224,7 +220,6 @@ func (r *VoteRepository) GetMyVotes(userId string, before string, limit int) ([]
 			{Key: "choiceId", Value: "$choice"},
 			{Key: "createdAt", Value: 1},
 			{Key: "question", Value: "$questionInfo.label"},
-			{Key: "category", Value: "$questionInfo.category"},
 			{Key: "choice", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$questionInfo.choices.label", bson.M{"$indexOfArray": bson.A{"$questionInfo.choices._id", "$choice"}}}}}},
 		}}},
 	)

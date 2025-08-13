@@ -10,8 +10,8 @@ type MockVoteRepository struct {
 	mock.Mock
 }
 
-func (m *MockVoteRepository) SaveVote(userId string, questionId string, categoryId string, choiceId string) error {
-	args := m.Called(userId, questionId, categoryId, choiceId)
+func (m *MockVoteRepository) SaveVote(userId string, questionId string, choiceId string) error {
+	args := m.Called(userId, questionId, choiceId)
 	return args.Error(0)
 }
 
