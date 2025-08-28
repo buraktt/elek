@@ -33,6 +33,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_Success() {
 	suite.mockQuestionSvc.On("GetQuestion", mock.Anything, "q-1").Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/question/q-1", nil)
+	req.SetPathValue("questionId", "q-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -53,6 +54,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_NotVoted() {
 	suite.mockQuestionSvc.On("GetQuestion", mock.Anything, "q-1").Return(nil, errors.New("NOT_VOTED"))
 
 	req := httptest.NewRequest(http.MethodGet, "/question/q-1", nil)
+	req.SetPathValue("questionId", "q-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -67,6 +69,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_NotFound() {
 	suite.mockQuestionSvc.On("GetQuestion", mock.Anything, "q-1").Return(nil, errors.New("not found"))
 
 	req := httptest.NewRequest(http.MethodGet, "/question/q-1", nil)
+	req.SetPathValue("questionId", "q-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

@@ -48,15 +48,6 @@ func (suite *SimilarHandlerTestSuite) TestSimilar_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *SimilarHandlerTestSuite) TestSimilar_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodPost, "/users/similar", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.Similar(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *SimilarHandlerTestSuite) TestSimilar_ServiceError() {
 	suite.mockUserSvc.On("GetSimilarUsers", "user-1", uint64(10)).Return(nil, errors.New("service error"))
 

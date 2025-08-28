@@ -48,15 +48,6 @@ func (suite *UploadImageHandlerTestSuite) TestUploadImage_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *UploadImageHandlerTestSuite) TestUploadImage_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/upload-image", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.UploadImage(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *UploadImageHandlerTestSuite) TestUploadImage_ServiceError() {
 	suite.mockUserSvc.On("UploadImage", "user-1").Return("", "", errors.New("service error"))
 

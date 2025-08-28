@@ -30,6 +30,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Success() {
 	suite.mockReactionSvc.On("DeleteReaction", mock.Anything, "user-1", "reaction-1").Return(nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
+	req.SetPathValue("reactionId", "reaction-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -53,6 +54,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Forbidden() {
 	suite.mockReactionSvc.On("DeleteReaction", mock.Anything, "user-1", "reaction-1").Return(errors.New("user is not the owner of the reaction"))
 
 	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
+	req.SetPathValue("reactionId", "reaction-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -67,6 +69,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_ServiceError() {
 	suite.mockReactionSvc.On("DeleteReaction", mock.Anything, "user-1", "reaction-1").Return(errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
+	req.SetPathValue("reactionId", "reaction-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

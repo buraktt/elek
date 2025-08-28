@@ -47,15 +47,6 @@ func (suite *RefreshAccessTokenHandlerTestSuite) TestRefreshAccessToken_Success(
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *RefreshAccessTokenHandlerTestSuite) TestRefreshAccessToken_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/refresh", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.RefreshAccessToken(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *RefreshAccessTokenHandlerTestSuite) TestRefreshAccessToken_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/refresh", bytes.NewReader([]byte("invalid json")))
 	rr := httptest.NewRecorder()

@@ -41,15 +41,6 @@ func (suite *RegisterHandlerTestSuite) TestRegister_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *RegisterHandlerTestSuite) TestRegister_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/register", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.Register(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *RegisterHandlerTestSuite) TestRegister_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/register", bytes.NewReader([]byte("invalid json")))
 	rr := httptest.NewRecorder()

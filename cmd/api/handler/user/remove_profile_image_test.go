@@ -39,15 +39,6 @@ func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_Success(
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/remove-profile-image", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.RemoveProfileImage(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_ServiceError() {
 	suite.mockUserSvc.On("RemoveProfileImage", "user-1").Return(errors.New("service error"))
 
