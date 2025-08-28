@@ -40,6 +40,7 @@ func (suite *GetMessagesHandlerTestSuite) TestGetMessages_Success() {
 	suite.mockChatSvc.On("GetMessages", mock.Anything, "chat-1", (*string)(nil)).Return(expectedMessages, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1/messages", nil)
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -60,6 +61,7 @@ func (suite *GetMessagesHandlerTestSuite) TestGetMessages_ChatNotFound() {
 	suite.mockChatSvc.On("GetChat", mock.Anything, "chat-1", "user-1").Return(nil, errors.New("not found"))
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1/messages", nil)
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -75,6 +77,7 @@ func (suite *GetMessagesHandlerTestSuite) TestGetMessages_ServiceError() {
 	suite.mockChatSvc.On("GetMessages", mock.Anything, "chat-1", (*string)(nil)).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1/messages", nil)
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

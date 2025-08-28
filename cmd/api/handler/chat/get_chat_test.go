@@ -36,6 +36,7 @@ func (suite *GetChatHandlerTestSuite) TestGetChat_Success() {
 	suite.mockChatSvc.On("GetChat", mock.Anything, "chat-1", "user-1").Return(expectedChat, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1", nil)
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -56,6 +57,7 @@ func (suite *GetChatHandlerTestSuite) TestGetChat_NotFound() {
 	suite.mockChatSvc.On("GetChat", mock.Anything, "chat-1", "user-1").Return(nil, errors.New("not found"))
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1", nil)
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

@@ -85,15 +85,6 @@ func (suite *BlockUserHandlerTestSuite) TestBlockUser_Success() {
 	suite.mockBlockedSvc.AssertExpectations(suite.T())
 }
 
-func (suite *BlockUserHandlerTestSuite) TestBlockUser_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/block", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.BlockUser(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *BlockUserHandlerTestSuite) TestBlockUser_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/block", bytes.NewReader([]byte("invalid json")))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")

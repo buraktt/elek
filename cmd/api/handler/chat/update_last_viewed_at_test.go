@@ -33,6 +33,7 @@ func (suite *UpdateLastViewedAtHandlerTestSuite) TestUpdateLastViewedAt_Success(
 	suite.mockChatSvc.On("UpdateLastViewedAt", mock.Anything, "chat-1", "user-1").Return(nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/view", nil)
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -47,6 +48,7 @@ func (suite *UpdateLastViewedAtHandlerTestSuite) TestUpdateLastViewedAt_ServiceE
 	suite.mockChatSvc.On("UpdateLastViewedAt", mock.Anything, "chat-1", "user-1").Return(errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/view", nil)
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

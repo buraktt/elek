@@ -47,15 +47,6 @@ func (suite *RemoveBlockHandlerTestSuite) TestRemoveBlock_Success() {
 	suite.mockBlockedSvc.AssertExpectations(suite.T())
 }
 
-func (suite *RemoveBlockHandlerTestSuite) TestRemoveBlock_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/unblock", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.RemoveBlock(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *RemoveBlockHandlerTestSuite) TestRemoveBlock_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/unblock", bytes.NewReader([]byte("invalid json")))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
