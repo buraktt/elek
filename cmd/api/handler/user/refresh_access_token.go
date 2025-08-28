@@ -3,7 +3,6 @@ package userhandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"log"
 	"net/http"

@@ -3,11 +3,9 @@ package commenthandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 	"strconv"
-	"strings"
 )
 
 func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {

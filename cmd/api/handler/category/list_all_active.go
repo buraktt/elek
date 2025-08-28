@@ -2,7 +2,6 @@ package categoryhandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 )

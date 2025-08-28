@@ -2,9 +2,7 @@ package reactionhandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"net/http"
-	"strings"
 )
 
 func (h *ReactionHandler) DeleteReaction(w http.ResponseWriter, r *http.Request) {
