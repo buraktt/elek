@@ -32,6 +32,7 @@ func (suite *SimilarityHandlerTestSuite) TestSimilarity_Success() {
 	suite.mockVoteSvc.On("GetSimilarity", "user-1", "user-2").Return(expectedSimilarity, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/vote/user-2/similarity", nil)
+	req.SetPathValue("userId", "user-2")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -52,6 +53,7 @@ func (suite *SimilarityHandlerTestSuite) TestSimilarity_ServiceError() {
 	suite.mockVoteSvc.On("GetSimilarity", "user-1", "user-2").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/vote/user-2/similarity", nil)
+	req.SetPathValue("userId", "user-2")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

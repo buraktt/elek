@@ -39,6 +39,7 @@ func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_Success() {
 	reqBody := CreateMessageRequest{Content: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/messages/create", bytes.NewReader(body))
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -57,6 +58,7 @@ func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_Success() {
 
 func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/messages/create", bytes.NewReader([]byte("invalid json")))
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -72,6 +74,7 @@ func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_ChatNotFound() {
 	reqBody := CreateMessageRequest{Content: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/messages/create", bytes.NewReader(body))
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -89,6 +92,7 @@ func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_ServiceError() {
 	reqBody := CreateMessageRequest{Content: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/messages/create", bytes.NewReader(body))
+	req.SetPathValue("id", "chat-1")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

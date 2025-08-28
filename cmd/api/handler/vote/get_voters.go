@@ -2,15 +2,11 @@ package votehandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 )
 
 func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
 	choiceId := r.PathValue("choiceId")
 	if choiceId == "" {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "Invalid choiceId", nil)

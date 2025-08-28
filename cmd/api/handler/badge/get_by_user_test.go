@@ -193,6 +193,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_Success() {
 	suite.mockBadgeSvc.On("GetByUser", "user-123").Return(expectedBadges, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/badge/user-123", nil)
+	req.SetPathValue("userId", "user-123")
 	rr := httptest.NewRecorder()
 
 	// Act
@@ -214,6 +215,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_ServiceError() {
 	suite.mockBadgeSvc.On("GetByUser", "user-123").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/badge/user-123", nil)
+	req.SetPathValue("userId", "user-123")
 	rr := httptest.NewRecorder()
 
 	// Act

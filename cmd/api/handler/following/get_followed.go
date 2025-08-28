@@ -3,15 +3,11 @@ package followinghandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 )
 
 func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
 	aType := r.PathValue("type")
 	if aType == "" {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_PARAM", "invalid type", nil)
