@@ -32,6 +32,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_Success() {
 	suite.mockUserSvc.On("GetUser", "user-2", "user-1").Return(expectedUser, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
+	req.SetPathValue("id", "user-2")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -48,19 +49,11 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *GetUserHandlerTestSuite) TestGetUser_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodPost, "/user/user-2", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.GetUser(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *GetUserHandlerTestSuite) TestGetUser_NotFound() {
 	suite.mockUserSvc.On("GetUser", "user-2", "user-1").Return(nil, model.ErrUserNotFound)
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
+	req.SetPathValue("id", "user-2")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
@@ -75,6 +68,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_ServiceError() {
 	suite.mockUserSvc.On("GetUser", "user-2", "user-1").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
+	req.SetPathValue("id", "user-2")
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

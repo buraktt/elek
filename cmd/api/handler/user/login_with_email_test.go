@@ -49,15 +49,6 @@ func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/login", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.LoginWithEmail(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/login", bytes.NewReader([]byte("invalid json")))
 	rr := httptest.NewRecorder()

@@ -3,15 +3,11 @@ package questionhandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 )
 
 func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok || userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)

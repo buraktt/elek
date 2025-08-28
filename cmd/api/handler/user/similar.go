@@ -2,16 +2,12 @@ package userhandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 	"strconv"
 )
 
 func (h *UserHandler) Similar(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
 
 	userId := r.Context().Value("userId").(string)
 	// userId := "30hL551B8Z4DiGjyMuSPfn2beN1"

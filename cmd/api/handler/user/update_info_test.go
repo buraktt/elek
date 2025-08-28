@@ -54,15 +54,6 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/info", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.UpdateInfo(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/info", bytes.NewReader([]byte("invalid json")))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")

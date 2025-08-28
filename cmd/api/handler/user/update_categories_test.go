@@ -51,15 +51,6 @@ func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/categories", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.UpdateCategories(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/categories", bytes.NewReader([]byte("invalid json")))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")

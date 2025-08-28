@@ -3,15 +3,11 @@ package userhandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"elek/api/pkg/util/http_util"
 	"encoding/json"
 	"net/http"
 )
 
 func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodPost) {
-		return
-	}
 
 	var req model.LoginWithEmailRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
