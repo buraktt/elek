@@ -15,9 +15,6 @@ type CreateReactionRequest struct {
 }
 
 func (h *ReactionHandler) CreateReaction(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodPost) {
-		return
-	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok || userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)

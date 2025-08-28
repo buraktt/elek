@@ -8,9 +8,6 @@ import (
 )
 
 func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodPost) {
-		return
-	}
 	var req struct {
 		Label string `json:"label"`
 	}

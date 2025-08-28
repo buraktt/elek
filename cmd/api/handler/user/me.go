@@ -10,9 +10,6 @@ import (
 )
 
 func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
 
 	userId := r.Context().Value("userId").(string)
 

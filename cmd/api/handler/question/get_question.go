@@ -9,10 +9,7 @@ import (
 )
 
 func (h *QuestionHandler) GetQuestion(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
-	id := strings.TrimPrefix(r.URL.Path, "/question/")
+	id := r.PathValue("questionId")
 	question, err := h.svc.Question().GetQuestion(r.Context(), id)
 	if err != nil {
 		if err.Error() == "NOT_VOTED" {

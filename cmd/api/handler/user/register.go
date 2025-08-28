@@ -9,9 +9,6 @@ import (
 )
 
 func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodPost) {
-		return
-	}
 
 	var req model.RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

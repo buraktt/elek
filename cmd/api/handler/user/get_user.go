@@ -9,13 +9,9 @@ import (
 )
 
 func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
-
 	currentUserId := r.Context().Value("userId").(string)
 
-	userId := r.URL.Path[len("/user/"):]
+	userId := r.PathValue("id")
 	user, err := h.svc.User().GetUser(userId, currentUserId)
 	if err != nil {
 		switch err {

@@ -10,9 +10,6 @@ import (
 )
 
 func (h *UserHandler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodPost) {
-		return
-	}
 
 	userId := r.Context().Value("userId").(string)
 

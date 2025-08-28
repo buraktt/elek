@@ -9,9 +9,6 @@ import (
 )
 
 func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request) {
-	if !http_util.CheckMethod(w, r, http.MethodGet) {
-		return
-	}
 	userId, ok := r.Context().Value("userId").(string)
 	if !ok || userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
