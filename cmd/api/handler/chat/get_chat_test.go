@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -32,7 +33,12 @@ func (suite *GetChatHandlerTestSuite) SetupTest() {
 }
 
 func (suite *GetChatHandlerTestSuite) TestGetChat_Success() {
-	expectedChat := &model.Chat{ID: "chat-1"}
+	expectedChat := &model.Chat{
+		ID:           "chat-1",
+		Participants: []model.Participant{},
+		CreatedAt:    time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+		UpdatedAt:    time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+	}
 	suite.mockChatSvc.On("GetChat", mock.Anything, "chat-1", "user-1").Return(expectedChat, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1", nil)

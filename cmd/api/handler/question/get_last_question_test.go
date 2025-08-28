@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	questionhandler "elek/api/cmd/api/handler/question"
 
@@ -30,7 +31,12 @@ func (suite *GetLastQuestionHandlerTestSuite) SetupTest() {
 }
 
 func (suite *GetLastQuestionHandlerTestSuite) TestGetLastQuestion_Success() {
-	expectedQuestion := &model.MyQuestion{ID: "q-1", Label: "Question 1"}
+	expectedQuestion := &model.MyQuestion{
+		ID:        "q-1",
+		Label:     "Question 1",
+		Choices:   []model.Choice{},
+		CreatedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+	}
 	suite.mockQuestionSvc.On("GetLastQuestion", mock.Anything).Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/question/getLastQuestion", nil)

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -33,8 +34,18 @@ func (suite *GetChatsHandlerTestSuite) SetupTest() {
 
 func (suite *GetChatsHandlerTestSuite) TestGetChats_Success() {
 	expectedChats := []model.Chat{
-		{ID: "chat-1"},
-		{ID: "chat-2"},
+		{
+			ID:           "chat-1",
+			Participants: []model.Participant{},
+			CreatedAt:    time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+			UpdatedAt:    time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+		},
+		{
+			ID:           "chat-2",
+			Participants: []model.Participant{},
+			CreatedAt:    time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+			UpdatedAt:    time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+		},
 	}
 	suite.mockChatSvc.On("GetChats", mock.Anything, "user-1", (*string)(nil)).Return(expectedChats, nil)
 
