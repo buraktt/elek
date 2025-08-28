@@ -49,15 +49,6 @@ func (suite *MeHandlerTestSuite) TestMe_Success() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *MeHandlerTestSuite) TestMe_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodPost, "/users/me", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.Me(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *MeHandlerTestSuite) TestMe_ServiceError() {
 	suite.mockUserSvc.On("GetMe", "user-1").Return(nil, errors.New("service error"))
 

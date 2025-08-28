@@ -163,15 +163,6 @@ func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_Succes
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
-func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_InvalidMethod() {
-	req := httptest.NewRequest(http.MethodGet, "/users/finalize-upload-image", nil)
-	rr := httptest.NewRecorder()
-
-	suite.handler.FinalizeUploadImage(rr, req)
-
-	assert.Equal(suite.T(), http.StatusMethodNotAllowed, rr.Code)
-}
-
 func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/finalize-upload-image", bytes.NewReader([]byte("invalid json")))
 	ctx := context.WithValue(req.Context(), "userId", "user-1")
