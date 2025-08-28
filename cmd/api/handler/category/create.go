@@ -2,7 +2,7 @@ package categoryhandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -11,7 +11,7 @@ func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 		Label string `json:"label"`
 	}
 
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.UnmarshalRead(r.Body, &req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body", nil)
 		return
 	}
@@ -25,5 +25,5 @@ func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.NewEncoder(w).Encode(map[string]string{"id": id})
+	json.MarshalWrite(w, map[string]string{"id": id})
 }

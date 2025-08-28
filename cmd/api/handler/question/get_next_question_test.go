@@ -4,7 +4,7 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -107,7 +107,7 @@ func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualQuestion model.NextQuestion
-	err := json.NewDecoder(rr.Body).Decode(&actualQuestion)
+	err := json.UnmarshalRead(rr.Body, &actualQuestion)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedQuestion.ID, actualQuestion.ID)
 

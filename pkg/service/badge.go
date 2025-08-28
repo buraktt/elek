@@ -4,7 +4,7 @@ import (
 	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"log"
 	"time"

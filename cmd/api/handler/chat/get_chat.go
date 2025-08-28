@@ -2,7 +2,7 @@ package chathandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -20,5 +20,5 @@ func (h *ChatHandler) GetChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.NewEncoder(w).Encode(chat)
+	json.MarshalWrite(w, chat)
 }

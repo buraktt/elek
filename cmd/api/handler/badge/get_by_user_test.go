@@ -4,7 +4,7 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -203,7 +203,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualBadges []*model.UserBadgeResponse
-	err := json.NewDecoder(rr.Body).Decode(&actualBadges)
+	err := json.UnmarshalRead(rr.Body, &actualBadges)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedBadges, actualBadges)
 
@@ -225,7 +225,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_ServiceError() {
 	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
 
 	var errorResponse map[string]interface{}
-	err := json.NewDecoder(rr.Body).Decode(&errorResponse)
+	err := json.UnmarshalRead(rr.Body, &errorResponse)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "INTERNAL_SERVER_ERROR", errorResponse["code"])
 	assert.Equal(suite.T(), "service error", errorResponse["message"])

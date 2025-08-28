@@ -1,7 +1,7 @@
 package service
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 
 	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/sqs"

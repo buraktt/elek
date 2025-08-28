@@ -2,7 +2,7 @@ package chathandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -14,7 +14,7 @@ type CreateMessageRequest struct {
 func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 	chatID := r.PathValue("id")
 	var req CreateMessageRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.UnmarshalRead(r.Body, &req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "invalid_request", "invalid request body", nil)
 		return
 	}
@@ -38,5 +38,5 @@ func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(message)
+	json.MarshalWrite(w, message)
 }

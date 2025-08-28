@@ -3,7 +3,7 @@ package userhandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"log"
 	"net/http"
 )
@@ -12,7 +12,7 @@ func (h *UserHandler) RefreshAccessToken(w http.ResponseWriter, r *http.Request)
 	log.Println("Refreshing access token")
 
 	var req model.RefreshAccessTokenRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.UnmarshalRead(r.Body, &req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body", nil)
 		return
 	}
@@ -24,7 +24,7 @@ func (h *UserHandler) RefreshAccessToken(w http.ResponseWriter, r *http.Request)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(model.RefreshAccessTokenResponse{
+	json.MarshalWrite(w, model.RefreshAccessTokenResponse{
 		AccessToken: accessToken,
 	})
 }

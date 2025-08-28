@@ -5,7 +5,7 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -67,7 +67,7 @@ func (suite *CreateReactionHandlerTestSuite) TestCreateReaction_Success() {
 	assert.Equal(suite.T(), http.StatusCreated, rr.Code)
 
 	var actualResponse model.ReactionResponse
-	err := json.NewDecoder(rr.Body).Decode(&actualResponse)
+	err := json.UnmarshalRead(rr.Body, &actualResponse)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), *expectedResponse, actualResponse)
 

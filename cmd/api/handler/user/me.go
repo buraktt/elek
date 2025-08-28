@@ -3,7 +3,7 @@ package userhandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"os"
 )
@@ -24,7 +24,7 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(model.MeResponse{
+	json.MarshalWrite(w, model.MeResponse{
 		ID:                    user.ID,
 		Name:                  user.Name,
 		Birthdate:             user.Birthdate,

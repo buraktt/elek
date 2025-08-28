@@ -5,7 +5,7 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -104,7 +104,7 @@ func (suite *CreateCommentHandlerTestSuite) TestCreate_Success() {
 	assert.Equal(suite.T(), http.StatusCreated, rr.Code)
 
 	var res model.Comment
-	err := json.NewDecoder(rr.Body).Decode(&res)
+	err := json.UnmarshalRead(rr.Body, &res)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "new comment", res.Text)
 

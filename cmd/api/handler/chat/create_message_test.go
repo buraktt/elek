@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -49,7 +49,7 @@ func (suite *CreateMessageHandlerTestSuite) TestCreateMessage_Success() {
 	assert.Equal(suite.T(), http.StatusCreated, rr.Code)
 
 	var res model.Message
-	err := json.NewDecoder(rr.Body).Decode(&res)
+	err := json.UnmarshalRead(rr.Body, &res)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "Hello", res.Content)
 

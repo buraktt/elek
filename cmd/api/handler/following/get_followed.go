@@ -3,7 +3,7 @@ package followinghandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -34,7 +34,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(followed)
+		json.MarshalWrite(w, followed)
 		return
 	}
 
@@ -45,7 +45,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(followed)
+		json.MarshalWrite(w, followed)
 		return
 	}
 

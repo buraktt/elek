@@ -3,7 +3,7 @@ package userhandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -40,7 +40,7 @@ func (suite *UploadImageHandlerTestSuite) TestUploadImage_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var res model.UploadImageResponse
-	err := json.NewDecoder(rr.Body).Decode(&res)
+	err := json.UnmarshalRead(rr.Body, &res)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "image-1", res.Id)
 	assert.Equal(suite.T(), "signed-url", res.SignedUrl)

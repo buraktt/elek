@@ -3,7 +3,7 @@ package votehandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -42,7 +42,7 @@ func (suite *GetMyVotesHandlerTestSuite) TestGetMyVotes_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualVotes []model.MyVote
-	err := json.NewDecoder(rr.Body).Decode(&actualVotes)
+	err := json.UnmarshalRead(rr.Body, &actualVotes)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedVotes, actualVotes)
 

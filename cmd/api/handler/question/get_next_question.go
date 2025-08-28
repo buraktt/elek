@@ -3,7 +3,7 @@ package questionhandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -41,5 +41,5 @@ func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request
 	nextQuestion.Category = question.Category
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(nextQuestion)
+	json.MarshalWrite(w, nextQuestion)
 }

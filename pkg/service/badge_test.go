@@ -4,7 +4,7 @@ import (
 	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"testing"

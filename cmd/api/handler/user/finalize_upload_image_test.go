@@ -5,7 +5,7 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -155,7 +155,7 @@ func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_Succes
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var res model.FinalizeUploadImageResponse
-	err := json.NewDecoder(rr.Body).Decode(&res)
+	err := json.UnmarshalRead(rr.Body, &res)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "profile.jpg", res.ProfileImage)
 	assert.True(suite.T(), res.IsProfileImageSafe)

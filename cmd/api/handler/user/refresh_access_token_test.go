@@ -3,7 +3,7 @@ package userhandler
 import (
 	"bytes"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -40,7 +40,7 @@ func (suite *RefreshAccessTokenHandlerTestSuite) TestRefreshAccessToken_Success(
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var res model.RefreshAccessTokenResponse
-	err := json.NewDecoder(rr.Body).Decode(&res)
+	err := json.UnmarshalRead(rr.Body, &res)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "new-access-token", res.AccessToken)
 

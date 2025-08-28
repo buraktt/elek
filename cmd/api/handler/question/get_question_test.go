@@ -3,7 +3,7 @@ package questionhandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -43,7 +43,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualQuestion model.MyQuestion
-	err := json.NewDecoder(rr.Body).Decode(&actualQuestion)
+	err := json.UnmarshalRead(rr.Body, &actualQuestion)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), *expectedQuestion, actualQuestion)
 

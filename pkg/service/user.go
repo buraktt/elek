@@ -5,7 +5,7 @@ import (
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	jwtutil "elek/api/pkg/util/jwt"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"log"
 	"math/rand"

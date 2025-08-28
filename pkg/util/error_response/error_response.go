@@ -1,7 +1,7 @@
 package error_response
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -14,7 +14,7 @@ type ErrorResponse struct {
 func Write(w http.ResponseWriter, statusCode int, code string, message string, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
-	json.NewEncoder(w).Encode(ErrorResponse{
+	json.MarshalWrite(w, ErrorResponse{
 		Code:    code,
 		Message: message,
 		Data:    data,

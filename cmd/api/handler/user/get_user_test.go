@@ -3,7 +3,7 @@ package userhandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -42,7 +42,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualUser model.UserProfile
-	err := json.NewDecoder(rr.Body).Decode(&actualUser)
+	err := json.UnmarshalRead(rr.Body, &actualUser)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), *expectedUser, actualUser)
 

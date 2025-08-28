@@ -2,7 +2,7 @@ package blockeduserhandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -23,5 +23,5 @@ func (h *BlockedUserHandler) ListBlockedUsers(w http.ResponseWriter, r *http.Req
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(blockedUsers)
+	json.MarshalWrite(w, blockedUsers)
 }

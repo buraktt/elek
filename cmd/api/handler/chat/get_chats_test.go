@@ -3,7 +3,7 @@ package chathandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -48,7 +48,7 @@ func (suite *GetChatsHandlerTestSuite) TestGetChats_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualChats []model.Chat
-	err := json.NewDecoder(rr.Body).Decode(&actualChats)
+	err := json.UnmarshalRead(rr.Body, &actualChats)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedChats, actualChats)
 
