@@ -3,7 +3,7 @@ package blockeduserhandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -47,7 +47,7 @@ func (suite *ListBlockedUsersHandlerTestSuite) TestListBlockedUsers_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualBlockedUsers []model.BlockedUserWithUser
-	err := json.NewDecoder(rr.Body).Decode(&actualBlockedUsers)
+	err := json.UnmarshalRead(rr.Body, &actualBlockedUsers)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedBlockedUsers, actualBlockedUsers)
 

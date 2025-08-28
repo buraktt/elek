@@ -2,7 +2,7 @@ package votehandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -16,5 +16,5 @@ func (h *VoteHandler) Similarity(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(user)
+	json.MarshalWrite(w, user)
 }

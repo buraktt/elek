@@ -3,7 +3,7 @@ package commenthandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -50,7 +50,7 @@ func (suite *ListCommentsHandlerTestSuite) TestList_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualComments []*model.Comment
-	err := json.NewDecoder(rr.Body).Decode(&actualComments)
+	err := json.UnmarshalRead(rr.Body, &actualComments)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedComments, actualComments)
 

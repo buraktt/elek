@@ -2,7 +2,7 @@ package userhandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 	"strconv"
 )
@@ -25,5 +25,5 @@ func (h *UserHandler) Similar(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(users)
+	json.MarshalWrite(w, users)
 }

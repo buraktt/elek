@@ -2,7 +2,7 @@ package categoryhandler
 
 import (
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -44,7 +44,7 @@ func (suite *ListAllActiveHandlerTestSuite) TestListAllActive_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualCategories []model.ListCategory
-	err := json.NewDecoder(rr.Body).Decode(&actualCategories)
+	err := json.UnmarshalRead(rr.Body, &actualCategories)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedCategories, actualCategories)
 

@@ -3,7 +3,7 @@ package commenthandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -21,7 +21,7 @@ func (h *CommentHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req CreateCommentRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.UnmarshalRead(r.Body, &req); err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST_BODY", "Invalid request body", nil)
 		return
 	}
@@ -34,5 +34,5 @@ func (h *CommentHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(comment)
+	json.MarshalWrite(w, comment)
 }

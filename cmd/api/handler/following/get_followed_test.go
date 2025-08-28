@@ -3,7 +3,7 @@ package followinghandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -46,7 +46,7 @@ func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_Users_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualUsers []model.FollowedUser
-	err := json.NewDecoder(rr.Body).Decode(&actualUsers)
+	err := json.UnmarshalRead(rr.Body, &actualUsers)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedUsers, actualUsers)
 
@@ -68,7 +68,7 @@ func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_Questions_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualQuestions []model.FollowedQuestion
-	err := json.NewDecoder(rr.Body).Decode(&actualQuestions)
+	err := json.UnmarshalRead(rr.Body, &actualQuestions)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedQuestions, actualQuestions)
 

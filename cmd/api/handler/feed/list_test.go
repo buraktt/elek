@@ -4,11 +4,12 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -55,8 +56,16 @@ func (suite *ListFeedHandlerTestSuite) SetupTest() {
 
 func (suite *ListFeedHandlerTestSuite) TestList_Success() {
 	expectedFeedItems := []model.FeedItemResponse{
-		{Type: "vote"},
-		{Type: "comment"},
+		{
+			Type:      "vote",
+			Users:     []model.FeedUser{},
+			CreatedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+		},
+		{
+			Type:      "comment",
+			Users:     []model.FeedUser{},
+			CreatedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+		},
 	}
 	suite.mockFeedSvc.On("List", "user-1", "", "", 10).Return(expectedFeedItems, nil)
 
@@ -70,7 +79,7 @@ func (suite *ListFeedHandlerTestSuite) TestList_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualFeedItems []model.FeedItemResponse
-	err := json.NewDecoder(rr.Body).Decode(&actualFeedItems)
+	err := json.UnmarshalRead(rr.Body, &actualFeedItems)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedFeedItems, actualFeedItems)
 

@@ -2,7 +2,7 @@ package questionhandler
 
 import (
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -15,5 +15,5 @@ func (h *QuestionHandler) GetLastQuestion(w http.ResponseWriter, r *http.Request
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(question)
+	json.MarshalWrite(w, question)
 }

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"image"
 	imagejpeg "image/jpeg"

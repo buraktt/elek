@@ -3,11 +3,12 @@ package questionhandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -29,7 +30,11 @@ func (suite *GetQuestionHandlerTestSuite) SetupTest() {
 }
 
 func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_Success() {
-	expectedQuestion := &model.MyQuestion{Label: "Question 1"}
+	expectedQuestion := &model.MyQuestion{
+		Label:     "Question 1",
+		Choices:   []model.Choice{},
+		CreatedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
+	}
 	suite.mockQuestionSvc.On("GetQuestion", mock.Anything, "q-1").Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/question/q-1", nil)
@@ -43,7 +48,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualQuestion model.MyQuestion
-	err := json.NewDecoder(rr.Body).Decode(&actualQuestion)
+	err := json.UnmarshalRead(rr.Body, &actualQuestion)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), *expectedQuestion, actualQuestion)
 

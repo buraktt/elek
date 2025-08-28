@@ -1,7 +1,7 @@
 package badgehandler
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 
 	"elek/api/pkg/util/error_response"
@@ -15,7 +15,7 @@ func (h *BadgeHandler) GetByUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(badges); err != nil {
+	if err := json.MarshalWrite(w, badges); err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}

@@ -3,7 +3,7 @@ package reactionhandler
 import (
 	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 )
 
@@ -21,7 +21,7 @@ func (h *ReactionHandler) CreateReaction(w http.ResponseWriter, r *http.Request)
 	}
 
 	var req CreateReactionRequest
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		error_response.Write(w, http.StatusBadRequest, "INVALID_REQUEST", "Invalid request body", nil)
 		return
@@ -35,5 +35,5 @@ func (h *ReactionHandler) CreateReaction(w http.ResponseWriter, r *http.Request)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(reactionResponse)
+	json.MarshalWrite(w, reactionResponse)
 }

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -47,7 +47,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualResponse model.UpdateInfoResponse
-	err := json.NewDecoder(rr.Body).Decode(&actualResponse)
+	err := json.UnmarshalRead(rr.Body, &actualResponse)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "New Name", actualResponse.Name)
 

@@ -3,7 +3,7 @@ package votehandler
 import (
 	"context"
 	"elek/api/pkg/model"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -42,7 +42,7 @@ func (suite *SimilarityHandlerTestSuite) TestSimilarity_Success() {
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
 	var actualSimilarity model.SimilarityResponse
-	err := json.NewDecoder(rr.Body).Decode(&actualSimilarity)
+	err := json.UnmarshalRead(rr.Body, &actualSimilarity)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), *expectedSimilarity, actualSimilarity)
 
