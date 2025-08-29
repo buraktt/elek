@@ -3,43 +3,43 @@ package model
 import "time"
 
 type User struct {
-	ID                    string      `bson:"_id,omitempty" json:"id"`
-	IsActive              bool        `bson:"isActive" json:"isActive"`
-	Name                  string      `bson:"name,omitempty" json:"name"`
-	Birthdate             *time.Time  `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
-	Categories            []string    `bson:"categories" json:"categories"`
-	Labels                []string    `bson:"labels,omitempty" json:"-"`
-	RegistrationCompleted bool        `bson:"registrationCompleted" json:"registrationCompleted"`
-	SetupCompleted        bool        `bson:"setupCompleted" json:"setupCompleted"`
-	Likes                 int         `bson:"likes" json:"likes"`
-	Dislikes              int         `bson:"dislikes" json:"dislikes"`
-	Comments              int         `bson:"comments" json:"comments"`
-	Chats                 []string    `bson:"chats" json:"chats"`
-	CreatedAt             time.Time   `bson:"createdAt" json:"-"`
-	UpdatedAt             time.Time   `bson:"updatedAt" json:"-"`
-	ProfileImage          string      `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
-	IsProfileImageSafe    bool        `bson:"isProfileImageSafe" json:"isProfileImageSafe"`
+	ID                    string     `bson:"_id,omitempty" json:"id"`
+	IsActive              bool       `bson:"isActive" json:"isActive"`
+	Name                  string     `bson:"name,omitempty" json:"name"`
+	Birthdate             *time.Time `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
+	Categories            []string   `bson:"categories" json:"categories"`
+	Labels                []string   `bson:"labels,omitempty" json:"-"`
+	RegistrationCompleted bool       `bson:"registrationCompleted" json:"registrationCompleted"`
+	SetupCompleted        bool       `bson:"setupCompleted" json:"setupCompleted"`
+	Likes                 int        `bson:"likes" json:"likes"`
+	Dislikes              int        `bson:"dislikes" json:"dislikes"`
+	Comments              int        `bson:"comments" json:"comments"`
+	Chats                 []string   `bson:"chats" json:"chats"`
+	CreatedAt             time.Time  `bson:"createdAt" json:"-"`
+	UpdatedAt             time.Time  `bson:"updatedAt" json:"-"`
+	ProfileImage          string     `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
+	IsProfileImageSafe    bool       `bson:"isProfileImageSafe" json:"isProfileImageSafe"`
 }
 
 type UpdateInfoRequest struct {
-	Name        string      `json:"name"`
-	Birthdate   string      `json:"birthdate"`
+	Name      string `json:"name"`
+	Birthdate string `json:"birthdate"`
 }
 
 type UpdateInfoResponse struct {
-	Name        string      `json:"name"`
-	Birthdate   *time.Time  `json:"birthdate,omitempty"`
+	Name      string     `json:"name"`
+	Birthdate *time.Time `json:"birthdate,omitempty"`
 }
 
 type MeResponse struct {
-	ID                    string      `json:"id"`
-	Name                  string      `json:"name"`
-	Birthdate             *time.Time  `json:"birthday,omitempty"`
-	Categories            []string    `json:"categories"`
-	RegistrationCompleted bool        `json:"registrationCompleted"`
-	SetupCompleted        bool        `json:"setupCompleted"`
-	ProfileImage          string      `json:"profileImage,omitempty"`
-	IsProfileImageSafe    bool        `json:"isProfileImageSafe"`
+	ID                    string     `json:"id"`
+	Name                  string     `json:"name"`
+	Birthdate             *time.Time `json:"birthday,omitempty"`
+	Categories            []string   `json:"categories"`
+	RegistrationCompleted bool       `json:"registrationCompleted"`
+	SetupCompleted        bool       `json:"setupCompleted"`
+	ProfileImage          string     `json:"profileImage,omitempty"`
+	IsProfileImageSafe    bool       `json:"isProfileImageSafe"`
 }
 
 type RegisterRequest struct {
