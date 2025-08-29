@@ -45,8 +45,10 @@ struct AccountScreen: View {
                     NavigationLink(destination: FollowedQuestionsScreen()) {
                         Text(LocalizedStrings.FollowedQuestions.title)
                     }
-                    NavigationLink(destination: BadgesScreen(userId: userStore.user!.id)) {
-                        Text("Badges")
+                    if let userId = userStore.user?.id {
+                        NavigationLink(destination: BadgesScreen(userId: userId)) {
+                            Text("Badges")
+                        }
                     }
                     NavigationLink(destination: CategorySelectionScreen()) {
                         Text(LocalizedStrings.Account.categories)
