@@ -61,6 +61,11 @@ func (m *MockCacheService) Set(ctx context.Context, key string, value interface{
 	return args.Error(0)
 }
 
+func (m *MockCacheService) Delete(ctx context.Context, key string) error {
+	args := m.Called(ctx, key)
+	return args.Error(0)
+}
+
 // MockService is a mock type for the ServiceInterface
 type MockService struct {
 	mock.Mock

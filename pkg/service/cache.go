@@ -12,6 +12,7 @@ import (
 type CacheServiceInterface interface {
 	Get(ctx context.Context, key string) (string, error)
 	Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error
+	Delete(ctx context.Context, key string) error
 	Incr(ctx context.Context, key string) (int64, error)
 	Expire(ctx context.Context, key string, expiration time.Duration) error
 	SetSvc(svc ServiceInterface)
@@ -32,6 +33,10 @@ func (s *cacheService) Get(ctx context.Context, key string) (string, error) {
 
 func (s *cacheService) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
 	return s.client.Set(ctx, key, value, expiration).Err()
+}
+
+func (s *cacheService) Delete(ctx context.Context, key string) error {
+	return s.client.Del(ctx, key).Err()
 }
 
 func (s *cacheService) Incr(ctx context.Context, key string) (int64, error) {

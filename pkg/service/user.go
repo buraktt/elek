@@ -127,6 +127,13 @@ func (s *UserService) UpdateCategories(userId string, categories []string) (mode
 		return model.MeResponse{}, err
 	}
 
+	// Clear the cache for user categories
+	cacheKey := fmt.Sprintf(model.UserCategoriesCacheKey, userId)
+	ctx := context.Background()
+	if err := s.svc.Cache().Delete(ctx, cacheKey); err != nil {
+		log.Printf("Failed to delete cache for user categories: %v", err)
+	}
+
 	return model.MeResponse{
 		ID:                    updatedUser.ID,
 		Name:                  updatedUser.Name,

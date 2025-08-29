@@ -148,6 +148,10 @@ func (m *MockCacheServiceInterface) Expire(ctx context.Context, key string, expi
 	args := m.Called(ctx, key, expiration)
 	return args.Error(0)
 }
+func (m *MockCacheServiceInterface) Delete(ctx context.Context, key string) error {
+	args := m.Called(ctx, key)
+	return args.Error(0)
+}
 func (m *MockCacheServiceInterface) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
