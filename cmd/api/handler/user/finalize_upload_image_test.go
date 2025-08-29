@@ -58,8 +58,8 @@ func (m *MockUserService) UpdateCategories(userId string, categories []string) (
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 
-func (m *MockUserService) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.MeResponse, error) {
-	args := m.Called(userId, name, birthdate, orientation)
+func (m *MockUserService) UpdateInfo(userId, name string, birthdate time.Time) (model.MeResponse, error) {
+	args := m.Called(userId, name, birthdate)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 

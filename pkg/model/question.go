@@ -24,7 +24,6 @@ type Question struct {
 	ApprovedAt        *time.Time  `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
 	ApprovedBy        *string     `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
 	Sentence          *string     `bson:"sentence,omitempty" json:"sentence,omitempty"`
-	TargetOrientation Orientation `bson:"targetOrientation" json:"targetOrientation"`
 }
 
 type Choice struct {

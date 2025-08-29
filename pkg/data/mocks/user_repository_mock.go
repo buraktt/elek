@@ -31,8 +31,8 @@ func (m *MockUserRepository) UpdateCategories(userId string, categories []string
 	return args.Get(0).(model.User), args.Error(1)
 }
 
-func (m *MockUserRepository) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.User, error) {
-	args := m.Called(userId, name, birthdate, orientation)
+func (m *MockUserRepository) UpdateInfo(userId, name string, birthdate time.Time) (model.User, error) {
+	args := m.Called(userId, name, birthdate)
 	return args.Get(0).(model.User), args.Error(1)
 }
 

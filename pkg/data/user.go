@@ -17,7 +17,7 @@ type UserRepositoryInterface interface {
 	Create(user *model.User) (string, error)
 	FindByID(id string) (*model.User, error)
 	UpdateCategories(userId string, categories []string) (model.User, error)
-	UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.User, error)
+	UpdateInfo(userId, name string, birthdate time.Time) (model.User, error)
 	FindAndUpdate(userId string, updates bson.M) (*model.User, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
@@ -225,11 +225,10 @@ func (r *UserRepository) DecrementDislikes(ctx context.Context, id string) (*mod
 	return &user, err
 }
 
-func (r *UserRepository) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.User, error) {
+func (r *UserRepository) UpdateInfo(userId, name string, birthdate time.Time) (model.User, error) {
 	updates := bson.M{
 		"name":                  name,
 		"birthdate":             birthdate,
-		"orientation":           orientation,
 		"registrationCompleted": true,
 		"updatedAt":             time.Now(),
 	}

@@ -28,7 +28,6 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 		ID:                    user.ID,
 		Name:                  user.Name,
 		Birthdate:             user.Birthdate,
-		Orientation:           user.Orientation,
 		Categories:            user.Categories,
 		RegistrationCompleted: user.RegistrationCompleted,
 		SetupCompleted:        user.SetupCompleted,

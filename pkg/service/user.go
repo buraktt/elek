@@ -25,7 +25,7 @@ type UserServiceInterface interface {
 	RefreshAccessToken(refreshToken string) (string, error)
 	GetMe(id string) (*model.User, error)
 	UpdateCategories(userId string, categories []string) (model.MeResponse, error)
-	UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.MeResponse, error)
+	UpdateInfo(userId, name string, birthdate time.Time) (model.MeResponse, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.User, error)
@@ -138,14 +138,13 @@ func (s *UserService) UpdateCategories(userId string, categories []string) (mode
 		ID:                    updatedUser.ID,
 		Name:                  updatedUser.Name,
 		Birthdate:             updatedUser.Birthdate,
-		Orientation:           updatedUser.Orientation,
 		Categories:            updatedUser.Categories,
 		RegistrationCompleted: updatedUser.RegistrationCompleted,
 		SetupCompleted:        updatedUser.SetupCompleted,
 	}, nil
 }
 
-func (s *UserService) UpdateInfo(userId, name string, birthdate time.Time, orientation model.Orientation) (model.MeResponse, error) {
+func (s *UserService) UpdateInfo(userId, name string, birthdate time.Time) (model.MeResponse, error) {
 	now := time.Now()
 	age := now.Year() - birthdate.Year()
 	if now.YearDay() < birthdate.YearDay() {
@@ -156,11 +155,7 @@ func (s *UserService) UpdateInfo(userId, name string, birthdate time.Time, orien
 		return model.MeResponse{}, model.ErrUserTooYoung
 	}
 
-	if !orientation.IsValid() {
-		return model.MeResponse{}, model.ErrInvalidOrientation
-	}
-
-	updatedUser, err := s.data.User().UpdateInfo(userId, name, birthdate, orientation)
+	updatedUser, err := s.data.User().UpdateInfo(userId, name, birthdate)
 	if err != nil {
 		return model.MeResponse{}, err
 	}
@@ -169,7 +164,6 @@ func (s *UserService) UpdateInfo(userId, name string, birthdate time.Time, orien
 		ID:                    updatedUser.ID,
 		Name:                  updatedUser.Name,
 		Birthdate:             updatedUser.Birthdate,
-		Orientation:           updatedUser.Orientation,
 		Categories:            updatedUser.Categories,
 		RegistrationCompleted: updatedUser.RegistrationCompleted,
 		SetupCompleted:        updatedUser.SetupCompleted,

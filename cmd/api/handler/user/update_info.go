@@ -24,24 +24,18 @@ func (h *UserHandler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.svc.User().UpdateInfo(userId, req.Name, birthdate, req.Orientation)
+	resp, err := h.svc.User().UpdateInfo(userId, req.Name, birthdate)
 	if err != nil {
 		switch err {
 		case model.ErrInvalidBirthdate:
 			error_response.Write(w, http.StatusBadRequest, "INVALID_BIRTHDATE_FORMAT", "Invalid birthdate format", nil)
 		case model.ErrUserTooYoung:
 			error_response.Write(w, http.StatusBadRequest, "USER_TOO_YOUNG", "User must be 18 or older", nil)
-		case model.ErrInvalidOrientation:
-			error_response.Write(w, http.StatusBadRequest, "INVALID_ORIENTATION", "Invalid orientation", nil)
 		default:
 			error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		}
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.MarshalWrite(w, model.UpdateInfoResponse{
-		Name:        resp.Name,
-		Birthdate:   resp.Birthdate,
-		Orientation: resp.Orientation,
-	})
+	json.MarshalWrite(w, resp)
 }
