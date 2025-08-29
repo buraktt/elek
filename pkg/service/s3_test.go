@@ -3,9 +3,10 @@ package service
 import (
 	"bytes"
 	"errors"
-	"io/ioutil"
 	"strings"
 	"testing"
+
+	"io"
 
 	"github.com/aws/aws-sdk-go/service/s3"
 	"github.com/stretchr/testify/assert"
@@ -29,7 +30,7 @@ func (suite *S3ServiceTestSuite) SetupTest() {
 
 func (suite *S3ServiceTestSuite) TestDownloadFile_Success() {
 	output := &s3.GetObjectOutput{
-		Body: ioutil.NopCloser(strings.NewReader("test file content")),
+		Body: io.NopCloser(strings.NewReader("test file content")),
 	}
 	suite.mockS3.On("GetObject", mock.Anything).Return(output, nil)
 
