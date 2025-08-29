@@ -20,7 +20,7 @@ struct CategorySelectionScreen: View {
                             toggleCategorySelection(category)
                         }) {
                             HStack {
-                                Text(category.text)
+                                Text(category.label)
                                 Spacer()
                                 if selectedCategories.contains(category.id) {
                                     Image(systemName: "checkmark")
