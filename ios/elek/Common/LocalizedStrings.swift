@@ -54,7 +54,6 @@ struct LocalizedStrings {
         static let completeRegistration = "Complete your registration"
         static let namePlaceholder = "kullanıcı adı"
         static let birthday = "doğum günü"
-        static let orientation = "Orientation"
         static let submit = "Submit"
     }
 

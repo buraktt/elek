@@ -4,10 +4,7 @@ struct RegistrationDetailScreen: View {
     @EnvironmentObject var userStore: UserStore
     @State private var name = ""
     @State private var birthday = Date()
-    @State private var orientation = "mf"
     @State private var errorMessage: String?
-
-    let orientationOptions = ["mf", "fm", "mm", "ff", "mb", "fb", "nd"]
 
     var body: some View {
         VStack {
@@ -22,14 +19,6 @@ struct RegistrationDetailScreen: View {
             DatePicker(LocalizedStrings.RegistrationDetail.birthday, selection: $birthday, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
                 .padding()
-
-            Picker(LocalizedStrings.RegistrationDetail.orientation, selection: $orientation) {
-                ForEach(orientationOptions, id: \.self) {
-                    Text($0)
-                }
-            }
-            .pickerStyle(SegmentedPickerStyle())
-            .padding()
 
             if let errorMessage = errorMessage {
                 Text(errorMessage)
@@ -57,7 +46,7 @@ struct RegistrationDetailScreen: View {
         dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let birthdayString = dateFormatter.string(from: birthday)
 
-        let updateInfo = ["name": name, "birthdate": birthdayString, "orientation": orientation]
+        let updateInfo = ["name": name, "birthdate": birthdayString]
 
         ApiService.shared.updateUserInfo(updateInfo: updateInfo) { result in
             DispatchQueue.main.async {

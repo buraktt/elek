@@ -7,7 +7,6 @@ struct User: Codable, Equatable {
     let id: String
     let name: String
     let birthday: String?
-    let orientation: String?
     let registrationCompleted: Bool
     let setupCompleted: Bool
     var categories: [String]?
@@ -19,7 +18,6 @@ struct User: Codable, Equatable {
         lhs.id == rhs.id &&
         lhs.name == rhs.name &&
         lhs.birthday == rhs.birthday &&
-        lhs.orientation == rhs.orientation &&
         lhs.registrationCompleted == rhs.registrationCompleted &&
         lhs.setupCompleted == rhs.setupCompleted &&
         lhs.profileImageUrl == rhs.profileImageUrl &&
