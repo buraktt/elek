@@ -67,7 +67,10 @@ func (r *FeedRepository) Create(feedItem model.FeedItemDB) error {
 
 func (r *FeedRepository) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
 	pipeline := mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.D{{Key: "entities", Value: userId}}}},
+		bson.D{{Key: "$match", Value: bson.D{
+			{Key: "entities", Value: userId},
+			{Key: "_id", Value: bson.D{{Key: "$ne", Value: ""}}},
+		}}},
 	}
 
 	if after != "" {
