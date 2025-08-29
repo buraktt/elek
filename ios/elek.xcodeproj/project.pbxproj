@@ -70,7 +70,7 @@
 		638AFAD52E431B940092F9A2 /* ProfileImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFAD42E431B940092F9A2 /* ProfileImageView.swift */; };
 		63EE9B852E4648820056D954 /* HelvetiHand.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 63EE9B842E4648820056D954 /* HelvetiHand.ttf */; };
 		63EE9B882E464B7D0056D954 /* CategoryTag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B872E464B7D0056D954 /* CategoryTag.swift */; };
-		63EE9B8A2E464C350056D954 /* QuestionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B892E464C2A0056D954 /* QuestionLabel.swift */; };
+		63EE9B8A2E464C350056D954 /* QuestionText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B892E464C2A0056D954 /* QuestionText.swift */; };
 		63EE9B8E2E4855F10056D954 /* RaisedBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B8D2E4855EC0056D954 /* RaisedBox.swift */; };
 		63EE9B902E485C360056D954 /* RaisedButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B8F2E485C360056D954 /* RaisedButton.swift */; };
 		63EE9B922E4866A10056D954 /* BadgesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B912E4866A10056D954 /* BadgesScreen.swift */; };
@@ -165,7 +165,7 @@
 		63EE9B842E4648820056D954 /* HelvetiHand.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = HelvetiHand.ttf; sourceTree = "<group>"; };
 		63EE9B862E4649480056D954 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		63EE9B872E464B7D0056D954 /* CategoryTag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryTag.swift; sourceTree = "<group>"; };
-		63EE9B892E464C2A0056D954 /* QuestionLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionLabel.swift; sourceTree = "<group>"; };
+		63EE9B892E464C2A0056D954 /* QuestionText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionText.swift; sourceTree = "<group>"; };
 		63EE9B8D2E4855EC0056D954 /* RaisedBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedBox.swift; sourceTree = "<group>"; };
 		63EE9B8F2E485C360056D954 /* RaisedButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedButton.swift; sourceTree = "<group>"; };
 		63EE9B912E4866A10056D954 /* BadgesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgesScreen.swift; sourceTree = "<group>"; };
@@ -311,7 +311,7 @@
 		052F33E42E7BC0E80055C24F /* Questions */ = {
 			isa = PBXGroup;
 			children = (
-				63EE9B892E464C2A0056D954 /* QuestionLabel.swift */,
+				63EE9B892E464C2A0056D954 /* QuestionText.swift */,
 				63EE9B872E464B7D0056D954 /* CategoryTag.swift */,
 				638AFAD22E4279C50092F9A2 /* VoteScreen.swift */,
 				052F34342E7BC0E80055C24F /* Comment.swift */,
@@ -506,7 +506,7 @@
 				63EE9B942E4866B80056D954 /* Badge.swift in Sources */,
 				052F34552E7BC0E80055C24F /* FeedItemViews.swift in Sources */,
 				052F34532E7BC0E80055C24F /* FeedItem.swift in Sources */,
-				63EE9B8A2E464C350056D954 /* QuestionLabel.swift in Sources */,
+				63EE9B8A2E464C350056D954 /* QuestionText.swift in Sources */,
 				052F34712E7BC0E80055C24F /* VotersScreen.swift in Sources */,
 				052F346F2E7BC0E80055C24F /* Voter.swift in Sources */,
 				052F346D2E7BC0E80055C24F /* Vote.swift in Sources */,

@@ -29,7 +29,7 @@ struct CommentsScreen: View {
                     }
                     if type == "question" {
                         if let choiceId = comment.choice, let question = question, let choice = question.choices.first(where: { $0.id == choiceId }) {
-                            Text(choice.label)
+                            Text(choice.text)
                                 .font(.subheadline)
                                 .padding(5)
                                 .background(Color.gray.opacity(0.2))

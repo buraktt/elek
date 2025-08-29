@@ -23,7 +23,7 @@ struct VoteScreen: View {
             } else if let question = question {
                 VStack(alignment: .leading) {
                     CategoryTag(category: question.category).padding(.bottom, 8)
-                    QuestionLabel(label: question.label).padding(.bottom, 16)
+                    QuestionText(text: question.text).padding(.bottom, 16)
                     VoteChoicesListView(choices: question.choices, selectedChoiceId: $selectedChoiceId)
                         // .padding(.top, 8)
 
@@ -96,7 +96,7 @@ struct VoteChoicesListView: View {
             }) {
                 RaisedBox(boxColor: self.selectedChoiceId == choice.id ? Color(red: 116/255, green: 192/255, blue: 252/255) : Color.clear) {
                     HStack {
-                        Text(choice.label)
+                        Text(choice.text)
                             .font(Font.custom("HelvetiHand", size: 16))
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)

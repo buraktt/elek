@@ -2,7 +2,7 @@ import Foundation
 
 struct Question: Codable, Identifiable {
     let id: String
-    let label: String
+    let text: String
     let category: String
     let choices: [Choice]
     let votes: Int?
@@ -17,6 +17,6 @@ struct Question: Codable, Identifiable {
 
 struct Choice: Codable, Identifiable {
     let id: String
-    let label: String
+    let text: String
     let votes: Int?
 }

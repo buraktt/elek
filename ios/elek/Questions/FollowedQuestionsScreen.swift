@@ -8,7 +8,7 @@ struct FollowedQuestionsScreen: View {
             ForEach(viewModel.questions) { question in
                 NavigationLink(destination: QuestionScreen(questionId: question.questionId)) {
                     HStack {
-                        Text(question.label)
+                        Text(question.text)
                         Spacer()
                         Button(action: {
                             viewModel.unfollowQuestion(questionId: question.questionId)

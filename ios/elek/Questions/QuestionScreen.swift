@@ -5,7 +5,7 @@ struct ChoicesListView: View {
     var body: some View {
         VStack() {
             ForEach(question.choices) { choice in
-                NavigationLink(destination: VotersScreen(question: question.label, choice: choice.label, choiceId: choice.id)) {
+                NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
                     let maxVotes = question.choices.map { $0.votes ?? 0 }.max() ?? 0
                     RaisedBox(
                         boxColor: choice.votes == maxVotes && maxVotes > 0
@@ -24,7 +24,7 @@ struct ChoicesListView: View {
                                 .padding(.bottom, 0)
                         }
                         HStack {
-                            Text(choice.label)
+                            Text(choice.text)
                                 .font(Font.custom("HelvetiHand", size: 14))
                                 .foregroundColor(.primary)
                                 .multilineTextAlignment(.leading)
@@ -140,7 +140,7 @@ struct QuestionScreen: View {
                                 CategoryTag(category: question.category)
                                 Spacer()
                             }
-                            QuestionLabel(label: question.label).padding(.bottom, 8)
+                            QuestionText(text: question.text).padding(.bottom, 8)
                             ChoicesListView(question: question).padding(.bottom, 16)
                             QuestionStatsView(
                                 question: question,
