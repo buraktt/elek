@@ -7,23 +7,24 @@ import (
 )
 
 type Question struct {
-	ID         string     `bson:"_id,omitempty" json:"id"`
-	IsActive   bool       `bson:"isActive" json:"isActive"`
-	Text       string     `bson:"text" json:"text"`
-	Choices    []Choice   `bson:"choices" json:"choices"`
-	Category   string     `bson:"category" json:"category"`
-	Votes      int        `bson:"votes" json:"votes"`
-	Skips      int        `bson:"skips" json:"skips"`
-	Likes      int        `bson:"likes" json:"likes"`
-	Dislikes   int        `bson:"dislikes" json:"dislikes"`
-	Comments   int        `bson:"comments" json:"comments"`
-	CreatedAt  time.Time  `bson:"createdAt" json:"createdAt"`
-	CreatedBy  string     `bson:"createdBy" json:"createdBy"`
-	UpdatedAt  time.Time  `bson:"updatedAt" json:"updatedAt"`
-	UpdatedBy  *string    `bson:"updatedBy,omitempty" json:"updatedBy,omitempty"`
-	ApprovedAt *time.Time `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
-	ApprovedBy *string    `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
-	Sentence   *string    `bson:"sentence,omitempty" json:"sentence,omitempty"`
+	ID           string     `bson:"_id,omitempty" json:"id"`
+	IsActive     bool       `bson:"isActive" json:"isActive"`
+	Text         string     `bson:"text" json:"text"`
+	Choices      []Choice   `bson:"choices" json:"choices"`
+	Category     string     `bson:"category" json:"category"`
+	Votes        int        `bson:"votes" json:"votes"`
+	Skips        int        `bson:"skips" json:"skips"`
+	Likes        int        `bson:"likes" json:"likes"`
+	Dislikes     int        `bson:"dislikes" json:"dislikes"`
+	Comments     int        `bson:"comments" json:"comments"`
+	CreatedAt    time.Time  `bson:"createdAt" json:"createdAt"`
+	CreatedBy    string     `bson:"createdBy" json:"createdBy"`
+	UpdatedAt    time.Time  `bson:"updatedAt" json:"updatedAt"`
+	UpdatedBy    *string    `bson:"updatedBy,omitempty" json:"updatedBy,omitempty"`
+	ApprovedAt   *time.Time `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
+	ApprovedBy   *string    `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
+	Sentence     *string    `bson:"sentence,omitempty" json:"sentence,omitempty"`
+	TargetLabels []string   `bson:"targetLabels,omitempty" json:"-"`
 }
 
 type Choice struct {
