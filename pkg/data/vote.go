@@ -219,8 +219,8 @@ func (r *VoteRepository) GetMyVotes(userId string, before string, limit int) ([]
 			{Key: "questionId", Value: "$question"},
 			{Key: "choiceId", Value: "$choice"},
 			{Key: "createdAt", Value: 1},
-			{Key: "question", Value: "$questionInfo.label"},
-			{Key: "choice", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$questionInfo.choices.label", bson.M{"$indexOfArray": bson.A{"$questionInfo.choices._id", "$choice"}}}}}},
+			{Key: "question", Value: "$questionInfo.text"},
+			{Key: "choice", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$questionInfo.choices.text", bson.M{"$indexOfArray": bson.A{"$questionInfo.choices._id", "$choice"}}}}}},
 		}}},
 	)
 

@@ -75,15 +75,15 @@ func (suite *FollowingRepositoryTestSuite) TestGetFollowedQuestions() {
 	suite.mt.Run("success", func(mt *mtest.T) {
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFollowingRepository(*mt.DB)
-		q1 := model.FollowedQuestion{QuestionId: "q-1", Label: "Question 1"}
-		q2 := model.FollowedQuestion{QuestionId: "q-2", Label: "Question 2"}
+		q1 := model.FollowedQuestion{QuestionId: "q-1", Text: "Question 1"}
+		q2 := model.FollowedQuestion{QuestionId: "q-2", Text: "Question 2"}
 		first := mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{
 			{Key: "questionId", Value: q1.QuestionId},
-			{Key: "label", Value: q1.Label},
+			{Key: "text", Value: q1.Text},
 		})
 		second := mtest.CreateCursorResponse(1, "foo.bar", mtest.NextBatch, bson.D{
 			{Key: "questionId", Value: q2.QuestionId},
-			{Key: "label", Value: q2.Label},
+			{Key: "text", Value: q2.Text},
 		})
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
 		mt.AddMockResponses(first, second, killCursors)

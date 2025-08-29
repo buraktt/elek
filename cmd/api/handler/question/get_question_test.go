@@ -31,7 +31,7 @@ func (suite *GetQuestionHandlerTestSuite) SetupTest() {
 
 func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_Success() {
 	expectedQuestion := &model.MyQuestion{
-		Label:     "Question 1",
+		Text:      "Question 1",
 		Choices:   []model.Choice{},
 		CreatedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
 	}

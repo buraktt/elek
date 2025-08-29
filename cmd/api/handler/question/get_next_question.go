@@ -31,11 +31,11 @@ func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request
 
 	var nextQuestion model.NextQuestion
 	nextQuestion.ID = question.ID
-	nextQuestion.Label = question.Label
+	nextQuestion.Text = question.Text
 	for _, choice := range question.Choices {
 		nextQuestion.Choices = append(nextQuestion.Choices, model.NextQuestionChoice{
-			ID:    choice.ID,
-			Label: choice.Label,
+			ID:   choice.ID,
+			Text: choice.Text,
 		})
 	}
 	nextQuestion.Category = question.Category

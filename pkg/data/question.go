@@ -179,7 +179,7 @@ func (r *QuestionRepository) GetMyQuestion(ctx context.Context, id string, userI
 			{Key: "$project",
 				Value: bson.D{
 					{Key: "_id", Value: 1},
-					{Key: "label", Value: 1},
+					{Key: "text", Value: 1},
 					{Key: "category", Value: 1},
 					{Key: "createdAt", Value: 1},
 					{Key: "choices", Value: 1},

@@ -126,7 +126,7 @@ func (r *FeedRepository) List(userId string, before string, after string, limit 
 			{Key: "comment", Value: 1},
 			{Key: "meta", Value: 1},
 			{Key: "data", Value: bson.M{
-				"question": "$questionInfo.label",
+				"question": "$questionInfo.text",
 				"choice": bson.M{
 					"$cond": bson.M{
 						"if": bson.M{"$and": []any{
@@ -135,7 +135,7 @@ func (r *FeedRepository) List(userId string, before string, after string, limit 
 						}},
 						"then": bson.M{
 							"$arrayElemAt": []any{
-								"$questionInfo.choices.label",
+								"$questionInfo.choices.text",
 								bson.M{"$indexOfArray": []any{"$questionInfo.choices._id", "$choice"}},
 							},
 						},

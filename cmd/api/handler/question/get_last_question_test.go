@@ -33,7 +33,7 @@ func (suite *GetLastQuestionHandlerTestSuite) SetupTest() {
 func (suite *GetLastQuestionHandlerTestSuite) TestGetLastQuestion_Success() {
 	expectedQuestion := &model.MyQuestion{
 		ID:        "q-1",
-		Label:     "Question 1",
+		Text:      "Question 1",
 		Choices:   []model.Choice{},
 		CreatedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
 	}

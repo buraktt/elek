@@ -7,29 +7,29 @@ import (
 )
 
 type Question struct {
-	ID                string           `bson:"_id,omitempty" json:"id"`
-	IsActive          bool             `bson:"isActive" json:"isActive"`
-	Label             string           `bson:"label" json:"label"`
-	Choices           []Choice         `bson:"choices" json:"choices"`
-	Category          string           `bson:"category" json:"category"`
-	Votes             int              `bson:"votes" json:"votes"`
-	Skips             int              `bson:"skips" json:"skips"`
-	Likes             int              `bson:"likes" json:"likes"`
-	Dislikes          int              `bson:"dislikes" json:"dislikes"`
-	Comments          int              `bson:"comments" json:"comments"`
-	CreatedAt         time.Time        `bson:"createdAt" json:"createdAt"`
-	CreatedBy         string           `bson:"createdBy" json:"createdBy"`
-	UpdatedAt         time.Time        `bson:"updatedAt" json:"updatedAt"`
-	UpdatedBy         *string          `bson:"updatedBy,omitempty" json:"updatedBy,omitempty"`
-	ApprovedAt        *time.Time       `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
-	ApprovedBy        *string          `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
-	Sentence          *string          `bson:"sentence,omitempty" json:"sentence,omitempty"`
+	ID                string      `bson:"_id,omitempty" json:"id"`
+	IsActive          bool        `bson:"isActive" json:"isActive"`
+	Text              string      `bson:"text" json:"text"`
+	Choices           []Choice    `bson:"choices" json:"choices"`
+	Category          string      `bson:"category" json:"category"`
+	Votes             int         `bson:"votes" json:"votes"`
+	Skips             int         `bson:"skips" json:"skips"`
+	Likes             int         `bson:"likes" json:"likes"`
+	Dislikes          int         `bson:"dislikes" json:"dislikes"`
+	Comments          int         `bson:"comments" json:"comments"`
+	CreatedAt         time.Time   `bson:"createdAt" json:"createdAt"`
+	CreatedBy         string      `bson:"createdBy" json:"createdBy"`
+	UpdatedAt         time.Time   `bson:"updatedAt" json:"updatedAt"`
+	UpdatedBy         *string     `bson:"updatedBy,omitempty" json:"updatedBy,omitempty"`
+	ApprovedAt        *time.Time  `bson:"approvedAt,omitempty" json:"approvedAt,omitempty"`
+	ApprovedBy        *string     `bson:"approvedBy,omitempty" json:"approvedBy,omitempty"`
+	Sentence          *string     `bson:"sentence,omitempty" json:"sentence,omitempty"`
 	TargetOrientation Orientation `bson:"targetOrientation" json:"targetOrientation"`
 }
 
 type Choice struct {
 	ID    string `bson:"_id,omitempty" json:"id"`
-	Label string `bson:"label" json:"label"`
+	Text  string `bson:"text" json:"text"`
 	Votes int    `bson:"votes" json:"votes"`
 }
 
@@ -45,19 +45,19 @@ func (c *Choice) BeforeCreate() {
 
 type NextQuestion struct {
 	ID       string               `json:"id"`
-	Label    string               `json:"label"`
+	Text     string               `json:"text"`
 	Choices  []NextQuestionChoice `json:"choices"`
 	Category string               `json:"category"`
 }
 
 type NextQuestionChoice struct {
-	ID    string `json:"id"`
-	Label string `json:"label"`
+	ID   string `json:"id"`
+	Text string `json:"text"`
 }
 
 type MyQuestion struct {
 	ID          string    `bson:"_id" json:"id"`
-	Label       string    `bson:"label" json:"label"`
+	Text        string    `bson:"text" json:"text"`
 	Category    string    `bson:"category" json:"category"`
 	CreatedAt   time.Time `bson:"createdAt" json:"createdAt"`
 	Choices     []Choice  `bson:"choices" json:"choices"`

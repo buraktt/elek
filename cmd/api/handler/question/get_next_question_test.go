@@ -94,7 +94,7 @@ func (suite *GetNextQuestionHandlerTestSuite) SetupTest() {
 }
 
 func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_Success() {
-	expectedQuestion := &model.Question{ID: "q-1", Label: "Question 1"}
+	expectedQuestion := &model.Question{ID: "q-1", Text: "Question 1"}
 	suite.mockQuestionSvc.On("GetNextQuestion", mock.Anything, "user-1").Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/questions/next", nil)

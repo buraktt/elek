@@ -259,7 +259,7 @@ func (suite *QuestionServiceTestSuite) SetupTest() {
 
 func (suite *QuestionServiceTestSuite) TestGetQuestion_Success() {
 	ctx := context.WithValue(context.Background(), "userId", "user-1")
-	expectedQuestion := &model.MyQuestion{Label: "Test Question"}
+	expectedQuestion := &model.MyQuestion{Text: "Test Question"}
 	suite.mockQuestionRepo.On("GetMyQuestion", ctx, "q-1", "user-1").Return(expectedQuestion, nil)
 
 	q, err := suite.questionService.GetQuestion(ctx, "q-1")
@@ -278,7 +278,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 
 	suite.mockUserService.On("GetCategoriesByUser", userId).Return([]string{"cat-1"}, nil)
 
-	expectedQuestion := &model.Question{Label: "Next Question"}
+	expectedQuestion := &model.Question{Text: "Next Question"}
 	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, "cat-1").Return(expectedQuestion, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
