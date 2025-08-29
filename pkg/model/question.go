@@ -31,6 +31,7 @@ type Choice struct {
 	ID    string `bson:"_id,omitempty" json:"id"`
 	Text  string `bson:"text" json:"text"`
 	Votes int    `bson:"votes" json:"votes"`
+	Label string `bson:"label,omitempty" json:"-"`
 }
 
 func (q *Question) BeforeCreate() {

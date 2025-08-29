@@ -9,6 +9,7 @@ type User struct {
 	Birthdate             *time.Time  `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
 	Orientation           Orientation `bson:"orientation,omitempty" json:"orientation,omitempty"`
 	Categories            []string    `bson:"categories" json:"categories"`
+	Labels                []string    `bson:"labels,omitempty" json:"-"`
 	RegistrationCompleted bool        `bson:"registrationCompleted" json:"registrationCompleted"`
 	SetupCompleted        bool        `bson:"setupCompleted" json:"setupCompleted"`
 	Likes                 int         `bson:"likes" json:"likes"`
