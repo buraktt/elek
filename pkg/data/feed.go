@@ -69,7 +69,7 @@ func (r *FeedRepository) List(userId string, before string, after string, limit 
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{
 			{Key: "entities", Value: userId},
-			{Key: "_id", Value: bson.D{{Key: "$ne", Value: ""}}},
+			{Key: "_id", Value: bson.D{{Key: "$ne", Value: ""}}}, // TODO: remove at some point
 		}}},
 	}
 
