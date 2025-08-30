@@ -19,7 +19,7 @@ func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 	// For now, createdBy is hardcoded. In a real application, this would come from the authenticated user.
 	createdBy := "user_id"
 
-	id, err := h.svc.Category().Create(req.Label, createdBy)
+	id, err := h.svc.Category().Create(r.Context(), req.Label, createdBy)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

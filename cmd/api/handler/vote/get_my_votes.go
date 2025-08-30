@@ -16,7 +16,7 @@ func (h *VoteHandler) GetMyVotes(w http.ResponseWriter, r *http.Request) {
 
 	before := r.URL.Query().Get("before")
 
-	votes, err := h.svc.Vote().GetMyVotes(userId, before, 10)
+	votes, err := h.svc.Vote().GetMyVotes(r.Context(), userId, before, 10)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

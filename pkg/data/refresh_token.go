@@ -12,8 +12,8 @@ import (
 )
 
 type RefreshTokenRepositoryInterface interface {
-	Create(token *model.RefreshToken) error
-	FindByID(token string) (*model.RefreshToken, error)
+	Create(ctx context.Context, token *model.RefreshToken) error
+	FindByID(ctx context.Context, token string) (*model.RefreshToken, error)
 }
 
 type RefreshTokenRepository struct {
@@ -54,15 +54,15 @@ func NewRefreshTokenRepository(db mongo.Database) RefreshTokenRepositoryInterfac
 	return refreshTokenRepositoryInstance
 }
 
-func (r *RefreshTokenRepository) Create(token *model.RefreshToken) error {
+func (r *RefreshTokenRepository) Create(ctx context.Context, token *model.RefreshToken) error {
 	token.CreatedAt = time.Now()
-	_, err := r.collection.InsertOne(context.Background(), token)
+	_, err := r.collection.InsertOne(ctx, token)
 	return err
 }
 
-func (r *RefreshTokenRepository) FindByID(id string) (*model.RefreshToken, error) {
+func (r *RefreshTokenRepository) FindByID(ctx context.Context, id string) (*model.RefreshToken, error) {
 	var refreshToken model.RefreshToken
-	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&refreshToken)
+	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&refreshToken)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil

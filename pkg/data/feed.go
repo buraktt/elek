@@ -13,8 +13,8 @@ import (
 )
 
 type FeedRepositoryInterface interface {
-	List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
-	Create(feedItem model.FeedItemDB) error
+	List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
+	Create(ctx context.Context, feedItem model.FeedItemDB) error
 }
 
 type FeedRepository struct {
@@ -56,16 +56,16 @@ func NewFeedRepository(db mongo.Database) FeedRepositoryInterface {
 	return feedRepositoryInstance
 }
 
-func (r *FeedRepository) Create(feedItem model.FeedItemDB) error {
+func (r *FeedRepository) Create(ctx context.Context, feedItem model.FeedItemDB) error {
 	if feedItem.ID == "" {
 		feedItem.ID = ksuid.New().String()
 	}
 	feedItem.CreatedAt = time.Now()
-	_, err := r.collection.InsertOne(context.Background(), feedItem)
+	_, err := r.collection.InsertOne(ctx, feedItem)
 	return err
 }
 
-func (r *FeedRepository) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
+func (r *FeedRepository) List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{
 			{Key: "entities", Value: userId},
@@ -174,13 +174,13 @@ func (r *FeedRepository) List(userId string, before string, after string, limit 
 		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: sortOrder}}}},
 	)
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
 	var feedItems []model.FeedItemResponse
-	if err = cursor.All(context.Background(), &feedItems); err != nil {
+	if err = cursor.All(ctx, &feedItems); err != nil {
 		return nil, err
 	}
 

@@ -28,9 +28,9 @@ func (suite *FeedServiceTestSuite) SetupTest() {
 
 func (suite *FeedServiceTestSuite) TestCreate_Success() {
 	feedItem := model.FeedItemDB{Type: "vote"}
-	suite.mockFeedRepo.On("Create", feedItem).Return(nil)
+	suite.mockFeedRepo.On("Create", mock.Anything, feedItem).Return(nil)
 
-	err := suite.feedService.Create(feedItem)
+	err := suite.feedService.Create(context.Background(), feedItem)
 
 	assert.NoError(suite.T(), err)
 	suite.mockFeedRepo.AssertExpectations(suite.T())
@@ -41,9 +41,9 @@ func (suite *FeedServiceTestSuite) TestList_Success() {
 		{Type: "vote"},
 		{Type: "comment"},
 	}
-	suite.mockFeedRepo.On("List", "user-1", "", "", 10).Return(expectedFeed, nil)
+	suite.mockFeedRepo.On("List", mock.Anything, "user-1", "", "", 10).Return(expectedFeed, nil)
 
-	feed, err := suite.feedService.List("user-1", "", "", 10)
+	feed, err := suite.feedService.List(context.Background(), "user-1", "", "", 10)
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedFeed, feed)
@@ -51,9 +51,9 @@ func (suite *FeedServiceTestSuite) TestList_Success() {
 }
 
 func (suite *FeedServiceTestSuite) TestList_Error() {
-	suite.mockFeedRepo.On("List", "user-1", "", "", 10).Return(nil, errors.New("db error"))
+	suite.mockFeedRepo.On("List", mock.Anything, "user-1", "", "", 10).Return(nil, errors.New("db error"))
 
-	_, err := suite.feedService.List("user-1", "", "", 10)
+	_, err := suite.feedService.List(context.Background(), "user-1", "", "", 10)
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), "db error", err.Error())

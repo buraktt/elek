@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"elek/api/pkg/model"
 	"sync"
 	"testing"
@@ -37,7 +38,7 @@ func (suite *CategoryRepositoryTestSuite) TestCreate() {
 			IsActive: true,
 		}
 
-		id, err := repo.Create(category)
+		id, err := repo.Create(context.Background(), category)
 
 		assert.NoError(suite.T(), err)
 		assert.NotEmpty(suite.T(), id)
@@ -62,7 +63,7 @@ func (suite *CategoryRepositoryTestSuite) TestListAllActive() {
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
 		mt.AddMockResponses(first, second, killCursors)
 
-		categories, err := repo.ListAllActive()
+		categories, err := repo.ListAllActive(context.Background())
 
 		assert.NoError(suite.T(), err)
 		assert.Len(suite.T(), categories, 2)

@@ -39,7 +39,7 @@ func (s *CommentService) SetSvc(svc ServiceInterface) {
 func (s *CommentService) Create(ctx context.Context, commentType model.EntityType, parent string, text string, createdBy string) (*model.Comment, error) {
 	choice := ""
 	if commentType == model.QuestionType {
-		vote, err := s.data.Vote().FindByUserAndQuestion(createdBy, parent)
+		vote, err := s.data.Vote().FindByUserAndQuestion(ctx, createdBy, parent)
 		if err != nil {
 			return nil, err
 		}
@@ -95,7 +95,7 @@ func (s *CommentService) Create(ctx context.Context, commentType model.EntityTyp
 			Comment:   &comment.ID,
 			CreatedAt: time.Now(),
 		}
-		err := s.svc.Feed().Create(feedItem)
+		err := s.svc.Feed().Create(ctx, feedItem)
 		if err != nil {
 			log.Printf("could not create feed item: %v", err)
 		}

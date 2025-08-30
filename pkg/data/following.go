@@ -107,13 +107,13 @@ func (r *FollowingRepository) GetFollowedUsers(ctx context.Context, userId strin
 		}}},
 	)
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
 	var followed []model.FollowedUser
-	if err = cursor.All(context.Background(), &followed); err != nil {
+	if err = cursor.All(ctx, &followed); err != nil {
 		return nil, err
 	}
 
@@ -156,13 +156,13 @@ func (r *FollowingRepository) GetFollowedQuestions(ctx context.Context, userId s
 		}}},
 	)
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
 	var followed []model.FollowedQuestion
-	if err = cursor.All(context.Background(), &followed); err != nil {
+	if err = cursor.All(ctx, &followed); err != nil {
 		return nil, err
 	}
 

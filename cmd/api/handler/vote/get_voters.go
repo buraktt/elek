@@ -22,7 +22,7 @@ func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
 	}
 	userId := r.Context().Value(model.UserIDKey).(string)
 
-	voters, err := h.svc.Vote().GetVoters(userId, choiceId, before, after, 10)
+	voters, err := h.svc.Vote().GetVoters(r.Context(), userId, choiceId, before, after, 10)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	"time"
@@ -10,9 +11,9 @@ import (
 
 type ImageServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	CreateImage(imageId string, createdBy string, path string) (*model.Image, error)
-	GetImage(id string) (*model.Image, error)
-	UpdateImage(userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*model.Image, error)
+	CreateImage(ctx context.Context, imageId string, createdBy string, path string) (*model.Image, error)
+	GetImage(ctx context.Context, id string) (*model.Image, error)
+	UpdateImage(ctx context.Context, userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*model.Image, error)
 }
 
 type ImageService struct {
@@ -29,7 +30,7 @@ func (s *ImageService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *ImageService) CreateImage(imageId string, createdBy string, path string) (*model.Image, error) {
+func (s *ImageService) CreateImage(ctx context.Context, imageId string, createdBy string, path string) (*model.Image, error) {
 	if imageId == "" {
 		imageId = ksuid.New().String()
 	}
@@ -38,13 +39,13 @@ func (s *ImageService) CreateImage(imageId string, createdBy string, path string
 		CreatedBy: createdBy,
 		Path:      path,
 	}
-	return s.data.Image().Create(image)
+	return s.data.Image().Create(ctx, image)
 }
 
-func (s *ImageService) GetImage(id string) (*model.Image, error) {
-	return s.data.Image().FindByID(id)
+func (s *ImageService) GetImage(ctx context.Context, id string) (*model.Image, error) {
+	return s.data.Image().FindByID(ctx, id)
 }
 
-func (s *ImageService) UpdateImage(userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*model.Image, error) {
-	return s.data.Image().Update(userId, id, isUploaded, &uploadedAt, thumbnailPath)
+func (s *ImageService) UpdateImage(ctx context.Context, userId, id string, isUploaded bool, uploadedAt time.Time, thumbnailPath *string) (*model.Image, error) {
+	return s.data.Image().Update(ctx, userId, id, isUploaded, &uploadedAt, thumbnailPath)
 }

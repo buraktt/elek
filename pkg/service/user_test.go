@@ -45,9 +45,9 @@ func (suite *UserServiceTestSuite) SetupTest() {
 }
 
 func (suite *UserServiceTestSuite) TestRegister_Success() {
-	suite.mockIdentity.On("FindByIdentity", "test@example.com").Return(nil, nil)
+	suite.mockIdentity.On("FindByIdentity", mock.Anything, "test@example.com").Return(nil, nil)
 	suite.mockUserRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.User")).Return("new-user-id", nil)
-	suite.mockIdentity.On("Create", "test@example.com", "new-user-id", "123456").Return(nil)
+	suite.mockIdentity.On("Create", mock.Anything, "test@example.com", "new-user-id", "123456").Return(nil)
 
 	userID, err := suite.userService.Register(context.Background(), "test@example.com")
 
@@ -58,7 +58,7 @@ func (suite *UserServiceTestSuite) TestRegister_Success() {
 }
 
 func (suite *UserServiceTestSuite) TestRegister_UserAlreadyExists() {
-	suite.mockIdentity.On("FindByIdentity", "test@example.com").Return(&model.Identity{}, nil)
+	suite.mockIdentity.On("FindByIdentity", mock.Anything, "test@example.com").Return(&model.Identity{}, nil)
 
 	userID, err := suite.userService.Register(context.Background(), "test@example.com")
 
@@ -76,10 +76,10 @@ func (suite *UserServiceTestSuite) TestRegister_InvalidEmail() {
 }
 
 func (suite *UserServiceTestSuite) TestLoginWithEmail_Success() {
-	suite.mockIdentity.On("Login", "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
+	suite.mockIdentity.On("Login", mock.Anything, "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
 	suite.mockRefreshToken.On("Create", "user-123", "test-agent").Return("new-refresh-token", nil)
 
-	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "password123", "test-agent")
+	accessToken, refreshToken, err := suite.userService.LoginWithEmail(context.Background(), "test@example.com", "password123", "test-agent")
 
 	assert.NoError(suite.T(), err)
 	assert.NotEmpty(suite.T(), accessToken)
@@ -89,9 +89,9 @@ func (suite *UserServiceTestSuite) TestLoginWithEmail_Success() {
 }
 
 func (suite *UserServiceTestSuite) TestLoginWithEmail_InvalidCredentials() {
-	suite.mockIdentity.On("Login", "test@example.com", "wrong-password").Return(nil, nil)
+	suite.mockIdentity.On("Login", mock.Anything, "test@example.com", "wrong-password").Return(nil, nil)
 
-	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "wrong-password", "test-agent")
+	accessToken, refreshToken, err := suite.userService.LoginWithEmail(context.Background(), "test@example.com", "wrong-password", "test-agent")
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), model.ErrInvalidCredentials, err)
@@ -101,10 +101,10 @@ func (suite *UserServiceTestSuite) TestLoginWithEmail_InvalidCredentials() {
 }
 
 func (suite *UserServiceTestSuite) TestLoginWithEmail_RefreshTokenError() {
-	suite.mockIdentity.On("Login", "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
+	suite.mockIdentity.On("Login", mock.Anything, "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
 	suite.mockRefreshToken.On("Create", "user-123", "test-agent").Return("", errors.New("token error"))
 
-	accessToken, refreshToken, err := suite.userService.LoginWithEmail("test@example.com", "password123", "test-agent")
+	accessToken, refreshToken, err := suite.userService.LoginWithEmail(context.Background(), "test@example.com", "password123", "test-agent")
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), "token error", err.Error())

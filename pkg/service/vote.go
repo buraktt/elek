@@ -16,10 +16,10 @@ import (
 type VoteServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error
-	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
-	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
-	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
-	GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error)
+	GetMyVotes(ctx context.Context, userId string, before string, limit int) ([]model.MyVote, error)
+	GetVoters(ctx context.Context, userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
+	FindByUserAndQuestion(ctx context.Context, userId string, questionId string) (*model.Vote, error)
+	GetSimilarity(ctx context.Context, currentUserId string, userId string) (*model.SimilarityResponse, error)
 }
 
 type VoteService struct {
@@ -44,8 +44,8 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 
 	// Handle label logic in a goroutine
 	if choiceId != "" {
-		go func(userId, questionId, choiceId string) {
-			question, err := s.data.Question().GetQuestion(context.Background(), questionId)
+		go func(ctx context.Context) {
+			question, err := s.data.Question().GetQuestion(ctx, questionId)
 			if err != nil {
 				log.Printf("failed to get question for label logic: %v", err)
 				return
@@ -65,26 +65,26 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 					} else {
 						// Clear user filter cache
 						filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
-						err = s.svc.Cache().Delete(context.Background(), filtersCacheKey)
+						err = s.svc.Cache().Delete(ctx, filtersCacheKey)
 						if err != nil {
 							log.Printf("failed to clear user filter cache: %v", err)
 						}
 					}
 				}
 			}
-		}(userId, questionId, choiceId)
+		}(ctx)
 	}
 
 	go func() {
 		cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
-		newCount, err := s.svc.Cache().Incr(context.Background(), cacheKey)
+		newCount, err := s.svc.Cache().Incr(ctx, cacheKey)
 		if err != nil {
 			log.Printf("failed to increment vote count for user %s: %v", userId, err)
 			return
 		}
 
 		if newCount == 1 {
-			s.svc.Cache().Expire(context.Background(), cacheKey, 24*time.Hour)
+			s.svc.Cache().Expire(ctx, cacheKey, 24*time.Hour)
 		}
 
 		if newCount == 5 {
@@ -104,7 +104,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 
 	if choiceId != "" {
 		go func() {
-			s.svc.Feed().Create(model.FeedItemDB{
+			s.svc.Feed().Create(ctx, model.FeedItemDB{
 				Type:      "vote",
 				Entities:  []string{questionId, userId},
 				Users:     []string{userId},
@@ -116,7 +116,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 	}
 
 	go func() {
-		err := s.svc.Qdrant().UpdateUserVector(userId, questionId, choiceId)
+		err := s.svc.Qdrant().UpdateUserVector(ctx, userId, questionId, choiceId)
 		if err != nil {
 			log.Printf("failed to update user vector in qdrant: %v", err)
 		}
@@ -125,26 +125,26 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 	return nil
 }
 
-func (s *VoteService) GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error) {
-	return s.data.Vote().GetMyVotes(userId, before, limit)
+func (s *VoteService) GetMyVotes(ctx context.Context, userId string, before string, limit int) ([]model.MyVote, error) {
+	return s.data.Vote().GetMyVotes(ctx, userId, before, limit)
 }
 
-func (s *VoteService) GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
-	return s.data.Vote().GetVoters(userId, choiceId, before, after, limit)
+func (s *VoteService) GetVoters(ctx context.Context, userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
+	return s.data.Vote().GetVoters(ctx, userId, choiceId, before, after, limit)
 }
 
-func (s *VoteService) FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error) {
-	return s.data.Vote().FindByUserAndQuestion(userId, questionId)
+func (s *VoteService) FindByUserAndQuestion(ctx context.Context, userId string, questionId string) (*model.Vote, error) {
+	return s.data.Vote().FindByUserAndQuestion(ctx, userId, questionId)
 }
 
-func (s *VoteService) GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error) {
+func (s *VoteService) GetSimilarity(ctx context.Context, currentUserId string, userId string) (*model.SimilarityResponse, error) {
 	// 1. Generate cache key
 	ids := []string{currentUserId, userId}
 	sort.Strings(ids)
 	cacheKey := fmt.Sprintf(model.SimilarityCacheKey, ids[0], ids[1])
 
 	// 2. Check cache
-	cached, err := s.svc.Cache().Get(context.Background(), cacheKey)
+	cached, err := s.svc.Cache().Get(ctx, cacheKey)
 	if err == nil {
 		// Cache hit
 		similarityValue, err := strconv.ParseFloat(cached, 64)
@@ -155,14 +155,14 @@ func (s *VoteService) GetSimilarity(currentUserId string, userId string) (*model
 	}
 
 	// 3. Cache miss, calculate similarity
-	similarity, err := s.data.Vote().GetSimilarity(currentUserId, userId)
+	similarity, err := s.data.Vote().GetSimilarity(ctx, currentUserId, userId)
 	if err != nil {
 		return nil, err
 	}
 
 	// 4. Store in cache
 	if similarity != nil {
-		err = s.svc.Cache().Set(context.Background(), cacheKey, similarity.Similarity, 1*time.Hour)
+		err = s.svc.Cache().Set(ctx, cacheKey, similarity.Similarity, 1*time.Hour)
 		if err != nil {
 			log.Printf("failed to cache similarity: %v", err)
 		}

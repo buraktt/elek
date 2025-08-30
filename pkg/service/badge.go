@@ -45,7 +45,7 @@ func (s *BadgeService) Create(ctx context.Context, user, badge string, meta any)
 		return nil, err
 	}
 	go func() {
-		err := s.svc.Feed().Create(model.FeedItemDB{
+		err := s.svc.Feed().Create(ctx, model.FeedItemDB{
 			Type:     "badge",
 			Entities: []string{user},
 			Users:    []string{user},

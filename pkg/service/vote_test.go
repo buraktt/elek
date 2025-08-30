@@ -86,9 +86,9 @@ func (suite *VoteServiceTestSuite) TestGetMyVotes_Success() {
 		{QuestionId: "q-1"},
 		{QuestionId: "q-2"},
 	}
-	suite.mockVoteRepo.On("GetMyVotes", "user-1", "", 10).Return(expectedVotes, nil)
+	suite.mockVoteRepo.On("GetMyVotes", mock.Anything, "user-1", "", 10).Return(expectedVotes, nil)
 
-	votes, err := suite.voteService.GetMyVotes("user-1", "", 10)
+	votes, err := suite.voteService.GetMyVotes(context.Background(), "user-1", "", 10)
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedVotes, votes)

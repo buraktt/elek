@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"elek/api/pkg/model"
 	"sync"
 	"testing"
@@ -32,7 +33,7 @@ func (suite *FeedRepositoryTestSuite) TestCreate() {
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 		repo := NewFeedRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
-		err := repo.Create(model.FeedItemDB{})
+		err := repo.Create(context.Background(), model.FeedItemDB{})
 		assert.NoError(suite.T(), err)
 	})
 }
@@ -52,7 +53,7 @@ func (suite *FeedRepositoryTestSuite) TestList() {
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
 		mt.AddMockResponses(first, second, killCursors)
 
-		items, err := repo.List("user-1", "", "", 10)
+		items, err := repo.List(context.Background(), "user-1", "", "", 10)
 		assert.NoError(suite.T(), err)
 		assert.Len(suite.T(), items, 2)
 	})

@@ -28,9 +28,9 @@ func (suite *CategoryServiceTestSuite) SetupTest() {
 }
 
 func (suite *CategoryServiceTestSuite) TestCreate_Success() {
-	suite.mockCategoryRepo.On("Create", mock.AnythingOfType("*model.Category")).Return("new-cat-id", nil)
+	suite.mockCategoryRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Category")).Return("new-cat-id", nil)
 
-	catID, err := suite.categoryService.Create("new-cat", "user-1")
+	catID, err := suite.categoryService.Create(context.Background(), "new-cat", "user-1")
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "new-cat-id", catID)
@@ -38,9 +38,9 @@ func (suite *CategoryServiceTestSuite) TestCreate_Success() {
 }
 
 func (suite *CategoryServiceTestSuite) TestCreate_Error() {
-	suite.mockCategoryRepo.On("Create", mock.AnythingOfType("*model.Category")).Return("", errors.New("db error"))
+	suite.mockCategoryRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Category")).Return("", errors.New("db error"))
 
-	catID, err := suite.categoryService.Create("new-cat", "user-1")
+	catID, err := suite.categoryService.Create(context.Background(), "new-cat", "user-1")
 
 	assert.Error(suite.T(), err)
 	assert.Empty(suite.T(), catID)
@@ -53,9 +53,9 @@ func (suite *CategoryServiceTestSuite) TestListAllActive_Success() {
 		{ID: "cat-1", Label: "Category 1"},
 		{ID: "cat-2", Label: "Category 2"},
 	}
-	suite.mockCategoryRepo.On("ListAllActive").Return(expectedCategories, nil)
+	suite.mockCategoryRepo.On("ListAllActive", mock.Anything).Return(expectedCategories, nil)
 
-	cats, err := suite.categoryService.ListAllActive()
+	cats, err := suite.categoryService.ListAllActive(context.Background())
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedCategories, cats)

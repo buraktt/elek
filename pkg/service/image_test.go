@@ -29,9 +29,9 @@ func (suite *ImageServiceTestSuite) SetupTest() {
 
 func (suite *ImageServiceTestSuite) TestCreateImage_Success() {
 	img := &model.Image{ID: "img-1"}
-	suite.mockImageRepo.On("Create", mock.AnythingOfType("*model.Image")).Return(img, nil)
+	suite.mockImageRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Image")).Return(img, nil)
 
-	createdImg, err := suite.imageService.CreateImage("img-1", "user-1", "/path/to/img")
+	createdImg, err := suite.imageService.CreateImage(context.Background(), "img-1", "user-1", "/path/to/img")
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), img, createdImg)
@@ -40,9 +40,9 @@ func (suite *ImageServiceTestSuite) TestCreateImage_Success() {
 
 func (suite *ImageServiceTestSuite) TestGetImage_Success() {
 	img := &model.Image{ID: "img-1"}
-	suite.mockImageRepo.On("FindByID", "img-1").Return(img, nil)
+	suite.mockImageRepo.On("FindByID", mock.Anything, "img-1").Return(img, nil)
 
-	foundImg, err := suite.imageService.GetImage("img-1")
+	foundImg, err := suite.imageService.GetImage(context.Background(), "img-1")
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), img, foundImg)
@@ -52,9 +52,9 @@ func (suite *ImageServiceTestSuite) TestGetImage_Success() {
 func (suite *ImageServiceTestSuite) TestUpdateImage_Success() {
 	now := time.Now()
 	img := &model.Image{ID: "img-1"}
-	suite.mockImageRepo.On("Update", "user-1", "img-1", true, mock.AnythingOfType("*time.Time"), (*string)(nil)).Return(img, nil)
+	suite.mockImageRepo.On("Update", mock.Anything, "user-1", "img-1", true, mock.AnythingOfType("*time.Time"), (*string)(nil)).Return(img, nil)
 
-	updatedImg, err := suite.imageService.UpdateImage("user-1", "img-1", true, now, nil)
+	updatedImg, err := suite.imageService.UpdateImage(context.Background(), "user-1", "img-1", true, now, nil)
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), img, updatedImg)

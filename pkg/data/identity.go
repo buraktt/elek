@@ -12,8 +12,8 @@ import (
 )
 
 type IdentityRepositoryInterface interface {
-	Create(identity *model.Identity) error
-	FindByIdentity(identity string) (*model.Identity, error)
+	Create(ctx context.Context, identity *model.Identity) error
+	FindByIdentity(ctx context.Context, identity string) (*model.Identity, error)
 }
 
 type IdentityRepository struct {
@@ -50,15 +50,15 @@ func NewIdentityRepository(db mongo.Database) IdentityRepositoryInterface {
 	return identityRepositoryInstance
 }
 
-func (r *IdentityRepository) Create(identity *model.Identity) error {
-	_, err := r.collection.InsertOne(context.Background(), identity)
+func (r *IdentityRepository) Create(ctx context.Context, identity *model.Identity) error {
+	_, err := r.collection.InsertOne(ctx, identity)
 	return err
 }
 
-func (r *IdentityRepository) FindByIdentity(identityValue string) (*model.Identity, error) {
+func (r *IdentityRepository) FindByIdentity(ctx context.Context, identityValue string) (*model.Identity, error) {
 	var identity model.Identity
 	log.Printf("Searching for identity: %s", identityValue)
-	err := r.collection.FindOne(context.Background(), bson.M{"identity": identityValue}).Decode(&identity)
+	err := r.collection.FindOne(ctx, bson.M{"identity": identityValue}).Decode(&identity)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			log.Println("Identity not found")
