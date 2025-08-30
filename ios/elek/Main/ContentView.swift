@@ -18,6 +18,9 @@ struct ContentView: View {
                     if showRegistrationDetail {
                         RegistrationDetailScreen()
                             .environmentObject(userStore)
+                    } else if let user = userStore.user, user.registrationCompleted && !user.setupCompleted {
+                        CategorySelectionScreen()
+                            .environmentObject(userStore)
                     } else {
                         HomeScreen(isLoggedIn: $isLoggedIn)
                             .environmentObject(userStore)

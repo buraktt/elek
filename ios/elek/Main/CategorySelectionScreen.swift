@@ -82,6 +82,8 @@ struct CategorySelectionScreen: View {
                     updatedUser.categories = updatedCategories
                     userStore.user = updatedUser
                 }
+                // Fetch the updated user to get setupCompleted
+                userStore.fetchUser()
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }
