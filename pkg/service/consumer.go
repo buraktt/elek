@@ -28,7 +28,7 @@ type ConsumerService struct {
 	svc          ServiceInterface
 	sqsSvc       *sqs.SQS
 	queueURL     string
-	taskHandlers map[string]func(message map[string]interface{}) error
+	taskHandlers map[string]func(message map[string]any) error
 }
 
 func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL string) ConsumerServiceInterface {
@@ -37,7 +37,7 @@ func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL
 		sqsSvc:   sqs.New(sess),
 		queueURL: queueURL,
 	}
-	c.taskHandlers = map[string]func(message map[string]interface{}) error{
+	c.taskHandlers = map[string]func(message map[string]any) error{
 		"sendEmail":        c.sendEmail,
 		"createThumbnail":  c.createThumbnail,
 		"resetVoteVectors": c.resetVoteVectors,
@@ -70,7 +70,7 @@ func (c *ConsumerService) Consume() {
 
 		for _, message := range output.Messages {
 			log.Println("Received message:", *message.Body)
-			var messageBody map[string]interface{}
+			var messageBody map[string]any
 			err := json.Unmarshal([]byte(*message.Body), &messageBody)
 			if err != nil {
 				log.Println("Error unmarshalling message:", err)
@@ -106,8 +106,8 @@ func (c *ConsumerService) Consume() {
 	}
 }
 
-func (c *ConsumerService) createThumbnail(message map[string]interface{}) error {
-	payload, ok := message["payload"].(map[string]interface{})
+func (c *ConsumerService) createThumbnail(message map[string]any) error {
+	payload, ok := message["payload"].(map[string]any)
 	if !ok {
 		log.Println("Payload not found in message")
 		return nil
@@ -173,7 +173,7 @@ func (c *ConsumerService) createThumbnail(message map[string]interface{}) error 
 	return nil
 }
 
-func (c *ConsumerService) resetVoteVectors(message map[string]interface{}) error {
+func (c *ConsumerService) resetVoteVectors(message map[string]any) error {
 	log.Println("Resetting vote vectors...")
 
 	err := c.svc.Qdrant().ResetVotesCollection()
@@ -193,7 +193,7 @@ func (c *ConsumerService) resetVoteVectors(message map[string]interface{}) error
 	log.Printf("Found %d users to sync.", len(users))
 
 	for _, userId := range users {
-		err := c.svc.Publisher().Publish("syncVoteVectors", map[string]interface{}{
+		err := c.svc.Publisher().Publish("syncVoteVectors", map[string]any{
 			"userId": userId,
 		})
 		if err != nil {
@@ -208,8 +208,8 @@ func (c *ConsumerService) resetVoteVectors(message map[string]interface{}) error
 	return nil
 }
 
-func (c *ConsumerService) syncVoteVectors(message map[string]interface{}) error {
-	payload, ok := message["payload"].(map[string]interface{})
+func (c *ConsumerService) syncVoteVectors(message map[string]any) error {
+	payload, ok := message["payload"].(map[string]any)
 	if !ok {
 		return fmt.Errorf("payload not found in message")
 	}
@@ -247,7 +247,7 @@ func (c *ConsumerService) syncVoteVectors(message map[string]interface{}) error 
 	return nil
 }
 
-func (c *ConsumerService) sendEmail(message map[string]interface{}) error {
+func (c *ConsumerService) sendEmail(message map[string]any) error {
 	to, _ := message["to"].(string)
 	subject, _ := message["subject"].(string)
 	body, _ := message["body"].(string)

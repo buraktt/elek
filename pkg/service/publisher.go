@@ -9,7 +9,7 @@ import (
 
 type PublisherServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	Publish(task string, payload map[string]interface{}) error
+	Publish(task string, payload map[string]any) error
 }
 
 type PublisherService struct {
@@ -29,8 +29,8 @@ func (s *PublisherService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (p *PublisherService) Publish(task string, payload map[string]interface{}) error {
-	message := map[string]interface{}{
+func (p *PublisherService) Publish(task string, payload map[string]any) error {
+	message := map[string]any{
 		"task":    task,
 		"payload": payload,
 	}

@@ -136,7 +136,7 @@ func (m *MockCacheServiceInterface) Get(ctx context.Context, key string) (string
 	args := m.Called(ctx, key)
 	return args.String(0), args.Error(1)
 }
-func (m *MockCacheServiceInterface) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+func (m *MockCacheServiceInterface) Set(ctx context.Context, key string, value any, expiration time.Duration) error {
 	args := m.Called(ctx, key, value, expiration)
 	return args.Error(0)
 }

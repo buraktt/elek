@@ -16,7 +16,7 @@ func (m *MockCacheService) Get(ctx context.Context, key string) (string, error) 
 	return args.String(0), args.Error(1)
 }
 
-func (m *MockCacheService) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+func (m *MockCacheService) Set(ctx context.Context, key string, value any, expiration time.Duration) error {
 	args := m.Called(ctx, key, value, expiration)
 	return args.Error(0)
 }

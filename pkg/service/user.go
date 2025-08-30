@@ -228,7 +228,7 @@ func (s *UserService) FinalizeUploadImage(userId, imageId string) (string, bool,
 	}
 
 	go func() {
-		err := s.svc.Publisher().Publish("createThumbnail", map[string]interface{}{
+		err := s.svc.Publisher().Publish("createThumbnail", map[string]any{
 			"imageId": imageId,
 		})
 		if err != nil {

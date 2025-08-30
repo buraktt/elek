@@ -56,7 +56,7 @@ func (m *MockCacheService) Get(ctx context.Context, key string) (string, error) 
 	return args.String(0), args.Error(1)
 }
 
-func (m *MockCacheService) Set(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+func (m *MockCacheService) Set(ctx context.Context, key string, value any, expiration time.Duration) error {
 	args := m.Called(ctx, key, value, expiration)
 	return args.Error(0)
 }
@@ -229,7 +229,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_ServiceError() {
 	// Assert
 	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
 
-	var errorResponse map[string]interface{}
+	var errorResponse map[string]any
 	err := json.UnmarshalRead(rr.Body, &errorResponse)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "INTERNAL_SERVER_ERROR", errorResponse["code"])

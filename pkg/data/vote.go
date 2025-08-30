@@ -73,7 +73,7 @@ func (r *VoteRepository) SaveVote(ctx context.Context, userId string, questionId
 	}
 	defer session.EndSession(ctx)
 
-	_, err = session.WithTransaction(ctx, func(ctx mongo.SessionContext) (interface{}, error) {
+	_, err = session.WithTransaction(ctx, func(ctx mongo.SessionContext) (any, error) {
 		// Find and update vote
 		var previousVote model.Vote
 		filter := bson.M{"user": userId, "question": questionId}
@@ -113,7 +113,7 @@ func (r *VoteRepository) SaveVote(ctx context.Context, userId string, questionId
 				},
 			}
 			arrayFilters := options.Update().SetArrayFilters(options.ArrayFilters{
-				Filters: []interface{}{
+				Filters: []any{
 					bson.M{"choiceOld._id": previousVote.Choice},
 					bson.M{"choiceNew._id": choiceId},
 				},
@@ -130,7 +130,7 @@ func (r *VoteRepository) SaveVote(ctx context.Context, userId string, questionId
 			// User has skipped the question before, updating vote
 			update := bson.M{"$inc": bson.M{"skips": -1, "votes": 1, "choices.$[choice].votes": 1}}
 			arrayFilters := options.Update().SetArrayFilters(options.ArrayFilters{
-				Filters: []interface{}{bson.M{"choice._id": choiceId}},
+				Filters: []any{bson.M{"choice._id": choiceId}},
 			})
 			_, err := questionsCollection.UpdateOne(ctx, bson.M{"_id": questionId}, update, arrayFilters)
 			if err != nil {
@@ -153,7 +153,7 @@ func (r *VoteRepository) SaveVote(ctx context.Context, userId string, questionId
 				update = bson.M{"$inc": bson.M{"skips": 1, "choices.$[choice].skips": 1}}
 			}
 			arrayFilters := options.Update().SetArrayFilters(options.ArrayFilters{
-				Filters: []interface{}{bson.M{"choice._id": choiceId}},
+				Filters: []any{bson.M{"choice._id": choiceId}},
 			})
 			_, err := questionsCollection.UpdateOne(ctx, bson.M{"_id": questionId}, update, arrayFilters)
 			if err != nil {

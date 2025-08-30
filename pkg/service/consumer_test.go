@@ -49,7 +49,7 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 	suite.mockService.On("Qdrant").Return(suite.mockQdrantSvc)
 
 	suite.consumerService.SetSvc(suite.mockService)
-	suite.consumerService.taskHandlers = map[string]func(message map[string]interface{}) error{
+	suite.consumerService.taskHandlers = map[string]func(message map[string]any) error{
 		"createThumbnail":  suite.consumerService.createThumbnail,
 		"resetVoteVectors": suite.consumerService.resetVoteVectors,
 		"syncVoteVectors":  suite.consumerService.syncVoteVectors,
@@ -73,8 +73,8 @@ func (suite *ConsumerServiceTestSuite) TestCreateThumbnail_Success() {
 	suite.mockS3Svc.On("UploadFile", mock.Anything, "image/jpeg", mock.Anything).Return(&s3.PutObjectOutput{}, nil)
 	suite.mockImageSvc.On("UpdateImage", mock.Anything, "img-1", true, mock.Anything, mock.AnythingOfType("*string")).Return(&model.Image{}, nil)
 
-	message := map[string]interface{}{
-		"payload": map[string]interface{}{
+	message := map[string]any{
+		"payload": map[string]any{
 			"imageId": "img-1",
 		},
 	}
