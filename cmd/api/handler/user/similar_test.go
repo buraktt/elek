@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -29,7 +30,7 @@ func (suite *SimilarHandlerTestSuite) SetupTest() {
 
 func (suite *SimilarHandlerTestSuite) TestSimilar_Success() {
 	expectedUsers := []*model.UserResponse{{ID: "user-2"}}
-	suite.mockUserSvc.On("GetSimilarUsers", "user-1", uint64(10)).Return(expectedUsers, nil)
+	suite.mockUserSvc.On("GetSimilarUsers", mock.Anything, "user-1", uint64(10)).Return(expectedUsers, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/users/similar", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
@@ -49,7 +50,7 @@ func (suite *SimilarHandlerTestSuite) TestSimilar_Success() {
 }
 
 func (suite *SimilarHandlerTestSuite) TestSimilar_ServiceError() {
-	suite.mockUserSvc.On("GetSimilarUsers", "user-1", uint64(10)).Return(nil, errors.New("service error"))
+	suite.mockUserSvc.On("GetSimilarUsers", mock.Anything, "user-1", uint64(10)).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/users/similar", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -27,7 +28,7 @@ func (suite *RemoveProfileImageHandlerTestSuite) SetupTest() {
 }
 
 func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_Success() {
-	suite.mockUserSvc.On("RemoveProfileImage", "user-1").Return(nil)
+	suite.mockUserSvc.On("RemoveProfileImage", mock.Anything, "user-1").Return(nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/users/remove-profile-image", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
@@ -41,7 +42,7 @@ func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_Success(
 }
 
 func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_ServiceError() {
-	suite.mockUserSvc.On("RemoveProfileImage", "user-1").Return(errors.New("service error"))
+	suite.mockUserSvc.On("RemoveProfileImage", mock.Anything, "user-1").Return(errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodPost, "/users/remove-profile-image", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")

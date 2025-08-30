@@ -12,7 +12,7 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 
 	userId := r.Context().Value(model.UserIDKey).(string)
 
-	user, err := h.svc.User().GetMe(userId)
+	user, err := h.svc.User().GetMe(r.Context(), userId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

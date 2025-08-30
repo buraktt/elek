@@ -18,7 +18,7 @@ func (h *UserHandler) Similar(w http.ResponseWriter, r *http.Request) {
 		limit = 10
 	}
 
-	users, err := h.svc.User().GetSimilarUsers(userId, limit)
+	users, err := h.svc.User().GetSimilarUsers(r.Context(), userId, limit)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

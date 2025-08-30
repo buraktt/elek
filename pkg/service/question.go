@@ -75,7 +75,7 @@ func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*
 		}
 	}
 
-	userCategories, userLabels, err := s.svc.User().GetQuestionFiltersByUser(userId)
+	userCategories, userLabels, err := s.svc.User().GetQuestionFiltersByUser(ctx, userId)
 	if err != nil {
 		return nil, err
 	}

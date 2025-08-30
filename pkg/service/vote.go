@@ -59,7 +59,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 					}
 				}
 				if selectedChoice != nil && selectedChoice.Label != "" {
-					_, err = s.data.User().FindAndUpdate(userId, bson.M{"$addToSet": bson.M{"labels": selectedChoice.Label}})
+					_, err = s.data.User().FindAndUpdate(ctx, userId, bson.M{"$addToSet": bson.M{"labels": selectedChoice.Label}})
 					if err != nil {
 						log.Printf("failed to add label to user: %v", err)
 					} else {

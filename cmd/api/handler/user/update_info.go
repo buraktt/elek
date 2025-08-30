@@ -24,7 +24,7 @@ func (h *UserHandler) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.svc.User().UpdateInfo(userId, req.Name, birthdate)
+	resp, err := h.svc.User().UpdateInfo(r.Context(), userId, req.Name, birthdate)
 	if err != nil {
 		switch err {
 		case model.ErrInvalidBirthdate:

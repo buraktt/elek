@@ -15,8 +15,8 @@ type MockUserService struct {
 func (m *MockUserService) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
-func (m *MockUserService) Register(email string) (string, error) {
-	args := m.Called(email)
+func (m *MockUserService) Register(ctx context.Context, email string) (string, error) {
+	args := m.Called(ctx, email)
 	return args.String(0), args.Error(1)
 }
 func (m *MockUserService) LoginWithEmail(email, password string, userAgent string) (string, string, error) {
@@ -27,19 +27,19 @@ func (m *MockUserService) RefreshAccessToken(refreshToken string) (string, error
 	args := m.Called(refreshToken)
 	return args.String(0), args.Error(1)
 }
-func (m *MockUserService) GetMe(id string) (*model.User, error) {
-	args := m.Called(id)
+func (m *MockUserService) GetMe(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).(*model.User), args.Error(1)
 }
-func (m *MockUserService) UpdateCategories(userId string, categories []string) (model.MeResponse, error) {
-	args := m.Called(userId, categories)
+func (m *MockUserService) UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, categories)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
-func (m *MockUserService) UpdateInfo(userId, name string, birthdate time.Time) (model.MeResponse, error) {
-	args := m.Called(userId, name, birthdate)
+func (m *MockUserService) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, name, birthdate)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 func (m *MockUserService) IncrementLikes(ctx context.Context, id string) (*model.User, error) {
@@ -74,12 +74,12 @@ func (m *MockUserService) UploadImage(userId string) (string, string, error) {
 	args := m.Called(userId)
 	return args.String(0), args.String(1), args.Error(2)
 }
-func (m *MockUserService) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
-	args := m.Called(userId, imageId)
+func (m *MockUserService) FinalizeUploadImage(ctx context.Context, userId, imageId string) (string, bool, error) {
+	args := m.Called(ctx, userId, imageId)
 	return args.String(0), args.Bool(1), args.Error(2)
 }
-func (m *MockUserService) RemoveProfileImage(userId string) error {
-	args := m.Called(userId)
+func (m *MockUserService) RemoveProfileImage(ctx context.Context, userId string) error {
+	args := m.Called(ctx, userId)
 	return args.Error(0)
 }
 func (m *MockUserService) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserResponse, error) {
@@ -89,15 +89,15 @@ func (m *MockUserService) GetUser(ctx context.Context, id string, currentUserId 
 	}
 	return args.Get(0).(*model.UserResponse), args.Error(1)
 }
-func (m *MockUserService) GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error) {
-	args := m.Called(userId, limit)
+func (m *MockUserService) GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error) {
+	args := m.Called(ctx, userId, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]*model.UserResponse), args.Error(1)
 }
 
-func (m *MockUserService) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {
-	args := m.Called(userID)
+func (m *MockUserService) GetQuestionFiltersByUser(ctx context.Context, userID string) ([]string, []string, error) {
+	args := m.Called(ctx, userID)
 	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
 }

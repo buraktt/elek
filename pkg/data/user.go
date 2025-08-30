@@ -14,18 +14,18 @@ import (
 )
 
 type UserRepositoryInterface interface {
-	Create(user *model.User) (string, error)
-	FindByID(id string) (*model.User, error)
-	UpdateCategories(userId string, categories []string) (model.User, error)
-	UpdateInfo(userId, name string, birthdate time.Time) (model.User, error)
-	FindAndUpdate(userId string, updates bson.M) (*model.User, error)
+	Create(ctx context.Context, user *model.User) (string, error)
+	FindByID(ctx context.Context, id string) (*model.User, error)
+	UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error)
+	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error)
+	FindAndUpdate(ctx context.Context, userId string, updates bson.M) (*model.User, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.User, error)
 	DecrementDislikes(ctx context.Context, id string) (*model.User, error)
-	RemoveProfileImage(userId string) error
-	GetUserProfile(id string, currentUserId string) (*model.UserProfile, error)
-	ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error)
+	RemoveProfileImage(ctx context.Context, userId string) error
+	GetUserProfile(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error)
+	ListSimilarUsers(ctx context.Context, ids []string, currentUserId string) ([]*model.UserResponse, error)
 }
 
 type UserRepository struct {
@@ -56,22 +56,22 @@ func NewUserRepository(db mongo.Database) UserRepositoryInterface {
 	return userRepositoryInstance
 }
 
-func (r *UserRepository) Create(user *model.User) (string, error) {
+func (r *UserRepository) Create(ctx context.Context, user *model.User) (string, error) {
 	userRepositoryMutex.Lock()
 	defer userRepositoryMutex.Unlock()
 	user.ID = ksuid.New().String()
 	user.CreatedAt = time.Now()
 	user.UpdatedAt = time.Now()
-	_, err := r.collection.InsertOne(context.Background(), user)
+	_, err := r.collection.InsertOne(ctx, user)
 	if err != nil {
 		return "", err
 	}
 	return user.ID, nil
 }
 
-func (r *UserRepository) FindByID(id string) (*model.User, error) {
+func (r *UserRepository) FindByID(ctx context.Context, id string) (*model.User, error) {
 	var user model.User
-	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&user)
+	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&user)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil
@@ -81,12 +81,12 @@ func (r *UserRepository) FindByID(id string) (*model.User, error) {
 	return &user, nil
 }
 
-func (r *UserRepository) UpdateCategories(userId string, categories []string) (model.User, error) {
+func (r *UserRepository) UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error) {
 	updates := bson.M{
 		"categories": categories,
 		"updatedAt":  time.Now(),
 	}
-	updatedUser, err := r.FindAndUpdate(userId, updates)
+	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)
 	if err != nil {
 		return model.User{}, err
 	}
@@ -96,7 +96,7 @@ func (r *UserRepository) UpdateCategories(userId string, categories []string) (m
 	return *updatedUser, nil
 }
 
-func (r *UserRepository) GetUserProfile(id string, currentUserId string) (*model.UserProfile, error) {
+func (r *UserRepository) GetUserProfile(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
 	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: id}}}}
 	pipeline := mongo.Pipeline{
 		match,
@@ -122,13 +122,13 @@ func (r *UserRepository) GetUserProfile(id string, currentUserId string) (*model
 		}}},
 	}
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
 	var users []*model.UserProfile
-	if err = cursor.All(context.Background(), &users); err != nil {
+	if err = cursor.All(ctx, &users); err != nil {
 		return nil, err
 	}
 
@@ -138,7 +138,7 @@ func (r *UserRepository) GetUserProfile(id string, currentUserId string) (*model
 	return users[0], nil
 }
 
-func (r *UserRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error) {
+func (r *UserRepository) ListSimilarUsers(ctx context.Context, ids []string, currentUserId string) ([]*model.UserResponse, error) {
 	match := bson.D{{Key: "$match", Value: bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}}}
 
 	addOrderField := bson.D{
@@ -161,30 +161,30 @@ func (r *UserRepository) ListSimilarUsers(ids []string, currentUserId string) ([
 		}}},
 	}
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
 	var users []*model.UserResponse
-	if err = cursor.All(context.Background(), &users); err != nil {
+	if err = cursor.All(ctx, &users); err != nil {
 		return nil, err
 	}
 
 	return users, nil
 }
 
-func (r *UserRepository) RemoveProfileImage(userId string) error {
-	_, err := r.FindAndUpdate(userId, bson.M{
+func (r *UserRepository) RemoveProfileImage(ctx context.Context, userId string) error {
+	_, err := r.FindAndUpdate(ctx, userId, bson.M{
 		"profileImage":       nil,
 		"isProfileImageSafe": false,
 	})
 	return err
 }
 
-func (r *UserRepository) FindAndUpdate(userId string, updates bson.M) (*model.User, error) {
+func (r *UserRepository) FindAndUpdate(ctx context.Context, userId string, updates bson.M) (*model.User, error) {
 	var user model.User
-	err := r.collection.FindOneAndUpdate(context.Background(),
+	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"_id": userId},
 		bson.M{"$set": updates},
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
@@ -225,7 +225,7 @@ func (r *UserRepository) DecrementDislikes(ctx context.Context, id string) (*mod
 	return &user, err
 }
 
-func (r *UserRepository) UpdateInfo(userId, name string, birthdate time.Time) (model.User, error) {
+func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error) {
 	updates := bson.M{
 		"name":                  name,
 		"birthdate":             birthdate,
@@ -233,7 +233,7 @@ func (r *UserRepository) UpdateInfo(userId, name string, birthdate time.Time) (m
 		"updatedAt":             time.Now(),
 	}
 
-	updatedUser, err := r.FindAndUpdate(userId, updates)
+	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)
 	if err != nil {
 		return model.User{}, err
 	}

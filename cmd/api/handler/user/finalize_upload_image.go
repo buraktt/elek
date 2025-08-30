@@ -17,7 +17,7 @@ func (h *UserHandler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	profileImage, isProfileImageSafe, err := h.svc.User().FinalizeUploadImage(userId, req.ImageId)
+	profileImage, isProfileImageSafe, err := h.svc.User().FinalizeUploadImage(r.Context(), userId, req.ImageId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

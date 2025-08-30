@@ -164,8 +164,8 @@ type MockUserServiceInterface struct {
 func (m *MockUserServiceInterface) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
-func (m *MockUserServiceInterface) Register(email string) (string, error) {
-	args := m.Called(email)
+func (m *MockUserServiceInterface) Register(ctx context.Context, email string) (string, error) {
+	args := m.Called(ctx, email)
 	return args.String(0), args.Error(1)
 }
 func (m *MockUserServiceInterface) LoginWithEmail(email, password string, userAgent string) (string, string, error) {
@@ -176,16 +176,16 @@ func (m *MockUserServiceInterface) RefreshAccessToken(refreshToken string) (stri
 	args := m.Called(refreshToken)
 	return args.String(0), args.Error(1)
 }
-func (m *MockUserServiceInterface) GetMe(id string) (*model.User, error) {
-	args := m.Called(id)
+func (m *MockUserServiceInterface) GetMe(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
 	return args.Get(0).(*model.User), args.Error(1)
 }
-func (m *MockUserServiceInterface) UpdateCategories(userId string, categories []string) (model.MeResponse, error) {
-	args := m.Called(userId, categories)
+func (m *MockUserServiceInterface) UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, categories)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
-func (m *MockUserServiceInterface) UpdateInfo(userId, name string, birthdate time.Time) (model.MeResponse, error) {
-	args := m.Called(userId, name, birthdate)
+func (m *MockUserServiceInterface) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, name, birthdate)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 func (m *MockUserServiceInterface) IncrementLikes(ctx context.Context, id string) (*model.User, error) {
@@ -208,24 +208,24 @@ func (m *MockUserServiceInterface) UploadImage(userId string) (string, string, e
 	args := m.Called(userId)
 	return args.String(0), args.String(1), args.Error(2)
 }
-func (m *MockUserServiceInterface) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
-	args := m.Called(userId, imageId)
+func (m *MockUserServiceInterface) FinalizeUploadImage(ctx context.Context, userId, imageId string) (string, bool, error) {
+	args := m.Called(ctx, userId, imageId)
 	return args.String(0), args.Bool(1), args.Error(2)
 }
-func (m *MockUserServiceInterface) RemoveProfileImage(userId string) error {
-	args := m.Called(userId)
+func (m *MockUserServiceInterface) RemoveProfileImage(ctx context.Context, userId string) error {
+	args := m.Called(ctx, userId)
 	return args.Error(0)
 }
 func (m *MockUserServiceInterface) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
 	args := m.Called(ctx, id, currentUserId)
 	return args.Get(0).(*model.UserProfile), args.Error(1)
 }
-func (m *MockUserServiceInterface) GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error) {
-	args := m.Called(userId, limit)
+func (m *MockUserServiceInterface) GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error) {
+	args := m.Called(ctx, userId, limit)
 	return args.Get(0).([]*model.UserResponse), args.Error(1)
 }
-func (m *MockUserServiceInterface) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {
-	args := m.Called(userID)
+func (m *MockUserServiceInterface) GetQuestionFiltersByUser(ctx context.Context, userID string) ([]string, []string, error) {
+	args := m.Called(ctx, userID)
 	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
 }
 
@@ -280,7 +280,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{"cat-1"}, []string{}, nil)
+	suite.mockUserService.On("GetQuestionFiltersByUser", mock.Anything, userId).Return([]string{"cat-1"}, []string{}, nil)
 
 	expectedQuestion := &model.Question{Text: "Next Question"}
 	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, "cat-1", []string{}).Return(expectedQuestion, nil)
@@ -299,7 +299,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
 	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{}, []string{}, nil)
+	suite.mockUserService.On("GetQuestionFiltersByUser", mock.Anything, userId).Return([]string{}, []string{}, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
@@ -314,7 +314,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
 	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{"cat-1", "cat-2"}, []string{}, nil)
+	suite.mockUserService.On("GetQuestionFiltersByUser", mock.Anything, userId).Return([]string{"cat-1", "cat-2"}, []string{}, nil)
 	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, mock.AnythingOfType("string"), []string{}).Return(nil, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)

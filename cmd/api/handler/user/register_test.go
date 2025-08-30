@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -28,7 +29,7 @@ func (suite *RegisterHandlerTestSuite) SetupTest() {
 }
 
 func (suite *RegisterHandlerTestSuite) TestRegister_Success() {
-	suite.mockUserSvc.On("Register", "test@example.com").Return("new-user-id", nil)
+	suite.mockUserSvc.On("Register", mock.Anything, "test@example.com").Return("new-user-id", nil)
 
 	reqBody := model.RegisterRequest{Email: "test@example.com"}
 	body, _ := json.Marshal(reqBody)
@@ -51,7 +52,7 @@ func (suite *RegisterHandlerTestSuite) TestRegister_InvalidBody() {
 }
 
 func (suite *RegisterHandlerTestSuite) TestRegister_InvalidEmail() {
-	suite.mockUserSvc.On("Register", "invalid-email").Return("", model.ErrInvalidEmail)
+	suite.mockUserSvc.On("Register", mock.Anything, "invalid-email").Return("", model.ErrInvalidEmail)
 
 	reqBody := model.RegisterRequest{Email: "invalid-email"}
 	body, _ := json.Marshal(reqBody)
@@ -65,7 +66,7 @@ func (suite *RegisterHandlerTestSuite) TestRegister_InvalidEmail() {
 }
 
 func (suite *RegisterHandlerTestSuite) TestRegister_ServiceError() {
-	suite.mockUserSvc.On("Register", "test@example.com").Return("", errors.New("service error"))
+	suite.mockUserSvc.On("Register", mock.Anything, "test@example.com").Return("", errors.New("service error"))
 
 	reqBody := model.RegisterRequest{Email: "test@example.com"}
 	body, _ := json.Marshal(reqBody)

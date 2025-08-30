@@ -68,7 +68,7 @@ func (s *CommentService) Create(ctx context.Context, commentType model.EntityTyp
 		return nil, err
 	}
 
-	commentUser, err := s.data.User().FindByID(createdBy)
+	commentUser, err := s.data.User().FindByID(ctx, createdBy)
 	if err != nil {
 		log.Printf("could not find user: %v", err)
 	}

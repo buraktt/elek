@@ -17,7 +17,7 @@ func (h *UserHandler) UpdateCategories(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.svc.User().UpdateCategories(userId, req.Categories)
+	resp, err := h.svc.User().UpdateCategories(r.Context(), userId, req.Categories)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

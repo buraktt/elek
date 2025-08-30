@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -29,7 +30,7 @@ func (suite *MeHandlerTestSuite) SetupTest() {
 
 func (suite *MeHandlerTestSuite) TestMe_Success() {
 	expectedUser := &model.User{ID: "user-1", Name: "Test User"}
-	suite.mockUserSvc.On("GetMe", "user-1").Return(expectedUser, nil)
+	suite.mockUserSvc.On("GetMe", mock.Anything, "user-1").Return(expectedUser, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/users/me", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
@@ -50,7 +51,7 @@ func (suite *MeHandlerTestSuite) TestMe_Success() {
 }
 
 func (suite *MeHandlerTestSuite) TestMe_ServiceError() {
-	suite.mockUserSvc.On("GetMe", "user-1").Return(nil, errors.New("service error"))
+	suite.mockUserSvc.On("GetMe", mock.Anything, "user-1").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/users/me", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")

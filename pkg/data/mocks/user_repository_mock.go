@@ -13,31 +13,31 @@ type MockUserRepository struct {
 	mock.Mock
 }
 
-func (m *MockUserRepository) Create(user *model.User) (string, error) {
-	args := m.Called(user)
+func (m *MockUserRepository) Create(ctx context.Context, user *model.User) (string, error) {
+	args := m.Called(ctx, user)
 	return args.String(0), args.Error(1)
 }
 
-func (m *MockUserRepository) FindByID(id string) (*model.User, error) {
-	args := m.Called(id)
+func (m *MockUserRepository) FindByID(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserRepository) UpdateCategories(userId string, categories []string) (model.User, error) {
-	args := m.Called(userId, categories)
+func (m *MockUserRepository) UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error) {
+	args := m.Called(ctx, userId, categories)
 	return args.Get(0).(model.User), args.Error(1)
 }
 
-func (m *MockUserRepository) UpdateInfo(userId, name string, birthdate time.Time) (model.User, error) {
-	args := m.Called(userId, name, birthdate)
+func (m *MockUserRepository) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error) {
+	args := m.Called(ctx, userId, name, birthdate)
 	return args.Get(0).(model.User), args.Error(1)
 }
 
-func (m *MockUserRepository) FindAndUpdate(userId string, updates bson.M) (*model.User, error) {
-	args := m.Called(userId, updates)
+func (m *MockUserRepository) FindAndUpdate(ctx context.Context, userId string, updates bson.M) (*model.User, error) {
+	args := m.Called(ctx, userId, updates)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
@@ -76,21 +76,21 @@ func (m *MockUserRepository) DecrementDislikes(ctx context.Context, id string) (
 	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserRepository) RemoveProfileImage(userId string) error {
-	args := m.Called(userId)
+func (m *MockUserRepository) RemoveProfileImage(ctx context.Context, userId string) error {
+	args := m.Called(ctx, userId)
 	return args.Error(0)
 }
 
-func (m *MockUserRepository) GetUserProfile(id string, currentUserId string) (*model.UserProfile, error) {
-	args := m.Called(id, currentUserId)
+func (m *MockUserRepository) GetUserProfile(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
+	args := m.Called(ctx, id, currentUserId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).(*model.UserProfile), args.Error(1)
 }
 
-func (m *MockUserRepository) ListSimilarUsers(ids []string, currentUserId string) ([]*model.UserResponse, error) {
-	args := m.Called(ids, currentUserId)
+func (m *MockUserRepository) ListSimilarUsers(ctx context.Context, ids []string, currentUserId string) ([]*model.UserResponse, error) {
+	args := m.Called(ctx, ids, currentUserId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}

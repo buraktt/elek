@@ -35,7 +35,7 @@ func main() {
 	svc := service.New(data)
 
 	// Create user
-	userId, err := svc.User().Register(*email)
+	userId, err := svc.User().Register(context.Background(), *email)
 	if err != nil {
 		log.Fatalf("Error creating user: %v", err)
 	}
@@ -52,7 +52,7 @@ func main() {
 		userCategoryIDs = append(userCategoryIDs, c.ID)
 	}
 
-	if _, err = svc.User().UpdateCategories(userId, userCategoryIDs); err != nil {
+	if _, err = svc.User().UpdateCategories(context.Background(), userId, userCategoryIDs); err != nil {
 		log.Fatalf("Error updating categories: %v", err)
 	}
 

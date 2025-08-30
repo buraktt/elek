@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"errors"
@@ -45,10 +46,10 @@ func (suite *UserServiceTestSuite) SetupTest() {
 
 func (suite *UserServiceTestSuite) TestRegister_Success() {
 	suite.mockIdentity.On("FindByIdentity", "test@example.com").Return(nil, nil)
-	suite.mockUserRepo.On("Create", mock.AnythingOfType("*model.User")).Return("new-user-id", nil)
+	suite.mockUserRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.User")).Return("new-user-id", nil)
 	suite.mockIdentity.On("Create", "test@example.com", "new-user-id", "123456").Return(nil)
 
-	userID, err := suite.userService.Register("test@example.com")
+	userID, err := suite.userService.Register(context.Background(), "test@example.com")
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "new-user-id", userID)
@@ -59,7 +60,7 @@ func (suite *UserServiceTestSuite) TestRegister_Success() {
 func (suite *UserServiceTestSuite) TestRegister_UserAlreadyExists() {
 	suite.mockIdentity.On("FindByIdentity", "test@example.com").Return(&model.Identity{}, nil)
 
-	userID, err := suite.userService.Register("test@example.com")
+	userID, err := suite.userService.Register(context.Background(), "test@example.com")
 
 	assert.NoError(suite.T(), err)
 	assert.Empty(suite.T(), userID)
@@ -67,7 +68,7 @@ func (suite *UserServiceTestSuite) TestRegister_UserAlreadyExists() {
 }
 
 func (suite *UserServiceTestSuite) TestRegister_InvalidEmail() {
-	userID, err := suite.userService.Register("invalid-email")
+	userID, err := suite.userService.Register(context.Background(), "invalid-email")
 
 	assert.Error(suite.T(), err)
 	assert.Equal(suite.T(), model.ErrInvalidEmail, err)

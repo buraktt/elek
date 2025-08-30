@@ -33,7 +33,7 @@ func (suite *UpdateInfoHandlerTestSuite) SetupTest() {
 func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_Success() {
 	birthdate := time.Now().AddDate(-20, 0, 0)
 	expectedResponse := model.MeResponse{ID: "user-1", Name: "New Name", Birthdate: &birthdate}
-	suite.mockUserSvc.On("UpdateInfo", "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(expectedResponse, nil)
+	suite.mockUserSvc.On("UpdateInfo", mock.Anything, "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(expectedResponse, nil)
 
 	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: birthdate.Format(time.RFC3339)}
 	body, _ := json.Marshal(reqBody)
@@ -80,7 +80,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_InvalidBirthdate() {
 
 func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_UserTooYoung() {
 	birthdate := time.Now().AddDate(-17, 0, 0)
-	suite.mockUserSvc.On("UpdateInfo", "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(model.MeResponse{}, model.ErrUserTooYoung)
+	suite.mockUserSvc.On("UpdateInfo", mock.Anything, "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(model.MeResponse{}, model.ErrUserTooYoung)
 
 	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: birthdate.Format(time.RFC3339)}
 	body, _ := json.Marshal(reqBody)
@@ -97,7 +97,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_UserTooYoung() {
 
 func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_ServiceError() {
 	birthdate := time.Now().AddDate(-20, 0, 0)
-	suite.mockUserSvc.On("UpdateInfo", "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(model.MeResponse{}, errors.New("service error"))
+	suite.mockUserSvc.On("UpdateInfo", mock.Anything, "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(model.MeResponse{}, errors.New("service error"))
 
 	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: birthdate.Format(time.RFC3339)}
 	body, _ := json.Marshal(reqBody)

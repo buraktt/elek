@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -30,7 +31,7 @@ func (suite *UpdateCategoriesHandlerTestSuite) SetupTest() {
 
 func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_Success() {
 	expectedResponse := model.MeResponse{ID: "user-1", Categories: []string{"cat-1"}}
-	suite.mockUserSvc.On("UpdateCategories", "user-1", []string{"cat-1"}).Return(expectedResponse, nil)
+	suite.mockUserSvc.On("UpdateCategories", mock.Anything, "user-1", []string{"cat-1"}).Return(expectedResponse, nil)
 
 	reqBody := model.UpdateCategoriesRequest{Categories: []string{"cat-1"}}
 	body, _ := json.Marshal(reqBody)
@@ -63,7 +64,7 @@ func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_InvalidBody(
 }
 
 func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_ServiceError() {
-	suite.mockUserSvc.On("UpdateCategories", "user-1", []string{"cat-1"}).Return(model.MeResponse{}, errors.New("service error"))
+	suite.mockUserSvc.On("UpdateCategories", mock.Anything, "user-1", []string{"cat-1"}).Return(model.MeResponse{}, errors.New("service error"))
 
 	reqBody := model.UpdateCategoriesRequest{Categories: []string{"cat-1"}}
 	body, _ := json.Marshal(reqBody)

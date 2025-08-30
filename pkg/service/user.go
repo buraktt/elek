@@ -20,22 +20,22 @@ import (
 
 type UserServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	Register(email string) (string, error)
+	Register(ctx context.Context, email string) (string, error)
 	LoginWithEmail(email, password string, userAgent string) (string, string, error)
 	RefreshAccessToken(refreshToken string) (string, error)
-	GetMe(id string) (*model.User, error)
-	UpdateCategories(userId string, categories []string) (model.MeResponse, error)
-	UpdateInfo(userId, name string, birthdate time.Time) (model.MeResponse, error)
+	GetMe(ctx context.Context, id string) (*model.User, error)
+	UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error)
+	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.User, error)
 	DecrementDislikes(ctx context.Context, id string) (*model.User, error)
 	UploadImage(userId string) (string, string, error)
-	FinalizeUploadImage(userId, imageId string) (string, bool, error)
-	RemoveProfileImage(userId string) error
+	FinalizeUploadImage(ctx context.Context, userId, imageId string) (string, bool, error)
+	RemoveProfileImage(ctx context.Context, userId string) error
 	GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error)
-	GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error)
-	GetQuestionFiltersByUser(userID string) ([]string, []string, error)
+	GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error)
+	GetQuestionFiltersByUser(ctx context.Context, userID string) ([]string, []string, error)
 }
 
 type UserService struct {
@@ -52,7 +52,7 @@ func (s *UserService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *UserService) Register(email string) (string, error) {
+func (s *UserService) Register(ctx context.Context, email string) (string, error) {
 	if !isEmailValid(email) {
 		return "", model.ErrInvalidEmail
 	}
@@ -71,7 +71,7 @@ func (s *UserService) Register(email string) (string, error) {
 	randomDays := rand.Intn(maxAgeDays-minAgeDays) + minAgeDays
 	birthdate := time.Now().AddDate(0, 0, -randomDays)
 
-	userID, err := s.data.User().Create(&model.User{
+	userID, err := s.data.User().Create(ctx, &model.User{
 		IsActive:              true,
 		RegistrationCompleted: true,
 		SetupCompleted:        true,
@@ -117,12 +117,12 @@ func (s *UserService) RefreshAccessToken(refreshToken string) (string, error) {
 	return jwtutil.GenerateAccessToken(userID)
 }
 
-func (s *UserService) GetMe(id string) (*model.User, error) {
-	return s.data.User().FindByID(id)
+func (s *UserService) GetMe(ctx context.Context, id string) (*model.User, error) {
+	return s.data.User().FindByID(ctx, id)
 }
 
-func (s *UserService) UpdateCategories(userId string, categories []string) (model.MeResponse, error) {
-	updatedUser, err := s.data.User().UpdateCategories(userId, categories)
+func (s *UserService) UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error) {
+	updatedUser, err := s.data.User().UpdateCategories(ctx, userId, categories)
 	if err != nil {
 		return model.MeResponse{}, err
 	}
@@ -130,8 +130,8 @@ func (s *UserService) UpdateCategories(userId string, categories []string) (mode
 	// Clear the cache for user filters (categories + labels) in a goroutine
 	go func() {
 		filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
-		ctx := context.Background()
-		if err := s.svc.Cache().Delete(ctx, filtersCacheKey); err != nil {
+		cacheCtx := context.Background()
+		if err := s.svc.Cache().Delete(cacheCtx, filtersCacheKey); err != nil {
 			log.Printf("Failed to delete cache for user filters: %v", err)
 		}
 	}()
@@ -146,7 +146,7 @@ func (s *UserService) UpdateCategories(userId string, categories []string) (mode
 	}, nil
 }
 
-func (s *UserService) UpdateInfo(userId, name string, birthdate time.Time) (model.MeResponse, error) {
+func (s *UserService) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error) {
 	now := time.Now()
 	age := now.Year() - birthdate.Year()
 	if now.YearDay() < birthdate.YearDay() {
@@ -157,7 +157,7 @@ func (s *UserService) UpdateInfo(userId, name string, birthdate time.Time) (mode
 		return model.MeResponse{}, model.ErrUserTooYoung
 	}
 
-	updatedUser, err := s.data.User().UpdateInfo(userId, name, birthdate)
+	updatedUser, err := s.data.User().UpdateInfo(ctx, userId, name, birthdate)
 	if err != nil {
 		return model.MeResponse{}, err
 	}
@@ -210,7 +210,7 @@ func (s *UserService) UploadImage(userId string) (string, string, error) {
 	return image.ID, signedUrl, nil
 }
 
-func (s *UserService) FinalizeUploadImage(userId, imageId string) (string, bool, error) {
+func (s *UserService) FinalizeUploadImage(ctx context.Context, userId, imageId string) (string, bool, error) {
 	now := time.Now()
 	image, err := s.svc.Image().UpdateImage(userId, imageId, true, now, nil)
 	if err != nil {
@@ -222,7 +222,7 @@ func (s *UserService) FinalizeUploadImage(userId, imageId string) (string, bool,
 		"isProfileImageSafe": image.IsSafe,
 	}
 
-	_, err = s.data.User().FindAndUpdate(userId, updates)
+	_, err = s.data.User().FindAndUpdate(ctx, userId, updates)
 	if err != nil {
 		return "", false, err
 	}
@@ -239,8 +239,8 @@ func (s *UserService) FinalizeUploadImage(userId, imageId string) (string, bool,
 	return os.Getenv("S3_PUBLIC_URL") + "/" + image.Path, image.IsSafe, nil
 }
 
-func (s *UserService) RemoveProfileImage(userId string) error {
-	_, err := s.data.User().FindAndUpdate(userId, bson.M{
+func (s *UserService) RemoveProfileImage(ctx context.Context, userId string) error {
+	_, err := s.data.User().FindAndUpdate(ctx, userId, bson.M{
 		"profileImage":       nil,
 		"isProfileImageSafe": false,
 	})
@@ -257,10 +257,10 @@ func (s *UserService) GetUser(ctx context.Context, id string, currentUserId stri
 	if isBlocked {
 		return nil, model.ErrUserNotFound
 	}
-	return s.data.User().GetUserProfile(id, currentUserId)
+	return s.data.User().GetUserProfile(ctx, id, currentUserId)
 }
 
-func (s *UserService) GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error) {
+func (s *UserService) GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error) {
 	similarUsers, err := s.svc.Qdrant().Search(userId, limit, 0.2)
 	if err != nil {
 		return nil, err
@@ -278,12 +278,11 @@ func (s *UserService) GetSimilarUsers(userId string, limit uint64) ([]*model.Use
 		similarUserIds = append(similarUserIds, user.UserID)
 	}
 
-	return s.data.User().ListSimilarUsers(similarUserIds, userId)
+	return s.data.User().ListSimilarUsers(ctx, similarUserIds, userId)
 }
 
-func (s *UserService) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {
+func (s *UserService) GetQuestionFiltersByUser(ctx context.Context, userID string) ([]string, []string, error) {
 	cacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userID)
-	ctx := context.Background()
 
 	cachedFilters, err := s.svc.Cache().Get(ctx, cacheKey)
 	if err == nil {
@@ -293,7 +292,7 @@ func (s *UserService) GetQuestionFiltersByUser(userID string) ([]string, []strin
 		}
 	}
 
-	user, err := s.data.User().FindByID(userID)
+	user, err := s.data.User().FindByID(ctx, userID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -310,7 +309,8 @@ func (s *UserService) GetQuestionFiltersByUser(userID string) ([]string, []strin
 	serializedFilters, err := json.Marshal(filters)
 	if err == nil {
 		go func() {
-			err := s.svc.Cache().Set(ctx, cacheKey, serializedFilters, cacheTime)
+			cacheCtx := context.Background()
+			err := s.svc.Cache().Set(cacheCtx, cacheKey, serializedFilters, cacheTime)
 			if err != nil {
 				log.Printf("Failed to set cache for user filters: %v", err)
 			}
