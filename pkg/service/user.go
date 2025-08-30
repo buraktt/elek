@@ -287,10 +287,7 @@ func (s *UserService) GetQuestionFiltersByUser(userID string) ([]string, []strin
 
 	cachedFilters, err := s.svc.Cache().Get(ctx, cacheKey)
 	if err == nil {
-		var filters struct {
-			Categories []string `json:"categories"`
-			Labels     []string `json:"labels"`
-		}
+		var filters model.UserFilters
 		if err := json.Unmarshal([]byte(cachedFilters), &filters); err == nil {
 			return filters.Categories, filters.Labels, nil
 		}
@@ -305,10 +302,7 @@ func (s *UserService) GetQuestionFiltersByUser(userID string) ([]string, []strin
 	labels := user.Labels
 	cacheTime := time.Hour * 24
 
-	filters := struct {
-		Categories []string `json:"categories"`
-		Labels     []string `json:"labels"`
-	}{
+	filters := model.UserFilters{
 		Categories: categories,
 		Labels:     labels,
 	}

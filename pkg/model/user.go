@@ -97,3 +97,8 @@ type UserProfile struct {
 	Votes        int  `bson:"votes" json:"votes"`
 	IsFollowing  bool `bson:"isFollowing" json:"isFollowing"`
 }
+
+type UserFilters struct {
+	Categories []string `json:"categories"`
+	Labels     []string `json:"labels"`
+}
