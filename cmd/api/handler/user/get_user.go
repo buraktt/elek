@@ -11,7 +11,7 @@ func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 	currentUserId := r.Context().Value(model.UserIDKey).(string)
 
 	userId := r.PathValue("id")
-	user, err := h.svc.User().GetUser(userId, currentUserId)
+	user, err := h.svc.User().GetUser(r.Context(), userId, currentUserId)
 	if err != nil {
 		switch err {
 		case model.ErrUserNotFound:

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -35,7 +36,7 @@ func (suite *ListBlockedUsersHandlerTestSuite) TestListBlockedUsers_Success() {
 		{BlockedUserID: "user-2"},
 		{BlockedUserID: "user-3"},
 	}
-	suite.mockBlockedSvc.On("GetBlockedUsers", "user-1", "", "", 10).Return(expectedBlockedUsers, nil)
+	suite.mockBlockedSvc.On("GetBlockedUsers", mock.Anything, "user-1", "", "", 10).Return(expectedBlockedUsers, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/blocked", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
@@ -55,7 +56,7 @@ func (suite *ListBlockedUsersHandlerTestSuite) TestListBlockedUsers_Success() {
 }
 
 func (suite *ListBlockedUsersHandlerTestSuite) TestListBlockedUsers_ServiceError() {
-	suite.mockBlockedSvc.On("GetBlockedUsers", "user-1", "", "", 10).Return(nil, errors.New("service error"))
+	suite.mockBlockedSvc.On("GetBlockedUsers", mock.Anything, "user-1", "", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/blocked", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")

@@ -41,8 +41,8 @@ func (suite *ChatServiceTestSuite) SetupTest() {
 }
 
 func (suite *ChatServiceTestSuite) TestCreateChat_Success_NewChat() {
-	suite.mockBlockedUserRepo.On("IsBlocked", "user-1", "user-2").Return(false, nil)
-	suite.mockBlockedUserRepo.On("IsBlocked", "user-2", "user-1").Return(false, nil)
+	suite.mockBlockedUserRepo.On("IsBlocked", mock.Anything, "user-1", "user-2").Return(false, nil)
+	suite.mockBlockedUserRepo.On("IsBlocked", mock.Anything, "user-2", "user-1").Return(false, nil)
 	suite.mockChatRepo.On("GetByParticipants", mock.Anything, []string{"user-1", "user-2"}).Return(nil, nil)
 	suite.mockChatRepo.On("CreateChat", mock.Anything, mock.AnythingOfType("*model.Chat")).Return(nil)
 	suite.mockChatRepo.On("CreateMessage", mock.Anything, mock.AnythingOfType("*model.Message")).Return(nil)
@@ -59,8 +59,8 @@ func (suite *ChatServiceTestSuite) TestCreateChat_Success_NewChat() {
 
 func (suite *ChatServiceTestSuite) TestCreateChat_Success_ExistingChat() {
 	existingChat := &model.Chat{ID: "chat-1"}
-	suite.mockBlockedUserRepo.On("IsBlocked", "user-1", "user-2").Return(false, nil)
-	suite.mockBlockedUserRepo.On("IsBlocked", "user-2", "user-1").Return(false, nil)
+	suite.mockBlockedUserRepo.On("IsBlocked", mock.Anything, "user-1", "user-2").Return(false, nil)
+	suite.mockBlockedUserRepo.On("IsBlocked", mock.Anything, "user-2", "user-1").Return(false, nil)
 	suite.mockChatRepo.On("GetByParticipants", mock.Anything, []string{"user-1", "user-2"}).Return(existingChat, nil)
 	suite.mockChatRepo.On("CreateMessage", mock.Anything, mock.AnythingOfType("*model.Message")).Return(nil)
 
@@ -75,7 +75,7 @@ func (suite *ChatServiceTestSuite) TestCreateChat_Success_ExistingChat() {
 }
 
 func (suite *ChatServiceTestSuite) TestCreateChat_Blocked() {
-	suite.mockBlockedUserRepo.On("IsBlocked", "user-1", "user-2").Return(true, nil)
+	suite.mockBlockedUserRepo.On("IsBlocked", mock.Anything, "user-1", "user-2").Return(true, nil)
 
 	ctx := context.WithValue(context.Background(), model.UserIDKey, "user-1")
 	_, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")

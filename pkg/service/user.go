@@ -33,7 +33,7 @@ type UserServiceInterface interface {
 	UploadImage(userId string) (string, string, error)
 	FinalizeUploadImage(userId, imageId string) (string, bool, error)
 	RemoveProfileImage(userId string) error
-	GetUser(id string, currentUserId string) (*model.UserProfile, error)
+	GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error)
 	GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error)
 	GetQuestionFiltersByUser(userID string) ([]string, []string, error)
 }
@@ -248,8 +248,8 @@ func (s *UserService) RemoveProfileImage(userId string) error {
 	return err
 }
 
-func (s *UserService) GetUser(id string, currentUserId string) (*model.UserProfile, error) {
-	isBlocked, err := s.data.BlockedUser().IsBlocked(currentUserId, id)
+func (s *UserService) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
+	isBlocked, err := s.data.BlockedUser().IsBlocked(ctx, currentUserId, id)
 	if err != nil {
 		return nil, err
 	}

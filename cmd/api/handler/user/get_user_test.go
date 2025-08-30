@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -29,7 +30,7 @@ func (suite *GetUserHandlerTestSuite) SetupTest() {
 
 func (suite *GetUserHandlerTestSuite) TestGetUser_Success() {
 	expectedUser := &model.UserProfile{UserResponse: model.UserResponse{Name: "Test User"}}
-	suite.mockUserSvc.On("GetUser", "user-2", "user-1").Return(expectedUser, nil)
+	suite.mockUserSvc.On("GetUser", mock.Anything, "user-2", "user-1").Return(expectedUser, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
 	req.SetPathValue("id", "user-2")
@@ -50,7 +51,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_Success() {
 }
 
 func (suite *GetUserHandlerTestSuite) TestGetUser_NotFound() {
-	suite.mockUserSvc.On("GetUser", "user-2", "user-1").Return(nil, model.ErrUserNotFound)
+	suite.mockUserSvc.On("GetUser", mock.Anything, "user-2", "user-1").Return(nil, model.ErrUserNotFound)
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
 	req.SetPathValue("id", "user-2")
@@ -65,7 +66,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_NotFound() {
 }
 
 func (suite *GetUserHandlerTestSuite) TestGetUser_ServiceError() {
-	suite.mockUserSvc.On("GetUser", "user-2", "user-1").Return(nil, errors.New("service error"))
+	suite.mockUserSvc.On("GetUser", mock.Anything, "user-2", "user-1").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
 	req.SetPathValue("id", "user-2")

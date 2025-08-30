@@ -14,10 +14,10 @@ import (
 )
 
 type BlockedUserRepositoryInterface interface {
-	BlockUser(userID, blockedUserID string) error
-	RemoveBlock(userID, blockedUserID string) error
-	IsBlocked(userID, blockedUserID string) (bool, error)
-	GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error)
+	BlockUser(ctx context.Context, userID, blockedUserID string) error
+	RemoveBlock(ctx context.Context, userID, blockedUserID string) error
+	IsBlocked(ctx context.Context, userID, blockedUserID string) (bool, error)
+	GetBlockedUsers(ctx context.Context, userID, before, after string, limit int) ([]model.BlockedUserWithUser, error)
 }
 
 type BlockedUserRepository struct {
@@ -58,8 +58,8 @@ func NewBlockedUserRepository(db mongo.Database) BlockedUserRepositoryInterface 
 	return blockedUserRepositoryInstance
 }
 
-func (r *BlockedUserRepository) BlockUser(userID, blockedUserID string) error {
-	_, err := r.collection.InsertOne(context.Background(), model.BlockedUser{
+func (r *BlockedUserRepository) BlockUser(ctx context.Context, userID, blockedUserID string) error {
+	_, err := r.collection.InsertOne(ctx, model.BlockedUser{
 		ID:            ksuid.New().String(),
 		UserID:        userID,
 		BlockedUserID: blockedUserID,
@@ -68,16 +68,16 @@ func (r *BlockedUserRepository) BlockUser(userID, blockedUserID string) error {
 	return err
 }
 
-func (r *BlockedUserRepository) RemoveBlock(userID, blockedUserID string) error {
-	_, err := r.collection.DeleteOne(context.Background(), bson.M{
+func (r *BlockedUserRepository) RemoveBlock(ctx context.Context, userID, blockedUserID string) error {
+	_, err := r.collection.DeleteOne(ctx, bson.M{
 		"userId":        userID,
 		"blockedUserId": blockedUserID,
 	})
 	return err
 }
 
-func (r *BlockedUserRepository) IsBlocked(userID, blockedUserID string) (bool, error) {
-	count, err := r.collection.CountDocuments(context.Background(), bson.M{
+func (r *BlockedUserRepository) IsBlocked(ctx context.Context, userID, blockedUserID string) (bool, error) {
+	count, err := r.collection.CountDocuments(ctx, bson.M{
 		"userId":        userID,
 		"blockedUserId": blockedUserID,
 	})
@@ -87,7 +87,7 @@ func (r *BlockedUserRepository) IsBlocked(userID, blockedUserID string) (bool, e
 	return count > 0, nil
 }
 
-func (r *BlockedUserRepository) GetBlockedUsers(userID, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
+func (r *BlockedUserRepository) GetBlockedUsers(ctx context.Context, userID, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "userId", Value: userID}}}},
 	}
@@ -125,13 +125,13 @@ func (r *BlockedUserRepository) GetBlockedUsers(userID, before, after string, li
 		}}},
 	)
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
 	var blockedUsers []model.BlockedUserWithUser
-	if err = cursor.All(context.Background(), &blockedUsers); err != nil {
+	if err = cursor.All(ctx, &blockedUsers); err != nil {
 		return nil, err
 	}
 

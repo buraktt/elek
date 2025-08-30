@@ -24,26 +24,26 @@ func (m *MockBlockedUserService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }
 
-func (m *MockBlockedUserService) BlockUser(userId, blockedUserId string) error {
-	args := m.Called(userId, blockedUserId)
+func (m *MockBlockedUserService) BlockUser(ctx context.Context, userId, blockedUserId string) error {
+	args := m.Called(ctx, userId, blockedUserId)
 	return args.Error(0)
 }
 
-func (m *MockBlockedUserService) RemoveBlock(userId, blockedUserId string) error {
-	args := m.Called(userId, blockedUserId)
+func (m *MockBlockedUserService) RemoveBlock(ctx context.Context, userId, blockedUserId string) error {
+	args := m.Called(ctx, userId, blockedUserId)
 	return args.Error(0)
 }
 
-func (m *MockBlockedUserService) GetBlockedUsers(userId, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
-	args := m.Called(userId, before, after, limit)
+func (m *MockBlockedUserService) GetBlockedUsers(ctx context.Context, userId, before, after string, limit int) ([]model.BlockedUserWithUser, error) {
+	args := m.Called(ctx, userId, before, after, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]model.BlockedUserWithUser), args.Error(1)
 }
 
-func (m *MockBlockedUserService) IsBlocked(userId, blockedUserId string) (bool, error) {
-	args := m.Called(userId, blockedUserId)
+func (m *MockBlockedUserService) IsBlocked(ctx context.Context, userId, blockedUserId string) (bool, error) {
+	args := m.Called(ctx, userId, blockedUserId)
 	return args.Bool(0), args.Error(1)
 }
 
@@ -70,7 +70,7 @@ func (suite *BlockUserHandlerTestSuite) SetupTest() {
 }
 
 func (suite *BlockUserHandlerTestSuite) TestBlockUser_Success() {
-	suite.mockBlockedSvc.On("BlockUser", "user-1", "user-2").Return(nil)
+	suite.mockBlockedSvc.On("BlockUser", mock.Anything, "user-1", "user-2").Return(nil)
 
 	reqBody := model.BlockUserRequest{BlockedUserID: "user-2"}
 	body, _ := json.Marshal(reqBody)
@@ -97,7 +97,7 @@ func (suite *BlockUserHandlerTestSuite) TestBlockUser_InvalidBody() {
 }
 
 func (suite *BlockUserHandlerTestSuite) TestBlockUser_ServiceError() {
-	suite.mockBlockedSvc.On("BlockUser", "user-1", "user-2").Return(errors.New("service error"))
+	suite.mockBlockedSvc.On("BlockUser", mock.Anything, "user-1", "user-2").Return(errors.New("service error"))
 
 	reqBody := model.BlockUserRequest{BlockedUserID: "user-2"}
 	body, _ := json.Marshal(reqBody)

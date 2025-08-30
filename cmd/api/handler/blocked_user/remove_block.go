@@ -16,7 +16,7 @@ func (h *BlockedUserHandler) RemoveBlock(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	if err := h.svc.BlockedUser().RemoveBlock(userID, req.BlockedUserID); err != nil {
+	if err := h.svc.BlockedUser().RemoveBlock(r.Context(), userID, req.BlockedUserID); err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
 	}

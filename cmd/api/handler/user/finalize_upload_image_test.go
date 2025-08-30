@@ -105,8 +105,8 @@ func (m *MockUserService) RemoveProfileImage(userId string) error {
 	return args.Error(0)
 }
 
-func (m *MockUserService) GetUser(id string, currentUserId string) (*model.UserProfile, error) {
-	args := m.Called(id, currentUserId)
+func (m *MockUserService) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
+	args := m.Called(ctx, id, currentUserId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}

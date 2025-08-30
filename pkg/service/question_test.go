@@ -216,8 +216,8 @@ func (m *MockUserServiceInterface) RemoveProfileImage(userId string) error {
 	args := m.Called(userId)
 	return args.Error(0)
 }
-func (m *MockUserServiceInterface) GetUser(id string, currentUserId string) (*model.UserProfile, error) {
-	args := m.Called(id, currentUserId)
+func (m *MockUserServiceInterface) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
+	args := m.Called(ctx, id, currentUserId)
 	return args.Get(0).(*model.UserProfile), args.Error(1)
 }
 func (m *MockUserServiceInterface) GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error) {

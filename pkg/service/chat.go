@@ -35,7 +35,7 @@ func (s *ChatService) CreateChat(ctx context.Context, withID string, message str
 	currentUserID, _ := ctx.Value(model.UserIDKey).(string)
 
 	// check if blocked
-	isBlocked, err := s.svc.BlockedUser().IsBlocked(currentUserID, withID)
+	isBlocked, err := s.svc.BlockedUser().IsBlocked(ctx, currentUserID, withID)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +43,7 @@ func (s *ChatService) CreateChat(ctx context.Context, withID string, message str
 		return nil, model.ErrBlocked
 	}
 
-	isBlocked, err = s.svc.BlockedUser().IsBlocked(withID, currentUserID)
+	isBlocked, err = s.svc.BlockedUser().IsBlocked(ctx, withID, currentUserID)
 	if err != nil {
 		return nil, err
 	}

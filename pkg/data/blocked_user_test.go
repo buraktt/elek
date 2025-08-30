@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"elek/api/pkg/model"
 	"sync"
 	"testing"
@@ -33,7 +34,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestBlockUser() {
 		repo := NewBlockedUserRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse())
 
-		err := repo.BlockUser("user-1", "user-2")
+		err := repo.BlockUser(context.Background(), "user-1", "user-2")
 
 		assert.NoError(suite.T(), err)
 	})
@@ -45,7 +46,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestRemoveBlock() {
 		repo := NewBlockedUserRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateSuccessResponse(bson.D{{Key: "n", Value: 1}}...))
 
-		err := repo.RemoveBlock("user-1", "user-2")
+		err := repo.RemoveBlock(context.Background(), "user-1", "user-2")
 
 		assert.NoError(suite.T(), err)
 	})
@@ -57,7 +58,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestIsBlocked() {
 		repo := NewBlockedUserRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 1}}))
 
-		isBlocked, err := repo.IsBlocked("user-1", "user-2")
+		isBlocked, err := repo.IsBlocked(context.Background(), "user-1", "user-2")
 
 		assert.NoError(suite.T(), err)
 		assert.True(suite.T(), isBlocked)
@@ -71,7 +72,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestIsBlocked() {
 		repo := NewBlockedUserRepository(*mt.DB)
 		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{{Key: "n", Value: 0}}))
 
-		isBlocked, err := repo.IsBlocked("user-1", "user-2")
+		isBlocked, err := repo.IsBlocked(context.Background(), "user-1", "user-2")
 
 		assert.NoError(suite.T(), err)
 		assert.False(suite.T(), isBlocked)
@@ -98,7 +99,7 @@ func (suite *BlockedUserRepositoryTestSuite) TestGetBlockedUsers() {
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
 		mt.AddMockResponses(first, second, killCursors)
 
-		blockedUsers, err := repo.GetBlockedUsers("user-1", "", "", 10)
+		blockedUsers, err := repo.GetBlockedUsers(context.Background(), "user-1", "", "", 10)
 
 		assert.NoError(suite.T(), err)
 		assert.Len(suite.T(), blockedUsers, 2)

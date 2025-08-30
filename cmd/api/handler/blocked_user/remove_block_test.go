@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -32,7 +33,7 @@ func (suite *RemoveBlockHandlerTestSuite) SetupTest() {
 }
 
 func (suite *RemoveBlockHandlerTestSuite) TestRemoveBlock_Success() {
-	suite.mockBlockedSvc.On("RemoveBlock", "user-1", "user-2").Return(nil)
+	suite.mockBlockedSvc.On("RemoveBlock", mock.Anything, "user-1", "user-2").Return(nil)
 
 	reqBody := model.BlockUserRequest{BlockedUserID: "user-2"}
 	body, _ := json.Marshal(reqBody)
@@ -59,7 +60,7 @@ func (suite *RemoveBlockHandlerTestSuite) TestRemoveBlock_InvalidBody() {
 }
 
 func (suite *RemoveBlockHandlerTestSuite) TestRemoveBlock_ServiceError() {
-	suite.mockBlockedSvc.On("RemoveBlock", "user-1", "user-2").Return(errors.New("service error"))
+	suite.mockBlockedSvc.On("RemoveBlock", mock.Anything, "user-1", "user-2").Return(errors.New("service error"))
 
 	reqBody := model.BlockUserRequest{BlockedUserID: "user-2"}
 	body, _ := json.Marshal(reqBody)

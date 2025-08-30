@@ -16,7 +16,7 @@ func (h *BlockedUserHandler) BlockUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.svc.BlockedUser().BlockUser(userID, req.BlockedUserID); err != nil {
+	if err := h.svc.BlockedUser().BlockUser(r.Context(), userID, req.BlockedUserID); err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "user may be blocked before", nil)
 		return
 	}
