@@ -14,9 +14,9 @@ import (
 
 type BadgeServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	Create(user, badge string, meta any) (*model.Badge, error)
-	GetByUser(userID string) ([]*model.UserBadgeResponse, error)
-	HasBadges(userID string, mustHave, mustNotHave []string) (bool, error)
+	Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error)
+	GetByUser(ctx context.Context, userID string) ([]*model.UserBadgeResponse, error)
+	HasBadges(ctx context.Context, userID string, mustHave, mustNotHave []string) (bool, error)
 }
 
 type BadgeService struct {
@@ -33,7 +33,7 @@ func (s *BadgeService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error) {
+func (s *BadgeService) Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error) {
 	b := &model.Badge{
 		ID:        ksuid.New().String(),
 		User:      user,
@@ -41,7 +41,7 @@ func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error
 		CreatedAt: time.Now(),
 		Meta:      meta,
 	}
-	if err := s.data.Badge().Create(b); err != nil {
+	if err := s.data.Badge().Create(ctx, b); err != nil {
 		return nil, err
 	}
 	go func() {
@@ -58,9 +58,8 @@ func (s *BadgeService) Create(user, badge string, meta any) (*model.Badge, error
 	return b, nil
 }
 
-func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
+func (s *BadgeService) GetByUser(ctx context.Context, userID string) ([]*model.UserBadgeResponse, error) {
 	cacheKey := fmt.Sprintf(model.UserBadgeCacheKey, userID)
-	ctx := context.Background()
 
 	// Try to get from cache
 	cachedBadges, err := s.svc.Cache().Get(ctx, cacheKey)
@@ -72,7 +71,7 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, err
 	}
 
 	// Get from DB
-	badges, err := s.data.Badge().GetByUser(userID)
+	badges, err := s.data.Badge().GetByUser(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -105,8 +104,8 @@ func (s *BadgeService) GetByUser(userID string) ([]*model.UserBadgeResponse, err
 	return badges, nil
 }
 
-func (s *BadgeService) HasBadges(userID string, mustHave, mustNotHave []string) (bool, error) {
-	badges, err := s.GetByUser(userID)
+func (s *BadgeService) HasBadges(ctx context.Context, userID string, mustHave, mustNotHave []string) (bool, error) {
+	badges, err := s.GetByUser(ctx, userID)
 	if err != nil {
 		return false, err
 	}

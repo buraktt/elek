@@ -2,9 +2,9 @@ package main
 
 import (
 	"context"
-	"elek/api/pkg/util/database"
 	"elek/api/pkg/data"
 	"elek/api/pkg/service"
+	"elek/api/pkg/util/database"
 	"flag"
 	"fmt"
 	"log"
@@ -78,7 +78,7 @@ func main() {
 		}
 
 		choiceId := question.Choices[rand.Intn(len(question.Choices))].ID
-		err = svc.Vote().SaveVote(userId, question.ID, choiceId)
+		err = svc.Vote().SaveVote(context.Background(), userId, question.ID, choiceId)
 		if err != nil {
 			log.Printf("Error saving vote: %v", err)
 		} else {

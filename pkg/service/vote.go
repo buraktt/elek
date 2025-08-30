@@ -15,7 +15,7 @@ import (
 
 type VoteServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	SaveVote(userId string, questionId string, choiceId string) error
+	SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
 	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
@@ -36,8 +36,8 @@ func (s *VoteService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *VoteService) SaveVote(userId string, questionId string, choiceId string) error {
-	err := s.data.Vote().SaveVote(userId, questionId, choiceId)
+func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error {
+	err := s.data.Vote().SaveVote(ctx, userId, questionId, choiceId)
 	if err != nil {
 		return err
 	}
@@ -88,13 +88,13 @@ func (s *VoteService) SaveVote(userId string, questionId string, choiceId string
 		}
 
 		if newCount == 5 {
-			hasUnlimited, err := s.svc.Badge().HasBadges(userId, []string{model.BadgeModerator}, nil)
+			hasUnlimited, err := s.svc.Badge().HasBadges(ctx, userId, []string{model.BadgeModerator}, nil)
 			if err != nil {
 				log.Printf("failed to check for unlimited votes badge for user %s: %v", userId, err)
 				return
 			}
 			if !hasUnlimited {
-				_, err := s.svc.Badge().Create(userId, model.BadgeVoteNotAllowed, nil)
+				_, err := s.svc.Badge().Create(ctx, userId, model.BadgeVoteNotAllowed, nil)
 				if err != nil {
 					log.Printf("failed to create vote not allowed badge for user %s: %v", userId, err)
 				}

@@ -45,10 +45,10 @@ func (suite *BadgeServiceTestSuite) SetupTest() {
 }
 
 func (suite *BadgeServiceTestSuite) TestCreate_Success() {
-	suite.mockBadgeRepo.On("Create", mock.AnythingOfType("*model.Badge")).Return(nil)
+	suite.mockBadgeRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Badge")).Return(nil)
 	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 
-	badge, err := suite.badgeService.Create("user-123", "test-badge", nil)
+	badge, err := suite.badgeService.Create(context.Background(), "user-123", "test-badge", nil)
 
 	assert.NoError(suite.T(), err)
 	assert.NotNil(suite.T(), badge)
@@ -63,9 +63,9 @@ func (suite *BadgeServiceTestSuite) TestCreate_Success() {
 }
 
 func (suite *BadgeServiceTestSuite) TestCreate_RepoError() {
-	suite.mockBadgeRepo.On("Create", mock.AnythingOfType("*model.Badge")).Return(errors.New("repo error"))
+	suite.mockBadgeRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Badge")).Return(errors.New("repo error"))
 
-	badge, err := suite.badgeService.Create("user-123", "test-badge", nil)
+	badge, err := suite.badgeService.Create(context.Background(), "user-123", "test-badge", nil)
 
 	assert.Error(suite.T(), err)
 	assert.Nil(suite.T(), badge)
@@ -80,10 +80,10 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheMiss() {
 		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
 	suite.mockCache.On("Get", mock.Anything, fmt.Sprintf(model.UserBadgeCacheKey, "user-123")).Return("", errors.New("cache miss"))
-	suite.mockBadgeRepo.On("GetByUser", "user-123").Return(expectedBadges, nil)
+	suite.mockBadgeRepo.On("GetByUser", mock.Anything, "user-123").Return(expectedBadges, nil)
 	suite.mockCache.On("Set", context.Background(), fmt.Sprintf(model.UserBadgeCacheKey, "user-123"), mock.Anything, time.Hour*24).Return(nil)
 
-	badges, err := suite.badgeService.GetByUser("user-123")
+	badges, err := suite.badgeService.GetByUser(context.Background(), "user-123")
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedBadges, badges)
@@ -98,7 +98,7 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheHit() {
 	cachedBadges, _ := json.Marshal(expectedBadges)
 	suite.mockCache.On("Get", mock.Anything, fmt.Sprintf(model.UserBadgeCacheKey, "user-123")).Return(string(cachedBadges), nil)
 
-	badges, err := suite.badgeService.GetByUser("user-123")
+	badges, err := suite.badgeService.GetByUser(context.Background(), "user-123")
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedBadges, badges)
@@ -107,9 +107,9 @@ func (suite *BadgeServiceTestSuite) TestGetByUser_Success_CacheHit() {
 
 func (suite *BadgeServiceTestSuite) TestGetByUser_Error() {
 	suite.mockCache.On("Get", mock.Anything, fmt.Sprintf(model.UserBadgeCacheKey, "user-123")).Return("", errors.New("cache miss"))
-	suite.mockBadgeRepo.On("GetByUser", "user-123").Return(nil, errors.New("db error"))
+	suite.mockBadgeRepo.On("GetByUser", mock.Anything, "user-123").Return(nil, errors.New("db error"))
 
-	badges, err := suite.badgeService.GetByUser("user-123")
+	badges, err := suite.badgeService.GetByUser(context.Background(), "user-123")
 
 	assert.Error(suite.T(), err)
 	assert.Nil(suite.T(), badges)
@@ -222,13 +222,13 @@ func (suite *BadgeServiceTestSuite) TestHasBadges() {
 			// Mock GetByUser
 			if tc.mockError != nil {
 				suite.mockCache.On("Get", mock.Anything, mock.Anything).Return("", tc.mockError)
-				suite.mockBadgeRepo.On("GetByUser", "user-123").Return(nil, tc.mockError)
+				suite.mockBadgeRepo.On("GetByUser", mock.Anything, "user-123").Return(nil, tc.mockError)
 			} else {
 				cachedBadges, _ := json.Marshal(tc.initialBadges)
 				suite.mockCache.On("Get", mock.Anything, mock.Anything).Return(string(cachedBadges), nil)
 			}
 
-			has, err := suite.badgeService.HasBadges("user-123", tc.mustHave, tc.mustNotHave)
+			has, err := suite.badgeService.HasBadges(context.Background(), "user-123", tc.mustHave, tc.mustNotHave)
 
 			if tc.expectedErr {
 				assert.Error(t, err)

@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"elek/api/pkg/model"
 	"sync"
 	"testing"
@@ -37,7 +38,7 @@ func (suite *BadgeRepositoryTestSuite) TestCreate() {
 			Badge: "test-badge",
 		}
 
-		err := repo.Create(badge)
+		err := repo.Create(context.Background(), badge)
 
 		assert.NoError(suite.T(), err)
 		assert.NotEmpty(suite.T(), badge.ID)
@@ -64,7 +65,7 @@ func (suite *BadgeRepositoryTestSuite) TestGetByUser() {
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
 		mt.AddMockResponses(first, second, killCursors)
 
-		badges, err := repo.GetByUser("user-123")
+		badges, err := repo.GetByUser(context.Background(), "user-123")
 
 		assert.NoError(suite.T(), err)
 		assert.Len(suite.T(), badges, 2)

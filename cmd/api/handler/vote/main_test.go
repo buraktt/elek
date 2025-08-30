@@ -1,6 +1,7 @@
 package votehandler
 
 import (
+	"context"
 	"elek/api/pkg/model"
 	"elek/api/pkg/service"
 
@@ -124,8 +125,8 @@ func (m *MockVoteService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }
 
-func (m *MockVoteService) SaveVote(userId string, questionId string, choiceId string) error {
-	args := m.Called(userId, questionId, choiceId)
+func (m *MockVoteService) SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error {
+	args := m.Called(ctx, userId, questionId, choiceId)
 	return args.Error(0)
 }
 

@@ -1,6 +1,7 @@
 package mocks
 
 import (
+	"context"
 	"elek/api/pkg/model"
 
 	"github.com/stretchr/testify/mock"
@@ -10,8 +11,8 @@ type MockVoteRepository struct {
 	mock.Mock
 }
 
-func (m *MockVoteRepository) SaveVote(userId string, questionId string, choiceId string) error {
-	args := m.Called(userId, questionId, choiceId)
+func (m *MockVoteRepository) SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error {
+	args := m.Called(ctx, userId, questionId, choiceId)
 	return args.Error(0)
 }
 

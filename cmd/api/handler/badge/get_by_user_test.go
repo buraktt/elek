@@ -21,16 +21,16 @@ type MockBadgeService struct {
 	mock.Mock
 }
 
-func (m *MockBadgeService) GetByUser(userId string) ([]*model.UserBadgeResponse, error) {
-	args := m.Called(userId)
+func (m *MockBadgeService) GetByUser(ctx context.Context, userId string) ([]*model.UserBadgeResponse, error) {
+	args := m.Called(ctx, userId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]*model.UserBadgeResponse), args.Error(1)
 }
 
-func (m *MockBadgeService) Create(user, badge string, meta any) (*model.Badge, error) {
-	args := m.Called(user, badge, meta)
+func (m *MockBadgeService) Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error) {
+	args := m.Called(ctx, user, badge, meta)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
@@ -41,8 +41,8 @@ func (m *MockBadgeService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }
 
-func (m *MockBadgeService) HasBadges(userID string, mustHave, mustNotHave []string) (bool, error) {
-	args := m.Called(userID, mustHave, mustNotHave)
+func (m *MockBadgeService) HasBadges(ctx context.Context, userID string, mustHave, mustNotHave []string) (bool, error) {
+	args := m.Called(ctx, userID, mustHave, mustNotHave)
 	return args.Bool(0), args.Error(1)
 }
 
@@ -195,7 +195,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_Success() {
 		{Badge: "badge1", Meta: nil, ExpiresAt: nil},
 		{Badge: "badge2", Meta: nil, ExpiresAt: nil},
 	}
-	suite.mockBadgeSvc.On("GetByUser", "user-123").Return(expectedBadges, nil)
+	suite.mockBadgeSvc.On("GetByUser", mock.Anything, "user-123").Return(expectedBadges, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/badge/user-123", nil)
 	req.SetPathValue("userId", "user-123")
@@ -217,7 +217,7 @@ func (suite *BadgeHandlerTestSuite) TestGetByUser_Success() {
 
 func (suite *BadgeHandlerTestSuite) TestGetByUser_ServiceError() {
 	// Arrange
-	suite.mockBadgeSvc.On("GetByUser", "user-123").Return(nil, errors.New("service error"))
+	suite.mockBadgeSvc.On("GetByUser", mock.Anything, "user-123").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/badge/user-123", nil)
 	req.SetPathValue("userId", "user-123")

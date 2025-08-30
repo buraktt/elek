@@ -13,8 +13,8 @@ import (
 )
 
 type BadgeRepositoryInterface interface {
-	Create(badge *model.Badge) error
-	GetByUser(userID string) ([]*model.UserBadgeResponse, error)
+	Create(ctx context.Context, badge *model.Badge) error
+	GetByUser(ctx context.Context, userID string) ([]*model.UserBadgeResponse, error)
 }
 
 type BadgeRepository struct {
@@ -66,22 +66,22 @@ func NewBadgeRepository(db mongo.Database) BadgeRepositoryInterface {
 	return badgeRepositoryInstance
 }
 
-func (r *BadgeRepository) Create(badge *model.Badge) error {
+func (r *BadgeRepository) Create(ctx context.Context, badge *model.Badge) error {
 	if badge.ID == "" {
 		badge.ID = ksuid.New().String()
 	}
 	badge.CreatedAt = time.Now()
-	_, err := r.collection.InsertOne(context.Background(), badge)
+	_, err := r.collection.InsertOne(ctx, badge)
 	return err
 }
 
-func (r *BadgeRepository) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
+func (r *BadgeRepository) GetByUser(ctx context.Context, userID string) ([]*model.UserBadgeResponse, error) {
 	var badges []*model.UserBadgeResponse
-	cursor, err := r.collection.Find(context.Background(), bson.M{"user": userID})
+	cursor, err := r.collection.Find(ctx, bson.M{"user": userID})
 	if err != nil {
 		return nil, err
 	}
-	if err = cursor.All(context.Background(), &badges); err != nil {
+	if err = cursor.All(ctx, &badges); err != nil {
 		return nil, err
 	}
 	return badges, nil

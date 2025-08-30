@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -29,7 +30,7 @@ func (suite *SaveVoteHandlerTestSuite) SetupTest() {
 }
 
 func (suite *SaveVoteHandlerTestSuite) TestSaveVote_Success() {
-	suite.mockVoteSvc.On("SaveVote", "user-1", "q-1", "choice-1").Return(nil)
+	suite.mockVoteSvc.On("SaveVote", mock.Anything, "user-1", "q-1", "choice-1").Return(nil)
 
 	reqBody := model.SaveVoteRequest{QuestionId: "q-1", ChoiceId: "choice-1"}
 	body, _ := json.Marshal(reqBody)
@@ -67,7 +68,7 @@ func (suite *SaveVoteHandlerTestSuite) TestSaveVote_Unauthorized() {
 }
 
 func (suite *SaveVoteHandlerTestSuite) TestSaveVote_ServiceError() {
-	suite.mockVoteSvc.On("SaveVote", "user-1", "q-1", "choice-1").Return(errors.New("service error"))
+	suite.mockVoteSvc.On("SaveVote", mock.Anything, "user-1", "q-1", "choice-1").Return(errors.New("service error"))
 
 	reqBody := model.SaveVoteRequest{QuestionId: "q-1", ChoiceId: "choice-1"}
 	body, _ := json.Marshal(reqBody)

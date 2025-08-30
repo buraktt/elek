@@ -52,7 +52,7 @@ func (s *QuestionService) GetQuestion(ctx context.Context, id string) (*model.My
 }
 
 func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*model.Question, error) {
-	canContinue, err := s.svc.Badge().HasBadges(userId, nil, []string{model.BadgeVoteNotAllowed})
+	canContinue, err := s.svc.Badge().HasBadges(ctx, userId, nil, []string{model.BadgeVoteNotAllowed})
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +65,7 @@ func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*
 	if err == nil {
 		count, err := strconv.Atoi(voteCount)
 		if err == nil && count >= 30 {
-			hasUnlimited, err := s.svc.Badge().HasBadges(userId, []string{model.BadgeModerator}, nil)
+			hasUnlimited, err := s.svc.Badge().HasBadges(ctx, userId, []string{model.BadgeModerator}, nil)
 			if err != nil {
 				return nil, err
 			}

@@ -15,7 +15,7 @@ import (
 )
 
 type VoteRepositoryInterface interface {
-	SaveVote(userId string, questionId string, choiceId string) error
+	SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error
 	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
 	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
 	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
@@ -66,14 +66,14 @@ func NewVoteRepository(db mongo.Database) VoteRepositoryInterface {
 	return voteRepositoryInstance
 }
 
-func (r *VoteRepository) SaveVote(userId string, questionId string, choiceId string) error {
+func (r *VoteRepository) SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error {
 	session, err := r.database.Client().StartSession()
 	if err != nil {
 		return err
 	}
-	defer session.EndSession(context.Background())
+	defer session.EndSession(ctx)
 
-	_, err = session.WithTransaction(context.Background(), func(ctx mongo.SessionContext) (interface{}, error) {
+	_, err = session.WithTransaction(ctx, func(ctx mongo.SessionContext) (interface{}, error) {
 		// Find and update vote
 		var previousVote model.Vote
 		filter := bson.M{"user": userId, "question": questionId}

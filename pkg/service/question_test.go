@@ -114,16 +114,16 @@ type MockBadgeServiceInterface struct {
 func (m *MockBadgeServiceInterface) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
-func (m *MockBadgeServiceInterface) Create(user, badge string, meta any) (*model.Badge, error) {
-	args := m.Called(user, badge, meta)
+func (m *MockBadgeServiceInterface) Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error) {
+	args := m.Called(ctx, user, badge, meta)
 	return args.Get(0).(*model.Badge), args.Error(1)
 }
-func (m *MockBadgeServiceInterface) GetByUser(userID string) ([]*model.UserBadgeResponse, error) {
-	args := m.Called(userID)
+func (m *MockBadgeServiceInterface) GetByUser(ctx context.Context, userID string) ([]*model.UserBadgeResponse, error) {
+	args := m.Called(ctx, userID)
 	return args.Get(0).([]*model.UserBadgeResponse), args.Error(1)
 }
-func (m *MockBadgeServiceInterface) HasBadges(userID string, mustHave, mustNotHave []string) (bool, error) {
-	args := m.Called(userID, mustHave, mustNotHave)
+func (m *MockBadgeServiceInterface) HasBadges(ctx context.Context, userID string, mustHave, mustNotHave []string) (bool, error) {
+	args := m.Called(ctx, userID, mustHave, mustNotHave)
 	return args.Bool(0), args.Error(1)
 }
 
@@ -277,7 +277,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 	userId := "user-1"
 	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 
-	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
 	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{"cat-1"}, []string{}, nil)
@@ -296,7 +296,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
 	userId := "user-1"
 	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 
-	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
 	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{}, []string{}, nil)
@@ -311,7 +311,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
 	userId := "user-1"
 	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 
-	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
+	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
 	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{"cat-1", "cat-2"}, []string{}, nil)
@@ -326,7 +326,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetNextQuestion_BlockedByBadge() {
-	suite.mockBadgeSvc.On("HasBadges", "user-1", mock.Anything, mock.Anything).Return(false, nil)
+	suite.mockBadgeSvc.On("HasBadges", mock.Anything, "user-1", mock.Anything, mock.Anything).Return(false, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), "user-1")
 
@@ -340,9 +340,9 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_VoteLimitReached() {
 	userId := "user-1"
 	cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 
-	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, []string{model.BadgeVoteNotAllowed}).Return(true, nil)
+	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, mock.Anything, []string{model.BadgeVoteNotAllowed}).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("30", nil)
-	suite.mockBadgeSvc.On("HasBadges", userId, []string{model.BadgeModerator}, mock.Anything).Return(false, nil)
+	suite.mockBadgeSvc.On("HasBadges", mock.Anything, userId, []string{model.BadgeModerator}, mock.Anything).Return(false, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
