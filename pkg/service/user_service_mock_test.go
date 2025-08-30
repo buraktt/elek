@@ -101,7 +101,3 @@ func (m *MockUserService) GetQuestionFiltersByUser(userID string) ([]string, []s
 	args := m.Called(userID)
 	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
 }
-func (m *MockUserService) GetCategoriesByUser(userID string) ([]string, error) {
-	args := m.Called(userID)
-	return args.Get(0).([]string), args.Error(1)
-}

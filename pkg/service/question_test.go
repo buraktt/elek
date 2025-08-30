@@ -224,14 +224,9 @@ func (m *MockUserServiceInterface) GetSimilarUsers(userId string, limit uint64) 
 	args := m.Called(userId, limit)
 	return args.Get(0).([]*model.UserResponse), args.Error(1)
 }
-
 func (m *MockUserServiceInterface) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {
 	args := m.Called(userID)
 	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
-}
-func (m *MockUserServiceInterface) GetCategoriesByUser(userID string) ([]string, error) {
-	args := m.Called(userID)
-	return args.Get(0).([]string), args.Error(1)
 }
 
 type QuestionServiceTestSuite struct {

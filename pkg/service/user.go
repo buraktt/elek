@@ -35,7 +35,6 @@ type UserServiceInterface interface {
 	RemoveProfileImage(userId string) error
 	GetUser(id string, currentUserId string) (*model.UserProfile, error)
 	GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error)
-	GetCategoriesByUser(userID string) ([]string, error)
 	GetQuestionFiltersByUser(userID string) ([]string, []string, error)
 }
 
@@ -128,15 +127,9 @@ func (s *UserService) UpdateCategories(userId string, categories []string) (mode
 		return model.MeResponse{}, err
 	}
 
-	// Clear the cache for user categories
-	cacheKey := fmt.Sprintf(model.UserCategoriesCacheKey, userId)
-	ctx := context.Background()
-	if err := s.svc.Cache().Delete(ctx, cacheKey); err != nil {
-		log.Printf("Failed to delete cache for user categories: %v", err)
-	}
-
 	// Clear the cache for user filters (categories + labels)
 	filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
+	ctx := context.Background()
 	if err := s.svc.Cache().Delete(ctx, filtersCacheKey); err != nil {
 		log.Printf("Failed to delete cache for user filters: %v", err)
 	}
@@ -284,38 +277,6 @@ func (s *UserService) GetSimilarUsers(userId string, limit uint64) ([]*model.Use
 	}
 
 	return s.data.User().ListSimilarUsers(similarUserIds, userId)
-}
-
-func (s *UserService) GetCategoriesByUser(userID string) ([]string, error) {
-	cacheKey := fmt.Sprintf(model.UserCategoriesCacheKey, userID)
-	ctx := context.Background()
-
-	cachedCategories, err := s.svc.Cache().Get(ctx, cacheKey)
-	if err == nil {
-		var categories []string
-		if err := json.Unmarshal([]byte(cachedCategories), &categories); err == nil {
-			return categories, nil
-		}
-	}
-
-	user, err := s.data.User().FindByID(userID)
-	if err != nil {
-		return nil, err
-	}
-	categories := user.Categories
-	cacheTime := time.Hour * 24
-
-	serializedCategories, err := json.Marshal(categories)
-	if err == nil {
-		go func() {
-			err := s.svc.Cache().Set(ctx, cacheKey, serializedCategories, cacheTime)
-			if err != nil {
-				log.Printf("Failed to set cache for user categories: %v", err)
-			}
-		}()
-	}
-
-	return categories, nil
 }
 
 func (s *UserService) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {

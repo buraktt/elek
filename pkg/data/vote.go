@@ -104,42 +104,6 @@ func (r *VoteRepository) SaveVote(userId string, questionId string, choiceId str
 		questionsCollection := r.database.Collection("questions")
 		usersCollection := r.database.Collection("users")
 
-		// Helper function to handle label logic
-		handleLabelLogic := func() error {
-			if choiceId == "" {
-				return nil
-			}
-
-			var question model.Question
-			err := questionsCollection.FindOne(ctx, bson.M{"_id": questionId}).Decode(&question)
-			if err != nil {
-				return err
-			}
-
-			if question.Category == "label" {
-				// Find the selected choice
-				var selectedChoice *model.Choice
-				for _, choice := range question.Choices {
-					if choice.ID == choiceId {
-						selectedChoice = &choice
-						break
-					}
-				}
-
-				if selectedChoice != nil && selectedChoice.Label != "" {
-					// Add label to user's labels using $addToSet to avoid duplicates
-					_, err = usersCollection.UpdateOne(ctx,
-						bson.M{"_id": userId},
-						bson.M{"$addToSet": bson.M{"labels": selectedChoice.Label}},
-					)
-					if err != nil {
-						return err
-					}
-				}
-			}
-			return nil
-		}
-
 		if previousVote.ID != "" && previousVote.Choice != "" && previousVote.Choice != choiceId {
 			// User has already voted for a different choice, updating vote
 			update := bson.M{
@@ -159,9 +123,7 @@ func (r *VoteRepository) SaveVote(userId string, questionId string, choiceId str
 				return nil, err
 			}
 
-			// Handle label logic for changing vote
-			err = handleLabelLogic()
-			return nil, err
+			return nil, nil
 		}
 
 		if previousVote.ID != "" && previousVote.Choice == "" {
@@ -179,9 +141,7 @@ func (r *VoteRepository) SaveVote(userId string, questionId string, choiceId str
 				return nil, err
 			}
 
-			// Handle label logic for first time voting after skip
-			err = handleLabelLogic()
-			return nil, err
+			return nil, nil
 		}
 
 		if previousVote.ID == "" {
@@ -218,9 +178,7 @@ func (r *VoteRepository) SaveVote(userId string, questionId string, choiceId str
 				return nil, err
 			}
 
-			// Handle label logic for first time voting
-			err = handleLabelLogic()
-			return nil, err
+			return nil, nil
 		}
 
 		return nil, nil

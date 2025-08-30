@@ -15,23 +15,29 @@ import (
 
 type VoteServiceTestSuite struct {
 	suite.Suite
-	voteService   VoteServiceInterface
-	mockData      *datamocks.MockData
-	mockVoteRepo  *datamocks.MockVoteRepository
-	mockFeedSvc   *MockFeedService
-	mockQdrantSvc *MockQdrantService
-	mockCacheSvc  *MockCacheService
-	mockService   *MockService
+	voteService      VoteServiceInterface
+	mockData         *datamocks.MockData
+	mockVoteRepo     *datamocks.MockVoteRepository
+	mockQuestionRepo *datamocks.MockQuestionRepository
+	mockUserRepo     *datamocks.MockUserRepository
+	mockFeedSvc      *MockFeedService
+	mockQdrantSvc    *MockQdrantService
+	mockCacheSvc     *MockCacheService
+	mockService      *MockService
 }
 
 func (suite *VoteServiceTestSuite) SetupTest() {
 	suite.mockData = new(datamocks.MockData)
 	suite.mockVoteRepo = new(datamocks.MockVoteRepository)
+	suite.mockQuestionRepo = new(datamocks.MockQuestionRepository)
+	suite.mockUserRepo = new(datamocks.MockUserRepository)
 	suite.mockFeedSvc = new(MockFeedService)
 	suite.mockQdrantSvc = new(MockQdrantService)
 	suite.mockCacheSvc = new(MockCacheService)
 
 	suite.mockData.On("Vote").Return(suite.mockVoteRepo)
+	suite.mockData.On("Question").Return(suite.mockQuestionRepo)
+	suite.mockData.On("User").Return(suite.mockUserRepo)
 
 	suite.voteService = NewVoteService(suite.mockData)
 
@@ -45,6 +51,7 @@ func (suite *VoteServiceTestSuite) SetupTest() {
 
 func (suite *VoteServiceTestSuite) TestSaveVote_Success() {
 	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "choice-1").Return(nil)
+	suite.mockQuestionRepo.On("GetQuestion", mock.Anything, "question-1").Return(&model.Question{Category: "other"}, nil)
 	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(2), nil)
@@ -56,6 +63,7 @@ func (suite *VoteServiceTestSuite) TestSaveVote_Success() {
 	time.Sleep(10 * time.Millisecond)
 
 	suite.mockVoteRepo.AssertExpectations(suite.T())
+	suite.mockQuestionRepo.AssertExpectations(suite.T())
 	suite.mockFeedSvc.AssertExpectations(suite.T())
 	suite.mockQdrantSvc.AssertExpectations(suite.T())
 }
@@ -88,6 +96,7 @@ func (suite *VoteServiceTestSuite) TestGetMyVotes_Success() {
 
 func (suite *VoteServiceTestSuite) TestSaveVote_Cache() {
 	suite.mockVoteRepo.On("SaveVote", "user-1", "question-1", "choice-1").Return(nil)
+	suite.mockQuestionRepo.On("GetQuestion", mock.Anything, "question-1").Return(&model.Question{Category: "other"}, nil)
 	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(1), nil)

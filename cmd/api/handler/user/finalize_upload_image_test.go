@@ -21,11 +21,6 @@ type MockUserService struct {
 	mock.Mock
 }
 
-func (m *MockUserService) GetCategoriesByUser(userID string) ([]string, error) {
-	args := m.Called(userID)
-	return args.Get(0).([]string), args.Error(1)
-}
-
 func (m *MockUserService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }

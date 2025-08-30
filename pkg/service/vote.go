@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strconv"
 	"time"
+
+	"go.mongodb.org/mongo-driver/bson"
 )
 
 type VoteServiceInterface interface {
@@ -38,6 +40,35 @@ func (s *VoteService) SaveVote(userId string, questionId string, choiceId string
 	err := s.data.Vote().SaveVote(userId, questionId, choiceId)
 	if err != nil {
 		return err
+	}
+
+	// Handle label logic
+	if choiceId != "" {
+		question, err := s.data.Question().GetQuestion(context.Background(), questionId)
+		if err != nil {
+			log.Printf("failed to get question for label logic: %v", err)
+		} else if question.Category == "label" {
+			var selectedChoice *model.Choice
+			for _, choice := range question.Choices {
+				if choice.ID == choiceId {
+					selectedChoice = &choice
+					break
+				}
+			}
+			if selectedChoice != nil && selectedChoice.Label != "" {
+				_, err = s.data.User().FindAndUpdate(userId, bson.M{"$addToSet": bson.M{"labels": selectedChoice.Label}})
+				if err != nil {
+					log.Printf("failed to add label to user: %v", err)
+				} else {
+					// Clear user filter cache
+					filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
+					err = s.svc.Cache().Delete(context.Background(), filtersCacheKey)
+					if err != nil {
+						log.Printf("failed to clear user filter cache: %v", err)
+					}
+				}
+			}
+		}
 	}
 
 	go func() {
