@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"elek/api/pkg/model"
 	jwtutil "elek/api/pkg/util/jwt"
 	"net/http"
 	"strings"
@@ -27,7 +28,7 @@ func WithAuth(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		ctx := context.WithValue(r.Context(), "userId", userId)
+		ctx := context.WithValue(r.Context(), model.UserIDKey, userId)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

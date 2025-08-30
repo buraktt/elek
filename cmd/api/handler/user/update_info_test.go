@@ -38,7 +38,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_Success() {
 	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: birthdate.Format(time.RFC3339)}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/info", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -56,7 +56,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_Success() {
 
 func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/info", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -69,7 +69,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_InvalidBirthdate() {
 	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: "invalid-date"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/info", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -85,7 +85,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_UserTooYoung() {
 	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: birthdate.Format(time.RFC3339)}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/info", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -102,7 +102,7 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_ServiceError() {
 	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: birthdate.Format(time.RFC3339)}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/info", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

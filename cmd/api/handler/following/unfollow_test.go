@@ -17,9 +17,9 @@ import (
 
 type UnfollowHandlerTestSuite struct {
 	suite.Suite
-	handler        FollowingHandlerInterface
-	mockService    *MockService
-	mockFollowSvc  *MockFollowingService
+	handler       FollowingHandlerInterface
+	mockService   *MockService
+	mockFollowSvc *MockFollowingService
 	mockCacheSvc  *MockCacheService
 }
 
@@ -38,7 +38,7 @@ func (suite *UnfollowHandlerTestSuite) TestUnfollow_Success() {
 	reqBody := model.FollowRequest{Parent: "parent-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/unfollow", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -50,7 +50,7 @@ func (suite *UnfollowHandlerTestSuite) TestUnfollow_Success() {
 
 func (suite *UnfollowHandlerTestSuite) TestUnfollow_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/unfollow", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -76,7 +76,7 @@ func (suite *UnfollowHandlerTestSuite) TestUnfollow_ServiceError() {
 	reqBody := model.FollowRequest{Parent: "parent-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/unfollow", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

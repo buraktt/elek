@@ -98,7 +98,7 @@ func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_Success() {
 	suite.mockQuestionSvc.On("GetNextQuestion", mock.Anything, "user-1").Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/questions/next", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -118,7 +118,7 @@ func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_NoMoreQuestion
 	suite.mockQuestionSvc.On("GetNextQuestion", mock.Anything, "user-1").Return(nil, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/questions/next", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -141,7 +141,7 @@ func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_ServiceError()
 	suite.mockQuestionSvc.On("GetNextQuestion", mock.Anything, "user-1").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/questions/next", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

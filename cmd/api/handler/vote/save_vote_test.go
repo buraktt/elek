@@ -35,7 +35,7 @@ func (suite *SaveVoteHandlerTestSuite) TestSaveVote_Success() {
 	reqBody := model.SaveVoteRequest{QuestionId: "q-1", ChoiceId: "choice-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/votes", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -47,7 +47,7 @@ func (suite *SaveVoteHandlerTestSuite) TestSaveVote_Success() {
 
 func (suite *SaveVoteHandlerTestSuite) TestSaveVote_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/votes", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -73,7 +73,7 @@ func (suite *SaveVoteHandlerTestSuite) TestSaveVote_ServiceError() {
 	reqBody := model.SaveVoteRequest{QuestionId: "q-1", ChoiceId: "choice-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/votes", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

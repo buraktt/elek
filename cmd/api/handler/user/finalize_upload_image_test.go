@@ -146,7 +146,7 @@ func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_Succes
 	reqBody := model.FinalizeUploadImageRequest{ImageId: "image-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/finalize-upload-image", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -165,7 +165,7 @@ func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_Succes
 
 func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/finalize-upload-image", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -180,7 +180,7 @@ func (suite *FinalizeUploadImageHandlerTestSuite) TestFinalizeUploadImage_Servic
 	reqBody := model.FinalizeUploadImageRequest{ImageId: "image-1"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/finalize-upload-image", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

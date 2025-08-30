@@ -262,7 +262,7 @@ func (suite *QuestionServiceTestSuite) SetupTest() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetQuestion_Success() {
-	ctx := context.WithValue(context.Background(), "userId", "user-1")
+	ctx := context.WithValue(context.Background(), model.UserIDKey, "user-1")
 	expectedQuestion := &model.MyQuestion{Text: "Test Question"}
 	suite.mockQuestionRepo.On("GetMyQuestion", ctx, "q-1", "user-1").Return(expectedQuestion, nil)
 
@@ -353,7 +353,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_VoteLimitReached() {
 }
 
 func (suite *QuestionServiceTestSuite) TestGetQuestion_NotVoted() {
-	ctx := context.WithValue(context.Background(), "userId", "user-1")
+	ctx := context.WithValue(context.Background(), model.UserIDKey, "user-1")
 	suite.mockQuestionRepo.On("GetMyQuestion", ctx, "q-1", "user-1").Return(nil, nil)
 
 	_, err := suite.questionService.GetQuestion(ctx, "q-1")

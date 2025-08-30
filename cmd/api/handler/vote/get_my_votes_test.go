@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
-
 type GetMyVotesHandlerTestSuite struct {
 	suite.Suite
 	handler     VoteHandlerInterface
@@ -33,7 +32,7 @@ func (suite *GetMyVotesHandlerTestSuite) TestGetMyVotes_Success() {
 	suite.mockVoteSvc.On("GetMyVotes", "user-1", "", 10).Return(expectedVotes, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/my", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -62,7 +61,7 @@ func (suite *GetMyVotesHandlerTestSuite) TestGetMyVotes_ServiceError() {
 	suite.mockVoteSvc.On("GetMyVotes", "user-1", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/my", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

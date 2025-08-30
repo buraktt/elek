@@ -14,7 +14,7 @@ type CreateCommentRequest struct {
 }
 
 func (h *CommentHandler) Create(w http.ResponseWriter, r *http.Request) {
-	userId, ok := r.Context().Value("userId").(string)
+	userId, ok := r.Context().Value(model.UserIDKey).(string)
 	if !ok || userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return

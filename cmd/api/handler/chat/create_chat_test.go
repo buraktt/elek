@@ -92,7 +92,7 @@ func (suite *CreateChatHandlerTestSuite) TestCreateChat_Success() {
 	reqBody := CreateChatRequest{With: "user-2", Message: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chats", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -123,7 +123,7 @@ func (suite *CreateChatHandlerTestSuite) TestCreateChat_ServiceError() {
 	reqBody := CreateChatRequest{With: "user-2", Message: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chats", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -139,7 +139,7 @@ func (suite *CreateChatHandlerTestSuite) TestCreateChat_BlockedError() {
 	reqBody := CreateChatRequest{With: "user-2", Message: "Hello"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/chats", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

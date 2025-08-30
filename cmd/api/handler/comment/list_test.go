@@ -41,7 +41,7 @@ func (suite *ListCommentsHandlerTestSuite) TestList_Success() {
 	req := httptest.NewRequest(http.MethodGet, "/comment/question/parent-1", nil)
 	req.SetPathValue("type", "question")
 	req.SetPathValue("parent", "parent-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -61,7 +61,7 @@ func (suite *ListCommentsHandlerTestSuite) TestList_InvalidURL() {
 	suite.mockCommentSvc.On("List", mock.Anything, "user-1", model.EntityType(""), "", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/comment/invalid", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -76,7 +76,7 @@ func (suite *ListCommentsHandlerTestSuite) TestList_ServiceError() {
 	req := httptest.NewRequest(http.MethodGet, "/comment/question/parent-1", nil)
 	req.SetPathValue("type", "question")
 	req.SetPathValue("parent", "parent-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

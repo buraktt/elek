@@ -2,6 +2,7 @@ package reactionhandler
 
 import (
 	"context"
+	"elek/api/pkg/model"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -31,7 +32,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Success() {
 
 	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
 	req.SetPathValue("reactionId", "reaction-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -55,7 +56,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_Forbidden() {
 
 	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
 	req.SetPathValue("reactionId", "reaction-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -70,7 +71,7 @@ func (suite *DeleteReactionHandlerTestSuite) TestDeleteReaction_ServiceError() {
 
 	req := httptest.NewRequest(http.MethodPost, "/reaction/remove/reaction-1", nil)
 	req.SetPathValue("reactionId", "reaction-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

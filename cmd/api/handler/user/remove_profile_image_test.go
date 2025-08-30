@@ -2,6 +2,7 @@ package userhandler
 
 import (
 	"context"
+	"elek/api/pkg/model"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -29,7 +30,7 @@ func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_Success(
 	suite.mockUserSvc.On("RemoveProfileImage", "user-1").Return(nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/users/remove-profile-image", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -43,7 +44,7 @@ func (suite *RemoveProfileImageHandlerTestSuite) TestRemoveProfileImage_ServiceE
 	suite.mockUserSvc.On("RemoveProfileImage", "user-1").Return(errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodPost, "/users/remove-profile-image", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

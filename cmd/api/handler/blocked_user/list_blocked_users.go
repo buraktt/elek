@@ -1,6 +1,7 @@
 package blockeduserhandler
 
 import (
+	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
 	"encoding/json/v2"
 	"net/http"
@@ -14,7 +15,7 @@ func (h *BlockedUserHandler) ListBlockedUsers(w http.ResponseWriter, r *http.Req
 		before = ""
 	}
 
-	userID := r.Context().Value("userId").(string)
+	userID := r.Context().Value(model.UserIDKey).(string)
 
 	blockedUsers, err := h.svc.BlockedUser().GetBlockedUsers(userID, before, after, 10)
 	if err != nil {

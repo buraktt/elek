@@ -35,7 +35,7 @@ func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_Success() {
 	reqBody := model.UpdateCategoriesRequest{Categories: []string{"cat-1"}}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/categories", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -53,7 +53,7 @@ func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_Success() {
 
 func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/users/categories", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -68,7 +68,7 @@ func (suite *UpdateCategoriesHandlerTestSuite) TestUpdateCategories_ServiceError
 	reqBody := model.UpdateCategoriesRequest{Categories: []string{"cat-1"}}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/users/categories", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

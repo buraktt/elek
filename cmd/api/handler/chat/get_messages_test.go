@@ -41,7 +41,7 @@ func (suite *GetMessagesHandlerTestSuite) TestGetMessages_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1/messages", nil)
 	req.SetPathValue("id", "chat-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -62,7 +62,7 @@ func (suite *GetMessagesHandlerTestSuite) TestGetMessages_ChatNotFound() {
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1/messages", nil)
 	req.SetPathValue("id", "chat-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -78,7 +78,7 @@ func (suite *GetMessagesHandlerTestSuite) TestGetMessages_ServiceError() {
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1/messages", nil)
 	req.SetPathValue("id", "chat-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

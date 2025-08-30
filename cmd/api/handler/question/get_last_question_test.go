@@ -40,7 +40,7 @@ func (suite *GetLastQuestionHandlerTestSuite) TestGetLastQuestion_Success() {
 	suite.mockQuestionSvc.On("GetLastQuestion", mock.Anything).Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/question/getLastQuestion", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

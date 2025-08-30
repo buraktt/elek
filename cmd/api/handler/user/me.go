@@ -10,7 +10,7 @@ import (
 
 func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 
-	userId := r.Context().Value("userId").(string)
+	userId := r.Context().Value(model.UserIDKey).(string)
 
 	user, err := h.svc.User().GetMe(userId)
 	if err != nil {

@@ -16,9 +16,9 @@ import (
 
 type GetFollowedHandlerTestSuite struct {
 	suite.Suite
-	handler        FollowingHandlerInterface
-	mockService    *MockService
-	mockFollowSvc  *MockFollowingService
+	handler       FollowingHandlerInterface
+	mockService   *MockService
+	mockFollowSvc *MockFollowingService
 	mockCacheSvc  *MockCacheService
 }
 
@@ -37,7 +37,7 @@ func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_Users_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/followed/user", nil)
 	req.SetPathValue("type", "user")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -59,7 +59,7 @@ func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_Questions_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/followed/question", nil)
 	req.SetPathValue("type", "question")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -78,7 +78,7 @@ func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_Questions_Success() {
 func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_InvalidType() {
 	req := httptest.NewRequest(http.MethodGet, "/followed/invalid", nil)
 	req.SetPathValue("type", "invalid")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -102,7 +102,7 @@ func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_Users_ServiceError() {
 
 	req := httptest.NewRequest(http.MethodGet, "/followed/user", nil)
 	req.SetPathValue("type", "user")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -117,7 +117,7 @@ func (suite *GetFollowedHandlerTestSuite) TestGetFollowed_Questions_ServiceError
 
 	req := httptest.NewRequest(http.MethodGet, "/followed/question", nil)
 	req.SetPathValue("type", "question")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

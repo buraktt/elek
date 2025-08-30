@@ -50,7 +50,7 @@ func (suite *GetChatsHandlerTestSuite) TestGetChats_Success() {
 	suite.mockChatSvc.On("GetChats", mock.Anything, "user-1", (*string)(nil)).Return(expectedChats, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/chats", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -70,7 +70,7 @@ func (suite *GetChatsHandlerTestSuite) TestGetChats_ServiceError() {
 	suite.mockChatSvc.On("GetChats", mock.Anything, "user-1", (*string)(nil)).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/chats", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

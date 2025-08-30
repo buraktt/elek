@@ -47,7 +47,7 @@ func (suite *ChatServiceTestSuite) TestCreateChat_Success_NewChat() {
 	suite.mockChatRepo.On("CreateChat", mock.Anything, mock.AnythingOfType("*model.Chat")).Return(nil)
 	suite.mockChatRepo.On("CreateMessage", mock.Anything, mock.AnythingOfType("*model.Message")).Return(nil)
 
-	ctx := context.WithValue(context.Background(), "userId", "user-1")
+	ctx := context.WithValue(context.Background(), model.UserIDKey, "user-1")
 	chat, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")
 
 	assert.NoError(suite.T(), err)
@@ -64,7 +64,7 @@ func (suite *ChatServiceTestSuite) TestCreateChat_Success_ExistingChat() {
 	suite.mockChatRepo.On("GetByParticipants", mock.Anything, []string{"user-1", "user-2"}).Return(existingChat, nil)
 	suite.mockChatRepo.On("CreateMessage", mock.Anything, mock.AnythingOfType("*model.Message")).Return(nil)
 
-	ctx := context.WithValue(context.Background(), "userId", "user-1")
+	ctx := context.WithValue(context.Background(), model.UserIDKey, "user-1")
 	chat, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")
 
 	assert.NoError(suite.T(), err)
@@ -77,7 +77,7 @@ func (suite *ChatServiceTestSuite) TestCreateChat_Success_ExistingChat() {
 func (suite *ChatServiceTestSuite) TestCreateChat_Blocked() {
 	suite.mockBlockedUserRepo.On("IsBlocked", "user-1", "user-2").Return(true, nil)
 
-	ctx := context.WithValue(context.Background(), "userId", "user-1")
+	ctx := context.WithValue(context.Background(), model.UserIDKey, "user-1")
 	_, err := suite.chatService.CreateChat(ctx, "user-2", "Hello")
 
 	assert.Error(suite.T(), err)

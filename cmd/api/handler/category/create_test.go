@@ -42,7 +42,7 @@ type CreateCategoryHandlerTestSuite struct {
 	handler      CategoryHandlerInterface
 	mockService  *MockService
 	mockCatSvc   *MockCategoryService
-	mockCacheSvc    *MockCacheService
+	mockCacheSvc *MockCacheService
 }
 
 func (suite *CreateCategoryHandlerTestSuite) SetupTest() {
@@ -60,7 +60,7 @@ func (suite *CreateCategoryHandlerTestSuite) TestCreate_Success() {
 	reqBody := map[string]string{"label": "new-cat"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/categories", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -78,7 +78,7 @@ func (suite *CreateCategoryHandlerTestSuite) TestCreate_Success() {
 
 func (suite *CreateCategoryHandlerTestSuite) TestCreate_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/categories", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -93,7 +93,7 @@ func (suite *CreateCategoryHandlerTestSuite) TestCreate_ServiceError() {
 	reqBody := map[string]string{"label": "new-cat"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/categories", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

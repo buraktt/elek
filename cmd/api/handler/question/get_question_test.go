@@ -39,7 +39,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/question/q-1", nil)
 	req.SetPathValue("questionId", "q-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -60,7 +60,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_NotVoted() {
 
 	req := httptest.NewRequest(http.MethodGet, "/question/q-1", nil)
 	req.SetPathValue("questionId", "q-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -75,7 +75,7 @@ func (suite *GetQuestionHandlerTestSuite) TestGetQuestion_NotFound() {
 
 	req := httptest.NewRequest(http.MethodGet, "/question/q-1", nil)
 	req.SetPathValue("questionId", "q-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

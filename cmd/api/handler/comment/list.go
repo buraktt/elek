@@ -17,7 +17,7 @@ func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
 	if limit == 0 {
 		limit = 10
 	}
-	userId := r.Context().Value("userId").(string)
+	userId := r.Context().Value(model.UserIDKey).(string)
 	comments, err := h.svc.Comment().List(r.Context(), userId, commentType, parent, before, limit)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)

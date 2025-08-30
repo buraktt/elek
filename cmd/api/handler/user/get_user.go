@@ -8,7 +8,7 @@ import (
 )
 
 func (h *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
-	currentUserId := r.Context().Value("userId").(string)
+	currentUserId := r.Context().Value(model.UserIDKey).(string)
 
 	userId := r.PathValue("id")
 	user, err := h.svc.User().GetUser(userId, currentUserId)

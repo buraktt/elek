@@ -1,6 +1,7 @@
 package userhandler
 
 import (
+	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
 	"encoding/json/v2"
 	"net/http"
@@ -9,8 +10,7 @@ import (
 
 func (h *UserHandler) Similar(w http.ResponseWriter, r *http.Request) {
 
-	userId := r.Context().Value("userId").(string)
-	// userId := "30hL551B8Z4DiGjyMuSPfn2beN1"
+	userId := r.Context().Value(model.UserIDKey).(string)
 
 	limitStr := r.URL.Query().Get("limit")
 	limit, err := strconv.ParseUint(limitStr, 10, 64)

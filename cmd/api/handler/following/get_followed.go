@@ -21,7 +21,7 @@ func (h *FollowingHandler) GetFollowed(w http.ResponseWriter, r *http.Request) {
 		before = ""
 	}
 
-	userId, ok := r.Context().Value("userId").(string)
+	userId, ok := r.Context().Value(model.UserIDKey).(string)
 	if !ok {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return

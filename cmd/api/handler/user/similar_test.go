@@ -32,7 +32,7 @@ func (suite *SimilarHandlerTestSuite) TestSimilar_Success() {
 	suite.mockUserSvc.On("GetSimilarUsers", "user-1", uint64(10)).Return(expectedUsers, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/users/similar", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -52,7 +52,7 @@ func (suite *SimilarHandlerTestSuite) TestSimilar_ServiceError() {
 	suite.mockUserSvc.On("GetSimilarUsers", "user-1", uint64(10)).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/users/similar", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

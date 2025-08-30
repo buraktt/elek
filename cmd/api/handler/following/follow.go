@@ -15,7 +15,7 @@ func (h *FollowingHandler) Follow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userId, ok := r.Context().Value("userId").(string)
+	userId, ok := r.Context().Value(model.UserIDKey).(string)
 	if !ok {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return

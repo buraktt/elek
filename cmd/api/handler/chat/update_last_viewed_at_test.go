@@ -2,6 +2,7 @@ package chathandler
 
 import (
 	"context"
+	"elek/api/pkg/model"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -34,7 +35,7 @@ func (suite *UpdateLastViewedAtHandlerTestSuite) TestUpdateLastViewedAt_Success(
 
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/view", nil)
 	req.SetPathValue("id", "chat-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -49,7 +50,7 @@ func (suite *UpdateLastViewedAtHandlerTestSuite) TestUpdateLastViewedAt_ServiceE
 
 	req := httptest.NewRequest(http.MethodPost, "/chat/chat-1/view", nil)
 	req.SetPathValue("id", "chat-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

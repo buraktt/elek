@@ -33,7 +33,7 @@ func (suite *GetVotersHandlerTestSuite) TestGetVoters_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/choice-1/voters", nil)
 	req.SetPathValue("choiceId", "choice-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -64,7 +64,7 @@ func (suite *GetVotersHandlerTestSuite) TestGetVoters_ServiceError() {
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/choice-1/voters", nil)
 	req.SetPathValue("choiceId", "choice-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

@@ -9,7 +9,7 @@ import (
 
 func (h *UserHandler) UploadImage(w http.ResponseWriter, r *http.Request) {
 
-	userId := r.Context().Value("userId").(string)
+	userId := r.Context().Value(model.UserIDKey).(string)
 
 	id, signedUrl, err := h.svc.User().UploadImage(userId)
 	if err != nil {

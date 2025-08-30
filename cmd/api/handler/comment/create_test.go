@@ -95,7 +95,7 @@ func (suite *CreateCommentHandlerTestSuite) TestCreate_Success() {
 	reqBody := CreateCommentRequest{Type: model.QuestionType, Parent: "parent-1", Text: "new comment"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/comments", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -113,7 +113,7 @@ func (suite *CreateCommentHandlerTestSuite) TestCreate_Success() {
 
 func (suite *CreateCommentHandlerTestSuite) TestCreate_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/comments", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -138,7 +138,7 @@ func (suite *CreateCommentHandlerTestSuite) TestCreate_ServiceError() {
 	reqBody := CreateCommentRequest{Type: model.QuestionType, Parent: "parent-1", Text: "new comment"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/comments", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

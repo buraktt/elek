@@ -1,6 +1,7 @@
 package chathandler
 
 import (
+	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
 	"encoding/json/v2"
 	"net/http"
@@ -19,7 +20,7 @@ func (h *ChatHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userId, ok := r.Context().Value("userId").(string)
+	userId, ok := r.Context().Value(model.UserIDKey).(string)
 	if !ok {
 		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized", nil)
 		return

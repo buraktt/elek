@@ -32,7 +32,7 @@ func (suite *MeHandlerTestSuite) TestMe_Success() {
 	suite.mockUserSvc.On("GetMe", "user-1").Return(expectedUser, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/users/me", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -53,7 +53,7 @@ func (suite *MeHandlerTestSuite) TestMe_ServiceError() {
 	suite.mockUserSvc.On("GetMe", "user-1").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/users/me", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

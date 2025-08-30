@@ -52,9 +52,9 @@ func (m *MockFollowingService) GetFollowedQuestions(ctx context.Context, userId 
 
 type FollowHandlerTestSuite struct {
 	suite.Suite
-	handler        FollowingHandlerInterface
-	mockService    *MockService
-	mockFollowSvc  *MockFollowingService
+	handler       FollowingHandlerInterface
+	mockService   *MockService
+	mockFollowSvc *MockFollowingService
 	mockCacheSvc  *MockCacheService
 }
 
@@ -73,7 +73,7 @@ func (suite *FollowHandlerTestSuite) TestFollow_Success() {
 	reqBody := model.FollowRequest{Parent: "parent-1", Type: model.FollowingTypeUser}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/follow", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -85,7 +85,7 @@ func (suite *FollowHandlerTestSuite) TestFollow_Success() {
 
 func (suite *FollowHandlerTestSuite) TestFollow_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/follow", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -111,7 +111,7 @@ func (suite *FollowHandlerTestSuite) TestFollow_ServiceError() {
 	reqBody := model.FollowRequest{Parent: "parent-1", Type: model.FollowingTypeUser}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/follow", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

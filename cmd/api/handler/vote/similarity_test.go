@@ -33,7 +33,7 @@ func (suite *SimilarityHandlerTestSuite) TestSimilarity_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/vote/user-2/similarity", nil)
 	req.SetPathValue("userId", "user-2")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -54,7 +54,7 @@ func (suite *SimilarityHandlerTestSuite) TestSimilarity_ServiceError() {
 
 	req := httptest.NewRequest(http.MethodGet, "/vote/user-2/similarity", nil)
 	req.SetPathValue("userId", "user-2")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

@@ -33,7 +33,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
 	req.SetPathValue("id", "user-2")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -54,7 +54,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_NotFound() {
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
 	req.SetPathValue("id", "user-2")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -69,7 +69,7 @@ func (suite *GetUserHandlerTestSuite) TestGetUser_ServiceError() {
 
 	req := httptest.NewRequest(http.MethodGet, "/user/user-2", nil)
 	req.SetPathValue("id", "user-2")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

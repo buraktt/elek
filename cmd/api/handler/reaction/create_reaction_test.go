@@ -39,8 +39,8 @@ func (m *MockReactionService) DeleteReaction(ctx context.Context, userId string,
 
 type CreateReactionHandlerTestSuite struct {
 	suite.Suite
-	handler        ReactionHandlerInterface
-	mockService    *MockService
+	handler         ReactionHandlerInterface
+	mockService     *MockService
 	mockReactionSvc *MockReactionService
 }
 
@@ -58,7 +58,7 @@ func (suite *CreateReactionHandlerTestSuite) TestCreateReaction_Success() {
 	reqBody := CreateReactionRequest{Type: "question", Parent: "parent-1", Reaction: "like"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/reactions", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -76,7 +76,7 @@ func (suite *CreateReactionHandlerTestSuite) TestCreateReaction_Success() {
 
 func (suite *CreateReactionHandlerTestSuite) TestCreateReaction_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/reactions", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -102,7 +102,7 @@ func (suite *CreateReactionHandlerTestSuite) TestCreateReaction_ServiceError() {
 	reqBody := CreateReactionRequest{Type: "question", Parent: "parent-1", Reaction: "like"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/reactions", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

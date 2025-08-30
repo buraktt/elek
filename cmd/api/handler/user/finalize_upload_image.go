@@ -9,7 +9,7 @@ import (
 
 func (h *UserHandler) FinalizeUploadImage(w http.ResponseWriter, r *http.Request) {
 
-	userId := r.Context().Value("userId").(string)
+	userId := r.Context().Value(model.UserIDKey).(string)
 
 	var req model.FinalizeUploadImageRequest
 	if err := json.UnmarshalRead(r.Body, &req); err != nil {

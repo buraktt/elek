@@ -1,12 +1,13 @@
 package reactionhandler
 
 import (
+	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
 	"net/http"
 )
 
 func (h *ReactionHandler) DeleteReaction(w http.ResponseWriter, r *http.Request) {
-	userId, ok := r.Context().Value("userId").(string)
+	userId, ok := r.Context().Value(model.UserIDKey).(string)
 	if !ok || userId == "" {
 		error_response.Write(w, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized", nil)
 		return

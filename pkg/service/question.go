@@ -37,7 +37,7 @@ func (s *QuestionService) SetSvc(svc ServiceInterface) {
 }
 
 func (s *QuestionService) GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error) {
-	userId := ctx.Value("userId").(string)
+	userId := ctx.Value(model.UserIDKey).(string)
 
 	question, err := s.data.Question().GetMyQuestion(ctx, id, userId)
 	if err != nil {
@@ -111,7 +111,7 @@ func (s *QuestionService) getQuestion(ctx context.Context, userId string, catego
 }
 
 func (s *QuestionService) GetLastQuestion(ctx context.Context) (*model.MyQuestion, error) {
-	userId := ctx.Value("userId").(string)
+	userId := ctx.Value(model.UserIDKey).(string)
 	return s.data.Question().GetLastQuestion(ctx, userId)
 }
 

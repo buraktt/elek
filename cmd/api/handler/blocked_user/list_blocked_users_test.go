@@ -38,7 +38,7 @@ func (suite *ListBlockedUsersHandlerTestSuite) TestListBlockedUsers_Success() {
 	suite.mockBlockedSvc.On("GetBlockedUsers", "user-1", "", "", 10).Return(expectedBlockedUsers, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/blocked", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -58,7 +58,7 @@ func (suite *ListBlockedUsersHandlerTestSuite) TestListBlockedUsers_ServiceError
 	suite.mockBlockedSvc.On("GetBlockedUsers", "user-1", "", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/blocked", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

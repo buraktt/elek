@@ -1,6 +1,7 @@
 package votehandler
 
 import (
+	"elek/api/pkg/model"
 	"elek/api/pkg/util/error_response"
 	"encoding/json/v2"
 	"net/http"
@@ -19,7 +20,7 @@ func (h *VoteHandler) GetVoters(w http.ResponseWriter, r *http.Request) {
 	if after != "" {
 		before = ""
 	}
-	userId := r.Context().Value("userId").(string)
+	userId := r.Context().Value(model.UserIDKey).(string)
 
 	voters, err := h.svc.Vote().GetVoters(userId, choiceId, before, after, 10)
 	if err != nil {

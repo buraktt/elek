@@ -43,7 +43,7 @@ func (suite *GetChatHandlerTestSuite) TestGetChat_Success() {
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1", nil)
 	req.SetPathValue("id", "chat-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -64,7 +64,7 @@ func (suite *GetChatHandlerTestSuite) TestGetChat_NotFound() {
 
 	req := httptest.NewRequest(http.MethodGet, "/chat/chat-1", nil)
 	req.SetPathValue("id", "chat-1")
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

@@ -70,7 +70,7 @@ func (suite *ListFeedHandlerTestSuite) TestList_Success() {
 	suite.mockFeedSvc.On("List", "user-1", "", "", 10).Return(expectedFeedItems, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/feed", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -99,7 +99,7 @@ func (suite *ListFeedHandlerTestSuite) TestList_ServiceError() {
 	suite.mockFeedSvc.On("List", "user-1", "", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/feed", nil)
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 

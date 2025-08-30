@@ -1,5 +1,11 @@
 package model
 
+// ContextKey is a custom type for context keys to avoid collisions
+type ContextKey string
+
+// UserIDKey is the context key for user ID
+const UserIDKey ContextKey = "userId"
+
 var (
 	UserVoteCountCacheKey = "user:%s:vote_count"
 	UserBadgeCacheKey     = "user:%s:badge"

@@ -8,7 +8,7 @@ import (
 )
 
 func (h *BlockedUserHandler) BlockUser(w http.ResponseWriter, r *http.Request) {
-	userID := r.Context().Value("userId").(string)
+	userID := r.Context().Value(model.UserIDKey).(string)
 
 	var req model.BlockUserRequest
 	if err := json.UnmarshalRead(r.Body, &req); err != nil {

@@ -75,7 +75,7 @@ func (suite *BlockUserHandlerTestSuite) TestBlockUser_Success() {
 	reqBody := model.BlockUserRequest{BlockedUserID: "user-2"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/block", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -87,7 +87,7 @@ func (suite *BlockUserHandlerTestSuite) TestBlockUser_Success() {
 
 func (suite *BlockUserHandlerTestSuite) TestBlockUser_InvalidBody() {
 	req := httptest.NewRequest(http.MethodPost, "/block", bytes.NewReader([]byte("invalid json")))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
@@ -102,7 +102,7 @@ func (suite *BlockUserHandlerTestSuite) TestBlockUser_ServiceError() {
 	reqBody := model.BlockUserRequest{BlockedUserID: "user-2"}
 	body, _ := json.Marshal(reqBody)
 	req := httptest.NewRequest(http.MethodPost, "/block", bytes.NewReader(body))
-	ctx := context.WithValue(req.Context(), "userId", "user-1")
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()
 
