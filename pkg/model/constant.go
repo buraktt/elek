@@ -5,6 +5,7 @@ var (
 	UserBadgeCacheKey      = "user:%s:badge"
 	SimilarityCacheKey     = "similarity:%s:%s"
 	UserCategoriesCacheKey = "user:%s:categories"
+	UserFiltersCacheKey    = "user:%s:filters"
 )
 
 const (

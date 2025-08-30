@@ -13,7 +13,7 @@ import (
 type QuestionRepositoryInterface interface {
 	GetQuestion(ctx context.Context, id string) (*model.Question, error)
 	GetMyQuestion(ctx context.Context, id string, userId string) (*model.MyQuestion, error)
-	GetNextQuestion(ctx context.Context, userId string, categoryId string) (*model.Question, error)
+	GetNextQuestion(ctx context.Context, userId string, categoryId string, userLabels []string) (*model.Question, error)
 	GetLastQuestion(ctx context.Context, userId string) (*model.MyQuestion, error)
 	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
 	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
@@ -270,12 +270,30 @@ func (r *QuestionRepository) DecrementDislikes(ctx context.Context, id string) (
 	return &question, err
 }
 
-func (r *QuestionRepository) GetNextQuestion(ctx context.Context, userId string, categoryId string) (*model.Question, error) {
+func (r *QuestionRepository) GetNextQuestion(ctx context.Context, userId string, categoryId string, userLabels []string) (*model.Question, error) {
+	// Build match conditions for questions
+	// Either:
+	// 1. Question has no targetLabel field, OR
+	// 2. Question has an empty targetLabel, OR
+	// 3. Question has a targetLabel that is in the user's labels
+
+	var orConditions []bson.D
+	orConditions = append(orConditions,
+		bson.D{{Key: "targetLabel", Value: bson.D{{Key: "$exists", Value: false}}}},
+		bson.D{{Key: "targetLabel", Value: ""}})
+
+	// Only add the $in condition if user has labels
+	if len(userLabels) > 0 {
+		orConditions = append(orConditions,
+			bson.D{{Key: "targetLabel", Value: bson.D{{Key: "$in", Value: userLabels}}}})
+	}
+
 	pipeline := mongo.Pipeline{
-		// Step 1: Pick a category (pass in from app after randomizing)
+		// Step 1: Pick a category (pass in from app after randomizing) and check labels
 		bson.D{{Key: "$match", Value: bson.D{
 			{Key: "category", Value: categoryId},
 			{Key: "isActive", Value: true},
+			{Key: "$or", Value: orConditions},
 		}}},
 		// Step 2: Join with user_answers to see if already answered
 		bson.D{{Key: "$lookup", Value: bson.D{

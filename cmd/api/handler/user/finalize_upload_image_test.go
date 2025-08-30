@@ -126,6 +126,11 @@ func (m *MockUserService) GetSimilarUsers(userId string, limit uint64) ([]*model
 	return args.Get(0).([]*model.UserResponse), args.Error(1)
 }
 
+func (m *MockUserService) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {
+	args := m.Called(userID)
+	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
+}
+
 type FinalizeUploadImageHandlerTestSuite struct {
 	suite.Suite
 	handler     UserHandlerInterface

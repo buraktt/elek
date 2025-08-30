@@ -224,6 +224,11 @@ func (m *MockUserServiceInterface) GetSimilarUsers(userId string, limit uint64) 
 	args := m.Called(userId, limit)
 	return args.Get(0).([]*model.UserResponse), args.Error(1)
 }
+
+func (m *MockUserServiceInterface) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {
+	args := m.Called(userID)
+	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
+}
 func (m *MockUserServiceInterface) GetCategoriesByUser(userID string) ([]string, error) {
 	args := m.Called(userID)
 	return args.Get(0).([]string), args.Error(1)
@@ -280,10 +285,10 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_Success() {
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	suite.mockUserService.On("GetCategoriesByUser", userId).Return([]string{"cat-1"}, nil)
+	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{"cat-1"}, []string{}, nil)
 
 	expectedQuestion := &model.Question{Text: "Next Question"}
-	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, "cat-1").Return(expectedQuestion, nil)
+	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, "cat-1", []string{}).Return(expectedQuestion, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
@@ -299,7 +304,7 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoCategories() {
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	suite.mockUserService.On("GetCategoriesByUser", userId).Return([]string{}, nil)
+	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{}, []string{}, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 
@@ -314,8 +319,8 @@ func (suite *QuestionServiceTestSuite) TestGetNextQuestion_NoMoreQuestions() {
 	suite.mockBadgeSvc.On("HasBadges", userId, mock.Anything, mock.Anything).Return(true, nil)
 	suite.mockCacheSvc.On("Get", mock.Anything, cacheKey).Return("0", nil)
 
-	suite.mockUserService.On("GetCategoriesByUser", userId).Return([]string{"cat-1", "cat-2"}, nil)
-	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, mock.AnythingOfType("string")).Return(nil, nil)
+	suite.mockUserService.On("GetQuestionFiltersByUser", userId).Return([]string{"cat-1", "cat-2"}, []string{}, nil)
+	suite.mockQuestionRepo.On("GetNextQuestion", mock.Anything, userId, mock.AnythingOfType("string"), []string{}).Return(nil, nil)
 
 	q, err := suite.questionService.GetNextQuestion(context.Background(), userId)
 

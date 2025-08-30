@@ -75,15 +75,15 @@ func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*
 		}
 	}
 
-	userCategories, err := s.svc.User().GetCategoriesByUser(userId)
+	userCategories, userLabels, err := s.svc.User().GetQuestionFiltersByUser(userId)
 	if err != nil {
 		return nil, err
 	}
 
-	return s.getQuestion(ctx, userId, userCategories)
+	return s.getQuestion(ctx, userId, userCategories, userLabels)
 }
 
-func (s *QuestionService) getQuestion(ctx context.Context, userId string, categories []string) (*model.Question, error) {
+func (s *QuestionService) getQuestion(ctx context.Context, userId string, categories []string, labels []string) (*model.Question, error) {
 	if len(categories) == 0 {
 		return nil, nil
 	}
@@ -91,7 +91,7 @@ func (s *QuestionService) getQuestion(ctx context.Context, userId string, catego
 	r := rand.New(rand.NewSource(time.Now().Unix()))
 	randomCategory := categories[r.Intn(len(categories))]
 
-	question, err := s.data.Question().GetNextQuestion(ctx, userId, randomCategory)
+	question, err := s.data.Question().GetNextQuestion(ctx, userId, randomCategory, labels)
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func (s *QuestionService) getQuestion(ctx context.Context, userId string, catego
 		}
 	}
 
-	return s.getQuestion(ctx, userId, remainingCategories)
+	return s.getQuestion(ctx, userId, remainingCategories, labels)
 }
 
 func (s *QuestionService) GetLastQuestion(ctx context.Context) (*model.MyQuestion, error) {

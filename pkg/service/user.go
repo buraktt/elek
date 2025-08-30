@@ -36,6 +36,7 @@ type UserServiceInterface interface {
 	GetUser(id string, currentUserId string) (*model.UserProfile, error)
 	GetSimilarUsers(userId string, limit uint64) ([]*model.UserResponse, error)
 	GetCategoriesByUser(userID string) ([]string, error)
+	GetQuestionFiltersByUser(userID string) ([]string, []string, error)
 }
 
 type UserService struct {
@@ -132,6 +133,12 @@ func (s *UserService) UpdateCategories(userId string, categories []string) (mode
 	ctx := context.Background()
 	if err := s.svc.Cache().Delete(ctx, cacheKey); err != nil {
 		log.Printf("Failed to delete cache for user categories: %v", err)
+	}
+
+	// Clear the cache for user filters (categories + labels)
+	filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
+	if err := s.svc.Cache().Delete(ctx, filtersCacheKey); err != nil {
+		log.Printf("Failed to delete cache for user filters: %v", err)
 	}
 
 	return model.MeResponse{
@@ -309,4 +316,49 @@ func (s *UserService) GetCategoriesByUser(userID string) ([]string, error) {
 	}
 
 	return categories, nil
+}
+
+func (s *UserService) GetQuestionFiltersByUser(userID string) ([]string, []string, error) {
+	cacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userID)
+	ctx := context.Background()
+
+	cachedFilters, err := s.svc.Cache().Get(ctx, cacheKey)
+	if err == nil {
+		var filters struct {
+			Categories []string `json:"categories"`
+			Labels     []string `json:"labels"`
+		}
+		if err := json.Unmarshal([]byte(cachedFilters), &filters); err == nil {
+			return filters.Categories, filters.Labels, nil
+		}
+	}
+
+	user, err := s.data.User().FindByID(userID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	categories := user.Categories
+	labels := user.Labels
+	cacheTime := time.Hour * 24
+
+	filters := struct {
+		Categories []string `json:"categories"`
+		Labels     []string `json:"labels"`
+	}{
+		Categories: categories,
+		Labels:     labels,
+	}
+
+	serializedFilters, err := json.Marshal(filters)
+	if err == nil {
+		go func() {
+			err := s.svc.Cache().Set(ctx, cacheKey, serializedFilters, cacheTime)
+			if err != nil {
+				log.Printf("Failed to set cache for user filters: %v", err)
+			}
+		}()
+	}
+
+	return categories, labels, nil
 }
