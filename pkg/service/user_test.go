@@ -77,7 +77,7 @@ func (suite *UserServiceTestSuite) TestRegister_InvalidEmail() {
 
 func (suite *UserServiceTestSuite) TestLoginWithEmail_Success() {
 	suite.mockIdentity.On("Login", mock.Anything, "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
-	suite.mockRefreshToken.On("Create", "user-123", "test-agent").Return("new-refresh-token", nil)
+	suite.mockRefreshToken.On("Create", mock.Anything, "user-123", "test-agent").Return("new-refresh-token", nil)
 
 	accessToken, refreshToken, err := suite.userService.LoginWithEmail(context.Background(), "test@example.com", "password123", "test-agent")
 
@@ -102,7 +102,7 @@ func (suite *UserServiceTestSuite) TestLoginWithEmail_InvalidCredentials() {
 
 func (suite *UserServiceTestSuite) TestLoginWithEmail_RefreshTokenError() {
 	suite.mockIdentity.On("Login", mock.Anything, "test@example.com", "password123").Return(&model.Identity{User: "user-123"}, nil)
-	suite.mockRefreshToken.On("Create", "user-123", "test-agent").Return("", errors.New("token error"))
+	suite.mockRefreshToken.On("Create", mock.Anything, "user-123", "test-agent").Return("", errors.New("token error"))
 
 	accessToken, refreshToken, err := suite.userService.LoginWithEmail(context.Background(), "test@example.com", "password123", "test-agent")
 

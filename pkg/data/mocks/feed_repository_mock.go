@@ -1,6 +1,7 @@
 package mocks
 
 import (
+	"context"
 	"elek/api/pkg/model"
 
 	"github.com/stretchr/testify/mock"
@@ -10,15 +11,15 @@ type MockFeedRepository struct {
 	mock.Mock
 }
 
-func (m *MockFeedRepository) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
-	args := m.Called(userId, before, after, limit)
+func (m *MockFeedRepository) List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
+	args := m.Called(ctx, userId, before, after, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]model.FeedItemResponse), args.Error(1)
 }
 
-func (m *MockFeedRepository) Create(feedItem model.FeedItemDB) error {
-	args := m.Called(feedItem)
+func (m *MockFeedRepository) Create(ctx context.Context, feedItem model.FeedItemDB) error {
+	args := m.Called(ctx, feedItem)
 	return args.Error(0)
 }

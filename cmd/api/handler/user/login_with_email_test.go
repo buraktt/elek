@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -28,7 +29,7 @@ func (suite *LoginWithEmailHandlerTestSuite) SetupTest() {
 }
 
 func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_Success() {
-	suite.mockUserSvc.On("LoginWithEmail", "test@example.com", "password123", "test-agent").Return("access-token", "refresh-token", nil)
+	suite.mockUserSvc.On("LoginWithEmail", mock.Anything, "test@example.com", "password123", "test-agent").Return("access-token", "refresh-token", nil)
 
 	reqBody := model.LoginWithEmailRequest{Email: "test@example.com", Password: "password123"}
 	body, _ := json.Marshal(reqBody)
@@ -59,7 +60,7 @@ func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_InvalidBody() {
 }
 
 func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_InvalidCredentials() {
-	suite.mockUserSvc.On("LoginWithEmail", "test@example.com", "wrong-password", "test-agent").Return("", "", model.ErrInvalidCredentials)
+	suite.mockUserSvc.On("LoginWithEmail", mock.Anything, "test@example.com", "wrong-password", "test-agent").Return("", "", model.ErrInvalidCredentials)
 
 	reqBody := model.LoginWithEmailRequest{Email: "test@example.com", Password: "wrong-password"}
 	body, _ := json.Marshal(reqBody)
@@ -74,7 +75,7 @@ func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_InvalidCredentia
 }
 
 func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_ServiceError() {
-	suite.mockUserSvc.On("LoginWithEmail", "test@example.com", "password123", "test-agent").Return("", "", errors.New("service error"))
+	suite.mockUserSvc.On("LoginWithEmail", mock.Anything, "test@example.com", "password123", "test-agent").Return("", "", errors.New("service error"))
 
 	reqBody := model.LoginWithEmailRequest{Email: "test@example.com", Password: "password123"}
 	body, _ := json.Marshal(reqBody)

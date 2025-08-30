@@ -57,7 +57,7 @@ func (s *FollowingService) Follow(ctx context.Context, userId, parent string, aT
 				"followerId": userId,
 			}
 		}
-		err := s.svc.Feed().Create(feedItem)
+		err := s.svc.Feed().Create(context.Background(), feedItem)
 		if err != nil {
 			log.Printf("could not create feed item: %v", err)
 		}

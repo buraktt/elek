@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"strings"
 	"testing"
@@ -32,7 +33,7 @@ func (suite *S3ServiceTestSuite) TestDownloadFile_Success() {
 	output := &s3.GetObjectOutput{
 		Body: io.NopCloser(strings.NewReader("test file content")),
 	}
-	suite.mockS3.On("GetObjectWithContext", mock.Anything, mock.Anything).Return(output, nil)
+	suite.mockS3.On("GetObjectWithContext", mock.Anything, mock.Anything, mock.Anything).Return(output, nil)
 
 	data, err := suite.s3Service.DownloadFile(context.Background(), "test-key")
 
@@ -43,7 +44,7 @@ func (suite *S3ServiceTestSuite) TestDownloadFile_Success() {
 
 func (suite *S3ServiceTestSuite) TestUploadFile_Success() {
 	output := &s3.PutObjectOutput{}
-	suite.mockS3.On("PutObjectWithContext", mock.Anything, mock.Anything).Return(output, nil)
+	suite.mockS3.On("PutObjectWithContext", mock.Anything, mock.Anything, mock.Anything).Return(output, nil)
 
 	_, err := suite.s3Service.UploadFile(context.Background(), "test-key", "text/plain", bytes.NewReader([]byte("test")))
 
@@ -52,7 +53,7 @@ func (suite *S3ServiceTestSuite) TestUploadFile_Success() {
 }
 
 func (suite *S3ServiceTestSuite) TestDownloadFile_Error() {
-	suite.mockS3.On("GetObjectWithContext", mock.Anything, mock.Anything).Return(nil, errors.New("s3 error"))
+	suite.mockS3.On("GetObjectWithContext", mock.Anything, mock.Anything, mock.Anything).Return(nil, errors.New("s3 error"))
 
 	_, err := suite.s3Service.DownloadFile(context.Background(), "test-key")
 

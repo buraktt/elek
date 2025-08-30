@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -29,7 +30,7 @@ func (suite *SimilarityHandlerTestSuite) SetupTest() {
 
 func (suite *SimilarityHandlerTestSuite) TestSimilarity_Success() {
 	expectedSimilarity := &model.SimilarityResponse{Similarity: 0.5}
-	suite.mockVoteSvc.On("GetSimilarity", "user-1", "user-2").Return(expectedSimilarity, nil)
+	suite.mockVoteSvc.On("GetSimilarity", mock.Anything, "user-1", "user-2").Return(expectedSimilarity, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/vote/user-2/similarity", nil)
 	req.SetPathValue("userId", "user-2")
@@ -50,7 +51,7 @@ func (suite *SimilarityHandlerTestSuite) TestSimilarity_Success() {
 }
 
 func (suite *SimilarityHandlerTestSuite) TestSimilarity_ServiceError() {
-	suite.mockVoteSvc.On("GetSimilarity", "user-1", "user-2").Return(nil, errors.New("service error"))
+	suite.mockVoteSvc.On("GetSimilarity", mock.Anything, "user-1", "user-2").Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/vote/user-2/similarity", nil)
 	req.SetPathValue("userId", "user-2")

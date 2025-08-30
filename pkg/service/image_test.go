@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"testing"
@@ -13,9 +14,9 @@ import (
 
 type ImageServiceTestSuite struct {
 	suite.Suite
-	imageService    ImageServiceInterface
-	mockData        *datamocks.MockData
-	mockImageRepo   *datamocks.MockImageRepository
+	imageService  ImageServiceInterface
+	mockData      *datamocks.MockData
+	mockImageRepo *datamocks.MockImageRepository
 }
 
 func (suite *ImageServiceTestSuite) SetupTest() {

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"errors"
@@ -13,8 +14,8 @@ import (
 
 type RefreshTokenServiceTestSuite struct {
 	suite.Suite
-	refreshTokenService RefreshTokenServiceInterface
-	mockData            *datamocks.MockData
+	refreshTokenService  RefreshTokenServiceInterface
+	mockData             *datamocks.MockData
 	mockRefreshTokenRepo *datamocks.MockRefreshTokenRepository
 }
 

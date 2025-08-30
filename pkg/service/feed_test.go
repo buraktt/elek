@@ -1,20 +1,22 @@
 package service
 
 import (
+	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
 type FeedServiceTestSuite struct {
 	suite.Suite
-	feedService    FeedServiceInterface
-	mockData       *datamocks.MockData
-	mockFeedRepo   *datamocks.MockFeedRepository
+	feedService  FeedServiceInterface
+	mockData     *datamocks.MockData
+	mockFeedRepo *datamocks.MockFeedRepository
 }
 
 func (suite *FeedServiceTestSuite) SetupTest() {

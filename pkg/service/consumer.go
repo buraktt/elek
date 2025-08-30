@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	"encoding/json/v2"
@@ -28,7 +29,7 @@ type ConsumerService struct {
 	svc          ServiceInterface
 	sqsSvc       *sqs.SQS
 	queueURL     string
-	taskHandlers map[string]func(message map[string]any) error
+	taskHandlers map[string]func(ctx context.Context, message map[string]any) error
 }
 
 func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL string) ConsumerServiceInterface {
@@ -37,7 +38,7 @@ func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL
 		sqsSvc:   sqs.New(sess),
 		queueURL: queueURL,
 	}
-	c.taskHandlers = map[string]func(message map[string]any) error{
+	c.taskHandlers = map[string]func(ctx context.Context, message map[string]any) error{
 		"sendEmail":        c.sendEmail,
 		"createThumbnail":  c.createThumbnail,
 		"resetVoteVectors": c.resetVoteVectors,
@@ -89,7 +90,7 @@ func (c *ConsumerService) Consume() {
 				continue
 			}
 
-			err = handler(messageBody)
+			err = handler(context.Background(), messageBody)
 			if err != nil {
 				log.Println("Error handling message:", err)
 				continue
@@ -106,7 +107,7 @@ func (c *ConsumerService) Consume() {
 	}
 }
 
-func (c *ConsumerService) createThumbnail(message map[string]any) error {
+func (c *ConsumerService) createThumbnail(ctx context.Context, message map[string]any) error {
 	payload, ok := message["payload"].(map[string]any)
 	if !ok {
 		log.Println("Payload not found in message")
@@ -122,14 +123,14 @@ func (c *ConsumerService) createThumbnail(message map[string]any) error {
 	log.Printf("Creating thumbnail for image %s", imageId)
 
 	// Get image from DB
-	img, err := c.svc.Image().GetImage(imageId)
+	img, err := c.svc.Image().GetImage(ctx, imageId)
 	if err != nil {
 		log.Printf("Error getting image %s: %v", imageId, err)
 		return err
 	}
 
 	// Download image from S3
-	file, err := c.svc.S3().DownloadFile(img.Path)
+	file, err := c.svc.S3().DownloadFile(ctx, img.Path)
 	if err != nil {
 		log.Printf("Error downloading image %s from S3: %v", img.Path, err)
 		return err
@@ -155,14 +156,14 @@ func (c *ConsumerService) createThumbnail(message map[string]any) error {
 
 	// Upload thumbnail to S3
 	thumbnailPath := strings.TrimSuffix(img.Path, filepath.Ext(img.Path)) + "_t" + filepath.Ext(img.Path)
-	_, err = c.svc.S3().UploadFile(thumbnailPath, "image/jpeg", bytes.NewReader(buf.Bytes()))
+	_, err = c.svc.S3().UploadFile(ctx, thumbnailPath, "image/jpeg", bytes.NewReader(buf.Bytes()))
 	if err != nil {
 		log.Printf("Error uploading thumbnail for image %s to S3: %v", imageId, err)
 		return err
 	}
 
 	// Update image in DB
-	_, err = c.svc.Image().UpdateImage(img.CreatedBy, img.ID, true, *img.UploadedAt, &thumbnailPath)
+	_, err = c.svc.Image().UpdateImage(ctx, img.CreatedBy, img.ID, true, *img.UploadedAt, &thumbnailPath)
 	if err != nil {
 		log.Printf("Error updating image %s with thumbnail path: %v", imageId, err)
 		return err
@@ -173,10 +174,10 @@ func (c *ConsumerService) createThumbnail(message map[string]any) error {
 	return nil
 }
 
-func (c *ConsumerService) resetVoteVectors(message map[string]any) error {
+func (c *ConsumerService) resetVoteVectors(ctx context.Context, message map[string]any) error {
 	log.Println("Resetting vote vectors...")
 
-	err := c.svc.Qdrant().ResetVotesCollection()
+	err := c.svc.Qdrant().ResetVotesCollection(ctx)
 	if err != nil {
 		log.Printf("Failed to reset votes collection: %v", err)
 		return err
@@ -184,7 +185,7 @@ func (c *ConsumerService) resetVoteVectors(message map[string]any) error {
 
 	log.Println("Successfully reset votes collection.")
 
-	users, err := c.data.Vote().GetDistinctUsers()
+	users, err := c.data.Vote().GetDistinctUsers(ctx)
 	if err != nil {
 		log.Printf("Failed to get distinct users: %v", err)
 		return err
@@ -208,7 +209,7 @@ func (c *ConsumerService) resetVoteVectors(message map[string]any) error {
 	return nil
 }
 
-func (c *ConsumerService) syncVoteVectors(message map[string]any) error {
+func (c *ConsumerService) syncVoteVectors(ctx context.Context, message map[string]any) error {
 	payload, ok := message["payload"].(map[string]any)
 	if !ok {
 		return fmt.Errorf("payload not found in message")
@@ -221,7 +222,7 @@ func (c *ConsumerService) syncVoteVectors(message map[string]any) error {
 
 	log.Printf("Syncing vote vector for user %s", userId)
 
-	votes, err := c.data.Vote().GetAllUserVotes(userId)
+	votes, err := c.data.Vote().GetAllUserVotes(ctx, userId)
 	if err != nil {
 		log.Printf("Failed to get all user votes for user %s: %v", userId, err)
 		return err
@@ -236,7 +237,7 @@ func (c *ConsumerService) syncVoteVectors(message map[string]any) error {
 		})
 	}
 
-	err = c.svc.Qdrant().BuildAndUpsertUserVector(userId, qdrantVotes)
+	err = c.svc.Qdrant().BuildAndUpsertUserVector(ctx, userId, qdrantVotes)
 	if err != nil {
 		log.Printf("Failed to build and upsert user vector for user %s: %v", userId, err)
 		return err
@@ -247,7 +248,7 @@ func (c *ConsumerService) syncVoteVectors(message map[string]any) error {
 	return nil
 }
 
-func (c *ConsumerService) sendEmail(message map[string]any) error {
+func (c *ConsumerService) sendEmail(ctx context.Context, message map[string]any) error {
 	to, _ := message["to"].(string)
 	subject, _ := message["subject"].(string)
 	body, _ := message["body"].(string)

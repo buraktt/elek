@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -17,7 +18,7 @@ type ListAllActiveHandlerTestSuite struct {
 	handler      CategoryHandlerInterface
 	mockService  *MockService
 	mockCatSvc   *MockCategoryService
-	mockCacheSvc    *MockCacheService
+	mockCacheSvc *MockCacheService
 }
 
 func (suite *ListAllActiveHandlerTestSuite) SetupTest() {
@@ -34,7 +35,7 @@ func (suite *ListAllActiveHandlerTestSuite) TestListAllActive_Success() {
 		{ID: "cat-1", Label: "Category 1"},
 		{ID: "cat-2", Label: "Category 2"},
 	}
-	suite.mockCatSvc.On("ListAllActive").Return(expectedCategories, nil)
+	suite.mockCatSvc.On("ListAllActive", mock.Anything).Return(expectedCategories, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/categories", nil)
 	rr := httptest.NewRecorder()
@@ -52,7 +53,7 @@ func (suite *ListAllActiveHandlerTestSuite) TestListAllActive_Success() {
 }
 
 func (suite *ListAllActiveHandlerTestSuite) TestListAllActive_ServiceError() {
-	suite.mockCatSvc.On("ListAllActive").Return(nil, errors.New("service error"))
+	suite.mockCatSvc.On("ListAllActive", mock.Anything).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/categories", nil)
 	rr := httptest.NewRecorder()

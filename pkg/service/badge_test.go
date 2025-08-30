@@ -46,7 +46,7 @@ func (suite *BadgeServiceTestSuite) SetupTest() {
 
 func (suite *BadgeServiceTestSuite) TestCreate_Success() {
 	suite.mockBadgeRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Badge")).Return(nil)
-	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
+	suite.mockFeedSvc.On("Create", mock.Anything, mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 
 	badge, err := suite.badgeService.Create(context.Background(), "user-123", "test-badge", nil)
 

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"errors"
@@ -13,9 +14,9 @@ import (
 
 type CategoryServiceTestSuite struct {
 	suite.Suite
-	categoryService    CategoryServiceInterface
-	mockData           *datamocks.MockData
-	mockCategoryRepo   *datamocks.MockCategoryRepository
+	categoryService  CategoryServiceInterface
+	mockData         *datamocks.MockData
+	mockCategoryRepo *datamocks.MockCategoryRepository
 }
 
 func (suite *CategoryServiceTestSuite) SetupTest() {

@@ -260,7 +260,7 @@ func (s *UserService) GetUser(ctx context.Context, id string, currentUserId stri
 }
 
 func (s *UserService) GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error) {
-	similarUsers, err := s.svc.Qdrant().Search(userId, limit, 0.2)
+	similarUsers, err := s.svc.Qdrant().Search(ctx, userId, limit, 0.2)
 	if err != nil {
 		return nil, err
 	}
