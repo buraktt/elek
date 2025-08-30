@@ -42,33 +42,37 @@ func (s *VoteService) SaveVote(userId string, questionId string, choiceId string
 		return err
 	}
 
-	// Handle label logic
+	// Handle label logic in a goroutine
 	if choiceId != "" {
-		question, err := s.data.Question().GetQuestion(context.Background(), questionId)
-		if err != nil {
-			log.Printf("failed to get question for label logic: %v", err)
-		} else if question.Category == "label" {
-			var selectedChoice *model.Choice
-			for _, choice := range question.Choices {
-				if choice.ID == choiceId {
-					selectedChoice = &choice
-					break
-				}
+		go func(userId, questionId, choiceId string) {
+			question, err := s.data.Question().GetQuestion(context.Background(), questionId)
+			if err != nil {
+				log.Printf("failed to get question for label logic: %v", err)
+				return
 			}
-			if selectedChoice != nil && selectedChoice.Label != "" {
-				_, err = s.data.User().FindAndUpdate(userId, bson.M{"$addToSet": bson.M{"labels": selectedChoice.Label}})
-				if err != nil {
-					log.Printf("failed to add label to user: %v", err)
-				} else {
-					// Clear user filter cache
-					filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
-					err = s.svc.Cache().Delete(context.Background(), filtersCacheKey)
+			if question.Category == "label" {
+				var selectedChoice *model.Choice
+				for _, choice := range question.Choices {
+					if choice.ID == choiceId {
+						selectedChoice = &choice
+						break
+					}
+				}
+				if selectedChoice != nil && selectedChoice.Label != "" {
+					_, err = s.data.User().FindAndUpdate(userId, bson.M{"$addToSet": bson.M{"labels": selectedChoice.Label}})
 					if err != nil {
-						log.Printf("failed to clear user filter cache: %v", err)
+						log.Printf("failed to add label to user: %v", err)
+					} else {
+						// Clear user filter cache
+						filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
+						err = s.svc.Cache().Delete(context.Background(), filtersCacheKey)
+						if err != nil {
+							log.Printf("failed to clear user filter cache: %v", err)
+						}
 					}
 				}
 			}
-		}
+		}(userId, questionId, choiceId)
 	}
 
 	go func() {

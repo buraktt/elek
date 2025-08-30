@@ -127,12 +127,14 @@ func (s *UserService) UpdateCategories(userId string, categories []string) (mode
 		return model.MeResponse{}, err
 	}
 
-	// Clear the cache for user filters (categories + labels)
-	filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
-	ctx := context.Background()
-	if err := s.svc.Cache().Delete(ctx, filtersCacheKey); err != nil {
-		log.Printf("Failed to delete cache for user filters: %v", err)
-	}
+	// Clear the cache for user filters (categories + labels) in a goroutine
+	go func() {
+		filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
+		ctx := context.Background()
+		if err := s.svc.Cache().Delete(ctx, filtersCacheKey); err != nil {
+			log.Printf("Failed to delete cache for user filters: %v", err)
+		}
+	}()
 
 	return model.MeResponse{
 		ID:                    updatedUser.ID,
