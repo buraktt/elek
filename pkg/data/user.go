@@ -83,8 +83,9 @@ func (r *UserRepository) FindByID(ctx context.Context, id string) (*model.User, 
 
 func (r *UserRepository) UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error) {
 	updates := bson.M{
-		"categories": categories,
-		"updatedAt":  time.Now(),
+		"categories":     categories,
+		"updatedAt":      time.Now(),
+		"setupCompleted": true,
 	}
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)
 	if err != nil {
