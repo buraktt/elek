@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var userStore = UserStore.shared
+    @StateObject private var navigationState = NavigationState()
     @State private var showRegistrationDetail = false
     @State private var isLoggedIn = false
     @State private var isShowingSplash = true
@@ -18,12 +19,19 @@ struct ContentView: View {
                     if showRegistrationDetail {
                         RegistrationDetailScreen()
                             .environmentObject(userStore)
-                    } else if let user = userStore.user, user.registrationCompleted && !user.setupCompleted {
-                        CategorySelectionScreen()
-                            .environmentObject(userStore)
+                    } else if let user = userStore.user {
+                        if user.registrationCompleted && !user.setupCompleted {
+                            CategorySelectionScreen()
+                                .environmentObject(userStore)
+                        } else if user.registrationCompleted && user.setupCompleted {
+                            HomeScreen(isLoggedIn: $isLoggedIn)
+                                .environmentObject(userStore)
+                                .environmentObject(navigationState)
+                        } else {
+                            ProgressView()
+                        }
                     } else {
-                        HomeScreen(isLoggedIn: $isLoggedIn)
-                            .environmentObject(userStore)
+                        ProgressView()
                     }
                 } else {
                     LoginScreen(showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: {
@@ -56,6 +64,12 @@ struct ContentView: View {
                 isLoggedIn = false
                 userStore.user = nil
                 TokenStorage.shared.clearTokens()
+            }
+            .onChange(of: navigationState.popToRoot) { _, newValue in
+                if newValue {
+                    isLoggedIn = false
+                    navigationState.popToRoot = false
+                }
             }
         }
     }

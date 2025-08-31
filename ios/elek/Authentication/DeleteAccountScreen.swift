@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DeleteAccountScreen: View {
+    @SwiftUI.Environment(\.presentationMode) var presentationMode
     @State private var showConfirmation = false
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -54,6 +55,7 @@ struct DeleteAccountScreen: View {
                 case .success:
                     TokenStorage.shared.clearTokens()
                     onLogout()
+                    self.presentationMode.wrappedValue.dismiss()
                 case .failure(let error):
                     errorMessage = error.localizedDescription
                 }

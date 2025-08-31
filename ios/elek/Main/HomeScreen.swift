@@ -3,7 +3,7 @@ import SwiftUI
 struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
     @EnvironmentObject var userStore: UserStore
-    @StateObject private var navigationState = NavigationState()
+    @EnvironmentObject var navigationState: NavigationState
     @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
@@ -35,6 +35,7 @@ struct HomeScreen: View {
                     }
                     .tag(3)
                 AccountScreen(isLoggedIn: $isLoggedIn)
+                    .environmentObject(navigationState)
                     .tabItem {
                         Label(LocalizedStrings.Home.accountTab, systemImage: "person.crop.circle")
                     }
