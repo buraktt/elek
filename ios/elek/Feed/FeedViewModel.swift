@@ -2,6 +2,9 @@ import SwiftUI
 
 class FeedViewModel: ObservableObject {
     @Published var feedItems: [FeedItem] = []
+    @Published var newItemsCount: Int = 0
+    @Published var scrollToId: String? = nil
+    @Published var separatorId: String? = nil
     private var isLoading = false
     private var canLoadMore = true
 
@@ -9,6 +12,7 @@ class FeedViewModel: ObservableObject {
     func refreshFeed() async {
         guard !isLoading else { return }
         isLoading = true
+        separatorId = nil
 
         let after = feedItems.first?.id
 
@@ -19,6 +23,8 @@ class FeedViewModel: ObservableObject {
                 case .success(let newItems):
                     if !newItems.isEmpty {
                         self.feedItems.insert(contentsOf: newItems.reversed(), at: 0)
+                        self.scrollToId = self.feedItems.first?.id
+                        self.separatorId = self.feedItems[newItems.count - 1].id
                     }
                 case .failure(let error):
                     print(error.localizedDescription)
@@ -47,6 +53,20 @@ class FeedViewModel: ObservableObject {
                 }
             case .failure(let error):
                 print(error.localizedDescription)
+            }
+        }
+    }
+
+    func fetchFeedCount() {
+        let after = feedItems.first?.id
+        ApiService.shared.getFeedCount(after: after) { result in
+            switch result {
+            case .success(let count):
+                DispatchQueue.main.async {
+                    self.newItemsCount = count
+                }
+            case .failure(let error):
+                print("Failed to fetch feed count: \(error.localizedDescription)")
             }
         }
     }

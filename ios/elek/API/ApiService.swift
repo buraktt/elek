@@ -18,6 +18,10 @@ struct ReactionResponse: Decodable {
     let dislikes: Int
 }
 
+struct FeedCount: Decodable {
+    let count: Int
+}
+
 struct LoginWithGoogleResponse: Decodable {
     let accessToken: String
     let refreshToken: String
@@ -132,6 +136,21 @@ class ApiService {
             endpoint = urlComponents.url!.absoluteString
         }
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func getFeedCount(after: String?, completion: @escaping (Result<Int, Error>) -> Void) {
+        var endpoint = "/feed/count"
+        if let after = after {
+            endpoint += "?after=\(after)"
+        }
+        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none) { (result: Result<FeedCount, Error>) in
+            switch result {
+            case .success(let feedCount):
+                completion(.success(feedCount.count))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
     }
 
     func getMyVotes(before: String? = nil, after: String? = nil, completion: @escaping (Result<[Vote], Error>) -> Void) {
