@@ -1,4 +1,6 @@
 import SwiftUI
+import GoogleSignInSwift
+import GoogleSignIn
 
 protocol NetworkSession {
     func dataTask(with request: URLRequest, completionHandler: @escaping @Sendable (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask
@@ -60,8 +62,44 @@ struct LoginScreen: View {
                 PasswordModal(isPresented: $showPasswordModal, showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: onLoginSuccess, email: email)
                     .environmentObject(userStore)
             }
+
+            GoogleSignInButton(style: .wide, scheme: .dark, action: {
+                handleSignInButton()
+            })
+            .padding(.horizontal)
         }
         .padding()
+    }
+
+    func handleSignInButton() {
+        guard let rootViewController = UIApplication.shared.windows.first?.rootViewController else {
+            print("Could not find root view controller.")
+            return
+        }
+
+        GIDSignIn.sharedInstance.signIn(withPresenting: rootViewController) { result, error in
+            guard error == nil else {
+                // Handle error
+                self.errorMessage = error?.localizedDescription
+                return
+            }
+
+            guard let user = result?.user,
+                  let idToken = user.idToken?.tokenString else {
+                // Handle error
+                self.errorMessage = "Could not get user info"
+                return
+            }
+
+            ApiService.shared.signInWithGoogle(idToken: idToken) { result in
+                switch result {
+                case .success:
+                    onLoginSuccess()
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
     }
 
     func validateAndRegister() {

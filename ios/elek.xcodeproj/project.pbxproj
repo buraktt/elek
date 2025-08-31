@@ -78,6 +78,9 @@
 		63EE9BAE2E49C1300056D954 /* BadgeDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9BAD2E49C1300056D954 /* BadgeDetailScreen.swift */; };
 		63EE9BB12E49C15B0056D954 /* BadgeErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9BAF2E49C15B0056D954 /* BadgeErrorView.swift */; };
 		63EE9BB22E49C15B0056D954 /* BadgeInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9BB02E49C15B0056D954 /* BadgeInfo.swift */; };
+		D5B4A7E4E8F14A2B8C9D0E21 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = D5B4A7E4E8F14A2B8C9D0E20 /* XCSwiftPackageProductDependency "GoogleSignIn" */; };
+		D5B4A7E4E8F14A2B8C9D0E23 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = D5B4A7E4E8F14A2B8C9D0E22 /* XCSwiftPackageProductDependency "GoogleSignInSwift" */; };
+		D5B4A7E4E8F14A2B8C9D0E25 /* GoogleSignInService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B4A7E4E8F14A2B8C9D0E24 /* GoogleSignInService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -173,6 +176,7 @@
 		63EE9BAD2E49C1300056D954 /* BadgeDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeDetailScreen.swift; sourceTree = "<group>"; };
 		63EE9BAF2E49C15B0056D954 /* BadgeErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeErrorView.swift; sourceTree = "<group>"; };
 		63EE9BB02E49C15B0056D954 /* BadgeInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeInfo.swift; sourceTree = "<group>"; };
+		D5B4A7E4E8F14A2B8C9D0E24 /* GoogleSignInService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Authentication/GoogleSignInService.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -180,6 +184,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D5B4A7E4E8F14A2B8C9D0E21 /* GoogleSignIn in Frameworks */,
+				D5B4A7E4E8F14A2B8C9D0E23 /* GoogleSignInSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -215,6 +221,7 @@
 		052F33DE2E7BC0E80055C24F /* Authentication */ = {
 			isa = PBXGroup;
 			children = (
+				D5B4A7E4E8F14A2B8C9D0E24 /* GoogleSignInService.swift */,
 				052F347A2E7BC0E80055C24F /* ChangePasswordScreen.swift */,
 				052F347C2E7BC0E80055C24F /* DeleteAccountScreen.swift */,
 				052F347E2E7BC0E80055C24F /* LoginScreen.swift */,
@@ -375,6 +382,8 @@
 			buildRules = (
 			);
 			dependencies = (
+				D5B4A7E4E8F14A2B8C9D0E20 /* XCSwiftPackageProductDependency "GoogleSignIn" */,
+				D5B4A7E4E8F14A2B8C9D0E22 /* XCSwiftPackageProductDependency "GoogleSignInSwift" */,
 			);
 			name = elek;
 			productName = elek;
@@ -439,6 +448,9 @@
 						TestTargetID = 639142952E229D990044B502;
 					};
 				};
+				packageReferences = (
+					D5B4A7E4E8F14A2B8C9D0E1F /* XCRemoteSwiftPackageReference "GoogleSignIn" */,
+				);
 			};
 			buildConfigurationList = 639142912E229D990044B502 /* Build configuration list for PBXProject "elek" */;
 			compatibilityVersion = "Xcode 14.0";
@@ -492,6 +504,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D5B4A7E4E8F14A2B8C9D0E25 /* GoogleSignInService.swift in Sources */,
 				052F34432E7BC0E80055C24F /* elekApp.swift in Sources */,
 				052F34512E7BC0E80055C24F /* UpdateCategoriesResponse.swift in Sources */,
 				052F344F2E7BC0E80055C24F /* SplashScreen.swift in Sources */,
@@ -884,6 +897,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D5B4A7E4E8F14A2B8C9D0E1F /* XCRemoteSwiftPackageReference "GoogleSignIn" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = "7.0.0";
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D5B4A7E4E8F14A2B8C9D0E20 /* XCSwiftPackageProductDependency "GoogleSignIn" */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5B4A7E4E8F14A2B8C9D0E1F /* XCRemoteSwiftPackageReference "GoogleSignIn" */;
+			productName = "GoogleSignIn";
+		};
+		D5B4A7E4E8F14A2B8C9D0E22 /* XCSwiftPackageProductDependency "GoogleSignInSwift" */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5B4A7E4E8F14A2B8C9D0E1F /* XCRemoteSwiftPackageReference "GoogleSignIn" */;
+			productName = "GoogleSignInSwift";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 6391428E2E229D990044B502 /* Project object */;
 }

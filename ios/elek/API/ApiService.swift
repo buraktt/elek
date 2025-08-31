@@ -493,9 +493,32 @@ class ApiService {
         }
         request(endpoint: "/user/unblock", method: "POST", body: bodyData, completion: completion)
     }
+
+    func signInWithGoogle(idToken: String, completion: @escaping (Result<Void, Error>) -> Void) {
+        let body = ["idToken": idToken]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+
+        request(endpoint: "/auth/google", method: "POST", body: bodyData) { (result: Result<GoogleSignInResponse, Error>) in
+            switch result {
+            case .success(let response):
+                TokenStorage.shared.storeTokens(accessToken: response.accessToken, refreshToken: response.refreshToken)
+                completion(.success(()))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
 }
 
 struct UploadResponse: Decodable {
     let id: String
     let signedUrl: String
+}
+
+struct GoogleSignInResponse: Decodable {
+    let accessToken: String
+    let refreshToken: String
 }
