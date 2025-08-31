@@ -27,3 +27,8 @@ func (m *MockFeedService) Create(ctx context.Context, feedItem model.FeedItemDB)
 	args := m.Called(ctx, feedItem)
 	return args.Error(0)
 }
+
+func (m *MockFeedService) Count(ctx context.Context, userId string, after string) (int64, error) {
+	args := m.Called(ctx, userId, after)
+	return args.Get(0).(int64), args.Error(1)
+}

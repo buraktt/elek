@@ -37,6 +37,11 @@ func (m *MockFeedService) Create(ctx context.Context, feedItem model.FeedItemDB)
 	return args.Error(0)
 }
 
+func (m *MockFeedService) Count(ctx context.Context, userId string, after string) (int64, error) {
+	args := m.Called(ctx, userId, after)
+	return args.Get(0).(int64), args.Error(1)
+}
+
 type ListFeedHandlerTestSuite struct {
 	suite.Suite
 	handler      FeedHandlerInterface

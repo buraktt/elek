@@ -14,6 +14,7 @@ import (
 
 type FeedRepositoryInterface interface {
 	List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
+	Count(ctx context.Context, userId string, after string) (int64, error)
 	Create(ctx context.Context, feedItem model.FeedItemDB) error
 }
 
@@ -185,4 +186,17 @@ func (r *FeedRepository) List(ctx context.Context, userId string, before string,
 	}
 
 	return feedItems, nil
+}
+
+func (r *FeedRepository) Count(ctx context.Context, userId string, after string) (int64, error) {
+	filter := bson.D{
+		{Key: "entities", Value: userId},
+		{Key: "_id", Value: bson.D{{Key: "$ne", Value: ""}}}, // TODO: remove at some point
+	}
+
+	if after != "" {
+		filter = append(filter, bson.E{Key: "_id", Value: bson.D{{Key: "$gt", Value: after}}})
+	}
+
+	return r.collection.CountDocuments(ctx, filter)
 }

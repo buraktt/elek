@@ -9,6 +9,7 @@ import (
 type FeedServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
+	Count(ctx context.Context, userId string, after string) (int64, error)
 	Create(ctx context.Context, feedItem model.FeedItemDB) error
 }
 
@@ -32,4 +33,8 @@ func (s *FeedService) Create(ctx context.Context, feedItem model.FeedItemDB) err
 
 func (s *FeedService) List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
 	return s.data.Feed().List(ctx, userId, before, after, limit)
+}
+
+func (s *FeedService) Count(ctx context.Context, userId string, after string) (int64, error) {
+	return s.data.Feed().Count(ctx, userId, after)
 }

@@ -1,0 +1,15 @@
+meta {
+  name: count feed
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{API_URL}}/feed/count
+  body: none
+  auth: inherit
+}
+
+query {
+  after: 01HXXXXXXXXXXXXXXXXXXXXX
+}

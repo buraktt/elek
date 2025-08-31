@@ -69,6 +69,7 @@ func main() {
 	mux.HandleFunc("GET /user/blocked_users", auth.WithAuth(routeHandlers.BlockedUser().ListBlockedUsers))
 
 	mux.HandleFunc("GET /feed/list", auth.WithAuth(routeHandlers.Feed().List))
+	mux.HandleFunc("GET /feed/count", auth.WithAuth(routeHandlers.Feed().Count))
 
 	mux.HandleFunc("POST /following/follow", auth.WithAuth(routeHandlers.Following().Follow))
 	mux.HandleFunc("POST /following/unfollow", auth.WithAuth(routeHandlers.Following().Unfollow))

@@ -7,6 +7,7 @@ import (
 
 type FeedHandlerInterface interface {
 	List(w http.ResponseWriter, r *http.Request)
+	Count(w http.ResponseWriter, r *http.Request)
 }
 
 type FeedHandler struct {
