@@ -12,15 +12,18 @@ class FeedViewModel: ObservableObject {
 
         let after = feedItems.first?.id
 
-        ApiService.shared.getFeed(after: after) { result in
-            self.isLoading = false
-            switch result {
-            case .success(let newItems):
-                if !newItems.isEmpty {
-                    self.feedItems.insert(contentsOf: newItems.reversed(), at: 0)
+        await withCheckedContinuation { continuation in
+            ApiService.shared.getFeed(after: after) { result in
+                self.isLoading = false
+                switch result {
+                case .success(let newItems):
+                    if !newItems.isEmpty {
+                        self.feedItems.insert(contentsOf: newItems.reversed(), at: 0)
+                    }
+                case .failure(let error):
+                    print(error.localizedDescription)
                 }
-            case .failure(let error):
-                print(error.localizedDescription)
+                continuation.resume()
             }
         }
     }
