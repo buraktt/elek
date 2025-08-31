@@ -96,3 +96,8 @@ func (m *MockUserRepository) ListSimilarUsers(ctx context.Context, ids []string,
 	}
 	return args.Get(0).([]*model.UserResponse), args.Error(1)
 }
+
+func (m *MockUserRepository) Delete(ctx context.Context, id string) error {
+	args := m.Called(ctx, id)
+	return args.Error(0)
+}

@@ -232,6 +232,10 @@ func (m *MockUserServiceInterface) GetQuestionFiltersByUser(ctx context.Context,
 	args := m.Called(ctx, userID)
 	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
 }
+func (m *MockUserServiceInterface) DeleteAccount(ctx context.Context, userId string) error {
+	args := m.Called(ctx, userId)
+	return args.Error(0)
+}
 
 type QuestionServiceTestSuite struct {
 	suite.Suite

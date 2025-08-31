@@ -122,3 +122,8 @@ func (m *MockUserService) GetQuestionFiltersByUser(ctx context.Context, userID s
 	args := m.Called(ctx, userID)
 	return args.Get(0).([]string), args.Get(1).([]string), args.Error(2)
 }
+
+func (m *MockUserService) DeleteAccount(ctx context.Context, userId string) error {
+	args := m.Called(ctx, userId)
+	return args.Error(0)
+}

@@ -4,6 +4,7 @@ import (
 	"elek/api/pkg/data"
 
 	"github.com/stretchr/testify/mock"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type MockData struct {
@@ -120,4 +121,12 @@ func (m *MockData) Image() data.ImageRepositoryInterface {
 		return nil
 	}
 	return args.Get(0).(data.ImageRepositoryInterface)
+}
+
+func (m *MockData) Database() mongo.Database {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return mongo.Database{}
+	}
+	return args.Get(0).(mongo.Database)
 }
