@@ -87,6 +87,7 @@ func (s *CommentService) Create(ctx context.Context, commentType model.EntityTyp
 	}
 
 	go func() {
+		ctx := context.Background()
 		feedItem := model.FeedItemDB{
 			Type:      "comment",
 			Entities:  []string{parent, createdBy},

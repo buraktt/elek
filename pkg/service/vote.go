@@ -44,7 +44,8 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 
 	// Handle label logic in a goroutine
 	if choiceId != "" {
-		go func(ctx context.Context) {
+		go func() {
+			ctx := context.Background()
 			question, err := s.data.Question().GetQuestion(ctx, questionId)
 			if err != nil {
 				log.Printf("failed to get question for label logic: %v", err)
@@ -67,15 +68,16 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 						filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
 						err = s.svc.Cache().Delete(ctx, filtersCacheKey)
 						if err != nil {
-							log.Printf("failed to clear user filter cache: %v", err)
+							log.Printf("Failed to delete cache for user filters: %v", err)
 						}
 					}
 				}
 			}
-		}(ctx)
+		}()
 	}
 
 	go func() {
+		ctx := context.Background()
 		cacheKey := fmt.Sprintf(model.UserVoteCountCacheKey, userId)
 		newCount, err := s.svc.Cache().Incr(ctx, cacheKey)
 		if err != nil {
@@ -104,6 +106,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 
 	if choiceId != "" {
 		go func() {
+			ctx := context.Background()
 			s.svc.Feed().Create(ctx, model.FeedItemDB{
 				Type:      "vote",
 				Entities:  []string{questionId, userId},
@@ -116,6 +119,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 	}
 
 	go func() {
+		ctx := context.Background()
 		err := s.svc.Qdrant().UpdateUserVector(ctx, userId, questionId, choiceId)
 		if err != nil {
 			log.Printf("failed to update user vector in qdrant: %v", err)

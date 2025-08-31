@@ -129,6 +129,7 @@ func (s *UserService) UpdateCategories(ctx context.Context, userId string, categ
 
 	// Clear the cache for user filters (categories + labels) in a goroutine
 	go func() {
+		ctx := context.Background()
 		filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
 		if err := s.svc.Cache().Delete(ctx, filtersCacheKey); err != nil {
 			log.Printf("Failed to delete cache for user filters: %v", err)
@@ -308,6 +309,7 @@ func (s *UserService) GetQuestionFiltersByUser(ctx context.Context, userID strin
 	serializedFilters, err := json.Marshal(filters)
 	if err == nil {
 		go func() {
+			ctx := context.Background()
 			err := s.svc.Cache().Set(ctx, cacheKey, serializedFilters, cacheTime)
 			if err != nil {
 				log.Printf("Failed to set cache for user filters: %v", err)
