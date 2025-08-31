@@ -6,6 +6,13 @@ struct RegistrationDetailScreen: View {
     @State private var birthday = Date()
     @State private var errorMessage: String?
 
+    var isFormValid: Bool {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let calendar = Calendar.current
+        let eighteenYearsAgo = calendar.date(byAdding: .year, value: -18, to: Date())!
+        return !trimmedName.isEmpty && birthday <= Date() && birthday <= eighteenYearsAgo
+    }
+
     var body: some View {
         VStack {
             Text(LocalizedStrings.RegistrationDetail.completeRegistration)
@@ -14,11 +21,17 @@ struct RegistrationDetailScreen: View {
 
             TextField(LocalizedStrings.RegistrationDetail.namePlaceholder, text: $name)
                 .padding()
-                .autocapitalization(.words)
+                // .autocapitalization(.words)
+                .onChange(of: name) { _ in
+                    validateForm()
+                }
 
             DatePicker(LocalizedStrings.RegistrationDetail.birthday, selection: $birthday, displayedComponents: .date)
                 .datePickerStyle(GraphicalDatePickerStyle())
                 .padding()
+                .onChange(of: birthday) { _ in
+                    validateForm()
+                }
 
             if let errorMessage = errorMessage {
                 Text(errorMessage)
@@ -37,16 +50,43 @@ struct RegistrationDetailScreen: View {
                     .background(Color.blue)
                     .cornerRadius(15.0)
             }
+            .disabled(!isFormValid)
             .padding()
         }
     }
 
+    func validateForm() {
+        errorMessage = nil
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedName.isEmpty {
+            errorMessage = "Name is required"
+            return
+        }
+        if birthday > Date() {
+            errorMessage = "Birthday cannot be in the future"
+            return
+        }
+        let calendar = Calendar.current
+        let eighteenYearsAgo = calendar.date(byAdding: .year, value: -18, to: Date())!
+        if birthday > eighteenYearsAgo {
+            errorMessage = "You must be at least 18 years old"
+            return
+        }
+    }
+
     func submit() {
+        validateForm()
+        if errorMessage != nil {
+            return
+        }
+
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+
         let dateFormatter = ISO8601DateFormatter()
         dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let birthdayString = dateFormatter.string(from: birthday)
 
-        let updateInfo = ["name": name, "birthdate": birthdayString]
+        let updateInfo = ["name": trimmedName, "birthdate": birthdayString]
 
         ApiService.shared.updateUserInfo(updateInfo: updateInfo) { result in
             DispatchQueue.main.async {
