@@ -48,6 +48,11 @@ struct LocalizedStrings {
 
     struct DeleteAccount {
         static let deleteAccountScreenTitle = "Delete Account Screen"
+        static let deleteWarning = "This action cannot be undone. All your data will be deleted."
+        static let deleteButton = "Delete Account"
+        static let confirmTitle = "Confirm Deletion"
+        static let confirmMessage = "Are you sure you want to delete your account? This action is irreversible."
+        static let confirmDelete = "Delete"
     }
 
     struct RegistrationDetail {

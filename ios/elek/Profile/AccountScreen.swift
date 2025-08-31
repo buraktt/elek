@@ -59,7 +59,7 @@ struct AccountScreen: View {
                     NavigationLink(destination: ChangePasswordScreen()) {
                         Text(LocalizedStrings.Account.changePassword)
                     }
-                    NavigationLink(destination: DeleteAccountScreen()) {
+                    NavigationLink(destination: DeleteAccountScreen(onLogout: { isLoggedIn = false })) {
                         Text(LocalizedStrings.Account.deleteAccount)
                     }
                     Button(action: {
