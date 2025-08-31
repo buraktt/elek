@@ -51,9 +51,13 @@ type LoginWithEmailRequest struct {
 	Password string `json:"password"`
 }
 
-type LoginWithEmailResponse struct {
+type LoginResponse struct {
 	AccessToken  string `json:"accessToken"`
 	RefreshToken string `json:"refreshToken"`
+}
+
+type LoginWithGoogleRequest struct {
+	IdToken string `json:"idToken"`
 }
 
 type RefreshAccessTokenRequest struct {

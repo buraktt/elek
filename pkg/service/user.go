@@ -22,6 +22,7 @@ type UserServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	Register(ctx context.Context, email string) (string, error)
 	LoginWithEmail(ctx context.Context, email, password string, userAgent string) (string, string, error)
+	LoginWithGoogle(ctx context.Context, idToken string, userAgent string) (string, string, error)
 	RefreshAccessToken(ctx context.Context, refreshToken string) (string, error)
 	GetMe(ctx context.Context, id string) (*model.User, error)
 	UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error)
@@ -87,6 +88,29 @@ func (s *UserService) Register(ctx context.Context, email string) (string, error
 
 func (s *UserService) LoginWithEmail(ctx context.Context, email, password string, userAgent string) (string, string, error) {
 	identityResult, err := s.svc.Identity().Login(ctx, email, password)
+	if err != nil {
+		return "", "", err
+	}
+
+	if identityResult == nil {
+		return "", "", model.ErrInvalidCredentials
+	}
+
+	accessToken, err := jwtutil.GenerateAccessToken(identityResult.User)
+	if err != nil {
+		return "", "", err
+	}
+
+	refreshToken, err := s.svc.RefreshToken().Create(ctx, identityResult.User, userAgent)
+	if err != nil {
+		return "", "", err
+	}
+
+	return accessToken, refreshToken, nil
+}
+
+func (s *UserService) LoginWithGoogle(ctx context.Context, idToken string, userAgent string) (string, string, error) {
+	identityResult, err := s.svc.Identity().LoginWithGoogle(ctx, idToken)
 	if err != nil {
 		return "", "", err
 	}

@@ -27,7 +27,7 @@ func (h *UserHandler) LoginWithEmail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.MarshalWrite(w, model.LoginWithEmailResponse{
+	json.MarshalWrite(w, model.LoginResponse{
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 	})

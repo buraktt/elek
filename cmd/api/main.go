@@ -3,9 +3,9 @@ package main
 import (
 	"elek/api/cmd/api/handler"
 	"elek/api/cmd/api/middleware/auth"
-	"elek/api/pkg/util/database"
 	"elek/api/pkg/data"
 	"elek/api/pkg/service"
+	"elek/api/pkg/util/database"
 	"fmt"
 	"log"
 	"net/http"
@@ -31,6 +31,7 @@ func main() {
 
 	mux.HandleFunc("POST /user/register", routeHandlers.User().Register)
 	mux.HandleFunc("POST /user/loginWithEmail", routeHandlers.User().LoginWithEmail)
+	mux.HandleFunc("POST /user/loginWithGoogle", routeHandlers.User().LoginWithGoogle)
 	mux.HandleFunc("POST /user/refreshAccessToken", routeHandlers.User().RefreshAccessToken)
 	mux.HandleFunc("GET /user/me", auth.WithAuth(routeHandlers.User().Me))
 	mux.HandleFunc("POST /user/updateCategories", auth.WithAuth(routeHandlers.User().UpdateCategories))

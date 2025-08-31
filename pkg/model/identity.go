@@ -5,7 +5,8 @@ import "time"
 type Provider string
 
 const (
-	Email Provider = "email"
+	Email  Provider = "email"
+	Google Provider = "google"
 )
 
 type Identity struct {

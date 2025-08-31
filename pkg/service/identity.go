@@ -5,10 +5,12 @@ import (
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	"log"
+	"os"
 	"time"
 
 	"github.com/segmentio/ksuid"
 	"golang.org/x/crypto/bcrypt"
+	"google.golang.org/api/idtoken"
 )
 
 type IdentityServiceInterface interface {
@@ -16,6 +18,7 @@ type IdentityServiceInterface interface {
 	Create(ctx context.Context, identity, userID, password string) error
 	FindByIdentity(ctx context.Context, identity string) (*model.Identity, error)
 	Login(ctx context.Context, email, password string) (*model.Identity, error)
+	LoginWithGoogle(ctx context.Context, idToken string) (*model.Identity, error)
 }
 
 type IdentityService struct {
@@ -89,6 +92,62 @@ func (s *IdentityService) Login(ctx context.Context, email, password string) (*m
 	}
 
 	return identity, nil
+}
+
+func (s *IdentityService) LoginWithGoogle(ctx context.Context, idToken string) (*model.Identity, error) {
+	// Verify the ID token with Google
+	payload, err := idtoken.Validate(ctx, idToken, os.Getenv("GOOGLE_CLIENT_ID"))
+	if err != nil {
+		return nil, err
+	}
+
+	// Use the sub (subject) as the identity
+	googleID := payload.Subject
+
+	// Find existing identity
+	identity, err := s.data.Identity().FindByIdentity(ctx, googleID)
+	if err != nil {
+		return nil, err
+	}
+
+	if identity != nil {
+		return identity, nil
+	}
+
+	// Extract user information from claims
+	name := ""
+	if n, ok := payload.Claims["name"].(string); ok {
+		name = n
+	}
+
+	// If not found, create new user and identity
+	userID, err := s.data.User().Create(ctx, &model.User{
+		IsActive:              true,
+		RegistrationCompleted: false,
+		SetupCompleted:        false,
+		Name:                  name,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	// Create identity with Google provider
+	identityModel := &model.Identity{
+		ID:        ksuid.New().String(),
+		Provider:  model.Google,
+		Identity:  googleID,
+		User:      userID,
+		Password:  "", // No password for Google
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+	err = s.data.Identity().Create(ctx, identityModel)
+	if err != nil {
+		return nil, err
+	}
+
+	// Return the newly created identity
+	return s.data.Identity().FindByIdentity(ctx, googleID)
 }
 
 func hashPassword(password string) (string, error) {

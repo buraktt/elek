@@ -41,7 +41,7 @@ func (suite *LoginWithEmailHandlerTestSuite) TestLoginWithEmail_Success() {
 
 	assert.Equal(suite.T(), http.StatusOK, rr.Code)
 
-	var res model.LoginWithEmailResponse
+	var res model.LoginResponse
 	err := json.UnmarshalRead(rr.Body, &res)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), "access-token", res.AccessToken)
