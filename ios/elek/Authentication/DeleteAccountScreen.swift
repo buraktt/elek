@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DeleteAccountScreen: View {
-    @Environment(\.presentationMode) var presentationMode
+    @SwiftUI.Environment(\.presentationMode) var presentationMode
     @State private var showConfirmation = false
     @State private var isLoading = false
     @State private var errorMessage: String?
