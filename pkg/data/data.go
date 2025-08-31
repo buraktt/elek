@@ -21,6 +21,7 @@ type DataInterface interface {
 	Chat() ChatRepositoryInterface
 	Following() FollowingRepositoryInterface
 	Image() ImageRepositoryInterface
+	Database() mongo.Database
 }
 
 type Data struct {
@@ -122,4 +123,8 @@ func (d *Data) Following() FollowingRepositoryInterface {
 
 func (d *Data) Image() ImageRepositoryInterface {
 	return d.image
+}
+
+func (d *Data) Database() mongo.Database {
+	return d.database
 }

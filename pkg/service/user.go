@@ -37,6 +37,7 @@ type UserServiceInterface interface {
 	GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error)
 	GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error)
 	GetQuestionFiltersByUser(ctx context.Context, userID string) ([]string, []string, error)
+	DeleteAccount(ctx context.Context, userId string) error
 }
 
 type UserService struct {
@@ -342,4 +343,24 @@ func (s *UserService) GetQuestionFiltersByUser(ctx context.Context, userID strin
 	}
 
 	return categories, labels, nil
+}
+
+func (s *UserService) DeleteAccount(ctx context.Context, userId string) error {
+	// Delete the user immediately
+	err := s.data.User().Delete(ctx, userId)
+	if err != nil {
+		return err
+	}
+
+	// Publish message to delete related data asynchronously
+	go func() {
+		err := s.svc.Publisher().Publish("deleteUserData", map[string]any{
+			"userId": userId,
+		})
+		if err != nil {
+			log.Printf("Error publishing deleteUserData task: %v", err)
+		}
+	}()
+
+	return nil
 }

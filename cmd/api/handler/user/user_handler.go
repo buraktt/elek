@@ -18,6 +18,7 @@ type UserHandlerInterface interface {
 	UpdateCategories(w http.ResponseWriter, r *http.Request)
 	GetUser(w http.ResponseWriter, r *http.Request)
 	Similar(w http.ResponseWriter, r *http.Request)
+	DeleteAccount(w http.ResponseWriter, r *http.Request)
 }
 
 type UserHandler struct {

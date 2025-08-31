@@ -26,6 +26,7 @@ type UserRepositoryInterface interface {
 	RemoveProfileImage(ctx context.Context, userId string) error
 	GetUserProfile(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error)
 	ListSimilarUsers(ctx context.Context, ids []string, currentUserId string) ([]*model.UserResponse, error)
+	Delete(ctx context.Context, id string) error
 }
 
 type UserRepository struct {
@@ -242,4 +243,9 @@ func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, bi
 		return model.User{}, mongo.ErrNoDocuments
 	}
 	return *updatedUser, nil
+}
+
+func (r *UserRepository) Delete(ctx context.Context, id string) error {
+	_, err := r.collection.DeleteOne(ctx, bson.M{"_id": id})
+	return err
 }

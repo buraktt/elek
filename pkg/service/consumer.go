@@ -17,6 +17,7 @@ import (
 	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/sqs"
 	"github.com/nfnt/resize"
+	"go.mongodb.org/mongo-driver/bson"
 )
 
 type ConsumerServiceInterface interface {
@@ -43,6 +44,7 @@ func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL
 		"createThumbnail":  c.createThumbnail,
 		"resetVoteVectors": c.resetVoteVectors,
 		"syncVoteVectors":  c.syncVoteVectors,
+		"deleteUserData":   c.deleteUserData,
 	}
 	go c.Consume()
 	return c
@@ -258,4 +260,77 @@ func (c *ConsumerService) sendEmail(ctx context.Context, message map[string]any)
 	log.Printf("Sending email to %s", to)
 
 	return c.svc.Email().Send(to, subject, body, from, fromName)
+}
+
+func (c *ConsumerService) deleteUserData(ctx context.Context, message map[string]any) error {
+	payload, ok := message["payload"].(map[string]any)
+	if !ok {
+		log.Println("Payload not found in message")
+		return nil
+	}
+
+	userId, ok := payload["userId"].(string)
+	if !ok {
+		log.Println("User ID not found in message")
+		return nil
+	}
+
+	log.Printf("Deleting data for user %s", userId)
+
+	db := c.data.Database()
+
+	// Delete from collections with "user" field
+	userCollections := []string{"identities", "refresh_tokens", "reactions", "votes", "badges"}
+	for _, coll := range userCollections {
+		_, err := db.Collection(coll).DeleteMany(ctx, bson.M{"user": userId})
+		if err != nil {
+			log.Printf("Error deleting from %s: %v", coll, err)
+			return err
+		}
+	}
+
+	// Delete comments by createdBy
+	_, err := db.Collection("comments").DeleteMany(ctx, bson.M{"createdBy": userId})
+	if err != nil {
+		log.Printf("Error deleting comments: %v", err)
+		return err
+	}
+
+	// Delete followings by user or parent
+	_, err = db.Collection("followings").DeleteMany(ctx, bson.M{"$or": []bson.M{{"user": userId}, {"parent": userId}}})
+	if err != nil {
+		log.Printf("Error deleting followings: %v", err)
+		return err
+	}
+
+	// Delete blocked_users by userId or blockedUserId
+	_, err = db.Collection("blocked_users").DeleteMany(ctx, bson.M{"$or": []bson.M{{"userId": userId}, {"blockedUserId": userId}}})
+	if err != nil {
+		log.Printf("Error deleting blocked_users: %v", err)
+		return err
+	}
+
+	// // Delete questions by createdBy
+	// _, err = db.Collection("questions").DeleteMany(ctx, bson.M{"createdBy": userId})
+	// if err != nil {
+	// 	log.Printf("Error deleting questions: %v", err)
+	// 	return err
+	// }
+
+	// Delete images by createdBy
+	_, err = db.Collection("images").DeleteMany(ctx, bson.M{"createdBy": userId})
+	if err != nil {
+		log.Printf("Error deleting images: %v", err)
+		return err
+	}
+
+	// Delete feed items where users array contains userId
+	_, err = db.Collection("feed").DeleteMany(ctx, bson.M{"users": userId})
+	if err != nil {
+		log.Printf("Error deleting feed: %v", err)
+		return err
+	}
+
+	log.Printf("Successfully deleted data for user %s", userId)
+	return nil
 }

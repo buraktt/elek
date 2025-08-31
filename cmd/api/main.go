@@ -74,6 +74,7 @@ func main() {
 	mux.HandleFunc("POST /following/unfollow", auth.WithAuth(routeHandlers.Following().Unfollow))
 	mux.HandleFunc("GET /following/{type}/list", auth.WithAuth(routeHandlers.Following().GetFollowed))
 	mux.HandleFunc("GET /badge/{userID}", auth.WithAuth(routeHandlers.Badge().GetByUser))
+	mux.HandleFunc("DELETE /user/deleteAccount", auth.WithAuth(routeHandlers.User().DeleteAccount))
 
 	port := os.Getenv("PORT")
 	if port == "" {
