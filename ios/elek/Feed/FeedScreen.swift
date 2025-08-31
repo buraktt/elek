@@ -7,30 +7,53 @@ struct FeedScreen: View {
     var body: some View {
         ZStack {
             ScrollViewReader { proxy in
-                List(viewModel.feedItems) { item in
-                    Group {
-                        switch item.type {
-                        case "vote":
-                            VoteFeedItemView(item: item)
-                        case "following":
-                            FollowingFeedItemView(item: item)
-                        case "badge":
-                            BadgeFeedItemView(item: item)
-                        case "comment":
-                            CommentFeedItemView(item: item)
-                        default:
-                            Text("Unknown item type")
-                        }
-                    } 
-                    .listRowInsets(EdgeInsets())
-                    .id(item.id)
-                    .onAppear {
-                        if self.viewModel.feedItems.last?.id == item.id {
-                            self.viewModel.fetchFeed(before: item.id)
+                ScrollView {
+                    LazyVStack {
+                        ForEach(viewModel.feedItems) { item in
+                            Group {
+                                switch item.type {
+                                case "vote":
+                                    VoteFeedItemView(item: item)
+                                case "following":
+                                    FollowingFeedItemView(item: item)
+                                case "badge":
+                                    BadgeFeedItemView(item: item)
+                                case "comment":
+                                    CommentFeedItemView(item: item)
+                                default:
+                                    Text("Unknown item type")
+                                }
+                            }
+                            .id(item.id)
+                            .onAppear {
+                                if self.viewModel.feedItems.last?.id == item.id {
+                                    self.viewModel.fetchFeed(before: item.id)
+                                }
+                            }
+                            
+                            if item.id == viewModel.separatorId {
+                                HStack {
+                                    Rectangle()
+                                        .fill(Color.gray.opacity(0.3))
+                                        .frame(height: 1)
+                                        .frame(maxWidth: .infinity)
+                                    HStack(spacing: 4) {
+                                        Text("eskiler")
+                                        Image(systemName: "chevron.down")
+                                    }
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                                    .padding(.horizontal, 8)
+                                    Rectangle()
+                                        .fill(Color.gray.opacity(0.3))
+                                        .frame(height: 1)
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .padding(.horizontal)
+                            }
                         }
                     }
                 }
-                .listStyle(PlainListStyle())
                 .navigationTitle("Feed")
                 .onAppear {
                     if viewModel.feedItems.isEmpty {
@@ -43,6 +66,7 @@ struct FeedScreen: View {
                 }
                 .refreshable {
                     await viewModel.refreshFeed()
+                    viewModel.newItemsCount = 0
                 }
                 .onChange(of: viewModel.scrollToId) { id in
                     if let id = id {
