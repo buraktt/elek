@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AccountScreen: View {
     @EnvironmentObject var userStore: UserStore
+    @EnvironmentObject var navigationState: NavigationState
     @Binding var isLoggedIn: Bool
     @State private var showingImagePicker = false
     @State private var sourceType: UIImagePickerController.SourceType = .photoLibrary
@@ -59,7 +60,9 @@ struct AccountScreen: View {
                     NavigationLink(destination: ChangePasswordScreen()) {
                         Text(LocalizedStrings.Account.changePassword)
                     }
-                    NavigationLink(destination: DeleteAccountScreen(onLogout: { isLoggedIn = false })) {
+                    NavigationLink(destination: DeleteAccountScreen(onLogout: {
+                        navigationState.popToRoot = true
+                    })) {
                         Text(LocalizedStrings.Account.deleteAccount)
                     }
                     Button(action: {
