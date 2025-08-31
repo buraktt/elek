@@ -6,13 +6,23 @@
 //
 
 import SwiftUI
+import GoogleSignIn
 
 @main
 struct elekApp: App {
+    init() {
+        // Configure Google Sign-In with additional scopes
+        var config = GIDConfiguration(clientID: Config.googleClientId)
+        GIDSignIn.sharedInstance.configuration = config
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(UserStore.shared)
+                .onOpenURL { url in
+                    GIDSignIn.sharedInstance.handle(url)
+                }
         }
     }
 }

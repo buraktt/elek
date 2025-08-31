@@ -18,6 +18,11 @@ struct ReactionResponse: Decodable {
     let dislikes: Int
 }
 
+struct LoginWithGoogleResponse: Decodable {
+    let accessToken: String
+    let refreshToken: String
+}
+
 class ApiService {
     static let shared = ApiService()
     private var isRefreshing = false
@@ -27,6 +32,15 @@ class ApiService {
 
     func fetchUser(completion: @escaping (Result<User, Error>) -> Void) {
         request(endpoint: "/user/me", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func loginWithGoogle(idToken: String, completion: @escaping (Result<LoginWithGoogleResponse, Error>) -> Void) {
+        let requestBody = ["idToken": idToken]
+        guard let body = try? JSONSerialization.data(withJSONObject: requestBody) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/loginWithGoogle", method: "POST", body: body, completion: completion)
     }
 
     func fetchProfile(userId: String, completion: @escaping (Result<Profile, Error>) -> Void) {

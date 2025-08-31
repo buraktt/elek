@@ -1,4 +1,5 @@
 import SwiftUI
+import GoogleSignIn
 
 protocol NetworkSession {
     func dataTask(with request: URLRequest, completionHandler: @escaping @Sendable (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask
@@ -60,6 +61,27 @@ struct LoginScreen: View {
                 PasswordModal(isPresented: $showPasswordModal, showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: onLoginSuccess, email: email)
                     .environmentObject(userStore)
             }
+
+            Button(action: {
+                signInWithGoogle()
+            }) {
+                HStack {
+                    Image(systemName: "g.circle.fill")
+                        .foregroundColor(.red)
+                    Text("Sign in with Google")
+                        .font(.headline)
+                        .foregroundColor(.black)
+                }
+                .padding()
+                .frame(maxWidth: .infinity)
+                .background(Color.white)
+                .cornerRadius(10)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color.gray, lineWidth: 1)
+                )
+                .padding(.horizontal)
+            }
         }
         .padding()
     }
@@ -113,6 +135,46 @@ struct LoginScreen: View {
                 }
             }
         }.resume()
+    }
+
+    func signInWithGoogle() {
+        guard let presentingViewController = UIApplication.shared.windows.first?.rootViewController else {
+            self.errorMessage = "Unable to present Google Sign-In"
+            return
+        }
+
+        GIDSignIn.sharedInstance.signIn(withPresenting: presentingViewController) { signInResult, error in
+            if let error = error {
+                DispatchQueue.main.async {
+                    self.errorMessage = error.localizedDescription
+                }
+                return
+            }
+
+            guard let signInResult = signInResult, let idToken = signInResult.user.idToken?.tokenString else {
+                DispatchQueue.main.async {
+                    self.errorMessage = "Failed to get ID token"
+                }
+                return
+            }
+
+            // Send the ID token to the backend
+            self.loginWithGoogle(idToken: idToken)
+        }
+    }
+
+    func loginWithGoogle(idToken: String) {
+        ApiService.shared.loginWithGoogle(idToken: idToken) { result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let loginResponse):
+                    TokenStorage.shared.storeTokens(accessToken: loginResponse.accessToken, refreshToken: loginResponse.refreshToken)
+                    self.onLoginSuccess()
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
     }
 }
 
