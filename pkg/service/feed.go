@@ -1,14 +1,15 @@
 package service
 
 import (
+	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 )
 
 type FeedServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
-	Create(feedItem model.FeedItemDB) error
+	List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
+	Create(ctx context.Context, feedItem model.FeedItemDB) error
 }
 
 type FeedService struct {
@@ -25,10 +26,10 @@ func (s *FeedService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *FeedService) Create(feedItem model.FeedItemDB) error {
-	return s.data.Feed().Create(feedItem)
+func (s *FeedService) Create(ctx context.Context, feedItem model.FeedItemDB) error {
+	return s.data.Feed().Create(ctx, feedItem)
 }
 
-func (s *FeedService) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
-	return s.data.Feed().List(userId, before, after, limit)
+func (s *FeedService) List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
+	return s.data.Feed().List(ctx, userId, before, after, limit)
 }

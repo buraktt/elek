@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	"context"
 	datamocks "elek/api/pkg/data/mocks"
 	"elek/api/pkg/model"
 	"image"
@@ -49,7 +50,7 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 	suite.mockService.On("Qdrant").Return(suite.mockQdrantSvc)
 
 	suite.consumerService.SetSvc(suite.mockService)
-	suite.consumerService.taskHandlers = map[string]func(message map[string]any) error{
+	suite.consumerService.taskHandlers = map[string]func(ctx context.Context, message map[string]any) error{
 		"createThumbnail":  suite.consumerService.createThumbnail,
 		"resetVoteVectors": suite.consumerService.resetVoteVectors,
 		"syncVoteVectors":  suite.consumerService.syncVoteVectors,
@@ -68,17 +69,17 @@ func (suite *ConsumerServiceTestSuite) TestCreateThumbnail_Success() {
 	png.Encode(&buf, img)
 
 	uploadedAt := time.Now()
-	suite.mockImageSvc.On("GetImage", "img-1").Return(&model.Image{ID: "img-1", Path: "path/to/img.png", UploadedAt: &uploadedAt}, nil)
-	suite.mockS3Svc.On("DownloadFile", "path/to/img.png").Return(buf.Bytes(), nil)
-	suite.mockS3Svc.On("UploadFile", mock.Anything, "image/jpeg", mock.Anything).Return(&s3.PutObjectOutput{}, nil)
-	suite.mockImageSvc.On("UpdateImage", mock.Anything, "img-1", true, mock.Anything, mock.AnythingOfType("*string")).Return(&model.Image{}, nil)
+	suite.mockImageSvc.On("GetImage", mock.Anything, "img-1").Return(&model.Image{ID: "img-1", Path: "path/to/img.png", UploadedAt: &uploadedAt}, nil)
+	suite.mockS3Svc.On("DownloadFile", mock.Anything, "path/to/img.png").Return(buf.Bytes(), nil)
+	suite.mockS3Svc.On("UploadFile", mock.Anything, mock.Anything, "image/jpeg", mock.Anything).Return(&s3.PutObjectOutput{}, nil)
+	suite.mockImageSvc.On("UpdateImage", mock.Anything, mock.Anything, "img-1", true, mock.Anything, mock.AnythingOfType("*string")).Return(&model.Image{}, nil)
 
 	message := map[string]any{
 		"payload": map[string]any{
 			"imageId": "img-1",
 		},
 	}
-	err := suite.consumerService.createThumbnail(message)
+	err := suite.consumerService.createThumbnail(context.Background(), message)
 
 	assert.NoError(suite.T(), err)
 	suite.mockImageSvc.AssertExpectations(suite.T())

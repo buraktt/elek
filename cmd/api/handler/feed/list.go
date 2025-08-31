@@ -21,7 +21,7 @@ func (h *FeedHandler) List(w http.ResponseWriter, r *http.Request) {
 		before = ""
 	}
 
-	feedItems, err := h.svc.Feed().List(userId, before, after, 10)
+	feedItems, err := h.svc.Feed().List(r.Context(), userId, before, after, 10)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

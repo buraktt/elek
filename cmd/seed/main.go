@@ -42,7 +42,7 @@ func main() {
 	fmt.Printf("User created with ID: %s\n", userId)
 
 	// Activate all categories
-	categories, err := svc.Category().ListAllActive()
+	categories, err := svc.Category().ListAllActive(context.Background())
 	if err != nil {
 		log.Fatalf("Error getting categories: %v", err)
 	}

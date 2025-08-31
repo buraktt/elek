@@ -53,8 +53,8 @@ func (suite *VoteServiceTestSuite) SetupTest() {
 func (suite *VoteServiceTestSuite) TestSaveVote_Success() {
 	suite.mockVoteRepo.On("SaveVote", mock.Anything, "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockQuestionRepo.On("GetQuestion", mock.Anything, "question-1").Return(&model.Question{Category: "other"}, nil)
-	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
-	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
+	suite.mockFeedSvc.On("Create", mock.Anything, mock.AnythingOfType("model.FeedItemDB")).Return(nil)
+	suite.mockQdrantSvc.On("UpdateUserVector", mock.Anything, "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(2), nil)
 
 	err := suite.voteService.SaveVote(context.Background(), "user-1", "question-1", "choice-1")
@@ -86,9 +86,9 @@ func (suite *VoteServiceTestSuite) TestGetMyVotes_Success() {
 		{QuestionId: "q-1"},
 		{QuestionId: "q-2"},
 	}
-	suite.mockVoteRepo.On("GetMyVotes", "user-1", "", 10).Return(expectedVotes, nil)
+	suite.mockVoteRepo.On("GetMyVotes", mock.Anything, "user-1", "", 10).Return(expectedVotes, nil)
 
-	votes, err := suite.voteService.GetMyVotes("user-1", "", 10)
+	votes, err := suite.voteService.GetMyVotes(context.Background(), "user-1", "", 10)
 
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedVotes, votes)
@@ -98,8 +98,8 @@ func (suite *VoteServiceTestSuite) TestGetMyVotes_Success() {
 func (suite *VoteServiceTestSuite) TestSaveVote_Cache() {
 	suite.mockVoteRepo.On("SaveVote", mock.Anything, "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockQuestionRepo.On("GetQuestion", mock.Anything, "question-1").Return(&model.Question{Category: "other"}, nil)
-	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
-	suite.mockQdrantSvc.On("UpdateUserVector", "user-1", "question-1", "choice-1").Return(nil)
+	suite.mockFeedSvc.On("Create", mock.Anything, mock.AnythingOfType("model.FeedItemDB")).Return(nil)
+	suite.mockQdrantSvc.On("UpdateUserVector", mock.Anything, "user-1", "question-1", "choice-1").Return(nil)
 	suite.mockCacheSvc.On("Incr", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1")).Return(int64(1), nil)
 	suite.mockCacheSvc.On("Expire", mock.Anything, fmt.Sprintf(model.UserVoteCountCacheKey, "user-1"), 24*time.Hour).Return(nil)
 

@@ -45,7 +45,8 @@ func (s *BadgeService) Create(ctx context.Context, user, badge string, meta any)
 		return nil, err
 	}
 	go func() {
-		err := s.svc.Feed().Create(model.FeedItemDB{
+		ctx := context.Background()
+		err := s.svc.Feed().Create(ctx, model.FeedItemDB{
 			Type:     "badge",
 			Entities: []string{user},
 			Users:    []string{user},
@@ -94,6 +95,7 @@ func (s *BadgeService) GetByUser(ctx context.Context, userID string) ([]*model.U
 	serializedBadges, err := json.Marshal(badges)
 	if err == nil {
 		go func() {
+			ctx := context.Background()
 			err := s.svc.Cache().Set(ctx, cacheKey, serializedBadges, cacheTime)
 			if err != nil {
 				log.Printf("Failed to set cache for user badges: %v", err)

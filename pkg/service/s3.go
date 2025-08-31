@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"time"
 
@@ -13,10 +14,10 @@ import (
 
 type S3ServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	GetSignedUploadURL(key string) (string, error)
-	GetSignedDownloadURL(key string) (string, error)
-	DownloadFile(key string) ([]byte, error)
-	UploadFile(key string, contentType string, body io.ReadSeeker) (*s3.PutObjectOutput, error)
+	GetSignedUploadURL(ctx context.Context, key string) (string, error)
+	GetSignedDownloadURL(ctx context.Context, key string) (string, error)
+	DownloadFile(ctx context.Context, key string) ([]byte, error)
+	UploadFile(ctx context.Context, key string, contentType string, body io.ReadSeeker) (*s3.PutObjectOutput, error)
 }
 
 type S3Service struct {
@@ -36,11 +37,12 @@ func (c *S3Service) SetSvc(svc ServiceInterface) {
 	c.svc = svc
 }
 
-func (s *S3Service) GetSignedUploadURL(key string) (string, error) {
+func (s *S3Service) GetSignedUploadURL(ctx context.Context, key string) (string, error) {
 	req, _ := s.s3.PutObjectRequest(&s3.PutObjectInput{
 		Bucket: aws.String(s.bucket),
 		Key:    aws.String(key),
 	})
+	req.SetContext(ctx)
 	url, err := req.Presign(15 * time.Minute)
 	if err != nil {
 		return "", err
@@ -48,11 +50,12 @@ func (s *S3Service) GetSignedUploadURL(key string) (string, error) {
 	return url, nil
 }
 
-func (s *S3Service) GetSignedDownloadURL(key string) (string, error) {
+func (s *S3Service) GetSignedDownloadURL(ctx context.Context, key string) (string, error) {
 	req, _ := s.s3.GetObjectRequest(&s3.GetObjectInput{
 		Bucket: aws.String(s.bucket),
 		Key:    aws.String(key),
 	})
+	req.SetContext(ctx)
 	url, err := req.Presign(15 * time.Minute)
 	if err != nil {
 		return "", err
@@ -60,8 +63,8 @@ func (s *S3Service) GetSignedDownloadURL(key string) (string, error) {
 	return url, nil
 }
 
-func (s *S3Service) DownloadFile(key string) ([]byte, error) {
-	result, err := s.s3.GetObject(&s3.GetObjectInput{
+func (s *S3Service) DownloadFile(ctx context.Context, key string) ([]byte, error) {
+	result, err := s.s3.GetObjectWithContext(ctx, &s3.GetObjectInput{
 		Bucket: aws.String(s.bucket),
 		Key:    aws.String(key),
 	})
@@ -77,8 +80,8 @@ func (s *S3Service) DownloadFile(key string) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-func (s *S3Service) UploadFile(key string, contentType string, body io.ReadSeeker) (*s3.PutObjectOutput, error) {
-	return s.s3.PutObject(&s3.PutObjectInput{
+func (s *S3Service) UploadFile(ctx context.Context, key string, contentType string, body io.ReadSeeker) (*s3.PutObjectOutput, error) {
+	return s.s3.PutObjectWithContext(ctx, &s3.PutObjectInput{
 		Bucket:      aws.String(s.bucket),
 		Key:         aws.String(key),
 		Body:        body,

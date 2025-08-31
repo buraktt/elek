@@ -21,8 +21,8 @@ import (
 type UserServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	Register(ctx context.Context, email string) (string, error)
-	LoginWithEmail(email, password string, userAgent string) (string, string, error)
-	RefreshAccessToken(refreshToken string) (string, error)
+	LoginWithEmail(ctx context.Context, email, password string, userAgent string) (string, string, error)
+	RefreshAccessToken(ctx context.Context, refreshToken string) (string, error)
 	GetMe(ctx context.Context, id string) (*model.User, error)
 	UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error)
 	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error)
@@ -30,7 +30,7 @@ type UserServiceInterface interface {
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.User, error)
 	DecrementDislikes(ctx context.Context, id string) (*model.User, error)
-	UploadImage(userId string) (string, string, error)
+	UploadImage(ctx context.Context, userId string) (string, string, error)
 	FinalizeUploadImage(ctx context.Context, userId, imageId string) (string, bool, error)
 	RemoveProfileImage(ctx context.Context, userId string) error
 	GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error)
@@ -57,7 +57,7 @@ func (s *UserService) Register(ctx context.Context, email string) (string, error
 		return "", model.ErrInvalidEmail
 	}
 
-	existingIdentity, err := s.svc.Identity().FindByIdentity(email)
+	existingIdentity, err := s.svc.Identity().FindByIdentity(ctx, email)
 	if err != nil {
 		return "", err
 	}
@@ -82,11 +82,11 @@ func (s *UserService) Register(ctx context.Context, email string) (string, error
 		return "", err
 	}
 
-	return userID, s.svc.Identity().Create(email, userID, "123456")
+	return userID, s.svc.Identity().Create(ctx, email, userID, "123456")
 }
 
-func (s *UserService) LoginWithEmail(email, password string, userAgent string) (string, string, error) {
-	identityResult, err := s.svc.Identity().Login(email, password)
+func (s *UserService) LoginWithEmail(ctx context.Context, email, password string, userAgent string) (string, string, error) {
+	identityResult, err := s.svc.Identity().Login(ctx, email, password)
 	if err != nil {
 		return "", "", err
 	}
@@ -100,7 +100,7 @@ func (s *UserService) LoginWithEmail(email, password string, userAgent string) (
 		return "", "", err
 	}
 
-	refreshToken, err := s.svc.RefreshToken().Create(identityResult.User, userAgent)
+	refreshToken, err := s.svc.RefreshToken().Create(ctx, identityResult.User, userAgent)
 	if err != nil {
 		return "", "", err
 	}
@@ -108,8 +108,8 @@ func (s *UserService) LoginWithEmail(email, password string, userAgent string) (
 	return accessToken, refreshToken, nil
 }
 
-func (s *UserService) RefreshAccessToken(refreshToken string) (string, error) {
-	userID, err := s.svc.RefreshToken().Validate(refreshToken)
+func (s *UserService) RefreshAccessToken(ctx context.Context, refreshToken string) (string, error) {
+	userID, err := s.svc.RefreshToken().Validate(ctx, refreshToken)
 	if err != nil {
 		return "", err
 	}
@@ -129,9 +129,9 @@ func (s *UserService) UpdateCategories(ctx context.Context, userId string, categ
 
 	// Clear the cache for user filters (categories + labels) in a goroutine
 	go func() {
+		ctx := context.Background()
 		filtersCacheKey := fmt.Sprintf(model.UserFiltersCacheKey, userId)
-		cacheCtx := context.Background()
-		if err := s.svc.Cache().Delete(cacheCtx, filtersCacheKey); err != nil {
+		if err := s.svc.Cache().Delete(ctx, filtersCacheKey); err != nil {
 			log.Printf("Failed to delete cache for user filters: %v", err)
 		}
 	}()
@@ -193,16 +193,16 @@ func (s *UserService) DecrementDislikes(ctx context.Context, id string) (*model.
 	return s.data.User().DecrementDislikes(ctx, id)
 }
 
-func (s *UserService) UploadImage(userId string) (string, string, error) {
+func (s *UserService) UploadImage(ctx context.Context, userId string) (string, string, error) {
 	imageId := ksuid.New().String()
 	key := fmt.Sprintf("user/%s/%s.jpg", userId, imageId)
 
-	image, err := s.svc.Image().CreateImage(imageId, userId, key)
+	image, err := s.svc.Image().CreateImage(ctx, imageId, userId, key)
 	if err != nil {
 		return "", "", err
 	}
 
-	signedUrl, err := s.svc.S3().GetSignedUploadURL(key)
+	signedUrl, err := s.svc.S3().GetSignedUploadURL(ctx, key)
 	if err != nil {
 		return "", "", err
 	}
@@ -212,7 +212,7 @@ func (s *UserService) UploadImage(userId string) (string, string, error) {
 
 func (s *UserService) FinalizeUploadImage(ctx context.Context, userId, imageId string) (string, bool, error) {
 	now := time.Now()
-	image, err := s.svc.Image().UpdateImage(userId, imageId, true, now, nil)
+	image, err := s.svc.Image().UpdateImage(ctx, userId, imageId, true, now, nil)
 	if err != nil {
 		return "", false, err
 	}
@@ -261,7 +261,7 @@ func (s *UserService) GetUser(ctx context.Context, id string, currentUserId stri
 }
 
 func (s *UserService) GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error) {
-	similarUsers, err := s.svc.Qdrant().Search(userId, limit, 0.2)
+	similarUsers, err := s.svc.Qdrant().Search(ctx, userId, limit, 0.2)
 	if err != nil {
 		return nil, err
 	}
@@ -309,8 +309,8 @@ func (s *UserService) GetQuestionFiltersByUser(ctx context.Context, userID strin
 	serializedFilters, err := json.Marshal(filters)
 	if err == nil {
 		go func() {
-			cacheCtx := context.Background()
-			err := s.svc.Cache().Set(cacheCtx, cacheKey, serializedFilters, cacheTime)
+			ctx := context.Background()
+			err := s.svc.Cache().Set(ctx, cacheKey, serializedFilters, cacheTime)
 			if err != nil {
 				log.Printf("Failed to set cache for user filters: %v", err)
 			}

@@ -10,7 +10,7 @@ import (
 func (h *VoteHandler) Similarity(w http.ResponseWriter, r *http.Request) {
 	currentUserId := r.Context().Value(model.UserIDKey).(string)
 	userId := r.PathValue("userId")
-	user, err := h.svc.Vote().GetSimilarity(currentUserId, userId)
+	user, err := h.svc.Vote().GetSimilarity(r.Context(), currentUserId, userId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

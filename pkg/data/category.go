@@ -13,8 +13,8 @@ import (
 )
 
 type CategoryRepositoryInterface interface {
-	Create(category *model.Category) (string, error)
-	ListAllActive() ([]model.ListCategory, error)
+	Create(ctx context.Context, category *model.Category) (string, error)
+	ListAllActive(ctx context.Context) ([]model.ListCategory, error)
 }
 
 type CategoryRepository struct {
@@ -52,30 +52,30 @@ func NewCategoryRepository(db mongo.Database) CategoryRepositoryInterface {
 	return categoryRepositoryInstance
 }
 
-func (r *CategoryRepository) Create(category *model.Category) (string, error) {
+func (r *CategoryRepository) Create(ctx context.Context, category *model.Category) (string, error) {
 	category.ID = ksuid.New().String()
 	category.CreatedAt = time.Now()
 	category.UpdatedAt = time.Now()
-	_, err := r.collection.InsertOne(context.Background(), category)
+	_, err := r.collection.InsertOne(ctx, category)
 	if err != nil {
 		return "", err
 	}
 	return category.ID, nil
 }
 
-func (r *CategoryRepository) ListAllActive() ([]model.ListCategory, error) {
+func (r *CategoryRepository) ListAllActive(ctx context.Context) ([]model.ListCategory, error) {
 	filter := bson.M{"isActive": true}
 	projection := bson.M{"_id": 1, "label": 1}
 	findOptions := options.Find().SetProjection(projection)
 
-	cursor, err := r.collection.Find(context.Background(), filter, findOptions)
+	cursor, err := r.collection.Find(ctx, filter, findOptions)
 	if err != nil {
 		return nil, err
 	}
-	defer cursor.Close(context.Background())
+	defer cursor.Close(ctx)
 
 	var categories []model.ListCategory
-	if err = cursor.All(context.Background(), &categories); err != nil {
+	if err = cursor.All(ctx, &categories); err != nil {
 		return nil, err
 	}
 

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -29,7 +30,7 @@ func (suite *GetMyVotesHandlerTestSuite) SetupTest() {
 
 func (suite *GetMyVotesHandlerTestSuite) TestGetMyVotes_Success() {
 	expectedVotes := []model.MyVote{{QuestionId: "q-1"}}
-	suite.mockVoteSvc.On("GetMyVotes", "user-1", "", 10).Return(expectedVotes, nil)
+	suite.mockVoteSvc.On("GetMyVotes", mock.Anything, "user-1", "", 10).Return(expectedVotes, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/my", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
@@ -58,7 +59,7 @@ func (suite *GetMyVotesHandlerTestSuite) TestGetMyVotes_Unauthorized() {
 }
 
 func (suite *GetMyVotesHandlerTestSuite) TestGetMyVotes_ServiceError() {
-	suite.mockVoteSvc.On("GetMyVotes", "user-1", "", 10).Return(nil, errors.New("service error"))
+	suite.mockVoteSvc.On("GetMyVotes", mock.Anything, "user-1", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/my", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")

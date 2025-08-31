@@ -18,10 +18,10 @@ const (
 
 type QdrantServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	UpdateUserVector(userId string, questionId string, choiceId string) error
-	Search(userId string, limit uint64, scoreThreshold float32) ([]*model.SimilarUser, error)
-	ResetVotesCollection() error
-	BuildAndUpsertUserVector(userId string, votes []*model.UserVote) error
+	UpdateUserVector(ctx context.Context, userId string, questionId string, choiceId string) error
+	Search(ctx context.Context, userId string, limit uint64, scoreThreshold float32) ([]*model.SimilarUser, error)
+	ResetVotesCollection(ctx context.Context) error
+	BuildAndUpsertUserVector(ctx context.Context, userId string, votes []*model.UserVote) error
 }
 
 type qdrantService struct {
@@ -67,13 +67,13 @@ func NewQdrantService(qdrantUrl, tlsEnabled, apiKey string) QdrantServiceInterfa
 	return qdrantInstance
 }
 
-func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) error {
+func (s *qdrantService) UpdateUserVector(ctx context.Context, userId, questionId, choiceId string) error {
 	if s.client == nil {
 		return errors.New("qdrant client is not initialized")
 	}
 
 	userPointId := hashToUint64(userId)
-	points, err := s.client.Get(context.Background(), &qdrant.GetPoints{
+	points, err := s.client.Get(ctx, &qdrant.GetPoints{
 		CollectionName: COLLECTION_NAME,
 		Ids:            []*qdrant.PointId{{PointIdOptions: &qdrant.PointId_Num{Num: userPointId}}},
 		WithVectors:    &qdrant.WithVectorsSelector{SelectorOptions: &qdrant.WithVectorsSelector_Enable{Enable: true}},
@@ -94,7 +94,7 @@ func (s *qdrantService) UpdateUserVector(userId, questionId, choiceId string) er
 	userVector[questionIndex] = choiceValue
 
 	wait := true
-	_, err = s.client.Upsert(context.Background(), &qdrant.UpsertPoints{
+	_, err = s.client.Upsert(ctx, &qdrant.UpsertPoints{
 		CollectionName: COLLECTION_NAME,
 		Wait:           &wait,
 		Points: []*qdrant.PointStruct{
@@ -123,13 +123,13 @@ func hashToFloat(s string) float32 {
 	return (float32(h.Sum32()%20001)/10000.0 - 1.0)
 }
 
-func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float32) ([]*model.SimilarUser, error) {
+func (s *qdrantService) Search(ctx context.Context, userId string, limit uint64, scoreThreshold float32) ([]*model.SimilarUser, error) {
 	if s.client == nil {
 		return nil, errors.New("qdrant client is not initialized")
 	}
 
 	userPointId := hashToUint64(userId)
-	points, err := s.client.Get(context.Background(), &qdrant.GetPoints{
+	points, err := s.client.Get(ctx, &qdrant.GetPoints{
 		CollectionName: COLLECTION_NAME,
 		Ids:            []*qdrant.PointId{{PointIdOptions: &qdrant.PointId_Num{Num: userPointId}}},
 		WithVectors:    &qdrant.WithVectorsSelector{SelectorOptions: &qdrant.WithVectorsSelector_Enable{Enable: true}},
@@ -145,7 +145,7 @@ func (s *qdrantService) Search(userId string, limit uint64, scoreThreshold float
 	userVector := points[0].GetVectors().GetVector().Data
 
 	limitPlusOne := limit + 1 // +1 to exclude the user himself
-	searchResult, err := s.client.Query(context.Background(), &qdrant.QueryPoints{
+	searchResult, err := s.client.Query(ctx, &qdrant.QueryPoints{
 		CollectionName: COLLECTION_NAME,
 		Query:          qdrant.NewQuery(userVector...),
 		Limit:          &limitPlusOne,
@@ -184,7 +184,7 @@ func (s *qdrantService) ensureCollection(ctx context.Context) error {
 			return nil
 		}
 	}
-	err = s.client.CreateCollection(context.Background(), &qdrant.CreateCollection{
+	err = s.client.CreateCollection(ctx, &qdrant.CreateCollection{
 		CollectionName: COLLECTION_NAME,
 		VectorsConfig: qdrant.NewVectorsConfig(&qdrant.VectorParams{
 			Size:     VECTOR_SIZE,
@@ -195,21 +195,21 @@ func (s *qdrantService) ensureCollection(ctx context.Context) error {
 	return err
 }
 
-func (s *qdrantService) ResetVotesCollection() error {
+func (s *qdrantService) ResetVotesCollection(ctx context.Context) error {
 	if s.client == nil {
 		return errors.New("qdrant connection is not initialized")
 	}
 
-	err := s.client.DeleteCollection(context.Background(), COLLECTION_NAME)
+	err := s.client.DeleteCollection(ctx, COLLECTION_NAME)
 
 	if err != nil {
 		return err
 	}
 
-	return s.ensureCollection(context.Background())
+	return s.ensureCollection(ctx)
 }
 
-func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*model.UserVote) error {
+func (s *qdrantService) BuildAndUpsertUserVector(ctx context.Context, userId string, votes []*model.UserVote) error {
 	if s.client == nil {
 		return errors.New("qdrant client is not initialized")
 	}
@@ -227,7 +227,7 @@ func (s *qdrantService) BuildAndUpsertUserVector(userId string, votes []*model.U
 
 	wait := true
 	userPointId := hashToUint64(userId)
-	_, err := s.client.Upsert(context.Background(), &qdrant.UpsertPoints{
+	_, err := s.client.Upsert(ctx, &qdrant.UpsertPoints{
 		CollectionName: COLLECTION_NAME,
 		Wait:           &wait,
 		Points: []*qdrant.PointStruct{

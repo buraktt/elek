@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
 	"log"
@@ -12,9 +13,9 @@ import (
 
 type IdentityServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	Create(identity, userID, password string) error
-	FindByIdentity(identity string) (*model.Identity, error)
-	Login(email, password string) (*model.Identity, error)
+	Create(ctx context.Context, identity, userID, password string) error
+	FindByIdentity(ctx context.Context, identity string) (*model.Identity, error)
+	Login(ctx context.Context, email, password string) (*model.Identity, error)
 }
 
 type IdentityService struct {
@@ -31,7 +32,7 @@ func (s *IdentityService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *IdentityService) Create(identity, userID, password string) error {
+func (s *IdentityService) Create(ctx context.Context, identity, userID, password string) error {
 	hashedPassword, err := hashPassword(password)
 	if err != nil {
 		return err
@@ -46,7 +47,7 @@ func (s *IdentityService) Create(identity, userID, password string) error {
 		UpdatedAt: time.Now(),
 	}
 
-	err = s.data.Identity().Create(identityModel)
+	err = s.data.Identity().Create(ctx, identityModel)
 	if err != nil {
 		return err
 	}
@@ -66,12 +67,12 @@ func (s *IdentityService) Create(identity, userID, password string) error {
 	return nil
 }
 
-func (s *IdentityService) FindByIdentity(identity string) (*model.Identity, error) {
-	return s.data.Identity().FindByIdentity(identity)
+func (s *IdentityService) FindByIdentity(ctx context.Context, identity string) (*model.Identity, error) {
+	return s.data.Identity().FindByIdentity(ctx, identity)
 }
 
-func (s *IdentityService) Login(email, password string) (*model.Identity, error) {
-	identity, err := s.data.Identity().FindByIdentity(email)
+func (s *IdentityService) Login(ctx context.Context, email, password string) (*model.Identity, error) {
+	identity, err := s.data.Identity().FindByIdentity(ctx, email)
 	if err != nil {
 		return nil, err
 	}

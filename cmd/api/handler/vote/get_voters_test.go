@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -29,7 +30,7 @@ func (suite *GetVotersHandlerTestSuite) SetupTest() {
 
 func (suite *GetVotersHandlerTestSuite) TestGetVoters_Success() {
 	expectedVoters := []model.VoteWithVoter{{ID: "voter-1"}}
-	suite.mockVoteSvc.On("GetVoters", "user-1", "choice-1", "", "", 10).Return(expectedVoters, nil)
+	suite.mockVoteSvc.On("GetVoters", mock.Anything, "user-1", "choice-1", "", "", 10).Return(expectedVoters, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/choice-1/voters", nil)
 	req.SetPathValue("choiceId", "choice-1")
@@ -60,7 +61,7 @@ func (suite *GetVotersHandlerTestSuite) TestGetVoters_InvalidChoiceId() {
 }
 
 func (suite *GetVotersHandlerTestSuite) TestGetVoters_ServiceError() {
-	suite.mockVoteSvc.On("GetVoters", "user-1", "choice-1", "", "", 10).Return(nil, errors.New("service error"))
+	suite.mockVoteSvc.On("GetVoters", mock.Anything, "user-1", "choice-1", "", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/votes/choice-1/voters", nil)
 	req.SetPathValue("choiceId", "choice-1")

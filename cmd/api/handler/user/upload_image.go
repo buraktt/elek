@@ -11,7 +11,7 @@ func (h *UserHandler) UploadImage(w http.ResponseWriter, r *http.Request) {
 
 	userId := r.Context().Value(model.UserIDKey).(string)
 
-	id, signedUrl, err := h.svc.User().UploadImage(userId)
+	id, signedUrl, err := h.svc.User().UploadImage(r.Context(), userId)
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return

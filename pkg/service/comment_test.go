@@ -46,11 +46,11 @@ func (suite *CommentServiceTestSuite) SetupTest() {
 }
 
 func (suite *CommentServiceTestSuite) TestCreate_Success() {
-	suite.mockVoteRepo.On("FindByUserAndQuestion", "user-1", "question-1").Return(&model.Vote{Choice: "choice-1"}, nil)
+	suite.mockVoteRepo.On("FindByUserAndQuestion", mock.Anything, "user-1", "question-1").Return(&model.Vote{Choice: "choice-1"}, nil)
 	suite.mockCommentRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Comment")).Return(nil)
 	suite.mockUserRepo.On("FindByID", mock.Anything, "user-1").Return(&model.User{Name: "Test User"}, nil)
 	suite.mockCommentRepo.On("IncrementCommentCount", mock.Anything, model.QuestionType, "question-1").Return(nil)
-	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
+	suite.mockFeedSvc.On("Create", mock.Anything, mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 
 	comment, err := suite.commentService.Create(context.Background(), model.QuestionType, "question-1", "test comment", "user-1")
 
@@ -67,7 +67,7 @@ func (suite *CommentServiceTestSuite) TestCreate_Success() {
 }
 
 func (suite *CommentServiceTestSuite) TestCreate_NoVote() {
-	suite.mockVoteRepo.On("FindByUserAndQuestion", "user-1", "question-1").Return(nil, nil)
+	suite.mockVoteRepo.On("FindByUserAndQuestion", mock.Anything, "user-1", "question-1").Return(nil, nil)
 
 	_, err := suite.commentService.Create(context.Background(), model.QuestionType, "question-1", "test comment", "user-1")
 

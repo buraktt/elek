@@ -24,16 +24,16 @@ func (m *MockFeedService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }
 
-func (m *MockFeedService) List(userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
-	args := m.Called(userId, before, after, limit)
+func (m *MockFeedService) List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
+	args := m.Called(ctx, userId, before, after, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]model.FeedItemResponse), args.Error(1)
 }
 
-func (m *MockFeedService) Create(feedItem model.FeedItemDB) error {
-	args := m.Called(feedItem)
+func (m *MockFeedService) Create(ctx context.Context, feedItem model.FeedItemDB) error {
+	args := m.Called(ctx, feedItem)
 	return args.Error(0)
 }
 
@@ -67,7 +67,7 @@ func (suite *ListFeedHandlerTestSuite) TestList_Success() {
 			CreatedAt: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC),
 		},
 	}
-	suite.mockFeedSvc.On("List", "user-1", "", "", 10).Return(expectedFeedItems, nil)
+	suite.mockFeedSvc.On("List", mock.Anything, "user-1", "", "", 10).Return(expectedFeedItems, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/feed", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
@@ -96,7 +96,7 @@ func (suite *ListFeedHandlerTestSuite) TestList_Unauthorized() {
 }
 
 func (suite *ListFeedHandlerTestSuite) TestList_ServiceError() {
-	suite.mockFeedSvc.On("List", "user-1", "", "", 10).Return(nil, errors.New("service error"))
+	suite.mockFeedSvc.On("List", mock.Anything, "user-1", "", "", 10).Return(nil, errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodGet, "/feed", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")

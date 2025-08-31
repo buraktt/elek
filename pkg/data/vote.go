@@ -16,12 +16,12 @@ import (
 
 type VoteRepositoryInterface interface {
 	SaveVote(ctx context.Context, userId string, questionId string, choiceId string) error
-	GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error)
-	FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error)
-	GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
-	GetDistinctUsers() ([]string, error)
-	GetAllUserVotes(userId string) ([]*model.Vote, error)
-	GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error)
+	GetMyVotes(ctx context.Context, userId string, before string, limit int) ([]model.MyVote, error)
+	FindByUserAndQuestion(ctx context.Context, userId string, questionId string) (*model.Vote, error)
+	GetVoters(ctx context.Context, userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error)
+	GetDistinctUsers(ctx context.Context) ([]string, error)
+	GetAllUserVotes(ctx context.Context, userId string) ([]*model.Vote, error)
+	GetSimilarity(ctx context.Context, currentUserId string, userId string) (*model.SimilarityResponse, error)
 }
 
 type VoteRepository struct {
@@ -187,10 +187,10 @@ func (r *VoteRepository) SaveVote(ctx context.Context, userId string, questionId
 	return err
 }
 
-func (r *VoteRepository) FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error) {
+func (r *VoteRepository) FindByUserAndQuestion(ctx context.Context, userId string, questionId string) (*model.Vote, error) {
 	var vote model.Vote
 	filter := bson.M{"user": userId, "question": questionId}
-	err := r.collection.FindOne(context.Background(), filter).Decode(&vote)
+	err := r.collection.FindOne(ctx, filter).Decode(&vote)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil
@@ -200,7 +200,7 @@ func (r *VoteRepository) FindByUserAndQuestion(userId string, questionId string)
 	return &vote, nil
 }
 
-func (r *VoteRepository) GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error) {
+func (r *VoteRepository) GetMyVotes(ctx context.Context, userId string, before string, limit int) ([]model.MyVote, error) {
 	var votes []model.MyVote
 
 	// build pipeline ensuring each stage has exactly one field
@@ -236,20 +236,20 @@ func (r *VoteRepository) GetMyVotes(userId string, before string, limit int) ([]
 		}}},
 	)
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
-	if err = cursor.All(context.Background(), &votes); err != nil {
+	if err = cursor.All(ctx, &votes); err != nil {
 		return nil, err
 	}
 
 	return votes, nil
 }
 
-func (r *VoteRepository) GetDistinctUsers() ([]string, error) {
-	results, err := r.collection.Distinct(context.Background(), "user", bson.D{})
+func (r *VoteRepository) GetDistinctUsers(ctx context.Context) ([]string, error) {
+	results, err := r.collection.Distinct(ctx, "user", bson.D{})
 	if err != nil {
 		return nil, err
 	}
@@ -262,15 +262,15 @@ func (r *VoteRepository) GetDistinctUsers() ([]string, error) {
 	return users, nil
 }
 
-func (r *VoteRepository) GetAllUserVotes(userId string) ([]*model.Vote, error) {
+func (r *VoteRepository) GetAllUserVotes(ctx context.Context, userId string) ([]*model.Vote, error) {
 	var votes []*model.Vote
 
-	cursor, err := r.collection.Find(context.Background(), bson.M{"user": userId})
+	cursor, err := r.collection.Find(ctx, bson.M{"user": userId})
 	if err != nil {
 		return nil, err
 	}
 
-	for cursor.Next(context.Background()) {
+	for cursor.Next(ctx) {
 		var vote model.Vote
 		if err := cursor.Decode(&vote); err != nil {
 			return nil, err
@@ -281,7 +281,7 @@ func (r *VoteRepository) GetAllUserVotes(userId string) ([]*model.Vote, error) {
 	return votes, nil
 }
 
-func (r *VoteRepository) GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
+func (r *VoteRepository) GetVoters(ctx context.Context, userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{{Key: "choice", Value: choiceId}}}},
 	}
@@ -318,20 +318,20 @@ func (r *VoteRepository) GetVoters(userId, choiceId string, before string, after
 		}}},
 	)
 
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 
 	var votes []model.VoteWithVoter
-	if err = cursor.All(context.Background(), &votes); err != nil {
+	if err = cursor.All(ctx, &votes); err != nil {
 		return nil, err
 	}
 
 	return votes, nil
 }
 
-func (r *VoteRepository) GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error) {
+func (r *VoteRepository) GetSimilarity(ctx context.Context, currentUserId string, userId string) (*model.SimilarityResponse, error) {
 	// [
 	//   {
 	//     $match: {
@@ -448,13 +448,13 @@ func (r *VoteRepository) GetSimilarity(currentUserId string, userId string) (*mo
 			}},
 		},
 	}
-	cursor, err := r.collection.Aggregate(context.Background(), pipeline)
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
-	defer cursor.Close(context.Background())
+	defer cursor.Close(ctx)
 	var results []bson.M
-	if err = cursor.All(context.Background(), &results); err != nil {
+	if err = cursor.All(ctx, &results); err != nil {
 		return nil, err
 	}
 	if len(results) == 0 {

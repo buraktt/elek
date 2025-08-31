@@ -12,9 +12,9 @@ import (
 )
 
 type ImageRepositoryInterface interface {
-	Create(image *model.Image) (*model.Image, error)
-	FindByID(id string) (*model.Image, error)
-	Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*model.Image, error)
+	Create(ctx context.Context, image *model.Image) (*model.Image, error)
+	FindByID(ctx context.Context, id string) (*model.Image, error)
+	Update(ctx context.Context, userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*model.Image, error)
 }
 
 type ImageRepository struct {
@@ -43,18 +43,18 @@ func NewImageRepository(db mongo.Database) ImageRepositoryInterface {
 	return imageRepositoryInstance
 }
 
-func (r *ImageRepository) Create(image *model.Image) (*model.Image, error) {
+func (r *ImageRepository) Create(ctx context.Context, image *model.Image) (*model.Image, error) {
 	image.CreatedAt = time.Now()
-	_, err := r.collection.InsertOne(context.Background(), image)
+	_, err := r.collection.InsertOne(ctx, image)
 	if err != nil {
 		return nil, err
 	}
 	return image, nil
 }
 
-func (r *ImageRepository) FindByID(id string) (*model.Image, error) {
+func (r *ImageRepository) FindByID(ctx context.Context, id string) (*model.Image, error) {
 	var image model.Image
-	err := r.collection.FindOne(context.Background(), bson.M{"_id": id}).Decode(&image)
+	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&image)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil
@@ -64,7 +64,7 @@ func (r *ImageRepository) FindByID(id string) (*model.Image, error) {
 	return &image, nil
 }
 
-func (r *ImageRepository) Update(userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*model.Image, error) {
+func (r *ImageRepository) Update(ctx context.Context, userId, id string, isUploaded bool, uploadedAt *time.Time, thumbnailPath *string) (*model.Image, error) {
 	var updatedImage model.Image
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 
@@ -80,7 +80,7 @@ func (r *ImageRepository) Update(userId, id string, isUploaded bool, uploadedAt 
 	}
 
 	err := r.collection.FindOneAndUpdate(
-		context.Background(),
+		ctx,
 		bson.M{"_id": id, "createdBy": userId},
 		update,
 		opts,

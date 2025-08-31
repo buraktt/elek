@@ -16,48 +16,48 @@ func (m *MockVoteRepository) SaveVote(ctx context.Context, userId string, questi
 	return args.Error(0)
 }
 
-func (m *MockVoteRepository) GetMyVotes(userId string, before string, limit int) ([]model.MyVote, error) {
-	args := m.Called(userId, before, limit)
+func (m *MockVoteRepository) GetMyVotes(ctx context.Context, userId string, before string, limit int) ([]model.MyVote, error) {
+	args := m.Called(ctx, userId, before, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]model.MyVote), args.Error(1)
 }
 
-func (m *MockVoteRepository) FindByUserAndQuestion(userId string, questionId string) (*model.Vote, error) {
-	args := m.Called(userId, questionId)
+func (m *MockVoteRepository) FindByUserAndQuestion(ctx context.Context, userId string, questionId string) (*model.Vote, error) {
+	args := m.Called(ctx, userId, questionId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).(*model.Vote), args.Error(1)
 }
 
-func (m *MockVoteRepository) GetVoters(userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
-	args := m.Called(userId, choiceId, before, after, limit)
+func (m *MockVoteRepository) GetVoters(ctx context.Context, userId, choiceId string, before string, after string, limit int) ([]model.VoteWithVoter, error) {
+	args := m.Called(ctx, userId, choiceId, before, after, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]model.VoteWithVoter), args.Error(1)
 }
 
-func (m *MockVoteRepository) GetDistinctUsers() ([]string, error) {
-	args := m.Called()
+func (m *MockVoteRepository) GetDistinctUsers(ctx context.Context) ([]string, error) {
+	args := m.Called(ctx)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]string), args.Error(1)
 }
 
-func (m *MockVoteRepository) GetAllUserVotes(userId string) ([]*model.Vote, error) {
-	args := m.Called(userId)
+func (m *MockVoteRepository) GetAllUserVotes(ctx context.Context, userId string) ([]*model.Vote, error) {
+	args := m.Called(ctx, userId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).([]*model.Vote), args.Error(1)
 }
 
-func (m *MockVoteRepository) GetSimilarity(currentUserId string, userId string) (*model.SimilarityResponse, error) {
-	args := m.Called(currentUserId, userId)
+func (m *MockVoteRepository) GetSimilarity(ctx context.Context, currentUserId string, userId string) (*model.SimilarityResponse, error) {
+	args := m.Called(ctx, currentUserId, userId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}

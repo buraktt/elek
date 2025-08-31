@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -28,7 +29,7 @@ func (suite *RefreshAccessTokenHandlerTestSuite) SetupTest() {
 }
 
 func (suite *RefreshAccessTokenHandlerTestSuite) TestRefreshAccessToken_Success() {
-	suite.mockUserSvc.On("RefreshAccessToken", "refresh-token").Return("new-access-token", nil)
+	suite.mockUserSvc.On("RefreshAccessToken", mock.Anything, "refresh-token").Return("new-access-token", nil)
 
 	reqBody := model.RefreshAccessTokenRequest{RefreshToken: "refresh-token"}
 	body, _ := json.Marshal(reqBody)
@@ -57,7 +58,7 @@ func (suite *RefreshAccessTokenHandlerTestSuite) TestRefreshAccessToken_InvalidB
 }
 
 func (suite *RefreshAccessTokenHandlerTestSuite) TestRefreshAccessToken_InvalidToken() {
-	suite.mockUserSvc.On("RefreshAccessToken", "invalid-token").Return("", errors.New("invalid token"))
+	suite.mockUserSvc.On("RefreshAccessToken", mock.Anything, "invalid-token").Return("", errors.New("invalid token"))
 
 	reqBody := model.RefreshAccessTokenRequest{RefreshToken: "invalid-token"}
 	body, _ := json.Marshal(reqBody)

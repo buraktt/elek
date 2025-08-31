@@ -22,13 +22,13 @@ func (m *MockUserService) Register(ctx context.Context, email string) (string, e
 	return args.String(0), args.Error(1)
 }
 
-func (m *MockUserService) LoginWithEmail(email, password string, userAgent string) (string, string, error) {
-	args := m.Called(email, password, userAgent)
+func (m *MockUserService) LoginWithEmail(ctx context.Context, email, password string, userAgent string) (string, string, error) {
+	args := m.Called(ctx, email, password, userAgent)
 	return args.String(0), args.String(1), args.Error(2)
 }
 
-func (m *MockUserService) RefreshAccessToken(refreshToken string) (string, error) {
-	args := m.Called(refreshToken)
+func (m *MockUserService) RefreshAccessToken(ctx context.Context, refreshToken string) (string, error) {
+	args := m.Called(ctx, refreshToken)
 	return args.String(0), args.Error(1)
 }
 
@@ -82,8 +82,8 @@ func (m *MockUserService) DecrementDislikes(ctx context.Context, id string) (*mo
 	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserService) UploadImage(userId string) (string, string, error) {
-	args := m.Called(userId)
+func (m *MockUserService) UploadImage(ctx context.Context, userId string) (string, string, error) {
+	args := m.Called(ctx, userId)
 	return args.String(0), args.String(1), args.Error(2)
 }
 

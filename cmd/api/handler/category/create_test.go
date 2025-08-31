@@ -24,13 +24,13 @@ func (m *MockCategoryService) SetSvc(svc service.ServiceInterface) {
 	m.Called(svc)
 }
 
-func (m *MockCategoryService) Create(label string, createdBy string) (string, error) {
-	args := m.Called(label, createdBy)
+func (m *MockCategoryService) Create(ctx context.Context, label string, createdBy string) (string, error) {
+	args := m.Called(ctx, label, createdBy)
 	return args.String(0), args.Error(1)
 }
 
-func (m *MockCategoryService) ListAllActive() ([]model.ListCategory, error) {
-	args := m.Called()
+func (m *MockCategoryService) ListAllActive(ctx context.Context) ([]model.ListCategory, error) {
+	args := m.Called(ctx)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
@@ -55,7 +55,7 @@ func (suite *CreateCategoryHandlerTestSuite) SetupTest() {
 }
 
 func (suite *CreateCategoryHandlerTestSuite) TestCreate_Success() {
-	suite.mockCatSvc.On("Create", "new-cat", "user_id").Return("new-id", nil)
+	suite.mockCatSvc.On("Create", mock.Anything, "new-cat", "user_id").Return("new-id", nil)
 
 	reqBody := map[string]string{"label": "new-cat"}
 	body, _ := json.Marshal(reqBody)
@@ -88,7 +88,7 @@ func (suite *CreateCategoryHandlerTestSuite) TestCreate_InvalidBody() {
 }
 
 func (suite *CreateCategoryHandlerTestSuite) TestCreate_ServiceError() {
-	suite.mockCatSvc.On("Create", "new-cat", "user_id").Return("", errors.New("service error"))
+	suite.mockCatSvc.On("Create", mock.Anything, "new-cat", "user_id").Return("", errors.New("service error"))
 
 	reqBody := map[string]string{"label": "new-cat"}
 	body, _ := json.Marshal(reqBody)

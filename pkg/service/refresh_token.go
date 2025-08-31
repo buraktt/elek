@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"crypto/rand"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
@@ -9,8 +10,8 @@ import (
 
 type RefreshTokenServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	Create(userID string, userAgent string) (string, error)
-	Validate(token string) (string, error)
+	Create(ctx context.Context, userID string, userAgent string) (string, error)
+	Validate(ctx context.Context, token string) (string, error)
 }
 
 type RefreshTokenService struct {
@@ -27,7 +28,7 @@ func (s *RefreshTokenService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *RefreshTokenService) Create(userID string, userAgent string) (string, error) {
+func (s *RefreshTokenService) Create(ctx context.Context, userID string, userAgent string) (string, error) {
 	token, err := generateRandomToken()
 	if err != nil {
 		return "", err
@@ -39,7 +40,7 @@ func (s *RefreshTokenService) Create(userID string, userAgent string) (string, e
 		UserAgent: userAgent,
 	}
 
-	err = s.data.RefreshToken().Create(refreshToken)
+	err = s.data.RefreshToken().Create(ctx, refreshToken)
 	if err != nil {
 		return "", err
 	}
@@ -47,8 +48,8 @@ func (s *RefreshTokenService) Create(userID string, userAgent string) (string, e
 	return token, nil
 }
 
-func (s *RefreshTokenService) Validate(token string) (string, error) {
-	refreshToken, err := s.data.RefreshToken().FindByID(token)
+func (s *RefreshTokenService) Validate(ctx context.Context, token string) (string, error) {
+	refreshToken, err := s.data.RefreshToken().FindByID(ctx, token)
 	if err != nil {
 		return "", err
 	}

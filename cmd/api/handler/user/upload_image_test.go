@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -28,7 +29,7 @@ func (suite *UploadImageHandlerTestSuite) SetupTest() {
 }
 
 func (suite *UploadImageHandlerTestSuite) TestUploadImage_Success() {
-	suite.mockUserSvc.On("UploadImage", "user-1").Return("image-1", "signed-url", nil)
+	suite.mockUserSvc.On("UploadImage", mock.Anything, "user-1").Return("image-1", "signed-url", nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/users/upload-image", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
@@ -49,7 +50,7 @@ func (suite *UploadImageHandlerTestSuite) TestUploadImage_Success() {
 }
 
 func (suite *UploadImageHandlerTestSuite) TestUploadImage_ServiceError() {
-	suite.mockUserSvc.On("UploadImage", "user-1").Return("", "", errors.New("service error"))
+	suite.mockUserSvc.On("UploadImage", mock.Anything, "user-1").Return("", "", errors.New("service error"))
 
 	req := httptest.NewRequest(http.MethodPost, "/users/upload-image", nil)
 	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")

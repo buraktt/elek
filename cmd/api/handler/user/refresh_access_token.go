@@ -17,7 +17,7 @@ func (h *UserHandler) RefreshAccessToken(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	accessToken, err := h.svc.User().RefreshAccessToken(req.RefreshToken)
+	accessToken, err := h.svc.User().RefreshAccessToken(r.Context(), req.RefreshToken)
 	if err != nil {
 		error_response.Write(w, http.StatusUnauthorized, "INVALID_REFRESH_TOKEN", "Invalid refresh token", nil)
 		return

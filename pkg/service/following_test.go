@@ -15,11 +15,11 @@ import (
 
 type FollowingServiceTestSuite struct {
 	suite.Suite
-	followingService    FollowingServiceInterface
-	mockData            *datamocks.MockData
-	mockFollowingRepo   *datamocks.MockFollowingRepository
-	mockFeedSvc         *MockFeedService
-	mockService         *MockService
+	followingService  FollowingServiceInterface
+	mockData          *datamocks.MockData
+	mockFollowingRepo *datamocks.MockFollowingRepository
+	mockFeedSvc       *MockFeedService
+	mockService       *MockService
 }
 
 func (suite *FollowingServiceTestSuite) SetupTest() {
@@ -39,7 +39,7 @@ func (suite *FollowingServiceTestSuite) SetupTest() {
 
 func (suite *FollowingServiceTestSuite) TestFollow_Success() {
 	suite.mockFollowingRepo.On("Follow", mock.Anything, mock.AnythingOfType("*model.Following")).Return(nil)
-	suite.mockFeedSvc.On("Create", mock.AnythingOfType("model.FeedItemDB")).Return(nil)
+	suite.mockFeedSvc.On("Create", mock.Anything, mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 
 	err := suite.followingService.Follow(context.Background(), "user-1", "user-2", model.FollowingTypeUser)
 

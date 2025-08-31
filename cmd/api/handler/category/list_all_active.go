@@ -7,7 +7,7 @@ import (
 )
 
 func (h *CategoryHandler) ListAllActive(w http.ResponseWriter, r *http.Request) {
-	categories, err := h.svc.Category().ListAllActive()
+	categories, err := h.svc.Category().ListAllActive(r.Context())
 	if err != nil {
 		error_response.Write(w, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", err.Error(), nil)
 		return
