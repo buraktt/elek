@@ -19,13 +19,19 @@ struct ContentView: View {
                     if showRegistrationDetail {
                         RegistrationDetailScreen()
                             .environmentObject(userStore)
-                    } else if let user = userStore.user, user.registrationCompleted && !user.setupCompleted {
-                        CategorySelectionScreen()
-                            .environmentObject(userStore)
+                    } else if let user = userStore.user {
+                        if user.registrationCompleted && !user.setupCompleted {
+                            CategorySelectionScreen()
+                                .environmentObject(userStore)
+                        } else if user.registrationCompleted && user.setupCompleted {
+                            HomeScreen(isLoggedIn: $isLoggedIn)
+                                .environmentObject(userStore)
+                                .environmentObject(navigationState)
+                        } else {
+                            ProgressView()
+                        }
                     } else {
-                        HomeScreen(isLoggedIn: $isLoggedIn)
-                            .environmentObject(userStore)
-                            .environmentObject(navigationState)
+                        ProgressView()
                     }
                 } else {
                     LoginScreen(showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: {
