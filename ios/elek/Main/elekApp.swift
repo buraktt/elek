@@ -14,6 +14,7 @@ struct elekApp: App {
         // Configure Google Sign-In with additional scopes
         var config = GIDConfiguration(clientID: Config.googleClientId)
         GIDSignIn.sharedInstance.configuration = config
+        print("ENV: \(Environment.variable(named: "ENV") ?? "N/A")")
     }
     
     var body: some Scene {
