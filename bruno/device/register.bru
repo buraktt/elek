@@ -1,0 +1,19 @@
+meta {
+  name: register device token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{API_URL}}/device/register
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "deviceToken": "fcm_device_token_here",
+    "device": "unique_device_identifier",
+    "platform": "ios"
+  }
+}

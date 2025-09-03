@@ -21,6 +21,7 @@ type DataInterface interface {
 	Chat() ChatRepositoryInterface
 	Following() FollowingRepositoryInterface
 	Image() ImageRepositoryInterface
+	DeviceToken() DeviceTokenRepositoryInterface
 	Database() mongo.Database
 }
 
@@ -40,6 +41,7 @@ type Data struct {
 	chat         ChatRepositoryInterface
 	following    FollowingRepositoryInterface
 	image        ImageRepositoryInterface
+	deviceToken  DeviceTokenRepositoryInterface
 }
 
 var dataInstance *Data
@@ -63,6 +65,7 @@ func New(database *mongo.Database) DataInterface {
 			chat:         NewChatRepository(*database),
 			following:    NewFollowingRepository(*database),
 			image:        NewImageRepository(*database),
+			deviceToken:  NewDeviceTokenRepository(*database),
 		}
 	})
 
@@ -123,6 +126,10 @@ func (d *Data) Following() FollowingRepositoryInterface {
 
 func (d *Data) Image() ImageRepositoryInterface {
 	return d.image
+}
+
+func (d *Data) DeviceToken() DeviceTokenRepositoryInterface {
+	return d.deviceToken
 }
 
 func (d *Data) Database() mongo.Database {

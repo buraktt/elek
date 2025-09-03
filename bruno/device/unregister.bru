@@ -1,0 +1,17 @@
+meta {
+  name: unregister device
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{API_URL}}/device/unregister
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "device": "unique_device_identifier"
+  }
+}

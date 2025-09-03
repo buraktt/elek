@@ -77,6 +77,10 @@ func main() {
 	mux.HandleFunc("GET /badge/{userID}", auth.WithAuth(routeHandlers.Badge().GetByUser))
 	mux.HandleFunc("DELETE /user/deleteAccount", auth.WithAuth(routeHandlers.User().DeleteAccount))
 
+	mux.HandleFunc("GET /device/list", auth.WithAuth(routeHandlers.Device().GetUserDevices))
+	mux.HandleFunc("POST /device/unregister", auth.WithAuth(routeHandlers.Device().UnregisterDevice))
+	mux.HandleFunc("POST /device/register", auth.WithAuth(routeHandlers.Device().Register))
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080" // Default port if not set in .env

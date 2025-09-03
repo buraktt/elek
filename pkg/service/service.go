@@ -29,6 +29,7 @@ type ServiceInterface interface {
 	Email() EmailServiceInterface
 	RefreshToken() RefreshTokenServiceInterface
 	Cache() CacheServiceInterface
+	DeviceToken() DeviceTokenServiceInterface
 }
 
 type Service struct {
@@ -52,6 +53,7 @@ type Service struct {
 	consumer     ConsumerServiceInterface
 	email        EmailServiceInterface
 	cache        CacheServiceInterface
+	deviceToken  DeviceTokenServiceInterface
 }
 
 var serviceInstance *Service
@@ -96,6 +98,7 @@ func New(data data.DataInterface) ServiceInterface {
 			email:        NewEmailService(os.Getenv("AWS_REGION")),
 			refreshToken: NewRefreshTokenService(data),
 			cache:        NewCacheService(redisClient),
+			deviceToken:  NewDeviceTokenService(data),
 		}
 		serviceInstance.qdrant.SetSvc(serviceInstance)
 		serviceInstance.reaction.SetSvc(serviceInstance)
@@ -117,6 +120,7 @@ func New(data data.DataInterface) ServiceInterface {
 		serviceInstance.email.SetSvc(serviceInstance)
 		serviceInstance.refreshToken.SetSvc(serviceInstance)
 		serviceInstance.cache.SetSvc(serviceInstance)
+		serviceInstance.deviceToken.SetSvc(serviceInstance)
 	})
 
 	return serviceInstance
@@ -200,4 +204,8 @@ func (s *Service) Email() EmailServiceInterface {
 
 func (s *Service) RefreshToken() RefreshTokenServiceInterface {
 	return s.refreshToken
+}
+
+func (s *Service) DeviceToken() DeviceTokenServiceInterface {
+	return s.deviceToken
 }

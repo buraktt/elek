@@ -6,6 +6,7 @@ import (
 	categoryhandler "elek/api/cmd/api/handler/category"
 	chathandler "elek/api/cmd/api/handler/chat"
 	commenthandler "elek/api/cmd/api/handler/comment"
+	devicehandler "elek/api/cmd/api/handler/device"
 	feedhandler "elek/api/cmd/api/handler/feed"
 	followinghandler "elek/api/cmd/api/handler/following"
 	questionhandler "elek/api/cmd/api/handler/question"
@@ -27,6 +28,7 @@ type HandlerInterface interface {
 	Category() categoryhandler.CategoryHandlerInterface
 	Question() questionhandler.QuestionHandlerInterface
 	Feed() feedhandler.FeedHandlerInterface
+	Device() devicehandler.DeviceHandlerInterface
 }
 
 type Handler struct {
@@ -41,6 +43,7 @@ type Handler struct {
 	badge        badgehandler.BadgeHandlerInterface
 	question     questionhandler.QuestionHandlerInterface
 	feed         feedhandler.FeedHandlerInterface
+	device       devicehandler.DeviceHandlerInterface
 }
 
 func New(svc service.ServiceInterface) HandlerInterface {
@@ -56,6 +59,7 @@ func New(svc service.ServiceInterface) HandlerInterface {
 		badge:        badgehandler.New(svc),
 		question:     questionhandler.New(svc),
 		feed:         feedhandler.New(svc),
+		device:       devicehandler.New(svc),
 	}
 }
 
@@ -99,4 +103,8 @@ func (h *Handler) Question() questionhandler.QuestionHandlerInterface {
 
 func (h *Handler) Feed() feedhandler.FeedHandlerInterface {
 	return h.feed
+}
+
+func (h *Handler) Device() devicehandler.DeviceHandlerInterface {
+	return h.device
 }
