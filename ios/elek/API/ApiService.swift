@@ -527,6 +527,15 @@ class ApiService {
         request(endpoint: "/user/unblock", method: "POST", body: bodyData, completion: completion)
     }
     
+    func registerDeviceToken(token: String, device: String, platform: String = "ios", completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
+        let body = ["deviceToken": token, "device": device, "platform": platform]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/device/register", method: "POST", body: bodyData, completion: completion)
+    }
+    
     func deleteAccount(completion: @escaping (Result<Void, Error>) -> Void) {
         request(endpoint: "/user/deleteAccount", method: "DELETE", body: Optional<Data>.none) { (result: Result<EmptyResponse, Error>) in
             switch result {
