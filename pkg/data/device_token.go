@@ -58,19 +58,9 @@ func NewDeviceTokenRepository(db mongo.Database) DeviceTokenRepositoryInterface 
 
 		_, err = collection.Indexes().CreateOne(context.Background(), userDeviceIndex)
 		if err != nil {
-			// If index creation fails due to existing data, try to migrate
-			if mongo.IsDuplicateKeyError(err) {
-				log.Printf("Duplicate key error, attempting data migration...")
-				migrateUserIdToUser(collection)
 
-				// Try creating index again after migration
-				_, err = collection.Indexes().CreateOne(context.Background(), userDeviceIndex)
-				if err != nil {
-					panic(fmt.Sprintf("Failed to create user_device index after migration: %v", err))
-				}
-			} else {
-				panic(fmt.Sprintf("Failed to create user_device index: %v", err))
-			}
+			panic(fmt.Sprintf("Failed to create user_device index: %v", err))
+
 		}
 
 		deviceTokenRepositoryInstance = &DeviceTokenRepository{
@@ -82,56 +72,14 @@ func NewDeviceTokenRepository(db mongo.Database) DeviceTokenRepositoryInterface 
 	return deviceTokenRepositoryInstance
 }
 
-func migrateUserIdToUser(collection *mongo.Collection) {
-	// Find all documents with userId field
-	cursor, err := collection.Find(context.Background(), bson.M{"userId": bson.M{"$exists": true}})
-	if err != nil {
-		log.Printf("Error finding documents with userId: %v", err)
-		return
-	}
-	defer cursor.Close(context.Background())
-
-	// Update each document to move userId to user
-	for cursor.Next(context.Background()) {
-		var doc bson.M
-		if err := cursor.Decode(&doc); err != nil {
-			log.Printf("Error decoding document: %v", err)
-			continue
-		}
-
-		userId, ok := doc["userId"]
-		if !ok {
-			continue
-		}
-
-		// Update document: set user field and unset userId field
-		filter := bson.M{"_id": doc["_id"]}
-		update := bson.M{
-			"$set": bson.M{"user": userId},
-			"$unset": bson.M{"userId": ""},
-		}
-
-		_, err := collection.UpdateOne(context.Background(), filter, update)
-		if err != nil {
-			log.Printf("Error updating document %v: %v", doc["_id"], err)
-		} else {
-			log.Printf("Migrated document %v: userId %v -> user %v", doc["_id"], userId, userId)
-		}
-	}
-
-	if err := cursor.Err(); err != nil {
-		log.Printf("Cursor error during migration: %v", err)
-	}
-}
-
 func (r *DeviceTokenRepository) Upsert(ctx context.Context, user, device, token, platform string) error {
 	filter := bson.M{"user": user, "device": device}
 	update := bson.M{
 		"$set": bson.M{
-			"user":     user,
-			"device":   device,
-			"token":    token,
-			"platform": platform,
+			"user":      user,
+			"device":    device,
+			"token":     token,
+			"platform":  platform,
 			"updatedAt": time.Now(),
 		},
 		"$setOnInsert": bson.M{
