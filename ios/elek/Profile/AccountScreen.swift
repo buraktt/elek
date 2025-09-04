@@ -1,4 +1,5 @@
 import SwiftUI
+import GoogleSignIn
 
 struct AccountScreen: View {
     @EnvironmentObject var userStore: UserStore
@@ -76,6 +77,13 @@ struct AccountScreen: View {
                             title: Text(LocalizedStrings.Account.logoutConfirmationTitle),
                             message: Text(LocalizedStrings.Account.logoutConfirmationMessage),
                             primaryButton: .destructive(Text(LocalizedStrings.Account.logoutConfirm)) {
+                                // Sign out from Google
+                                GIDSignIn.sharedInstance.signOut()
+                                // Clear stored tokens
+                                TokenStorage.shared.clearTokens()
+                                // Clear user data
+                                userStore.user = nil
+                                // Set logged out state
                                 isLoggedIn = false
                             },
                             secondaryButton: .cancel(Text(LocalizedStrings.Account.logoutCancel))

@@ -1,4 +1,5 @@
 import SwiftUI
+import GoogleSignIn
 
 struct ContentView: View {
     @StateObject private var userStore = UserStore.shared
@@ -56,17 +57,20 @@ struct ContentView: View {
             }
             .onChange(of: isLoggedIn) { oldValue, newValue in
                 if !newValue {
+                    GIDSignIn.sharedInstance.signOut()
                     TokenStorage.shared.clearTokens()
                     userStore.user = nil
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: .didFailToRefreshToken)) { _ in
+                GIDSignIn.sharedInstance.signOut()
                 isLoggedIn = false
                 userStore.user = nil
                 TokenStorage.shared.clearTokens()
             }
             .onChange(of: navigationState.popToRoot) { _, newValue in
                 if newValue {
+                    GIDSignIn.sharedInstance.signOut()
                     isLoggedIn = false
                     navigationState.popToRoot = false
                 }

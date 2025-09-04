@@ -1,4 +1,5 @@
 import SwiftUI
+import GoogleSignIn
 
 struct DeleteAccountScreen: View {
     @SwiftUI.Environment(\.presentationMode) var presentationMode
@@ -53,6 +54,9 @@ struct DeleteAccountScreen: View {
                 isLoading = false
                 switch result {
                 case .success:
+                    // Sign out from Google
+                    GIDSignIn.sharedInstance.signOut()
+                    // Clear stored tokens
                     TokenStorage.shared.clearTokens()
                     onLogout()
                     self.presentationMode.wrappedValue.dismiss()
