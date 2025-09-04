@@ -11,7 +11,7 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Run Script"
-               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;cp &quot;${SRCROOT}/environments/staging/.env&quot; &quot;${SRCROOT}/elek/.env&quot;&#10;">
+               scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;cp &quot;${SRCROOT}/environments/production-env/.env&quot; &quot;${SRCROOT}/elek/.env&quot;&#10;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"
@@ -27,7 +27,7 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Run Script"
-               scriptText = "cp &quot;${SRCROOT}/environments/production/GoogleService-Info.plist&quot; &quot;${SRCROOT}/elek/GoogleService-Info.plist&quot;&#10;">
+               scriptText = "cp &quot;${SRCROOT}/environments/production-env/GoogleService-Info.plist&quot; &quot;${SRCROOT}/elek/GoogleService-Info.plist&quot;&#10;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"
