@@ -161,6 +161,7 @@
 		052F348E2E7BC0E80055C24F /* .env */ = {isa = PBXFileReference; lastKnownFileType = text; path = .env; sourceTree = "<group>"; };
 		052F34902E7BC0E80055C24F /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
 		0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		0B255C3E2E69E2E500403F96 /* elek.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = elek.entitlements; sourceTree = "<group>"; };
 		6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiDownScreen.swift; sourceTree = "<group>"; };
 		638AFACE2E426A6D0092F9A2 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
 		638AFAD22E4279C50092F9A2 /* VoteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoteScreen.swift; sourceTree = "<group>"; };
@@ -357,6 +358,7 @@
 		639142982E229D990044B502 /* elek */ = {
 			isa = PBXGroup;
 			children = (
+				0B255C3E2E69E2E500403F96 /* elek.entitlements */,
 				0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */,
 				63EE9B862E4649480056D954 /* Info.plist */,
 				052F33DD2E7BC0E80055C24F /* API */,
@@ -735,6 +737,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = elek/elek.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = QCYYY8763G;
@@ -764,6 +767,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = elek/elek.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = QCYYY8763G;
