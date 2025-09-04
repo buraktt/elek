@@ -66,6 +66,9 @@
 		052F34912E7BC0E80055C24F /* NavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34902E7BC0E80055C24F /* NavigationState.swift */; };
 		0B0142BE2E641CF8007B8F79 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 0B0142BD2E641CF8007B8F79 /* GoogleSignIn */; };
 		0B0142C02E641CF8007B8F79 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 0B0142BF2E641CF8007B8F79 /* GoogleSignInSwift */; };
+		0B255C392E69E11300403F96 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0B255C382E69E11300403F96 /* FirebaseCore */; };
+		0B255C3B2E69E11300403F96 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0B255C3A2E69E11300403F96 /* FirebaseMessaging */; };
+		0B255C3D2E69E22B00403F96 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */; };
 		6385AFF12E4098BD008F8D89 /* ApiDownScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */; };
 		638AFACF2E426A6D0092F9A2 /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFACE2E426A6D0092F9A2 /* ErrorView.swift */; };
 		638AFAD32E4279C50092F9A2 /* VoteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFAD22E4279C50092F9A2 /* VoteScreen.swift */; };
@@ -157,6 +160,7 @@
 		052F348C2E7BC0E80055C24F /* TokenStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStorage.swift; sourceTree = "<group>"; };
 		052F348E2E7BC0E80055C24F /* .env */ = {isa = PBXFileReference; lastKnownFileType = text; path = .env; sourceTree = "<group>"; };
 		052F34902E7BC0E80055C24F /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
+		0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiDownScreen.swift; sourceTree = "<group>"; };
 		638AFACE2E426A6D0092F9A2 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
 		638AFAD22E4279C50092F9A2 /* VoteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoteScreen.swift; sourceTree = "<group>"; };
@@ -182,7 +186,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0B255C3B2E69E11300403F96 /* FirebaseMessaging in Frameworks */,
 				0B0142BE2E641CF8007B8F79 /* GoogleSignIn in Frameworks */,
+				0B255C392E69E11300403F96 /* FirebaseCore in Frameworks */,
 				0B0142C02E641CF8007B8F79 /* GoogleSignInSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -351,6 +357,7 @@
 		639142982E229D990044B502 /* elek */ = {
 			isa = PBXGroup;
 			children = (
+				0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */,
 				63EE9B862E4649480056D954 /* Info.plist */,
 				052F33DD2E7BC0E80055C24F /* API */,
 				052F33DE2E7BC0E80055C24F /* Authentication */,
@@ -455,6 +462,7 @@
 			mainGroup = 6391428D2E229D990044B502;
 			packageReferences = (
 				0B0142BC2E641CF8007B8F79 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				0B255C372E69E11300403F96 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			productRefGroup = 639142972E229D990044B502 /* Products */;
 			projectDirPath = "";
@@ -473,6 +481,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				63EE9B852E4648820056D954 /* HelvetiHand.ttf in Resources */,
+				0B255C3D2E69E22B00403F96 /* GoogleService-Info.plist in Resources */,
 				052F34452E7BC0E80055C24F /* Assets.xcassets in Resources */,
 				052F348F2E7BC0E80055C24F /* .env in Resources */,
 			);
@@ -901,6 +910,14 @@
 				minimumVersion = 9.0.0;
 			};
 		};
+		0B255C372E69E11300403F96 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.2.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -913,6 +930,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0B0142BC2E641CF8007B8F79 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignInSwift;
+		};
+		0B255C382E69E11300403F96 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0B255C372E69E11300403F96 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		0B255C3A2E69E11300403F96 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0B255C372E69E11300403F96 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

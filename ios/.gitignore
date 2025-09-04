@@ -65,3 +65,4 @@ fastlane/test_output
 
 # Environments
 elek/.env
+elek/GoogleService-Info.plist
