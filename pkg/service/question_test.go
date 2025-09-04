@@ -105,6 +105,10 @@ func (m *MockServiceInterface) Qdrant() QdrantServiceInterface {
 	args := m.Called()
 	return args.Get(0).(QdrantServiceInterface)
 }
+func (m *MockServiceInterface) DeviceToken() DeviceTokenServiceInterface {
+	args := m.Called()
+	return args.Get(0).(DeviceTokenServiceInterface)
+}
 
 // MockBadgeServiceInterface is a mock of BadgeServiceInterface
 type MockBadgeServiceInterface struct {

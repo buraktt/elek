@@ -167,3 +167,11 @@ func (m *MockService) Cache() CacheServiceInterface {
 	}
 	return args.Get(0).(CacheServiceInterface)
 }
+
+func (m *MockService) DeviceToken() DeviceTokenServiceInterface {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil
+	}
+	return args.Get(0).(DeviceTokenServiceInterface)
+}

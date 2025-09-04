@@ -116,6 +116,11 @@ func (m *MockService) Cache() service.CacheServiceInterface {
 	return args.Get(0).(service.CacheServiceInterface)
 }
 
+func (m *MockService) DeviceToken() service.DeviceTokenServiceInterface {
+	args := m.Called()
+	return args.Get(0).(service.DeviceTokenServiceInterface)
+}
+
 // MockVoteService is a mock type for the VoteServiceInterface
 type MockVoteService struct {
 	mock.Mock

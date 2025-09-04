@@ -172,6 +172,11 @@ func (m *MockService) Cache() service.CacheServiceInterface {
 	return args.Get(0).(service.CacheServiceInterface)
 }
 
+func (m *MockService) DeviceToken() service.DeviceTokenServiceInterface {
+	args := m.Called()
+	return args.Get(0).(service.DeviceTokenServiceInterface)
+}
+
 type BadgeHandlerTestSuite struct {
 	suite.Suite
 	handler      BadgeHandlerInterface

@@ -123,6 +123,14 @@ func (m *MockData) Image() data.ImageRepositoryInterface {
 	return args.Get(0).(data.ImageRepositoryInterface)
 }
 
+func (m *MockData) DeviceToken() data.DeviceTokenRepositoryInterface {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil
+	}
+	return args.Get(0).(data.DeviceTokenRepositoryInterface)
+}
+
 func (m *MockData) Database() mongo.Database {
 	args := m.Called()
 	if args.Get(0) == nil {
