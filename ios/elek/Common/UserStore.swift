@@ -1,4 +1,5 @@
 import Foundation
+import GoogleSignIn
 
 class UserStore: ObservableObject {
     static let shared = UserStore()
@@ -17,5 +18,17 @@ class UserStore: ObservableObject {
                 }
             }
         }
+    }
+    
+    func logout() {
+        // Clear stored tokens
+        TokenStorage.shared.clearTokens()
+        
+        // Sign out from Google
+        GIDSignIn.sharedInstance.signOut()
+        
+        // Clear user data
+        user = nil
+        registrationCompleted = false
     }
 }

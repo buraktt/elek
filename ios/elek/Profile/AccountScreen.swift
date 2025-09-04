@@ -76,6 +76,7 @@ struct AccountScreen: View {
                             title: Text(LocalizedStrings.Account.logoutConfirmationTitle),
                             message: Text(LocalizedStrings.Account.logoutConfirmationMessage),
                             primaryButton: .destructive(Text(LocalizedStrings.Account.logoutConfirm)) {
+                                userStore.logout()
                                 isLoggedIn = false
                             },
                             secondaryButton: .cancel(Text(LocalizedStrings.Account.logoutCancel))
