@@ -138,6 +138,7 @@ func (s *IdentityService) LoginWithGoogle(ctx context.Context, idToken string) (
 		Identity:  googleID,
 		User:      userID,
 		Password:  "", // No password for Google
+		Data:      payload.Claims,
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}

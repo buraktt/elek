@@ -10,13 +10,14 @@ const (
 )
 
 type Identity struct {
-	ID        string    `bson:"_id,omitempty"`
-	Provider  Provider  `bson:"provider"`
-	Identity  string    `bson:"identity"`
-	User      string    `bson:"user"`
-	Password  string    `bson:"password"`
-	CreatedAt time.Time `bson:"createdAt"`
-	UpdatedAt time.Time `bson:"updatedAt"`
+	ID        string                 `bson:"_id,omitempty"`
+	Provider  Provider               `bson:"provider"`
+	Identity  string                 `bson:"identity"`
+	User      string                 `bson:"user"`
+	Password  string                 `bson:"password"`
+	Data      map[string]interface{} `bson:"data,omitempty"`
+	CreatedAt time.Time              `bson:"createdAt"`
+	UpdatedAt time.Time              `bson:"updatedAt"`
 }
 
 type RefreshToken struct {
