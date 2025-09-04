@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var userStore = UserStore.shared
     @StateObject private var navigationState = NavigationState()
+    @StateObject private var notificationManager = NotificationManager.shared
     @State private var showRegistrationDetail = false
     @State private var isLoggedIn = false
     @State private var isShowingSplash = true
@@ -86,6 +87,12 @@ struct ContentView: View {
                 if !user.registrationCompleted {
                     showRegistrationDetail = true
                 }
+                // Request notification permission and register device after successful login
+                NotificationManager.shared.requestPermissionAndRegister()
+                NotificationManager.shared.checkFirebaseConfiguration()
+                NotificationManager.shared.debugTokenRetrieval()
+                // Also try to register device in case token was already received
+                NotificationManager.shared.registerDevice()
             case .failure(let error):
                 if let nsError = error as NSError?, nsError.domain == "ApiService", nsError.code == 401 {
                     userStore.user = nil
