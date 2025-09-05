@@ -94,7 +94,15 @@ func (suite *GetNextQuestionHandlerTestSuite) SetupTest() {
 }
 
 func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_Success() {
-	expectedQuestion := &model.Question{ID: "q-1", Text: "Question 1"}
+	expectedQuestion := &model.Question{
+		ID:   "q-1",
+		Text: "Question 1",
+		Choices: []model.Choice{
+			{ID: "c-1", Text: "Choice 1"},
+			{ID: "c-2", Text: "Choice 2"},
+		},
+		Category: "test-category",
+	}
 	suite.mockQuestionSvc.On("GetNextQuestion", mock.Anything, "user-1").Return(expectedQuestion, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/questions/next", nil)
@@ -110,6 +118,11 @@ func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_Success() {
 	err := json.UnmarshalRead(rr.Body, &actualQuestion)
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), expectedQuestion.ID, actualQuestion.ID)
+	assert.Equal(suite.T(), expectedQuestion.Text, actualQuestion.Text)
+	assert.Equal(suite.T(), expectedQuestion.Category, actualQuestion.Category)
+	assert.Len(suite.T(), actualQuestion.Choices, 2)
+	assert.Equal(suite.T(), "c-1", actualQuestion.Choices[0].ID)
+	assert.Equal(suite.T(), "c-2", actualQuestion.Choices[1].ID)
 
 	suite.mockQuestionSvc.AssertExpectations(suite.T())
 }
@@ -148,6 +161,20 @@ func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_ServiceError()
 	suite.handler.GetNextQuestion(rr, req)
 
 	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
+	suite.mockQuestionSvc.AssertExpectations(suite.T())
+}
+
+func (suite *GetNextQuestionHandlerTestSuite) TestGetNextQuestion_BadgeError() {
+	suite.mockQuestionSvc.On("GetNextQuestion", mock.Anything, "user-1").Return(nil, model.ErrBadge)
+
+	req := httptest.NewRequest(http.MethodGet, "/questions/next", nil)
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.GetNextQuestion(rr, req)
+
+	assert.Equal(suite.T(), http.StatusBadRequest, rr.Code)
 	suite.mockQuestionSvc.AssertExpectations(suite.T())
 }
 

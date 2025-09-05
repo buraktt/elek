@@ -4,6 +4,7 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"encoding/json/v2"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -53,6 +54,20 @@ func (suite *GetLastQuestionHandlerTestSuite) TestGetLastQuestion_Success() {
 	assert.NoError(suite.T(), err)
 	assert.Equal(suite.T(), *expectedQuestion, actualQuestion)
 
+	suite.mockQuestionSvc.AssertExpectations(suite.T())
+}
+
+func (suite *GetLastQuestionHandlerTestSuite) TestGetLastQuestion_ServiceError() {
+	suite.mockQuestionSvc.On("GetLastQuestion", mock.Anything).Return(nil, errors.New("service error"))
+
+	req := httptest.NewRequest(http.MethodGet, "/question/getLastQuestion", nil)
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.GetLastQuestion(rr, req)
+
+	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
 	suite.mockQuestionSvc.AssertExpectations(suite.T())
 }
 

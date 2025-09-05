@@ -95,6 +95,23 @@ func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_UserTooYoung() {
 	suite.mockUserSvc.AssertExpectations(suite.T())
 }
 
+func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_InvalidBirthdateFromService() {
+	birthdate := time.Now().AddDate(-20, 0, 0)
+	suite.mockUserSvc.On("UpdateInfo", mock.Anything, "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(model.MeResponse{}, model.ErrInvalidBirthdate)
+
+	reqBody := model.UpdateInfoRequest{Name: "New Name", Birthdate: birthdate.Format(time.RFC3339)}
+	body, _ := json.Marshal(reqBody)
+	req := httptest.NewRequest(http.MethodPost, "/users/info", bytes.NewReader(body))
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.UpdateInfo(rr, req)
+
+	assert.Equal(suite.T(), http.StatusBadRequest, rr.Code)
+	suite.mockUserSvc.AssertExpectations(suite.T())
+}
+
 func (suite *UpdateInfoHandlerTestSuite) TestUpdateInfo_ServiceError() {
 	birthdate := time.Now().AddDate(-20, 0, 0)
 	suite.mockUserSvc.On("UpdateInfo", mock.Anything, "user-1", "New Name", mock.AnythingOfType("time.Time")).Return(model.MeResponse{}, errors.New("service error"))
