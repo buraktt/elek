@@ -62,3 +62,12 @@ func (suite *DeviceTokenServiceTestSuite) TestUnregisterDevice() {
 	assert.NoError(suite.T(), err)
 	suite.mockDeviceTokenRepo.AssertExpectations(suite.T())
 }
+
+func (suite *DeviceTokenServiceTestSuite) TestDeleteUserTokens() {
+	suite.mockDeviceTokenRepo.On("DeleteByUser", mock.Anything, "user-123").Return(nil)
+
+	err := suite.deviceTokenService.DeleteUserTokens(context.Background(), "user-123")
+
+	assert.NoError(suite.T(), err)
+	suite.mockDeviceTokenRepo.AssertExpectations(suite.T())
+}

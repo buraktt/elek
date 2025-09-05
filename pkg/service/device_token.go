@@ -11,6 +11,7 @@ type DeviceTokenServiceInterface interface {
 	Register(ctx context.Context, user, device, token, platform string) error
 	GetUserTokens(ctx context.Context, user string) ([]*model.DeviceToken, error)
 	UnregisterDevice(ctx context.Context, user, device string) error
+	DeleteUserTokens(ctx context.Context, user string) error
 }
 
 type DeviceTokenService struct {
@@ -38,4 +39,8 @@ func (s *DeviceTokenService) GetUserTokens(ctx context.Context, user string) ([]
 
 func (s *DeviceTokenService) UnregisterDevice(ctx context.Context, user, device string) error {
 	return s.data.DeviceToken().DeleteByUserAndDevice(ctx, user, device)
+}
+
+func (s *DeviceTokenService) DeleteUserTokens(ctx context.Context, user string) error {
+	return s.data.DeviceToken().DeleteByUser(ctx, user)
 }

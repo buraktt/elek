@@ -44,6 +44,11 @@ func (m *MockDeviceTokenService) UnregisterDevice(ctx context.Context, user, dev
 	return args.Error(0)
 }
 
+func (m *MockDeviceTokenService) DeleteUserTokens(ctx context.Context, user string) error {
+	args := m.Called(ctx, user)
+	return args.Error(0)
+}
+
 // MockService is a mock for ServiceInterface
 type MockService struct {
 	mock.Mock

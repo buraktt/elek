@@ -356,6 +356,13 @@ func (c *ConsumerService) deleteUserData(ctx context.Context, message map[string
 		return err
 	}
 
+	// Delete device tokens for the user
+	err = c.svc.DeviceToken().DeleteUserTokens(ctx, userId)
+	if err != nil {
+		log.Printf("Error deleting device tokens: %v", err)
+		return err
+	}
+
 	log.Printf("Successfully deleted data for user %s", userId)
 	return nil
 }
