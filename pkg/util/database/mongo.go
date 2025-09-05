@@ -18,7 +18,7 @@ func Connect(mongoURI string) (*mongo.Client, error) {
 
 	client, err := mongo.Connect(ctx, options.Client().ApplyURI(mongoURI))
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 
 	log.Println("Connected to MongoDB")
