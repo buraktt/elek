@@ -9,8 +9,8 @@ import (
 	"os"
 	"strings"
 
-	firebase "firebase.google.com/go"
-	"firebase.google.com/go/messaging"
+	firebase "firebase.google.com/go/v4"
+	"firebase.google.com/go/v4/messaging"
 	"google.golang.org/api/option"
 )
 
@@ -157,16 +157,19 @@ func (s *NotificationService) SendMulticastNotification(ctx context.Context, tok
 	}
 	log.Printf("Sending multicast notification to %d tokens with title: %s, body: %s, data: %v", len(tokens), title, body, data)
 
-	message := &messaging.MulticastMessage{
-		Tokens: tokens,
-		Notification: &messaging.Notification{
-			Title: title,
-			Body:  body,
-		},
-		Data: data,
+	messages := make([]*messaging.Message, len(tokens))
+	for i, token := range tokens {
+		messages[i] = &messaging.Message{
+			Token: token,
+			Notification: &messaging.Notification{
+				Title: title,
+				Body:  body,
+			},
+			Data: data,
+		}
 	}
 
-	response, err := s.client.SendMulticast(ctx, message)
+	response, err := s.client.SendEach(ctx, messages)
 	if err != nil {
 		log.Printf("Error sending multicast notification: %v", err)
 		// Check for specific Firebase errors
