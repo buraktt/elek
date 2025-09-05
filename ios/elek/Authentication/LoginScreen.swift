@@ -1,5 +1,6 @@
 import SwiftUI
 import GoogleSignIn
+import AuthenticationServices
 
 protocol NetworkSession {
     func dataTask(with request: URLRequest, completionHandler: @escaping @Sendable (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask
@@ -82,6 +83,22 @@ struct LoginScreen: View {
                 )
                 .padding(.horizontal)
             }
+
+            SignInWithAppleButton(.signIn) { request in
+                request.requestedScopes = [.fullName, .email]
+            } onCompletion: { result in
+                switch result {
+                case .success(let authResults):
+                    handleAppleSignIn(authResults)
+                case .failure(let error):
+                    DispatchQueue.main.async {
+                        self.errorMessage = error.localizedDescription
+                    }
+                }
+            }
+            .signInWithAppleButtonStyle(.black)
+            .frame(height: 50)
+            .padding(.horizontal)
         }
         .padding()
     }
@@ -165,6 +182,39 @@ struct LoginScreen: View {
 
     func loginWithGoogle(idToken: String) {
         ApiService.shared.loginWithGoogle(idToken: idToken) { result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let loginResponse):
+                    TokenStorage.shared.storeTokens(accessToken: loginResponse.accessToken, refreshToken: loginResponse.refreshToken)
+                    self.onLoginSuccess()
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    func handleAppleSignIn(_ authResults: ASAuthorization) {
+        switch authResults.credential {
+        case let appleIDCredential as ASAuthorizationAppleIDCredential:
+            guard let identityToken = appleIDCredential.identityToken,
+                  let identityTokenString = String(data: identityToken, encoding: .utf8) else {
+                DispatchQueue.main.async {
+                    self.errorMessage = "Failed to get identity token"
+                }
+                return
+            }
+            // Send the identity token to the backend
+            self.loginWithApple(idToken: identityTokenString)
+        default:
+            DispatchQueue.main.async {
+                self.errorMessage = "Unexpected authorization result"
+            }
+        }
+    }
+
+    func loginWithApple(idToken: String) {
+        ApiService.shared.loginWithApple(idToken: idToken) { result in
             DispatchQueue.main.async {
                 switch result {
                 case .success(let loginResponse):

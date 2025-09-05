@@ -27,6 +27,11 @@ struct LoginWithGoogleResponse: Decodable {
     let refreshToken: String
 }
 
+struct LoginWithAppleResponse: Decodable {
+    let accessToken: String
+    let refreshToken: String
+}
+
 class ApiService {
     static let shared = ApiService()
     private var isRefreshing = false
@@ -45,6 +50,15 @@ class ApiService {
             return
         }
         request(endpoint: "/user/loginWithGoogle", method: "POST", body: body, completion: completion)
+    }
+
+    func loginWithApple(idToken: String, completion: @escaping (Result<LoginWithAppleResponse, Error>) -> Void) {
+        let requestBody = ["idToken": idToken]
+        guard let body = try? JSONSerialization.data(withJSONObject: requestBody) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/loginWithApple", method: "POST", body: body, completion: completion)
     }
 
     func registerDevice(deviceToken: String, deviceId: String, platform: String, completion: @escaping (Result<Void, Error>) -> Void) {
