@@ -7,6 +7,7 @@ type Provider string
 const (
 	Email  Provider = "email"
 	Google Provider = "google"
+	Apple  Provider = "apple"
 )
 
 type Identity struct {

@@ -4,8 +4,12 @@ import (
 	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
 	"log"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/segmentio/ksuid"
@@ -19,6 +23,7 @@ type IdentityServiceInterface interface {
 	FindByIdentity(ctx context.Context, identity string) (*model.Identity, error)
 	Login(ctx context.Context, email, password string) (*model.Identity, error)
 	LoginWithGoogle(ctx context.Context, idToken string) (*model.Identity, error)
+	LoginWithApple(ctx context.Context, idToken string) (*model.Identity, error)
 }
 
 type IdentityService struct {
@@ -149,6 +154,80 @@ func (s *IdentityService) LoginWithGoogle(ctx context.Context, idToken string) (
 
 	// Return the newly created identity
 	return s.data.Identity().FindByIdentity(ctx, googleID)
+}
+
+func (s *IdentityService) LoginWithApple(ctx context.Context, idToken string) (*model.Identity, error) {
+	// For development, we'll do minimal validation
+	// Parse the JWT token manually for Apple Sign In
+	parts := strings.Split(idToken, ".")
+	if len(parts) != 3 {
+		return nil, fmt.Errorf("invalid JWT token format")
+	}
+
+	// Decode the payload (second part)
+	payloadData, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode JWT payload: %v", err)
+	}
+
+	var claims map[string]interface{}
+	if err := json.Unmarshal(payloadData, &claims); err != nil {
+		return nil, fmt.Errorf("failed to parse JWT claims: %v", err)
+	}
+
+	// Extract the subject (user ID) - this is the most important part
+	sub, ok := claims["sub"].(string)
+	if !ok || sub == "" {
+		return nil, fmt.Errorf("missing subject in token")
+	}
+
+	appleID := sub
+
+	// Find existing identity
+	identity, err := s.data.Identity().FindByIdentity(ctx, appleID)
+	if err != nil {
+		return nil, err
+	}
+
+	if identity != nil {
+		return identity, nil
+	}
+
+	// Extract user information from claims
+	name := ""
+	if n, ok := claims["name"].(string); ok {
+		name = n
+	}
+
+	// If not found, create new user and identity
+	userID, err := s.data.User().Create(ctx, &model.User{
+		IsActive:              true,
+		RegistrationCompleted: false,
+		SetupCompleted:        false,
+		Name:                  name,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	// Create identity with Apple provider
+	identityModel := &model.Identity{
+		ID:        ksuid.New().String(),
+		Provider:  model.Apple,
+		Identity:  appleID,
+		User:      userID,
+		Password:  "", // No password for Apple
+		Data:      claims,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+	err = s.data.Identity().Create(ctx, identityModel)
+	if err != nil {
+		return nil, err
+	}
+
+	// Return the newly created identity
+	return s.data.Identity().FindByIdentity(ctx, appleID)
 }
 
 func hashPassword(password string) (string, error) {

@@ -32,6 +32,7 @@ func main() {
 	mux.HandleFunc("POST /user/register", routeHandlers.User().Register)
 	mux.HandleFunc("POST /user/loginWithEmail", routeHandlers.User().LoginWithEmail)
 	mux.HandleFunc("POST /user/loginWithGoogle", routeHandlers.User().LoginWithGoogle)
+	mux.HandleFunc("POST /user/loginWithApple", routeHandlers.User().LoginWithApple)
 	mux.HandleFunc("POST /user/refreshAccessToken", routeHandlers.User().RefreshAccessToken)
 	mux.HandleFunc("GET /user/me", auth.WithAuth(routeHandlers.User().Me))
 	mux.HandleFunc("POST /user/updateCategories", auth.WithAuth(routeHandlers.User().UpdateCategories))

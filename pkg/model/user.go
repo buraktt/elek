@@ -60,6 +60,10 @@ type LoginWithGoogleRequest struct {
 	IdToken string `json:"idToken"`
 }
 
+type LoginWithAppleRequest struct {
+	IdToken string `json:"idToken"`
+}
+
 type RefreshAccessTokenRequest struct {
 	RefreshToken string `json:"refreshToken"`
 }

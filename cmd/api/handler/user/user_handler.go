@@ -13,6 +13,7 @@ type UserHandlerInterface interface {
 	UploadImage(w http.ResponseWriter, r *http.Request)
 	LoginWithEmail(w http.ResponseWriter, r *http.Request)
 	LoginWithGoogle(w http.ResponseWriter, r *http.Request)
+	LoginWithApple(w http.ResponseWriter, r *http.Request)
 	RefreshAccessToken(w http.ResponseWriter, r *http.Request)
 	Me(w http.ResponseWriter, r *http.Request)
 	UpdateCategories(w http.ResponseWriter, r *http.Request)
