@@ -26,9 +26,10 @@ struct LoginScreen: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "bolt.fill")
-                .font(.system(size: 80))
-                .foregroundColor(.blue)
+            Image("elek")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 160, height: 160)
 
             Text(LocalizedStrings.Login.welcome)
                 .font(.largeTitle)
