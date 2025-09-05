@@ -114,6 +114,60 @@ func (suite *ListFeedHandlerTestSuite) TestList_ServiceError() {
 	suite.mockFeedSvc.AssertExpectations(suite.T())
 }
 
+func (suite *ListFeedHandlerTestSuite) TestCount_Success() {
+	suite.mockFeedSvc.On("Count", mock.Anything, "user-1", "2023-01-01").Return(int64(42), nil)
+
+	req := httptest.NewRequest(http.MethodGet, "/feed/count?after=2023-01-01", nil)
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.Count(rr, req)
+
+	assert.Equal(suite.T(), http.StatusOK, rr.Code)
+	assert.Equal(suite.T(), "application/json", rr.Header().Get("Content-Type"))
+
+	var response map[string]int64
+	err := json.Unmarshal(rr.Body.Bytes(), &response)
+	assert.NoError(suite.T(), err)
+	assert.Equal(suite.T(), int64(42), response["count"])
+	suite.mockFeedSvc.AssertExpectations(suite.T())
+}
+
+func (suite *ListFeedHandlerTestSuite) TestCount_Unauthorized() {
+	req := httptest.NewRequest(http.MethodGet, "/feed/count?after=2023-01-01", nil)
+	rr := httptest.NewRecorder()
+
+	suite.handler.Count(rr, req)
+
+	assert.Equal(suite.T(), http.StatusUnauthorized, rr.Code)
+}
+
+func (suite *ListFeedHandlerTestSuite) TestCount_MissingAfter() {
+	req := httptest.NewRequest(http.MethodGet, "/feed/count", nil)
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.Count(rr, req)
+
+	assert.Equal(suite.T(), http.StatusBadRequest, rr.Code)
+}
+
+func (suite *ListFeedHandlerTestSuite) TestCount_ServiceError() {
+	suite.mockFeedSvc.On("Count", mock.Anything, "user-1", "2023-01-01").Return(int64(0), errors.New("service error"))
+
+	req := httptest.NewRequest(http.MethodGet, "/feed/count?after=2023-01-01", nil)
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.Count(rr, req)
+
+	assert.Equal(suite.T(), http.StatusInternalServerError, rr.Code)
+	suite.mockFeedSvc.AssertExpectations(suite.T())
+}
+
 func TestListFeedHandler(t *testing.T) {
 	suite.Run(t, new(ListFeedHandlerTestSuite))
 }
