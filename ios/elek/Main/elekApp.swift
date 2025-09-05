@@ -36,10 +36,30 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         print("Failed to register for remote notifications: \(error)")
     }
+    
+    // Handle notification when app is in foreground
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        print("Received notification in foreground: \(notification.request.content.title)")
+        completionHandler([.alert, .badge, .sound])
+    }
+    
+    // Handle notification tap
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        print("Notification tapped: \(response.notification.request.content.title)")
+        
+        let userInfo = response.notification.request.content.userInfo
+        if let type = userInfo["type"] as? String, type == "chat_message" {
+            print("Chat notification tapped")
+            NotificationCenter.default.post(name: .chatNotificationTapped, object: nil, userInfo: userInfo)
+        }
+        
+        completionHandler()
+    }
 }
 
 extension Notification.Name {
     static let fcmTokenReceived = Notification.Name("fcmTokenReceived")
+    static let chatNotificationTapped = Notification.Name("chatNotificationTapped")
 }
 
 @main

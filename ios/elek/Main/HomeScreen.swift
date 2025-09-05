@@ -30,6 +30,7 @@ struct HomeScreen: View {
                     .tag(2)
                     .disabled(true)
                 ChatScreen()
+                    .environmentObject(navigationState)
                     .tabItem {
                         Label(LocalizedStrings.Home.chatTab, systemImage: "bubble.middle.bottom")
                     }
@@ -44,6 +45,21 @@ struct HomeScreen: View {
             .onChange(of: navigationState.selectedTab) { _, newValue in
                 if newValue == 2 {
                     navigationState.selectedTab = 1 // or 3, whichever you prefer as fallback
+                }
+            }
+            .onChange(of: navigationState.navigateToChat) { _, newValue in
+                if newValue {
+                    print("HomeScreen: Switching to chat tab, current tab: \(navigationState.selectedTab)")
+                    navigationState.selectedTab = 3 // Switch to chat tab
+                    navigationState.navigateToChat = false // Reset the flag
+                    print("HomeScreen: Switched to chat tab, new tab: \(navigationState.selectedTab)")
+                    
+                    // Navigate to chat detail if we have a chatId
+                    if let chatId = navigationState.chatIdToNavigate {
+                        print("HomeScreen: Navigating to chat detail: \(chatId)")
+                        navigationState.navigationPath.append(chatId)
+                        navigationState.chatIdToNavigate = nil
+                    }
                 }
             }
 

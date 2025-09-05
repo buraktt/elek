@@ -10,7 +10,7 @@ struct ContentView: View {
     @State private var showApiDownScreen = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationState.navigationPath) {
             VStack {
                 if isShowingSplash {
                     SplashScreen()
@@ -42,6 +42,10 @@ struct ContentView: View {
                     .environmentObject(userStore)
                 }
             }
+            .navigationDestination(for: String.self) { chatId in
+                ChatDetailScreen(chatId: chatId)
+                    .environmentObject(userStore)
+            }
             .onAppear {
                 isLoggedIn = TokenStorage.shared.getRefreshToken() != nil
                 if isLoggedIn {
@@ -66,10 +70,12 @@ struct ContentView: View {
                 userStore.user = nil
                 TokenStorage.shared.clearTokens()
             }
-            .onChange(of: navigationState.popToRoot) { _, newValue in
-                if newValue {
-                    isLoggedIn = false
-                    navigationState.popToRoot = false
+            .onReceive(NotificationCenter.default.publisher(for: .chatNotificationTapped)) { notification in
+                if let userInfo = notification.userInfo,
+                   let chatId = userInfo["chatId"] as? String {
+                    print("ContentView: Received chat notification for chatId: \(chatId)")
+                    navigationState.chatIdToNavigate = chatId
+                    navigationState.navigateToChat = true
                 }
             }
         }

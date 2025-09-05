@@ -3,6 +3,7 @@ import SwiftUI
 struct ChatScreen: View {
     @StateObject private var viewModel = ChatViewModel()
     @EnvironmentObject var userStore: UserStore
+    @EnvironmentObject var navigationState: NavigationState
 
     var body: some View {
         NavigationView {
