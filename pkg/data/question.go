@@ -237,37 +237,53 @@ func (r *QuestionRepository) GetLastQuestion(ctx context.Context, userId string)
 func (r *QuestionRepository) IncrementLikes(ctx context.Context, id string) (*model.Question, error) {
 	questionRepositoryMutex.Lock()
 	defer questionRepositoryMutex.Unlock()
+
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
 	var question model.Question
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}}, opts).Decode(&question)
-	return &question, err
+	if err != nil {
+		return nil, err
+	}
+	return &question, nil
 }
 
 func (r *QuestionRepository) DecrementLikes(ctx context.Context, id string) (*model.Question, error) {
 	questionRepositoryMutex.Lock()
 	defer questionRepositoryMutex.Unlock()
+
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
 	var question model.Question
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}}, opts).Decode(&question)
-	return &question, err
+	if err != nil {
+		return nil, err
+	}
+	return &question, nil
 }
 
 func (r *QuestionRepository) IncrementDislikes(ctx context.Context, id string) (*model.Question, error) {
 	questionRepositoryMutex.Lock()
 	defer questionRepositoryMutex.Unlock()
+
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
 	var question model.Question
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}}, opts).Decode(&question)
-	return &question, err
+	if err != nil {
+		return nil, err
+	}
+	return &question, nil
 }
 
 func (r *QuestionRepository) DecrementDislikes(ctx context.Context, id string) (*model.Question, error) {
 	questionRepositoryMutex.Lock()
 	defer questionRepositoryMutex.Unlock()
+
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
 	var question model.Question
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}}, opts).Decode(&question)
-	return &question, err
+	if err != nil {
+		return nil, err
+	}
+	return &question, nil
 }
 
 func (r *QuestionRepository) GetNextQuestion(ctx context.Context, userId string, categoryId string, userLabels []string) (*model.Question, error) {

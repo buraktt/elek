@@ -256,7 +256,9 @@ func (r *VoteRepository) GetDistinctUsers(ctx context.Context) ([]string, error)
 
 	var users []string
 	for _, result := range results {
-		users = append(users, result.(string))
+		if user, ok := result.(string); ok {
+			users = append(users, user)
+		}
 	}
 
 	return users, nil

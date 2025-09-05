@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -44,6 +45,9 @@ func NewImageRepository(db mongo.Database) ImageRepositoryInterface {
 }
 
 func (r *ImageRepository) Create(ctx context.Context, image *model.Image) (*model.Image, error) {
+	if image.ID == "" {
+		image.ID = ksuid.New().String()
+	}
 	image.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(ctx, image)
 	if err != nil {

@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -55,6 +56,9 @@ func NewRefreshTokenRepository(db mongo.Database) RefreshTokenRepositoryInterfac
 }
 
 func (r *RefreshTokenRepository) Create(ctx context.Context, token *model.RefreshToken) error {
+	if token.ID == "" {
+		token.ID = ksuid.New().String()
+	}
 	token.CreatedAt = time.Now()
 	_, err := r.collection.InsertOne(ctx, token)
 	return err

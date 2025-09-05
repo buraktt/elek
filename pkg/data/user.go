@@ -200,31 +200,67 @@ func (r *UserRepository) FindAndUpdate(ctx context.Context, userId string, updat
 }
 
 func (r *UserRepository) IncrementLikes(ctx context.Context, id string) (*model.User, error) {
+	userRepositoryMutex.Lock()
+	defer userRepositoryMutex.Unlock()
+
 	var user model.User
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
-	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": 1}}, opts).Decode(&user)
-	return &user, err
+	err := r.collection.FindOneAndUpdate(ctx,
+		bson.M{"_id": id},
+		bson.M{"$inc": bson.M{"likes": 1}},
+		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+	).Decode(&user)
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func (r *UserRepository) DecrementLikes(ctx context.Context, id string) (*model.User, error) {
+	userRepositoryMutex.Lock()
+	defer userRepositoryMutex.Unlock()
+
 	var user model.User
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
-	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"likes": -1}}, opts).Decode(&user)
-	return &user, err
+	err := r.collection.FindOneAndUpdate(ctx,
+		bson.M{"_id": id},
+		bson.M{"$inc": bson.M{"likes": -1}},
+		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+	).Decode(&user)
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func (r *UserRepository) IncrementDislikes(ctx context.Context, id string) (*model.User, error) {
+	userRepositoryMutex.Lock()
+	defer userRepositoryMutex.Unlock()
+
 	var user model.User
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
-	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": 1}}, opts).Decode(&user)
-	return &user, err
+	err := r.collection.FindOneAndUpdate(ctx,
+		bson.M{"_id": id},
+		bson.M{"$inc": bson.M{"dislikes": 1}},
+		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+	).Decode(&user)
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func (r *UserRepository) DecrementDislikes(ctx context.Context, id string) (*model.User, error) {
+	userRepositoryMutex.Lock()
+	defer userRepositoryMutex.Unlock()
+
 	var user model.User
-	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
-	err := r.collection.FindOneAndUpdate(ctx, bson.M{"_id": id}, bson.M{"$inc": bson.M{"dislikes": -1}}, opts).Decode(&user)
-	return &user, err
+	err := r.collection.FindOneAndUpdate(ctx,
+		bson.M{"_id": id},
+		bson.M{"$inc": bson.M{"dislikes": -1}},
+		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+	).Decode(&user)
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error) {

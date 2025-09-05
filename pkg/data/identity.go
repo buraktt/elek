@@ -5,7 +5,9 @@ import (
 	"elek/api/pkg/model"
 	"log"
 	"sync"
+	"time"
 
+	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -51,6 +53,13 @@ func NewIdentityRepository(db mongo.Database) IdentityRepositoryInterface {
 }
 
 func (r *IdentityRepository) Create(ctx context.Context, identity *model.Identity) error {
+	if identity.ID == "" {
+		identity.ID = ksuid.New().String()
+	}
+	if identity.CreatedAt.IsZero() {
+		identity.CreatedAt = time.Now()
+	}
+	identity.UpdatedAt = time.Now()
 	_, err := r.collection.InsertOne(ctx, identity)
 	return err
 }
