@@ -4,6 +4,7 @@ import (
 	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/apple"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -23,7 +24,7 @@ type IdentityServiceInterface interface {
 	FindByIdentity(ctx context.Context, identity string) (*model.Identity, error)
 	Login(ctx context.Context, email, password string) (*model.Identity, error)
 	LoginWithGoogle(ctx context.Context, idToken string) (*model.Identity, error)
-	LoginWithApple(ctx context.Context, idToken string) (*model.Identity, error)
+	LoginWithApple(ctx context.Context, idToken, authorizationCode string) (*model.Identity, error)
 }
 
 type IdentityService struct {
@@ -156,7 +157,7 @@ func (s *IdentityService) LoginWithGoogle(ctx context.Context, idToken string) (
 	return s.data.Identity().FindByIdentity(ctx, googleID)
 }
 
-func (s *IdentityService) LoginWithApple(ctx context.Context, idToken string) (*model.Identity, error) {
+func (s *IdentityService) LoginWithApple(ctx context.Context, idToken, authorizationCode string) (*model.Identity, error) {
 	// For development, we'll do minimal validation
 	// Parse the JWT token manually for Apple Sign In
 	parts := strings.Split(idToken, ".")
@@ -183,6 +184,22 @@ func (s *IdentityService) LoginWithApple(ctx context.Context, idToken string) (*
 
 	appleID := sub
 
+	// Exchange authorization code for tokens if provided
+	var appleTokens map[string]interface{}
+	if authorizationCode != "" {
+		clientSecret, err := apple.GenerateAppleClientSecret()
+		if err != nil {
+			log.Printf("Failed to generate Apple client secret: %v", err)
+			return nil, fmt.Errorf("failed to generate client secret: %v", err)
+		}
+
+		appleTokens, err = apple.ExchangeAppleAuthorizationCode(clientSecret, authorizationCode)
+		if err != nil {
+			log.Printf("Failed to exchange Apple authorization code: %v", err)
+			return nil, fmt.Errorf("failed to exchange authorization code: %v", err)
+		}
+	}
+
 	// Find existing identity
 	identity, err := s.data.Identity().FindByIdentity(ctx, appleID)
 	if err != nil {
@@ -190,6 +207,20 @@ func (s *IdentityService) LoginWithApple(ctx context.Context, idToken string) (*
 	}
 
 	if identity != nil {
+		// Update existing identity with new tokens if available
+		if appleTokens != nil {
+			if identity.Data == nil {
+				identity.Data = make(map[string]interface{})
+			}
+			if refreshToken, ok := appleTokens["refresh_token"].(string); ok {
+				identity.Data["apple_refresh_token"] = refreshToken
+			}
+			identity.UpdatedAt = time.Now()
+			err = s.data.Identity().Update(ctx, identity)
+			if err != nil {
+				return nil, err
+			}
+		}
 		return identity, nil
 	}
 
@@ -220,6 +251,15 @@ func (s *IdentityService) LoginWithApple(ctx context.Context, idToken string) (*
 		Data:      claims,
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
+	}
+	// Add refresh_token to Data if available
+	if appleTokens != nil {
+		if identityModel.Data == nil {
+			identityModel.Data = make(map[string]interface{})
+		}
+		if refreshToken, ok := appleTokens["refresh_token"].(string); ok {
+			identityModel.Data["apple_refresh_token"] = refreshToken
+		}
 	}
 	err = s.data.Identity().Create(ctx, identityModel)
 	if err != nil {

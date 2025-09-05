@@ -180,6 +180,10 @@ func (m *MockUserServiceInterface) LoginWithGoogle(ctx context.Context, idToken 
 	args := m.Called(ctx, idToken, userAgent)
 	return args.String(0), args.String(1), args.Error(2)
 }
+func (m *MockUserServiceInterface) LoginWithApple(ctx context.Context, idToken, authorizationCode string, userAgent string) (string, string, error) {
+	args := m.Called(ctx, idToken, authorizationCode, userAgent)
+	return args.String(0), args.String(1), args.Error(2)
+}
 func (m *MockUserServiceInterface) RefreshAccessToken(ctx context.Context, refreshToken string) (string, error) {
 	args := m.Called(ctx, refreshToken)
 	return args.String(0), args.Error(1)

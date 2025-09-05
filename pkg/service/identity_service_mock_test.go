@@ -43,3 +43,11 @@ func (m *MockIdentityService) LoginWithGoogle(ctx context.Context, idToken strin
 	}
 	return args.Get(0).(*model.Identity), args.Error(1)
 }
+
+func (m *MockIdentityService) LoginWithApple(ctx context.Context, idToken, authorizationCode string) (*model.Identity, error) {
+	args := m.Called(ctx, idToken, authorizationCode)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*model.Identity), args.Error(1)
+}

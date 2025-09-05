@@ -5,6 +5,7 @@ import (
 	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/apple"
 	"encoding/json/v2"
 	"fmt"
 	"image"
@@ -279,6 +280,30 @@ func (c *ConsumerService) deleteUserData(ctx context.Context, message map[string
 
 	db := c.data.Database()
 
+	// Fetch user's identities before deleting
+	identities, err := c.data.Identity().FindByUser(ctx, userId)
+	if err != nil {
+		log.Printf("Error fetching identities for user %s: %v", userId, err)
+		return err
+	}
+
+	// Check for Apple identity and revoke if found
+	for _, identity := range identities {
+		if identity.Provider == model.Apple {
+			log.Printf("User %s has Apple login, revoking Apple auth", userId)
+			if refreshToken, ok := identity.Data["apple_refresh_token"].(string); ok && refreshToken != "" {
+				err := apple.RevokeAppleAuth(refreshToken)
+				if err != nil {
+					log.Printf("Error revoking Apple auth for user %s: %v", userId, err)
+					// Continue with deletion even if revocation fails
+				}
+			} else {
+				log.Printf("No Apple refresh token found for user %s", userId)
+			}
+			break
+		}
+	}
+
 	// Delete from collections with "user" field
 	userCollections := []string{"identities", "refresh_tokens", "reactions", "votes", "badges"}
 	for _, coll := range userCollections {
@@ -290,7 +315,7 @@ func (c *ConsumerService) deleteUserData(ctx context.Context, message map[string
 	}
 
 	// Delete comments by createdBy
-	_, err := db.Collection("comments").DeleteMany(ctx, bson.M{"createdBy": userId})
+	_, err = db.Collection("comments").DeleteMany(ctx, bson.M{"createdBy": userId})
 	if err != nil {
 		log.Printf("Error deleting comments: %v", err)
 		return err

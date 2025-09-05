@@ -61,7 +61,8 @@ type LoginWithGoogleRequest struct {
 }
 
 type LoginWithAppleRequest struct {
-	IdToken string `json:"idToken"`
+	IdToken           string `json:"idToken"`
+	AuthorizationCode string `json:"authorizationCode"`
 }
 
 type RefreshAccessTokenRequest struct {

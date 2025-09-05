@@ -4,7 +4,6 @@ import (
 	"context"
 	"elek/api/pkg/model"
 	"fmt"
-	"log"
 	"sync"
 	"time"
 
@@ -39,14 +38,6 @@ var (
 func NewDeviceTokenRepository(db mongo.Database) DeviceTokenRepositoryInterface {
 	deviceTokenRepositoryOnce.Do(func() {
 		collection := db.Collection(DEVICE_TOKEN_COLLECTION_NAME)
-
-		// Drop old index on userId if it exists
-		_, err := collection.Indexes().DropOne(context.Background(), "userId_1")
-		if err != nil {
-			// Index might not exist, which is fine
-			log.Printf("Note: Could not drop old userId index: %v", err)
-		}
-
 		// Create new compound index on (user, device)
 		userDeviceIndex := mongo.IndexModel{
 			Keys: bson.D{
@@ -56,11 +47,9 @@ func NewDeviceTokenRepository(db mongo.Database) DeviceTokenRepositoryInterface 
 			Options: options.Index().SetUnique(true).SetName("user_device_unique"),
 		}
 
-		_, err = collection.Indexes().CreateOne(context.Background(), userDeviceIndex)
+		_, err := collection.Indexes().CreateOne(context.Background(), userDeviceIndex)
 		if err != nil {
-
 			panic(fmt.Sprintf("Failed to create user_device index: %v", err))
-
 		}
 
 		deviceTokenRepositoryInstance = &DeviceTokenRepository{

@@ -14,7 +14,7 @@ func (h *UserHandler) LoginWithApple(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	accessToken, refreshToken, err := h.svc.User().LoginWithApple(r.Context(), req.IdToken, r.Header.Get("User-Agent"))
+	accessToken, refreshToken, err := h.svc.User().LoginWithApple(r.Context(), req.IdToken, req.AuthorizationCode, r.Header.Get("User-Agent"))
 	if err != nil {
 		switch err {
 		case model.ErrInvalidCredentials:

@@ -16,6 +16,8 @@ import (
 type IdentityRepositoryInterface interface {
 	Create(ctx context.Context, identity *model.Identity) error
 	FindByIdentity(ctx context.Context, identity string) (*model.Identity, error)
+	FindByUser(ctx context.Context, user string) ([]*model.Identity, error)
+	Update(ctx context.Context, identity *model.Identity) error
 }
 
 type IdentityRepository struct {
@@ -78,4 +80,36 @@ func (r *IdentityRepository) FindByIdentity(ctx context.Context, identityValue s
 	}
 	log.Printf("Identity found: %+v", identity)
 	return &identity, nil
+}
+
+func (r *IdentityRepository) FindByUser(ctx context.Context, user string) ([]*model.Identity, error) {
+	cursor, err := r.collection.Find(ctx, bson.M{"user": user})
+	if err != nil {
+		log.Printf("Error finding identities for user %s: %v", user, err)
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	var identities []*model.Identity
+	for cursor.Next(ctx) {
+		var identity model.Identity
+		if err := cursor.Decode(&identity); err != nil {
+			log.Printf("Error decoding identity: %v", err)
+			return nil, err
+		}
+		identities = append(identities, &identity)
+	}
+
+	if err := cursor.Err(); err != nil {
+		log.Printf("Cursor error: %v", err)
+		return nil, err
+	}
+
+	return identities, nil
+}
+
+func (r *IdentityRepository) Update(ctx context.Context, identity *model.Identity) error {
+	identity.UpdatedAt = time.Now()
+	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": identity.ID}, bson.M{"$set": identity})
+	return err
 }
