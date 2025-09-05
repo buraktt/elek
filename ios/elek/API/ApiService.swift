@@ -52,8 +52,8 @@ class ApiService {
         request(endpoint: "/user/loginWithGoogle", method: "POST", body: body, completion: completion)
     }
 
-    func loginWithApple(idToken: String, completion: @escaping (Result<LoginWithAppleResponse, Error>) -> Void) {
-        let requestBody = ["idToken": idToken]
+    func loginWithApple(idToken: String, authorizationCode: String, completion: @escaping (Result<LoginWithAppleResponse, Error>) -> Void) {
+        let requestBody = ["idToken": idToken, "authorizationCode": authorizationCode]
         guard let body = try? JSONSerialization.data(withJSONObject: requestBody) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return

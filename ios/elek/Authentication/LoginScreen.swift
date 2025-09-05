@@ -198,14 +198,16 @@ struct LoginScreen: View {
         switch authResults.credential {
         case let appleIDCredential as ASAuthorizationAppleIDCredential:
             guard let identityToken = appleIDCredential.identityToken,
-                  let identityTokenString = String(data: identityToken, encoding: .utf8) else {
+                  let identityTokenString = String(data: identityToken, encoding: .utf8),
+                  let authorizationCode = appleIDCredential.authorizationCode,
+                  let authorizationCodeString = String(data: authorizationCode, encoding: .utf8) else {
                 DispatchQueue.main.async {
-                    self.errorMessage = "Failed to get identity token"
+                    self.errorMessage = "Failed to get identity token or authorization code"
                 }
                 return
             }
-            // Send the identity token to the backend
-            self.loginWithApple(idToken: identityTokenString)
+            // Send the identity token and authorization code to the backend
+            self.loginWithApple(idToken: identityTokenString, authorizationCode: authorizationCodeString)
         default:
             DispatchQueue.main.async {
                 self.errorMessage = "Unexpected authorization result"
@@ -213,8 +215,8 @@ struct LoginScreen: View {
         }
     }
 
-    func loginWithApple(idToken: String) {
-        ApiService.shared.loginWithApple(idToken: idToken) { result in
+    func loginWithApple(idToken: String, authorizationCode: String) {
+        ApiService.shared.loginWithApple(idToken: idToken, authorizationCode: authorizationCode) { result in
             DispatchQueue.main.async {
                 switch result {
                 case .success(let loginResponse):
