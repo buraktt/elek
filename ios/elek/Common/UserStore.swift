@@ -20,15 +20,28 @@ class UserStore: ObservableObject {
         }
     }
     
-    func logout() {
-        // Clear stored tokens
-        TokenStorage.shared.clearTokens()
+    func logout(completion: (() -> Void)? = nil) {
+        let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
         
-        // Sign out from Google
-        GIDSignIn.sharedInstance.signOut()
-        
-        // Clear user data
-        user = nil
-        registrationCompleted = false
+        ApiService.shared.unregisterDevice(deviceId: deviceId) { [weak self] result in
+            switch result {
+            case .success:
+                print("Device unregistered successfully")
+            case .failure(let error):
+                print("Failed to unregister device: \(error)")
+            }
+            
+            // Clear stored tokens
+            TokenStorage.shared.clearTokens()
+            
+            // Sign out from Google
+            GIDSignIn.sharedInstance.signOut()
+            
+            // Clear user data
+            self?.user = nil
+            self?.registrationCompleted = false
+            
+            completion?()
+        }
     }
 }

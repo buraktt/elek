@@ -77,6 +77,22 @@ class ApiService {
         }
     }
 
+    func unregisterDevice(deviceId: String, completion: @escaping (Result<Void, Error>) -> Void) {
+        let requestBody = ["device": deviceId]
+        guard let body = try? JSONSerialization.data(withJSONObject: requestBody) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/device/unregister", method: "POST", body: body) { (result: Result<EmptyResponse, Error>) in
+            switch result {
+            case .success:
+                completion(.success(()))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     func fetchProfile(userId: String, completion: @escaping (Result<Profile, Error>) -> Void) {
         request(endpoint: "/user/\(userId)", method: "GET", body: Optional<Data>.none, completion: completion)
     }
