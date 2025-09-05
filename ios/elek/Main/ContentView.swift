@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var userStore = UserStore.shared
-    @StateObject private var navigationState = NavigationState()
+    @StateObject private var navigationState = NavigationState.shared
     @StateObject private var notificationManager = NotificationManager.shared
     @State private var showRegistrationDetail = false
     @State private var isLoggedIn = false
@@ -45,6 +45,7 @@ struct ContentView: View {
             .navigationDestination(for: String.self) { chatId in
                 ChatDetailScreen(chatId: chatId)
                     .environmentObject(userStore)
+                    .environmentObject(navigationState)
             }
             .onAppear {
                 isLoggedIn = TokenStorage.shared.getRefreshToken() != nil
@@ -74,8 +75,18 @@ struct ContentView: View {
                 if let userInfo = notification.userInfo,
                    let chatId = userInfo["chatId"] as? String {
                     print("ContentView: Received chat notification for chatId: \(chatId)")
-                    navigationState.chatIdToNavigate = chatId
-                    navigationState.navigateToChat = true
+                    
+                    // Check if we're currently on the ChatDetailScreen for this chat
+                    if let currentChatId = navigationState.currentChatId,
+                       currentChatId == chatId {
+                        print("ContentView: Already on ChatDetailScreen for this chat, refreshing messages")
+                        // Post notification to refresh messages in the current chat
+                        NotificationCenter.default.post(name: .refreshChatMessages, object: nil, userInfo: ["chatId": chatId])
+                    } else {
+                        // Navigate to the chat
+                        navigationState.chatIdToNavigate = chatId
+                        navigationState.navigateToChat = true
+                    }
                 }
             }
         }

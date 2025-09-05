@@ -254,6 +254,7 @@ struct ChatDetailScreen: View {
     let chatId: String
     @StateObject private var viewModel: ChatDetailViewModel
     @EnvironmentObject var userStore: UserStore
+    @EnvironmentObject var navigationState: NavigationState
     @State private var messageContent = ""
 
     init(chatId: String) {
@@ -347,6 +348,14 @@ struct ChatDetailScreen: View {
             .onAppear {
                 viewModel.fetchChatAndMessages()
             }
+            .onReceive(NotificationCenter.default.publisher(for: .refreshChatMessages)) { notification in
+                if let userInfo = notification.userInfo,
+                   let refreshChatId = userInfo["chatId"] as? String,
+                   refreshChatId == chatId {
+                    print("ChatDetailScreen: Refreshing messages for chat \(chatId)")
+                    viewModel.fetchChatAndMessages()
+                }
+            }
             .rotationEffect(.degrees(180))
             .scaleEffect(x: -1, y: 1, anchor: .center)
 
@@ -397,6 +406,14 @@ struct ChatDetailScreen: View {
                     }
                 }
             }
+        }
+        .onAppear {
+            // Set current chat ID when entering this screen
+            navigationState.currentChatId = chatId
+        }
+        .onDisappear {
+            // Clear current chat ID when leaving this screen
+            navigationState.currentChatId = nil
         }
     }
 
@@ -630,3 +647,5 @@ class ChatDetailViewModel: ObservableObject {
         }
     }
 }
+
+

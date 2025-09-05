@@ -9,7 +9,9 @@ struct ChatScreen: View {
         NavigationView {
             List {
                 ForEach(viewModel.chats) { chat in
-                    NavigationLink(destination: ChatDetailScreen(chatId: chat.id)) {
+                    Button(action: {
+                        navigationState.navigationPath.append(chat.id)
+                    }) {
                         VStack(alignment: .leading) {
                             HStack {
                                 if let participant = chat.participants.first(where: { $0.userId != userStore.user?.id }) {

@@ -40,6 +40,24 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
     // Handle notification when app is in foreground
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         print("Received notification in foreground: \(notification.request.content.title)")
+        
+        let userInfo = notification.request.content.userInfo
+        if let type = userInfo["type"] as? String, type == "chat_message",
+           let chatId = userInfo["chatId"] as? String {
+            print("Chat notification received for chatId: \(chatId)")
+            
+            // Check if user is currently viewing this chat
+            if NavigationState.shared.currentChatId == chatId {
+                print("User is currently viewing this chat, suppressing notification and refreshing messages")
+                // Suppress the notification
+                completionHandler([])
+                // Post notification to refresh messages
+                NotificationCenter.default.post(name: .refreshChatMessages, object: nil, userInfo: ["chatId": chatId])
+                return
+            }
+        }
+        
+        // Show notification for other cases
         completionHandler([.alert, .badge, .sound])
     }
     
@@ -60,6 +78,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
 extension Notification.Name {
     static let fcmTokenReceived = Notification.Name("fcmTokenReceived")
     static let chatNotificationTapped = Notification.Name("chatNotificationTapped")
+    static let refreshChatMessages = Notification.Name("refreshChatMessages")
 }
 
 @main
