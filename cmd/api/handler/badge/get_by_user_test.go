@@ -177,6 +177,11 @@ func (m *MockService) DeviceToken() service.DeviceTokenServiceInterface {
 	return args.Get(0).(service.DeviceTokenServiceInterface)
 }
 
+func (m *MockService) Notification() service.NotificationServiceInterface {
+	args := m.Called()
+	return args.Get(0).(service.NotificationServiceInterface)
+}
+
 type BadgeHandlerTestSuite struct {
 	suite.Suite
 	handler      BadgeHandlerInterface

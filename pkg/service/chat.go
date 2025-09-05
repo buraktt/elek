@@ -4,6 +4,7 @@ import (
 	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"log"
 	"time"
 )
 
@@ -120,5 +121,18 @@ func (s *ChatService) CreateMessage(ctx context.Context, chatID, senderID, conte
 	if err != nil {
 		return nil, err
 	}
+
+	// Publish notification task in a goroutine
+	go func() {
+		err := s.svc.Publisher().Publish("sendChatNotification", map[string]any{
+			"chatId":         chatID,
+			"senderId":       senderID,
+			"messageContent": content,
+		})
+		if err != nil {
+			log.Printf("Failed to publish chat notification task: %v", err)
+		}
+	}()
+
 	return message, nil
 }

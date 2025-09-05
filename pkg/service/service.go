@@ -1,8 +1,8 @@
 package service
 
 import (
-	"elek/api/pkg/util/aws"
 	"elek/api/pkg/data"
+	"elek/api/pkg/util/aws"
 	"log"
 	"os"
 	"sync"
@@ -30,6 +30,7 @@ type ServiceInterface interface {
 	RefreshToken() RefreshTokenServiceInterface
 	Cache() CacheServiceInterface
 	DeviceToken() DeviceTokenServiceInterface
+	Notification() NotificationServiceInterface
 }
 
 type Service struct {
@@ -54,6 +55,7 @@ type Service struct {
 	email        EmailServiceInterface
 	cache        CacheServiceInterface
 	deviceToken  DeviceTokenServiceInterface
+	notification NotificationServiceInterface
 }
 
 var serviceInstance *Service
@@ -99,6 +101,7 @@ func New(data data.DataInterface) ServiceInterface {
 			refreshToken: NewRefreshTokenService(data),
 			cache:        NewCacheService(redisClient),
 			deviceToken:  NewDeviceTokenService(data),
+			notification: NewNotificationService(os.Getenv("FIREBASE_SERVICE_ACCOUNT_KEY")),
 		}
 		serviceInstance.qdrant.SetSvc(serviceInstance)
 		serviceInstance.reaction.SetSvc(serviceInstance)
@@ -121,6 +124,7 @@ func New(data data.DataInterface) ServiceInterface {
 		serviceInstance.refreshToken.SetSvc(serviceInstance)
 		serviceInstance.cache.SetSvc(serviceInstance)
 		serviceInstance.deviceToken.SetSvc(serviceInstance)
+		serviceInstance.notification.SetSvc(serviceInstance)
 	})
 
 	return serviceInstance
@@ -208,4 +212,8 @@ func (s *Service) RefreshToken() RefreshTokenServiceInterface {
 
 func (s *Service) DeviceToken() DeviceTokenServiceInterface {
 	return s.deviceToken
+}
+
+func (s *Service) Notification() NotificationServiceInterface {
+	return s.notification
 }

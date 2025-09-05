@@ -175,3 +175,11 @@ func (m *MockService) DeviceToken() DeviceTokenServiceInterface {
 	}
 	return args.Get(0).(DeviceTokenServiceInterface)
 }
+
+func (m *MockService) Notification() NotificationServiceInterface {
+	args := m.Called()
+	if args.Get(0) == nil {
+		return nil
+	}
+	return args.Get(0).(NotificationServiceInterface)
+}

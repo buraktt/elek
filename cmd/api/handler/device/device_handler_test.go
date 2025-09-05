@@ -59,6 +59,11 @@ func (m *MockService) DeviceToken() service.DeviceTokenServiceInterface {
 	return args.Get(0).(service.DeviceTokenServiceInterface)
 }
 
+func (m *MockService) Notification() service.NotificationServiceInterface {
+	args := m.Called()
+	return args.Get(0).(service.NotificationServiceInterface)
+}
+
 // Implement other required methods with minimal mocks
 func (m *MockService) Badge() service.BadgeServiceInterface {
 	return nil

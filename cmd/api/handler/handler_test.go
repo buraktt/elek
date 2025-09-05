@@ -74,6 +74,11 @@ func (m *MockService) DeviceToken() service.DeviceTokenServiceInterface {
 	return args.Get(0).(service.DeviceTokenServiceInterface)
 }
 
+func (m *MockService) Notification() service.NotificationServiceInterface {
+	args := m.Called()
+	return args.Get(0).(service.NotificationServiceInterface)
+}
+
 func (m *MockService) Identity() service.IdentityServiceInterface {
 	args := m.Called()
 	return args.Get(0).(service.IdentityServiceInterface)

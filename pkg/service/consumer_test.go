@@ -18,15 +18,30 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
+// MockNotificationService is a mock for testing
+type MockNotificationService struct {
+	mock.Mock
+}
+
+func (m *MockNotificationService) SetSvc(svc ServiceInterface) {
+	m.Called(svc)
+}
+
+func (m *MockNotificationService) SendChatNotification(ctx context.Context, chatID, senderID, messageContent string) error {
+	args := m.Called(ctx, chatID, senderID, messageContent)
+	return args.Error(0)
+}
+
 type ConsumerServiceTestSuite struct {
 	suite.Suite
-	consumerService *ConsumerService
-	mockData        *datamocks.MockData
-	mockVoteRepo    *datamocks.MockVoteRepository
-	mockImageSvc    *MockImageService
-	mockS3Svc       *MockS3Service
-	mockQdrantSvc   *MockQdrantService
-	mockService     *MockService
+	consumerService     *ConsumerService
+	mockData            *datamocks.MockData
+	mockVoteRepo        *datamocks.MockVoteRepository
+	mockImageSvc        *MockImageService
+	mockS3Svc           *MockS3Service
+	mockQdrantSvc       *MockQdrantService
+	mockService         *MockService
+	mockNotificationSvc *MockNotificationService
 }
 
 func (suite *ConsumerServiceTestSuite) SetupTest() {
@@ -36,6 +51,7 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 	suite.mockS3Svc = new(MockS3Service)
 	suite.mockQdrantSvc = new(MockQdrantService)
 	suite.mockService = new(MockService)
+	suite.mockNotificationSvc = new(MockNotificationService)
 
 	suite.mockData.On("Vote").Return(suite.mockVoteRepo)
 
@@ -48,12 +64,14 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 	suite.mockService.On("Image").Return(suite.mockImageSvc)
 	suite.mockService.On("S3").Return(suite.mockS3Svc)
 	suite.mockService.On("Qdrant").Return(suite.mockQdrantSvc)
+	suite.mockService.On("Notification").Return(suite.mockNotificationSvc)
 
 	suite.consumerService.SetSvc(suite.mockService)
 	suite.consumerService.taskHandlers = map[string]func(ctx context.Context, message map[string]any) error{
-		"createThumbnail":  suite.consumerService.createThumbnail,
-		"resetVoteVectors": suite.consumerService.resetVoteVectors,
-		"syncVoteVectors":  suite.consumerService.syncVoteVectors,
+		"createThumbnail":      suite.consumerService.createThumbnail,
+		"resetVoteVectors":     suite.consumerService.resetVoteVectors,
+		"syncVoteVectors":      suite.consumerService.syncVoteVectors,
+		"sendChatNotification": suite.consumerService.sendChatNotification,
 	}
 }
 
@@ -84,6 +102,22 @@ func (suite *ConsumerServiceTestSuite) TestCreateThumbnail_Success() {
 	assert.NoError(suite.T(), err)
 	suite.mockImageSvc.AssertExpectations(suite.T())
 	suite.mockS3Svc.AssertExpectations(suite.T())
+}
+
+func (suite *ConsumerServiceTestSuite) TestSendChatNotification_Success() {
+	suite.mockNotificationSvc.On("SendChatNotification", mock.Anything, "chat-1", "sender-1", "Hello world").Return(nil)
+
+	message := map[string]any{
+		"payload": map[string]any{
+			"chatId":         "chat-1",
+			"senderId":       "sender-1",
+			"messageContent": "Hello world",
+		},
+	}
+	err := suite.consumerService.sendChatNotification(context.Background(), message)
+
+	assert.NoError(suite.T(), err)
+	suite.mockNotificationSvc.AssertExpectations(suite.T())
 }
 
 func TestConsumerService(t *testing.T) {

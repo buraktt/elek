@@ -12,6 +12,20 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
+// MockPublisherService is a mock for PublisherService
+type MockPublisherService struct {
+	mock.Mock
+}
+
+func (m *MockPublisherService) SetSvc(svc ServiceInterface) {
+	m.Called(svc)
+}
+
+func (m *MockPublisherService) Publish(task string, payload map[string]any) error {
+	args := m.Called(task, payload)
+	return args.Error(0)
+}
+
 type ChatServiceTestSuite struct {
 	suite.Suite
 	chatService         ChatServiceInterface
@@ -36,7 +50,10 @@ func (suite *ChatServiceTestSuite) SetupTest() {
 	// mock service locator
 	suite.mockSvc = new(MockService)
 	blockedUserService := NewBlockedUserService(suite.mockData)
+	mockPublisher := new(MockPublisherService)
+	mockPublisher.On("Publish", mock.Anything, mock.Anything).Return(nil)
 	suite.mockSvc.On("BlockedUser").Return(blockedUserService)
+	suite.mockSvc.On("Publisher").Return(mockPublisher)
 	suite.chatService.SetSvc(suite.mockSvc)
 }
 

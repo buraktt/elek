@@ -41,11 +41,12 @@ func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL
 		queueURL: queueURL,
 	}
 	c.taskHandlers = map[string]func(ctx context.Context, message map[string]any) error{
-		"sendEmail":        c.sendEmail,
-		"createThumbnail":  c.createThumbnail,
-		"resetVoteVectors": c.resetVoteVectors,
-		"syncVoteVectors":  c.syncVoteVectors,
-		"deleteUserData":   c.deleteUserData,
+		"sendEmail":            c.sendEmail,
+		"createThumbnail":      c.createThumbnail,
+		"resetVoteVectors":     c.resetVoteVectors,
+		"syncVoteVectors":      c.syncVoteVectors,
+		"deleteUserData":       c.deleteUserData,
+		"sendChatNotification": c.sendChatNotification,
 	}
 	go c.Consume()
 	return c
@@ -364,5 +365,42 @@ func (c *ConsumerService) deleteUserData(ctx context.Context, message map[string
 	}
 
 	log.Printf("Successfully deleted data for user %s", userId)
+	return nil
+}
+
+func (c *ConsumerService) sendChatNotification(ctx context.Context, message map[string]any) error {
+	payload, ok := message["payload"].(map[string]any)
+	if !ok {
+		log.Println("Payload not found in message")
+		return nil
+	}
+
+	chatId, ok := payload["chatId"].(string)
+	if !ok {
+		log.Println("Chat ID not found in message")
+		return nil
+	}
+
+	senderId, ok := payload["senderId"].(string)
+	if !ok {
+		log.Println("Sender ID not found in message")
+		return nil
+	}
+
+	messageContent, ok := payload["messageContent"].(string)
+	if !ok {
+		log.Println("Message content not found in message")
+		return nil
+	}
+
+	log.Printf("Sending chat notification for chat %s from sender %s", chatId, senderId)
+
+	err := c.svc.Notification().SendChatNotification(ctx, chatId, senderId, messageContent)
+	if err != nil {
+		log.Printf("Error sending chat notification: %v", err)
+		return err
+	}
+
+	log.Printf("Successfully sent chat notification for chat %s", chatId)
 	return nil
 }

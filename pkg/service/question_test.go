@@ -109,6 +109,10 @@ func (m *MockServiceInterface) DeviceToken() DeviceTokenServiceInterface {
 	args := m.Called()
 	return args.Get(0).(DeviceTokenServiceInterface)
 }
+func (m *MockServiceInterface) Notification() NotificationServiceInterface {
+	args := m.Called()
+	return args.Get(0).(NotificationServiceInterface)
+}
 
 // MockBadgeServiceInterface is a mock of BadgeServiceInterface
 type MockBadgeServiceInterface struct {
