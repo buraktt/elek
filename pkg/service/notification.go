@@ -270,9 +270,9 @@ func (s *NotificationService) SendChatNotification(ctx context.Context, chatID, 
 		}
 
 		data := map[string]string{
-			"chatId":             chatID,
-			"type":               "chat_message",
-			"senderProfileImage": senderProfileImage,
+			"chatId": chatID,
+			"type":   "chat_message",
+			"image":  senderProfileImage,
 		}
 
 		log.Printf("Sending chat notification to user %s: title=%q, body=%q, data=%v, tokens=%v", participant.UserID, title, body, data, tokenStrings)
