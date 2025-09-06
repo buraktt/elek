@@ -20,6 +20,15 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
         
+        // Check if the app was launched from a notification
+        if let notification = launchOptions?[.remoteNotification] as? [String: AnyObject] {
+            print("App launched from notification: \(notification)")
+            if let type = notification["type"] as? String, type == "chat_message", let chatId = notification["chatId"] as? String {
+                print("Chat notification received at launch for chatId: \(chatId)")
+                NavigationState.shared.chatIdToNavigate = chatId
+            }
+        }
+
         return true
     }
     
@@ -66,9 +75,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         print("Notification tapped: \(response.notification.request.content.title)")
         
         let userInfo = response.notification.request.content.userInfo
-        if let type = userInfo["type"] as? String, type == "chat_message" {
-            print("Chat notification tapped")
-            NotificationCenter.default.post(name: .chatNotificationTapped, object: nil, userInfo: userInfo)
+        if let type = userInfo["type"] as? String, type == "chat_message", let chatId = userInfo["chatId"] as? String {
+            print("Chat notification tapped for chatId: \(chatId)")
+            NavigationState.shared.chatIdToNavigate = chatId
         }
         
         completionHandler()

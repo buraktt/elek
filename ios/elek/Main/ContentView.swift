@@ -71,22 +71,11 @@ struct ContentView: View {
                 userStore.user = nil
                 TokenStorage.shared.clearTokens()
             }
-            .onReceive(NotificationCenter.default.publisher(for: .chatNotificationTapped)) { notification in
-                if let userInfo = notification.userInfo,
-                   let chatId = userInfo["chatId"] as? String {
-                    print("ContentView: Received chat notification for chatId: \(chatId)")
-                    
-                    // Check if we're currently on the ChatDetailScreen for this chat
-                    if let currentChatId = navigationState.currentChatId,
-                       currentChatId == chatId {
-                        print("ContentView: Already on ChatDetailScreen for this chat, refreshing messages")
-                        // Post notification to refresh messages in the current chat
-                        NotificationCenter.default.post(name: .refreshChatMessages, object: nil, userInfo: ["chatId": chatId])
-                    } else {
-                        // Navigate to the chat
-                        navigationState.chatIdToNavigate = chatId
-                        navigationState.navigateToChat = true
-                    }
+            .onChange(of: navigationState.chatIdToNavigate) { _, newChatId in
+                if let newChatId = newChatId {
+                    print("ContentView: Navigating to chat with id \(newChatId)")
+                    navigationState.navigationPath.append(newChatId)
+                    navigationState.chatIdToNavigate = nil
                 }
             }
         }
@@ -104,6 +93,14 @@ struct ContentView: View {
                 if !user.registrationCompleted {
                     showRegistrationDetail = true
                 }
+
+                // If there's a pending notification navigation, trigger it now
+                if let chatId = navigationState.chatIdToNavigate {
+                    print("ContentView: fetchUser completed, navigating to pending chat with id \(chatId)")
+                    navigationState.navigationPath.append(chatId)
+                    navigationState.chatIdToNavigate = nil
+                }
+
                 // Request notification permission and register device after successful login
                 NotificationManager.shared.requestPermissionAndRegister()
                 NotificationManager.shared.checkFirebaseConfiguration()
