@@ -32,7 +32,7 @@ func (s *FeedService) Create(ctx context.Context, feedItem model.FeedItemDB) err
 }
 
 func (s *FeedService) List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
-	followedIds, err := s.data.Following().GetFollowedIds(ctx, userId)
+	followedIds, err := s.svc.Following().GetFollowedIds(ctx, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (s *FeedService) List(ctx context.Context, userId string, before string, af
 }
 
 func (s *FeedService) Count(ctx context.Context, userId string, after string) (int64, error) {
-	followedIds, err := s.data.Following().GetFollowedIds(ctx, userId)
+	followedIds, err := s.svc.Following().GetFollowedIds(ctx, userId)
 	if err != nil {
 		return 0, err
 	}

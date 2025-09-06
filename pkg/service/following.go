@@ -4,6 +4,8 @@ import (
 	"context"
 	"elek/api/pkg/data"
 	"elek/api/pkg/model"
+	"encoding/json/v2"
+	"fmt"
 	"log"
 	"time"
 )
@@ -42,6 +44,12 @@ func (s *FollowingService) Follow(ctx context.Context, userId, parent string, aT
 		return err
 	}
 
+	// Clear cache for the user in background
+	cacheKey := fmt.Sprintf(model.UserFollowedIdsCacheKey, userId)
+	go func() {
+		s.svc.Cache().Delete(context.Background(), cacheKey)
+	}()
+
 	go func() {
 		feedItem := model.FeedItemDB{
 			Type:      "following",
@@ -68,7 +76,18 @@ func (s *FollowingService) Follow(ctx context.Context, userId, parent string, aT
 }
 
 func (s *FollowingService) Unfollow(ctx context.Context, user, parent string) error {
-	return s.data.Following().Unfollow(ctx, user, parent)
+	err := s.data.Following().Unfollow(ctx, user, parent)
+	if err != nil {
+		return err
+	}
+
+	// Clear cache for the user in background
+	cacheKey := fmt.Sprintf(model.UserFollowedIdsCacheKey, user)
+	go func() {
+		s.svc.Cache().Delete(context.Background(), cacheKey)
+	}()
+
+	return nil
 }
 
 func (s *FollowingService) GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error) {
@@ -80,5 +99,25 @@ func (s *FollowingService) GetFollowedQuestions(ctx context.Context, userId stri
 }
 
 func (s *FollowingService) GetFollowedIds(ctx context.Context, userId string) ([]string, error) {
-	return s.data.Following().GetFollowedIds(ctx, userId)
+	cacheKey := fmt.Sprintf(model.UserFollowedIdsCacheKey, userId)
+	cached, err := s.svc.Cache().Get(ctx, cacheKey)
+	if err == nil && cached != "" {
+		var ids []string
+		if err := json.Unmarshal([]byte(cached), &ids); err == nil {
+			return ids, nil
+		}
+	}
+
+	ids, err := s.data.Following().GetFollowedIds(ctx, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	// Cache for 5 hours in background
+	go func() {
+		data, _ := json.Marshal(ids)
+		s.svc.Cache().Set(context.Background(), cacheKey, string(data), 5*time.Hour)
+	}()
+
+	return ids, nil
 }

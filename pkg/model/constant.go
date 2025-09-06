@@ -7,10 +7,11 @@ type ContextKey string
 const UserIDKey ContextKey = "userId"
 
 var (
-	UserVoteCountCacheKey = "user:%s:vote_count"
-	UserBadgeCacheKey     = "user:%s:badge"
-	SimilarityCacheKey    = "similarity:%s:%s"
-	UserFiltersCacheKey   = "user:%s:filters"
+	UserVoteCountCacheKey   = "user:%s:vote_count"
+	UserBadgeCacheKey       = "user:%s:badge"
+	SimilarityCacheKey      = "similarity:%s:%s"
+	UserFiltersCacheKey     = "user:%s:filters"
+	UserFollowedIdsCacheKey = "user:%s:followed_ids"
 )
 
 const (
