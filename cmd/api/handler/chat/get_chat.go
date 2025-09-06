@@ -8,7 +8,7 @@ import (
 )
 
 func (h *ChatHandler) GetChat(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
+	id := r.PathValue("chatId")
 	userId, ok := r.Context().Value(model.UserIDKey).(string)
 	if !ok {
 		error_response.Write(w, http.StatusUnauthorized, "unauthorized", "unauthorized", nil)
