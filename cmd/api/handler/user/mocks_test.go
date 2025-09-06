@@ -50,6 +50,14 @@ func (m *MockUserService) GetMe(ctx context.Context, id string) (*model.User, er
 	return args.Get(0).(*model.User), args.Error(1)
 }
 
+func (m *MockUserService) GetUserByID(ctx context.Context, id string) (*model.User, error) {
+	args := m.Called(ctx, id)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*model.User), args.Error(1)
+}
+
 func (m *MockUserService) UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error) {
 	args := m.Called(ctx, userId, categories)
 	return args.Get(0).(model.MeResponse), args.Error(1)

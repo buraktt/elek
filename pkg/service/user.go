@@ -26,6 +26,7 @@ type UserServiceInterface interface {
 	LoginWithApple(ctx context.Context, idToken, authorizationCode string, userAgent string) (string, string, error)
 	RefreshAccessToken(ctx context.Context, refreshToken string) (string, error)
 	GetMe(ctx context.Context, id string) (*model.User, error)
+	GetUserByID(ctx context.Context, id string) (*model.User, error)
 	UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error)
 	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
@@ -167,6 +168,10 @@ func (s *UserService) RefreshAccessToken(ctx context.Context, refreshToken strin
 }
 
 func (s *UserService) GetMe(ctx context.Context, id string) (*model.User, error) {
+	return s.data.User().FindByID(ctx, id)
+}
+
+func (s *UserService) GetUserByID(ctx context.Context, id string) (*model.User, error) {
 	return s.data.User().FindByID(ctx, id)
 }
 
