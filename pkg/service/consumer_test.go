@@ -32,6 +32,11 @@ func (m *MockNotificationService) SendChatNotification(ctx context.Context, chat
 	return args.Error(0)
 }
 
+func (m *MockNotificationService) SendNotificationToTokens(ctx context.Context, tokens []*model.DeviceToken, title, body string, data map[string]string) error {
+	args := m.Called(ctx, tokens, title, body, data)
+	return args.Error(0)
+}
+
 type ConsumerServiceTestSuite struct {
 	suite.Suite
 	consumerService     *ConsumerService
@@ -40,6 +45,9 @@ type ConsumerServiceTestSuite struct {
 	mockImageSvc        *MockImageService
 	mockS3Svc           *MockS3Service
 	mockQdrantSvc       *MockQdrantService
+	mockChatSvc         *MockChatService
+	mockUserSvc         *MockUserService
+	mockDeviceTokenSvc  *MockDeviceTokenService
 	mockService         *MockService
 	mockNotificationSvc *MockNotificationService
 }
@@ -50,6 +58,9 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 	suite.mockImageSvc = new(MockImageService)
 	suite.mockS3Svc = new(MockS3Service)
 	suite.mockQdrantSvc = new(MockQdrantService)
+	suite.mockChatSvc = new(MockChatService)
+	suite.mockUserSvc = new(MockUserService)
+	suite.mockDeviceTokenSvc = new(MockDeviceTokenService)
 	suite.mockService = new(MockService)
 	suite.mockNotificationSvc = new(MockNotificationService)
 
@@ -64,6 +75,9 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 	suite.mockService.On("Image").Return(suite.mockImageSvc)
 	suite.mockService.On("S3").Return(suite.mockS3Svc)
 	suite.mockService.On("Qdrant").Return(suite.mockQdrantSvc)
+	suite.mockService.On("Chat").Return(suite.mockChatSvc)
+	suite.mockService.On("User").Return(suite.mockUserSvc)
+	suite.mockService.On("DeviceToken").Return(suite.mockDeviceTokenSvc)
 	suite.mockService.On("Notification").Return(suite.mockNotificationSvc)
 
 	suite.consumerService.SetSvc(suite.mockService)
@@ -105,7 +119,30 @@ func (suite *ConsumerServiceTestSuite) TestCreateThumbnail_Success() {
 }
 
 func (suite *ConsumerServiceTestSuite) TestSendChatNotification_Success() {
-	suite.mockNotificationSvc.On("SendChatNotification", mock.Anything, "chat-1", "sender-1", "Hello world").Return(nil)
+	// Mock chat with participants
+	chat := &model.Chat{
+		ID: "chat-1",
+		Participants: []model.Participant{
+			{UserID: "sender-1", Name: "Sender"},
+			{UserID: "receiver-1", Name: "Receiver"},
+		},
+	}
+
+	// Mock user
+	user := &model.User{
+		ID:   "sender-1",
+		Name: "Sender",
+	}
+
+	// Mock device tokens
+	tokens := []*model.DeviceToken{
+		{Token: "device-token-1"},
+	}
+
+	suite.mockChatSvc.On("GetChat", mock.Anything, "chat-1", "sender-1").Return(chat, nil)
+	suite.mockUserSvc.On("GetUserByID", mock.Anything, "sender-1").Return(user, nil)
+	suite.mockDeviceTokenSvc.On("GetUserTokens", mock.Anything, "receiver-1").Return(tokens, nil)
+	suite.mockNotificationSvc.On("SendNotificationToTokens", mock.Anything, tokens, "Sender", "Hello world", mock.AnythingOfType("map[string]string")).Return(nil)
 
 	message := map[string]any{
 		"payload": map[string]any{
@@ -117,6 +154,9 @@ func (suite *ConsumerServiceTestSuite) TestSendChatNotification_Success() {
 	err := suite.consumerService.sendChatNotification(context.Background(), message)
 
 	assert.NoError(suite.T(), err)
+	suite.mockChatSvc.AssertExpectations(suite.T())
+	suite.mockUserSvc.AssertExpectations(suite.T())
+	suite.mockDeviceTokenSvc.AssertExpectations(suite.T())
 	suite.mockNotificationSvc.AssertExpectations(suite.T())
 }
 

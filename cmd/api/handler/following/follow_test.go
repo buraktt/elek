@@ -50,6 +50,14 @@ func (m *MockFollowingService) GetFollowedQuestions(ctx context.Context, userId 
 	return args.Get(0).([]model.FollowedQuestion), args.Error(1)
 }
 
+func (m *MockFollowingService) GetFollowedIds(ctx context.Context, userId string) ([]string, error) {
+	args := m.Called(ctx, userId)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]string), args.Error(1)
+}
+
 type FollowHandlerTestSuite struct {
 	suite.Suite
 	handler       FollowingHandlerInterface

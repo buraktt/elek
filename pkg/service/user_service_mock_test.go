@@ -97,12 +97,12 @@ func (m *MockUserService) RemoveProfileImage(ctx context.Context, userId string)
 	args := m.Called(ctx, userId)
 	return args.Error(0)
 }
-func (m *MockUserService) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserResponse, error) {
+func (m *MockUserService) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
 	args := m.Called(ctx, id, currentUserId)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).(*model.UserResponse), args.Error(1)
+	return args.Get(0).(*model.UserProfile), args.Error(1)
 }
 func (m *MockUserService) GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error) {
 	args := m.Called(ctx, userId, limit)
