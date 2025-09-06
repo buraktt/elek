@@ -51,6 +51,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         print("Received notification in foreground: \(notification.request.content.title)")
         
         let userInfo = notification.request.content.userInfo
+
+        // Handle chat notifications
         if let type = userInfo["type"] as? String, type == "chat_message",
            let chatId = userInfo["chatId"] as? String {
             print("Chat notification received for chatId: \(chatId)")
@@ -66,8 +68,49 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
             }
         }
         
-        // Show notification for other cases
-        completionHandler([.banner, .list, .badge, .sound])
+        // Handle image in notification
+        if let imageUrlString = userInfo["image"] as? String, let imageUrl = URL(string: imageUrlString) {
+            downloadImage(from: imageUrl) { attachment in
+                let content = UNMutableNotificationContent()
+                content.title = notification.request.content.title
+                content.body = notification.request.content.body
+                content.sound = .default
+                if let attachment = attachment {
+                    content.attachments = [attachment]
+                }
+                let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+                UNUserNotificationCenter.current().add(request)
+                completionHandler([]) // Suppress original notification
+            }
+        } else {
+            // Show notification for other cases
+            completionHandler([.banner, .list, .badge, .sound])
+        }
+    }
+
+    private func downloadImage(from url: URL, completion: @escaping (UNNotificationAttachment?) -> Void) {
+        let task = URLSession.shared.dataTask(with: url) { (data, response, error) in
+            guard let data = data, let response = response, error == nil else {
+                completion(nil)
+                return
+            }
+
+            let fileManager = FileManager.default
+            let tmpSubFolderName = ProcessInfo.processInfo.globallyUniqueString
+            let tmpSubFolderURL = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(tmpSubFolderName, isDirectory: true)
+
+            do {
+                try fileManager.createDirectory(at: tmpSubFolderURL, withIntermediateDirectories: true, attributes: nil)
+                let fileURL = tmpSubFolderURL.appendingPathComponent(response.suggestedFilename ?? url.lastPathComponent)
+                try data.write(to: fileURL)
+                let attachment = try UNNotificationAttachment(identifier: "image", url: fileURL, options: nil)
+                completion(attachment)
+            } catch {
+                print("Error downloading image: \(error)")
+                completion(nil)
+            }
+        }
+        task.resume()
     }
     
     // Handle notification tap
