@@ -9,4 +9,5 @@ class NavigationState: ObservableObject {
     @Published var chatIdToNavigate: String? = nil
     @Published var navigationPath = NavigationPath()
     @Published var currentChatId: String? = nil
+    @Published var navigateToChat: Bool = false
 }
