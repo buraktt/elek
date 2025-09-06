@@ -290,7 +290,6 @@
 			isa = PBXGroup;
 			children = (
 				6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */,
-				052F34442E7BC0E80055C24F /* Assets.xcassets */,
 				052F34462E7BC0E80055C24F /* Category.swift */,
 				052F34482E7BC0E80055C24F /* CategorySelectionScreen.swift */,
 				052F344A2E7BC0E80055C24F /* ContentView.swift */,
@@ -373,6 +372,7 @@
 				052F33E32E7BC0E80055C24F /* Profile */,
 				052F33E42E7BC0E80055C24F /* Questions */,
 				052F348E2E7BC0E80055C24F /* .env */,
+				052F34442E7BC0E80055C24F /* Assets.xcassets */,
 			);
 			path = elek;
 			sourceTree = "<group>";
