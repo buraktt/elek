@@ -187,32 +187,6 @@ func (s *NotificationService) SendMulticastNotification(ctx context.Context, tok
 	return response, nil
 }
 
-func (s *NotificationService) getProfileImageURL(ctx context.Context, profileImagePath string) (string, error) {
-	// Extract image ID from path (format: user/{userId}/{imageId}.jpg)
-	parts := strings.Split(profileImagePath, "/")
-	if len(parts) < 3 {
-		return "", fmt.Errorf("invalid profile image path format")
-	}
-	imageID := strings.TrimSuffix(parts[2], ".jpg")
-
-	// Get image record
-	image, err := s.svc.Image().GetImage(ctx, imageID)
-	if err != nil {
-		return "", err
-	}
-	if image == nil {
-		return "", fmt.Errorf("image not found")
-	}
-
-	// Use thumbnail if available, otherwise use original
-	imagePath := profileImagePath
-	if image.ThumbnailPath != nil && *image.ThumbnailPath != "" {
-		imagePath = *image.ThumbnailPath
-	}
-
-	return os.Getenv("S3_PUBLIC_URL") + "/" + imagePath, nil
-}
-
 func (s *NotificationService) SendChatNotification(ctx context.Context, chatID, senderID, messageContent string) error {
 	if s.client == nil {
 		log.Println("Firebase client not configured - skipping chat notification")
@@ -257,22 +231,15 @@ func (s *NotificationService) SendChatNotification(ctx context.Context, chatID, 
 		body := messageContent
 
 		// Prepare profile image URL if safe
-		senderProfileImage := ""
+		image := ""
 		if sender.IsProfileImageSafe && sender.ProfileImage != "" {
-			// Try to get thumbnail for profile image
-			profileImageURL, err := s.getProfileImageURL(ctx, sender.ProfileImage)
-			if err != nil {
-				log.Printf("Error getting profile image URL for user %s: %v", senderID, err)
-				// Fallback to original image
-				profileImageURL = os.Getenv("S3_PUBLIC_URL") + "/" + sender.ProfileImage
-			}
-			senderProfileImage = profileImageURL
+			image = os.Getenv("S3_PUBLIC_URL") + "/" + sender.ProfileImage
 		}
 
 		data := map[string]string{
 			"chatId": chatID,
 			"type":   "chat_message",
-			"image":  senderProfileImage,
+			"image":  image,
 		}
 
 		log.Printf("Sending chat notification to user %s: title=%q, body=%q, data=%v, tokens=%v", participant.UserID, title, body, data, tokenStrings)
