@@ -2,12 +2,12 @@ package service
 
 import (
 	"context"
+	"elek/api/pkg/model"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"log"
 	"os"
-	"strings"
 
 	firebase "firebase.google.com/go/v4"
 	"firebase.google.com/go/v4/messaging"
@@ -49,7 +49,7 @@ func validateServiceAccountJSON(data []byte) (*serviceAccountJSON, error) {
 
 type NotificationServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	SendChatNotification(ctx context.Context, chatID, senderID, messageContent string) error
+	SendNotificationToTokens(ctx context.Context, tokens []*model.DeviceToken, title, body string, data map[string]string) error
 }
 
 type NotificationService struct {
@@ -172,91 +172,32 @@ func (s *NotificationService) SendMulticastNotification(ctx context.Context, tok
 	response, err := s.client.SendEach(ctx, messages)
 	if err != nil {
 		log.Printf("Error sending multicast notification: %v", err)
-		// Check for specific Firebase errors
-		if strings.Contains(err.Error(), "404") {
-			log.Println("Firebase 404 error - please check:")
-			log.Println("1. FIREBASE_PROJECT_ID is set correctly")
-			log.Println("2. FIREBASE_SERVICE_ACCOUNT_KEY contains valid service account JSON")
-			log.Println("3. Firebase project has FCM enabled")
-			log.Println("4. Service account has FCM permissions")
-		}
 		return nil, err
 	}
-
 	log.Printf("Successfully sent multicast notification: %d success, %d failure", response.SuccessCount, response.FailureCount)
 	return response, nil
 }
 
-func (s *NotificationService) SendChatNotification(ctx context.Context, chatID, senderID, messageContent string) error {
+func (s *NotificationService) SendNotificationToTokens(ctx context.Context, tokens []*model.DeviceToken, title, body string, data map[string]string) error {
 	if s.client == nil {
-		log.Println("Firebase client not configured - skipping chat notification")
-		return nil // Don't return error, just skip notifications
+		return nil
 	}
 
-	// Get chat participants
-	chat, err := s.svc.Chat().GetChat(ctx, chatID, senderID)
+	tokenStrings := make([]string, len(tokens))
+	for i, token := range tokens {
+		tokenStrings[i] = token.Token
+	}
+
+	response, err := s.SendMulticastNotification(ctx, tokenStrings, title, body, data)
 	if err != nil {
 		return err
 	}
 
-	// Get sender info
-	sender, err := s.svc.User().GetUserByID(ctx, senderID)
-	if err != nil {
-		return err
-	}
-
-	// Send to all participants except sender
-	for _, participant := range chat.Participants {
-		if participant.UserID == senderID {
-			continue
-		}
-
-		// Get user's device tokens
-		tokens, err := s.svc.DeviceToken().GetUserTokens(ctx, participant.UserID)
-		if err != nil {
-			continue
-		}
-
-		if len(tokens) == 0 {
-			continue
-		}
-
-		tokenStrings := make([]string, len(tokens))
-		for i, token := range tokens {
-			tokenStrings[i] = token.Token
-		}
-
-		// Send notification
-		title := sender.Name
-		body := messageContent
-
-		// Prepare profile image URL if safe
-		image := ""
-		if sender.IsProfileImageSafe && sender.ProfileImage != "" {
-			image = os.Getenv("S3_PUBLIC_URL") + "/" + sender.ProfileImage
-		}
-
-		data := map[string]string{
-			"chatId": chatID,
-			"type":   "chat_message",
-			"image":  image,
-		}
-
-		log.Printf("Sending chat notification to user %s: title=%q, body=%q, data=%v, tokens=%v", participant.UserID, title, body, data, tokenStrings)
-
-		response, err := s.SendMulticastNotification(ctx, tokenStrings, title, body, data)
-		if err != nil {
-			continue
-		}
-
-		// Handle invalid tokens
-		for i, result := range response.Responses {
-			if result.Error != nil && (result.Error.Error() == "INVALID_ARGUMENT" || result.Error.Error() == "UNREGISTERED") {
-				// Delete invalid token
-				err := s.svc.DeviceToken().UnregisterDevice(ctx, tokens[i].User, tokens[i].Device)
-				if err != nil {
-					// Log error
-				}
+	for i, result := range response.Responses {
+		if result.Error != nil && (result.Error.Error() == "INVALID_ARGUMENT" || result.Error.Error() == "UNREGISTERED") {
+			err := s.svc.DeviceToken().UnregisterDevice(ctx, tokens[i].User, tokens[i].Device)
+			if err != nil {
+				log.Printf("Error unregistering device: %v", err)
 			}
 		}
 	}

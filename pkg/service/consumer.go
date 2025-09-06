@@ -11,6 +11,7 @@ import (
 	"image"
 	imagejpeg "image/jpeg"
 	"log"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -395,12 +396,57 @@ func (c *ConsumerService) sendChatNotification(ctx context.Context, message map[
 
 	log.Printf("Sending chat notification for chat %s from sender %s", chatId, senderId)
 
-	err := c.svc.Notification().SendChatNotification(ctx, chatId, senderId, messageContent)
+	// Get chat participants
+	chat, err := c.svc.Chat().GetChat(ctx, chatId, senderId)
 	if err != nil {
-		log.Printf("Error sending chat notification: %v", err)
 		return err
 	}
 
-	log.Printf("Successfully sent chat notification for chat %s", chatId)
+	// Get sender info
+	sender, err := c.svc.User().GetUserByID(ctx, senderId)
+	if err != nil {
+		return err
+	}
+
+	// Send to all participants except sender
+	for _, participant := range chat.Participants {
+		if participant.UserID == senderId {
+			continue
+		}
+
+		// Get user's device tokens
+		tokens, err := c.svc.DeviceToken().GetUserTokens(ctx, participant.UserID)
+		if err != nil {
+			continue
+		}
+
+		if len(tokens) == 0 {
+			continue
+		}
+
+		// Send notification
+		title := sender.Name
+		body := messageContent
+
+		// Prepare profile image URL if safe
+		image := ""
+		if sender.IsProfileImageSafe && sender.ProfileImage != "" {
+			image = os.Getenv("S3_PUBLIC_URL") + "/" + sender.ProfileImage
+		}
+
+		data := map[string]string{
+			"chatId": chatId,
+			"type":   "chat_message",
+			"image":  image,
+		}
+
+		log.Printf("Sending chat notification to user %s: title=%q, body=%q, data=%v", participant.UserID, title, body, data)
+
+		err = c.svc.Notification().SendNotificationToTokens(ctx, tokens, title, body, data)
+		if err != nil {
+			log.Printf("Error sending notification: %v", err)
+		}
+	}
+
 	return nil
 }
