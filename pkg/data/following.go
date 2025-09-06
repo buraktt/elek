@@ -18,6 +18,7 @@ type FollowingRepositoryInterface interface {
 	Unfollow(ctx context.Context, user, parent string) error
 	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error)
 	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error)
+	GetFollowedIds(ctx context.Context, userId string) ([]string, error)
 }
 
 type FollowingRepository struct {
@@ -167,4 +168,24 @@ func (r *FollowingRepository) GetFollowedQuestions(ctx context.Context, userId s
 	}
 
 	return followed, nil
+}
+
+func (r *FollowingRepository) GetFollowedIds(ctx context.Context, userId string) ([]string, error) {
+	cursor, err := r.collection.Find(ctx, bson.M{"user": userId})
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	var followings []model.Following
+	if err = cursor.All(ctx, &followings); err != nil {
+		return nil, err
+	}
+
+	ids := make([]string, 0, len(followings))
+	for _, f := range followings {
+		ids = append(ids, f.Parent)
+	}
+
+	return ids, nil
 }

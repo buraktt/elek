@@ -14,6 +14,7 @@ type FollowingServiceInterface interface {
 	Unfollow(ctx context.Context, userId, parent string) error
 	GetFollowedUsers(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedUser, error)
 	GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error)
+	GetFollowedIds(ctx context.Context, userId string) ([]string, error)
 }
 
 type FollowingService struct {
@@ -76,4 +77,8 @@ func (s *FollowingService) GetFollowedUsers(ctx context.Context, userId string, 
 
 func (s *FollowingService) GetFollowedQuestions(ctx context.Context, userId string, before, after string, limit int) ([]model.FollowedQuestion, error) {
 	return s.data.Following().GetFollowedQuestions(ctx, userId, before, after, limit)
+}
+
+func (s *FollowingService) GetFollowedIds(ctx context.Context, userId string) ([]string, error) {
+	return s.data.Following().GetFollowedIds(ctx, userId)
 }

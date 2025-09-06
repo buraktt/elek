@@ -13,8 +13,8 @@ import (
 )
 
 type FeedRepositoryInterface interface {
-	List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error)
-	Count(ctx context.Context, userId string, after string) (int64, error)
+	List(ctx context.Context, userId string, entities []string, before string, after string, limit int) ([]model.FeedItemResponse, error)
+	Count(ctx context.Context, entities []string, after string) (int64, error)
 	Create(ctx context.Context, feedItem model.FeedItemDB) error
 }
 
@@ -66,10 +66,10 @@ func (r *FeedRepository) Create(ctx context.Context, feedItem model.FeedItemDB) 
 	return err
 }
 
-func (r *FeedRepository) List(ctx context.Context, userId string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
+func (r *FeedRepository) List(ctx context.Context, userId string, entities []string, before string, after string, limit int) ([]model.FeedItemResponse, error) {
 	pipeline := mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.D{
-			{Key: "entities", Value: userId},
+			{Key: "entities", Value: bson.D{{Key: "$in", Value: entities}}},
 			{Key: "_id", Value: bson.D{{Key: "$ne", Value: ""}}}, // TODO: remove at some point
 		}}},
 	}
@@ -188,9 +188,9 @@ func (r *FeedRepository) List(ctx context.Context, userId string, before string,
 	return feedItems, nil
 }
 
-func (r *FeedRepository) Count(ctx context.Context, userId string, after string) (int64, error) {
+func (r *FeedRepository) Count(ctx context.Context, entities []string, after string) (int64, error) {
 	filter := bson.D{
-		{Key: "entities", Value: userId},
+		{Key: "entities", Value: bson.D{{Key: "$in", Value: entities}}},
 		{Key: "_id", Value: bson.D{{Key: "$ne", Value: ""}}}, // TODO: remove at some point
 	}
 
