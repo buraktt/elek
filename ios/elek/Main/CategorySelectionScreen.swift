@@ -4,41 +4,58 @@ struct CategorySelectionScreen: View {
     @EnvironmentObject var userStore: UserStore
     @State private var categories: [Category] = []
     @State private var selectedCategories = Set<String>()
-    @State private var isLoading = false
+    @State private var isCategoriesLoading = false
     @State private var errorMessage: String?
+    @State private var isLoading = false
 
     var body: some View {
         VStack {
-            if isLoading {
+            if isCategoriesLoading {
                 ProgressView()
                 } else if let errorMessage = errorMessage {
                     Text(errorMessage)
                         .foregroundColor(.red)
                 } else {
-                    List(categories, id: \.id) { category in
-                        Button(action: {
-                            toggleCategorySelection(category)
-                        }) {
-                            HStack {
-                                Text(category.label)
-                                Spacer()
-                                if selectedCategories.contains(category.id) {
-                                    Image(systemName: "checkmark")
+                    List {
+                        ForEach(categories, id: \.id) { category in
+                            Toggle(isOn: Binding(
+                                get: { selectedCategories.contains(category.id) },
+                                set: { isSelected in
+                                    if isSelected {
+                                        selectedCategories.insert(category.id)
+                                    } else {
+                                        selectedCategories.remove(category.id)
+                                    }
                                 }
+                            )) {
+                                Text(category.label)
                             }
+                            .toggleStyle(SwitchToggleStyle())
+                        }
+                        
+                        Section {
+                            Button(action: {
+                                submitSelection()
+                            }) {
+                                Text(isLoading ? LocalizedStrings.CategorySelection.submitting : LocalizedStrings.CategorySelection.submit)
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                                    .padding()
+                                    .frame(maxWidth: .infinity)
+                                    .background(Color.blue)
+                                    .cornerRadius(15)
+                                    .shadow(radius: 5)
+                            }
+                            .padding(.horizontal)
+                            .disabled(isLoading)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
                         }
                     }
                 }
 
             }
             .navigationTitle(LocalizedStrings.CategorySelection.categoriesTitle)
-            .navigationBarItems(trailing:
-                Button(action: {
-                    submitSelection()
-                }) {
-                    Image(systemName: "checkmark")
-                }
-            )
             .onAppear(perform: loadData)
             .onReceive(userStore.$user) { user in
                 if let user = user, let categories = user.categories {
@@ -48,9 +65,9 @@ struct CategorySelectionScreen: View {
     }
 
     private func loadData() {
-        isLoading = true
+        isCategoriesLoading = true
         ApiService.shared.listCategories { result in
-            isLoading = false
+            isCategoriesLoading = false
             switch result {
             case .success(let fetchedCategories):
                 self.categories = fetchedCategories
@@ -63,18 +80,12 @@ struct CategorySelectionScreen: View {
         }
     }
 
-    private func toggleCategorySelection(_ category: Category) {
-        if selectedCategories.contains(category.id) {
-            selectedCategories.remove(category.id)
-        } else {
-            selectedCategories.insert(category.id)
-        }
-    }
-
     private func submitSelection() {
+        isLoading = true
         let selectedCategoryIds = Array(selectedCategories)
 
         ApiService.shared.updateCategories(categories: selectedCategoryIds) { result in
+            isLoading = false
             switch result {
             case .success(let updatedCategories):
                 if let user = userStore.user {

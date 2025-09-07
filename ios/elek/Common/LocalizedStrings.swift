@@ -40,6 +40,8 @@ struct LocalizedStrings {
 
     struct CategorySelection {
         static let categoriesTitle = "soru kümeleri"
+        static let submit = "aynen"
+        static let submitting = "cabaliyor"
     }
 
     struct ChangePassword {
