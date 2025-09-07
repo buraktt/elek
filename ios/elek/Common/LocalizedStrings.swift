@@ -95,6 +95,7 @@ struct LocalizedStrings {
 
     struct Warnings {
         static let noFeedItems = "henüz bir hareket yok"
+        static let noLastQuestion = "hiç soru yanıtlamadın"
     }
 
     struct BlockedUsers {

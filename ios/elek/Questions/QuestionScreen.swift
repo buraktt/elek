@@ -149,13 +149,16 @@ struct QuestionScreen: View {
                             )
                             FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
                         } else if let errorMessage = errorMessage {
-                            Text(errorMessage)
-                                .foregroundColor(.red)
-                                .font(.headline)
-                                .padding()
-                                .background(Color(.systemGray6))
-                                .cornerRadius(16)
-                                .shadow(color: .red.opacity(0.08), radius: 4, x: 0, y: 2)
+                            VStack {
+                                Image(systemName: "wind")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 100, height: 100)
+                                    .foregroundColor(.gray)
+                                Text(LocalizedStrings.Warnings.noLastQuestion)
+                                    .font(.headline)
+                                    .foregroundColor(.gray)
+                            }
                         } else {
                             ProgressView()
                                 .progressViewStyle(CircularProgressViewStyle(tint: .blue))
