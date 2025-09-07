@@ -28,57 +28,16 @@ struct QuestionScreen: View {
                     .padding(.bottom, 8)
                 VStack() {
                     ForEach(question.choices.filter { showAllChoices || ($0.votes ?? 0) > 0 }.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
-                        NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
-                            VStack(spacing: 8) {
-                                if (choice.votes ?? 0) > 0 {
-                                    ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
-                                        .progressViewStyle(LinearProgressViewStyle(tint: Color.black))
-                                        .frame(height: 8)
-                                        .cornerRadius(4)
-                                        .padding(.horizontal, 12)
-                                        .padding(.top, 12)
-                                        .padding(.bottom, 0)
-                                }
-                                HStack {
-                                    Text(choice.text)
-                                        .font(.system(size: 14))
-                                        .foregroundColor(.primary)
-                                        .multilineTextAlignment(.leading)
-                                        .padding(.leading, 12)
-                                        .padding(.bottom, 12)
-                                        .padding(.top, 12)
-
-                                    Spacer()
-                                    if (choice.votes ?? 0) > 0 {
-                                        VStack(alignment: .trailing, spacing: 2) {
-                                            Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
-                                                .font(.system(size: 11))
-                                                .foregroundColor(.secondary)
-                                            Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
-                                                .font(.system(size: 11))
-                                                .foregroundColor(Color.black)
-                                        }
-                                        .frame(minWidth: 60, alignment: .trailing)
-                                        .padding(.trailing, 12)
-                                        .padding(.bottom, 12)
-                                    }
-                                }
+                        if (choice.votes ?? 0) > 0 {
+                            NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
+                                choiceView(for: choice, question: question)
                             }
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                choice.votes == question.choices.map { $0.votes ?? 0 }.max() ?? 0 && (question.choices.map { $0.votes ?? 0 }.max() ?? 0) > 0
-                                    ? Color(.systemGreen).opacity(0.7)
-                                    : (question.choice == choice.id
-                                        ? Color(red: 1.0, green: 0.7, blue: 0.8).opacity(0.7)
-                                        : Color(.secondarySystemBackground))
-                            )
-                            // .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 4)
-                            .cornerRadius(12)
-                            .padding(.bottom, 4)
+                        } else {
+                            choiceView(for: choice, question: question)
                         }
                     }
                 }
-                .padding(.bottom, 16)
+                // .padding(.bottom, 16)
                 if question.choices.contains(where: { ($0.votes ?? 0) == 0 }) && !showAllChoices {
                     Button(action: { showAllChoices.toggle() }) {
                         HStack {
@@ -90,7 +49,7 @@ struct QuestionScreen: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.top, 8)
+                    // .padding(.top, 8)
                 }
                 VStack(spacing: 16) {
                     HStack(spacing: 16) {
@@ -350,6 +309,53 @@ struct QuestionScreen: View {
         }
     }
 
+    private func choiceView(for choice: Choice, question: Question) -> some View {
+        VStack(spacing: 8) {
+            if (choice.votes ?? 0) > 0 {
+                ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
+                    .progressViewStyle(LinearProgressViewStyle(tint: Color.black))
+                    .frame(height: 8)
+                    .cornerRadius(4)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 12)
+                    .padding(.bottom, 0)
+            }
+            HStack {
+                Text(choice.text)
+                    .font(.system(size: 14))
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.leading)
+                    .padding(.leading, 12)
+                    .padding(.bottom, 12)
+                    .padding(.top, 12)
+
+                Spacer()
+                if (choice.votes ?? 0) > 0 {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                        Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                            .font(.system(size: 11))
+                            .foregroundColor(Color.black)
+                    }
+                    .frame(minWidth: 60, alignment: .trailing)
+                    .padding(.trailing, 12)
+                    .padding(.bottom, 12)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .background(
+            choice.votes == question.choices.map { $0.votes ?? 0 }.max() ?? 0 && (question.choices.map { $0.votes ?? 0 }.max() ?? 0) > 0
+                ? Color(.systemGreen).opacity(0.7)
+                : (question.choice == choice.id
+                    ? Color(red: 1.0, green: 0.7, blue: 0.8).opacity(0.7)
+                    : Color(.secondarySystemBackground))
+        )
+        .cornerRadius(12)
+        .padding(.bottom, 4)
+    }
 }
 
 #Preview {

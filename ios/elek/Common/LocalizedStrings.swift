@@ -12,7 +12,7 @@ struct LocalizedStrings {
 
     struct Home {
         static let homeTab = "akış"
-        static let chatTab = "söyleşiler"
+        static let chatTab = "fiskos"
         static let questionTab = "soru"
         static let welcomeUser = "hoşgeldin, %@"
         static let loggedIn = "oturum açıldı"
@@ -75,15 +75,15 @@ struct LocalizedStrings {
     }
 
     struct Chat {
-        static let unknownUser = "yokoğluyok"
-        static let chatsTitle = "söyleşiler"
+        static let unknownUser = "hayalet"
+        static let chatsTitle = "fiskos"
     }
 
     struct ChatDetail {
-        static let noMessagesYet = "No messages yet"
-        static let enterMessage = "Enter message"
-        static let send = "Send"
-        static let chatTitle = "söyleş"
+        static let noMessagesYet = "Henüz mesaj yok"
+        static let enterMessage = "mesaj yaz"
+        static let send = "yolla"
+        static let chatTitle = "fiskos et"
     }
 
     struct Profile {
