@@ -49,26 +49,31 @@ private struct CommentsContentView: View {
 
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     HStack {
-                                        ProfileImageView(imageUrl: comment.profileImage, size: 35, useThumbnail: true)
+                                        if comment.createdBy != userStore.user?.id {
+                                            ProfileImageView(imageUrl: comment.profileImage, size: 35, useThumbnail: true)
+                                        }
                                         VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading, spacing: 2) {
                                             Text(comment.name)
                                                 .font(.headline)
-                                            Text(Self.timeFormatter.string(from: comment.getCreationDate()))
-                                                .font(.caption)
-                                                .foregroundColor(.gray)
+                                        }
+                                        if comment.createdBy == userStore.user?.id {
+                                            ProfileImageView(imageUrl: comment.profileImage, size: 35, useThumbnail: true)
                                         }
                                     }
-                                    if type == "question" {
-                                        if let choiceId = comment.choice, let question = question, let choice = question.choices.first(where: { $0.id == choiceId }) {
-                                            Text(choice.text)
-                                                .font(.caption)
-                                                .padding(5)
-                                                .background(Color.gray.opacity(0.2))
-                                                .cornerRadius(5)
-                                        }
+                                    HStack {
+                                        if comment.createdBy == userStore.user?.id { Spacer() }
+                                        let highlightedChoice = (type == "question") ? (comment.choice.flatMap { choiceId in
+                                            question?.choices.first(where: { $0.id == choiceId })?.text
+                                        }) : nil
+                                        ChatBubble(
+                                            highlight: highlightedChoice,
+                                            text: comment.text,
+                                            isSender: comment.createdBy == userStore.user?.id,
+                                            font: .body,
+                                            time: Self.timeFormatter.string(from: comment.getCreationDate())
+                                        )
+                                        if comment.createdBy != userStore.user?.id { Spacer() }
                                     }
-                                    Text(comment.text)
-                                        .font(.body)
                                     HStack {
                                         Spacer()
                                         // HStack {
@@ -90,10 +95,6 @@ private struct CommentsContentView: View {
                                     }
                                 }
                                 .padding()
-                                .background(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(comment.createdBy == userStore.user?.id ? Color.blue : Color.gray, lineWidth: 1)
-                                )
                                 .rotationEffect(.degrees(180))
                                 .scaleEffect(x: -1, y: 1, anchor: .center)
                                 .onAppear {
@@ -167,6 +168,80 @@ private struct CommentsContentView: View {
         let previousCommentInDisplay = sortedComments[index + 1]
 
         return !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousCommentInDisplay.getCreationDate())
+    }
+}
+
+struct ChatBubble: View {
+    let highlight: String?
+    let text: String
+    let isSender: Bool
+    var font: Font = .caption
+    var time: String? = nil
+
+    var body: some View {
+        let maxWidth = UIScreen.main.bounds.width * 0.78
+
+        VStack(alignment: .leading, spacing: 8) {
+            if let highlight = highlight {
+                Text(highlight)
+                    .font(.caption)
+                    .padding(6)
+                    .background(isSender ? Color.white.opacity(0.15) : Color.yellow.opacity(0.25))
+                    .foregroundColor(isSender ? .white : .primary)
+                    .cornerRadius(8)
+            }
+
+            Text(text)
+                .font(font)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
+
+            if let time = time {
+                HStack {
+                    Spacer()
+                    Text(time)
+                        .font(.caption2)
+                        .foregroundColor(isSender ? Color.white.opacity(0.85) : Color.gray)
+                }
+                .padding(.top, 4)
+            }
+        }
+        .padding(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
+        .foregroundColor(isSender ? .white : .primary)
+        .background(
+            ChatBubbleShape(isSender: isSender)
+                .fill(isSender ? Color.accentColor : Color.gray.opacity(0.12))
+        )
+        .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
+    }
+}
+
+struct ChatBubbleShape: Shape {
+    let isSender: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let cornerRadius: CGFloat = 12
+        var path = Path()
+
+        // Main rounded rect for the bubble
+        let bubbleRect = rect
+        path.addRoundedRect(in: bubbleRect, cornerSize: CGSize(width: cornerRadius, height: cornerRadius))
+
+        // Notch parameters (an internal rounded notch at the top edge)
+        let notchWidth: CGFloat = 22
+        let notchDepth: CGFloat = 8
+        let paddingFromEdge: CGFloat = 12
+
+        let centerX: CGFloat = isSender ? (bubbleRect.maxX - paddingFromEdge - notchWidth / 2) : (bubbleRect.minX + paddingFromEdge + notchWidth / 2)
+        let notchRect = CGRect(x: centerX - notchWidth / 2, y: bubbleRect.minY - (notchDepth / 2), width: notchWidth, height: notchDepth)
+
+        // Add the notch as a rounded rect that overlaps the top of bubbleRect.
+        // Using even-odd fill will make this indentation appear as a notch.
+        path.addPath(Path { p in
+            p.addRoundedRect(in: notchRect, cornerSize: CGSize(width: notchDepth / 2, height: notchDepth / 2))
+        })
+
+        return path
     }
 }
 
@@ -324,12 +399,12 @@ struct PreviewCommentsScreen: View {
             type: "question",
             parent: "001u7COv1OUCV83gVyLZ",
             text: "This is a yorum 2",
-            createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
+            createdBy: "kelle",
             likes: 0,
             dislikes: 0,
             createdAt: "2025-07-22T06:13:11.454Z",
             comments: 0,
-            name: "Test",
+            name: "asdasd asd ",
             profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
             choice: "001u7COv2dKreK1K2jpK"
         ),
@@ -338,12 +413,12 @@ struct PreviewCommentsScreen: View {
             type: "question",
             parent: "001u7COv1OUCV83gVyLZ",
             text: "This is a yorum 2",
-            createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
+            createdBy: "kelle",
             likes: 0,
             dislikes: 0,
             createdAt: "2025-07-22T05:56:25.967Z",
             comments: 0,
-            name: "Test",
+            name: "asdasdasdasdasd",
             profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
             choice: "001u7COv2dKreK1K2jpK"
         ),
@@ -488,5 +563,37 @@ struct PreviewCommentsScreen: View {
             onLoadMore: {}
         )
         .navigationTitle("Comment")
+        .onAppear {
+            // Create a preview current user and randomly mark some comments as sent by them
+            let previewUserId = "preview-current-user"
+            userStore.user = User(id: previewUserId,
+                                  name: "Preview User",
+                                  birthday: nil,
+                                  registrationCompleted: true,
+                                  setupCompleted: true,
+                                  categories: nil,
+                                  profileImageUrl: nil,
+                                  profileImage: nil,
+                                  isProfileImageSafe: nil)
+
+            // Randomly pick some comments to be from preview user
+            comments = comments.enumerated().map { idx, c in
+                if Bool.random() {
+                    return Comment(id: c.id,
+                                   type: c.type,
+                                   parent: c.parent,
+                                   text: c.text,
+                                   createdBy: previewUserId,
+                                   likes: c.likes,
+                                   dislikes: c.dislikes,
+                                   createdAt: c.createdAt,
+                                   comments: c.comments,
+                                   name: c.name,
+                                   profileImage: c.profileImage,
+                                   choice: c.choice)
+                }
+                return c
+            }
+        }
     }
 }
