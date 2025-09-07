@@ -175,10 +175,10 @@ struct QuestionScreen: View {
                             Image(systemName: "clock")
                                 .font(.title2)
                                 .foregroundColor(Color(.systemBlue))
-                                .padding(8)
-                                .background(Color(.systemGray6))
-                                .cornerRadius(12)
-                                .shadow(color: Color(.systemBlue).opacity(0.08), radius: 2, x: 0, y: 1)
+                                // .padding(8)
+                                // .background(Color(.systemGray6))
+                                // .cornerRadius(12)
+                                // .shadow(color: Color(.systemBlue).opacity(0.08), radius: 2, x: 0, y: 1)
                         }
                     }
                 }

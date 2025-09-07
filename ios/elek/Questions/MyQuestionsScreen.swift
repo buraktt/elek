@@ -22,8 +22,17 @@ struct MyQuestionsScreen: View {
                 }
             }
             .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
-            .navigationBarItems(trailing: Button("Close") {
+            .navigationBarItems(trailing: Button(action: {
                 presentationMode.wrappedValue.dismiss()
+            }) {
+                ZStack {
+                    Circle()
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(width: 30, height: 30)
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12))
+                        .foregroundColor(.gray)
+                }
             })
             .onAppear {
                 if viewModel.votes.isEmpty {
