@@ -1,18 +1,23 @@
 import SwiftUI
 
 struct MyQuestionsScreen: View {
+    let onSelectQuestion: (String) -> Void
     @StateObject private var viewModel = MyQuestionsViewModel()
     @SwiftUI.Environment(\.presentationMode) var presentationMode
 
     var body: some View {
         NavigationView {
             List(viewModel.votes) { vote in
-                NavigationLink(destination: QuestionScreen(questionId: vote.questionId)) {
+                Button(action: {
+                    onSelectQuestion(vote.questionId)
+                }) {
                     VStack(alignment: .leading) {
                         Text(vote.question)
                             .font(.headline)
+                            .foregroundColor(.primary)
                         Text(vote.choice)
                             .font(.subheadline)
+                            .foregroundColor(.secondary)
                     }
                 }
                 .onAppear {
@@ -97,6 +102,6 @@ class MyQuestionsViewModel: ObservableObject {
 
 struct MyQuestionsScreen_Previews: PreviewProvider {
     static var previews: some View {
-        MyQuestionsScreen()
+        MyQuestionsScreen(onSelectQuestion: { _ in })
     }
 }

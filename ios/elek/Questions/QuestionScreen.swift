@@ -127,6 +127,7 @@ struct QuestionScreen: View {
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
     @State private var showMyQuestions = false
+    @EnvironmentObject var navigationState: NavigationState
 
     private var mainContent: some View {
         VStack(spacing: 16) {
@@ -185,7 +186,11 @@ struct QuestionScreen: View {
             }
                         .sheet(isPresented: $showMyQuestions) {
 
-                MyQuestionsScreen()
+                MyQuestionsScreen(onSelectQuestion: { questionId in
+                    showMyQuestions = false
+                    navigationState.selectedTab = 1
+                    navigationState.votedQuestionId = questionId
+                })
 
             }
 
