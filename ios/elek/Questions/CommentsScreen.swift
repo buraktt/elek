@@ -21,7 +21,7 @@ struct CommentsScreen: View {
                     .foregroundColor(.red)
             }
             List(comments) { comment in
-                VStack(alignment: .leading) {
+                VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                     HStack {
                         ProfileImageView(imageUrl: comment.profileImage, size: 40, useThumbnail: true)
                         Text(comment.name)
@@ -173,5 +173,63 @@ struct CommentsScreen: View {
                 self.errorMessage = error.localizedDescription
             }
         }
+    }
+}
+struct CommentsScreen_Previews: PreviewProvider {
+    static var previews: some View {
+        CommentsScreen(type: "question", parent: "sample-question-id")
+            .onAppear {
+                // Add some dummy comments for preview
+                let dummyComments = [
+                    Comment(
+                        id: "1",
+                        type: "question",
+                        parent: "sample-question-id",
+                        text: "This is a great question!",
+                        createdBy: "user1",
+                        likes: 3,
+                        dislikes: 0,
+                        createdAt: "2023-01-01T00:00:00Z",
+                        comments: 0,
+                        name: "Alice",
+                        profileImage: nil,
+                        choice: nil
+                    ),
+                    Comment(
+                        id: "2",
+                        type: "question",
+                        parent: "sample-question-id",
+                        text: "I have the same issue.",
+                        createdBy: "user2",
+                        likes: 1,
+                        dislikes: 1,
+                        createdAt: "2023-01-01T00:00:00Z",
+                        comments: 0,
+                        name: "Bob",
+                        profileImage: nil,
+                        choice: nil
+                    ),
+                    Comment(
+                        id: "3",
+                        type: "question",
+                        parent: "sample-question-id",
+                        text: "Try restarting your device.",
+                        createdBy: "user3",
+                        likes: 2,
+                        dislikes: 0,
+                        createdAt: "2023-01-01T00:00:00Z",
+                        comments: 0,
+                        name: "Charlie",
+                        profileImage: nil,
+                        choice: nil
+                    )
+                ]
+                // Use reflection to set the @State property for preview
+                let mirror = Mirror(reflecting: CommentsScreen(type: "question", parent: "sample-question-id"))
+                if let commentsState = mirror.children.first(where: { $0.label == "comments" }) {
+                    var comments = commentsState.value as! [Comment]
+                    comments = dummyComments
+                }
+            }
     }
 }
