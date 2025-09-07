@@ -15,6 +15,12 @@ private struct CommentsContentView: View {
     let onReact: (Comment, String) -> Void
     let onLoadMore: () -> Void
 
+    private static let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm"
+        return f
+    }()
+
     var sortedComments: [Comment] {
         comments.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
     }
@@ -43,14 +49,19 @@ private struct CommentsContentView: View {
 
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     HStack {
-                                        ProfileImageView(imageUrl: comment.profileImage, size: 28, useThumbnail: true)
-                                        Text(comment.name)
-                                            .font(.headline)
+                                        ProfileImageView(imageUrl: comment.profileImage, size: 35, useThumbnail: true)
+                                        VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading, spacing: 2) {
+                                            Text(comment.name)
+                                                .font(.headline)
+                                            Text(Self.timeFormatter.string(from: comment.getCreationDate()))
+                                                .font(.caption)
+                                                .foregroundColor(.gray)
+                                        }
                                     }
                                     if type == "question" {
                                         if let choiceId = comment.choice, let question = question, let choice = question.choices.first(where: { $0.id == choiceId }) {
                                             Text(choice.text)
-                                                .font(.subheadline)
+                                                .font(.caption)
                                                 .padding(5)
                                                 .background(Color.gray.opacity(0.2))
                                                 .cornerRadius(5)
@@ -60,22 +71,22 @@ private struct CommentsContentView: View {
                                         .font(.body)
                                     HStack {
                                         Spacer()
-                                        HStack {
-                                            Button(action: {
-                                                onReact(comment, "like")
-                                            }) {
-                                                Image(systemName: "hand.thumbsup.fill")
-                                            }
-                                            .buttonStyle(.borderless)
-                                            Text("\(comment.likes)")
-                                            Button(action: {
-                                                onReact(comment, "dislike")
-                                            }) {
-                                                Image(systemName: "hand.thumbsdown.fill")
-                                            }
-                                            .buttonStyle(.borderless)
-                                            Text("\(comment.dislikes)")
-                                        }
+                                        // HStack {
+                                        //     Button(action: {
+                                        //         onReact(comment, "like")
+                                        //     }) {
+                                        //         Image(systemName: "hand.thumbsup.fill")
+                                        //     }
+                                        //     .buttonStyle(.borderless)
+                                        //     Text("\(comment.likes)")
+                                        //     Button(action: {
+                                        //         onReact(comment, "dislike")
+                                        //     }) {
+                                        //         Image(systemName: "hand.thumbsdown.fill")
+                                        //     }
+                                        //     .buttonStyle(.borderless)
+                                        //     Text("\(comment.dislikes)")
+                                        // }
                                     }
                                 }
                                 .padding()
