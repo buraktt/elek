@@ -93,6 +93,10 @@ struct LocalizedStrings {
         static let earnedNewBadge = "fiş"
     }
 
+    struct Warnings {
+        static let noFeedItems = "henüz bir hareket yok"
+    }
+
     struct BlockedUsers {
         static let blockedUsersTitle = "engellenenler"
         static let block = "engelle"
