@@ -32,7 +32,7 @@ struct QuestionScreen: View {
                             VStack(spacing: 8) {
                                 if (choice.votes ?? 0) > 0 {
                                     ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
-                                        .progressViewStyle(LinearProgressViewStyle(tint: Color(.systemBlue)))
+                                        .progressViewStyle(LinearProgressViewStyle(tint: Color.black))
                                         .frame(height: 8)
                                         .cornerRadius(4)
                                         .padding(.horizontal, 12)
@@ -41,7 +41,7 @@ struct QuestionScreen: View {
                                 }
                                 HStack {
                                     Text(choice.text)
-                                        .font(Font.custom("HelvetiHand", size: 14))
+                                        .font(.system(size: 14))
                                         .foregroundColor(.primary)
                                         .multilineTextAlignment(.leading)
                                         .padding(.leading, 12)
@@ -52,11 +52,11 @@ struct QuestionScreen: View {
                                     if (choice.votes ?? 0) > 0 {
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
-                                                .font(Font.custom("HelvetiHand", size: 11))
+                                                .font(.system(size: 11))
                                                 .foregroundColor(.secondary)
                                             Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
-                                                .font(Font.custom("HelvetiHand", size: 11))
-                                                .foregroundColor(Color(.systemBlue))
+                                                .font(.system(size: 11))
+                                                .foregroundColor(Color.black)
                                         }
                                         .frame(minWidth: 60, alignment: .trailing)
                                         .padding(.trailing, 12)
@@ -67,9 +67,9 @@ struct QuestionScreen: View {
                             .frame(maxWidth: .infinity)
                             .background(
                                 choice.votes == question.choices.map { $0.votes ?? 0 }.max() ?? 0 && (question.choices.map { $0.votes ?? 0 }.max() ?? 0) > 0
-                                    ? Color(.systemGreen)
+                                    ? Color(.systemGreen).opacity(0.7)
                                     : (question.choice == choice.id
-                                        ? Color(.systemBlue)
+                                        ? Color(red: 1.0, green: 0.7, blue: 0.8).opacity(0.7)
                                         : Color(.secondarySystemBackground))
                             )
                             // .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 4)
