@@ -34,14 +34,14 @@ struct VoteScreen: View {
                             
                             // Choices
                             VStack {
-                                ForEach(question.choices, id: \.id) { choice in
-                                    choiceView(for: choice)
+                                ForEach(Array(question.choices.enumerated()), id: \.element.id) { index, choice in
+                                    choiceView(for: choice, at: index)
                                 }
                             }
                             
-                            // Add bottom padding to account for overlaid buttons
+                            // Add bottom padding to account for overlaid buttons and grid
                             Spacer()
-                                .frame(height: 100)
+                                .frame(height: 200)
                         } else {
                             Text(LocalizedStrings.Vote.noQuestionAvailable)
                         }
@@ -59,8 +59,33 @@ struct VoteScreen: View {
                     }
                 }
                 
-                // Action buttons at bottom of screen
-                if question != nil {
+                // Grid view at bottom (above action buttons)
+                if question != nil && !question!.choices.isEmpty {
+                    VStack(spacing: 0) {
+                        Spacer()
+                        VoteChoicesGridView(choices: question!.choices, selectedChoiceId: $selectedChoiceId)
+                            .padding(.horizontal)
+                            .padding(.bottom, 8)
+                            .background(
+                                Color(.systemBackground)
+                                    .edgesIgnoringSafeArea(.bottom)
+                            )
+                        
+                        // Action buttons at very bottom
+                        VoteActionsView(
+                            skipAction: loadNextQuestion,
+                            submitAction: submitVote,
+                            submitDisabled: selectedChoiceId == nil
+                        )
+                        .padding(.horizontal)
+                        .padding(.bottom, 20)
+                        .background(
+                            Color(.systemBackground)
+                                .edgesIgnoringSafeArea(.bottom)
+                        )
+                    }
+                } else if question != nil {
+                    // Action buttons only (when no choices)
                     VoteActionsView(
                         skipAction: loadNextQuestion,
                         submitAction: submitVote,
@@ -111,7 +136,7 @@ struct VoteScreen: View {
         }
     }
     
-    private func choiceView(for choice: Choice) -> some View {
+    private func choiceView(for choice: Choice, at index: Int) -> some View {
         Button(action: {
             self.selectedChoiceId = choice.id
         }) {
@@ -125,18 +150,17 @@ struct VoteScreen: View {
                 
                 Spacer()
                 
-                // Always reserve space for checkmark to prevent layout shift
-                ZStack {
-                    // Invisible placeholder with same size as checkmark
-                    Image(systemName: "checkmark.circle.fill")
-                        .opacity(0)
+                // Numbered circle
+                if selectedChoiceId == choice.id {
+                    Image(systemName: "\(index + 1).circle.fill")
+                        .font(.system(size: 20))
+                        .foregroundColor(.blue)
                         .padding(.trailing, 12)
-                    
-                    if selectedChoiceId == choice.id {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.blue)
-                            .padding(.trailing, 12)
-                    }
+                } else {
+                    Image(systemName: "\(index + 1).circle")
+                        .font(.system(size: 20))
+                        .foregroundColor(.blue)
+                        .padding(.trailing, 12)
                 }
             }
         }
@@ -151,6 +175,41 @@ struct VoteScreen: View {
     }
 }
 
+
+struct VoteChoicesGridView: View {
+    let choices: [Choice]
+    @Binding var selectedChoiceId: String?
+    
+    var body: some View {
+        // Precompute chunked choices to help type-checker
+        let enumeratedChoices = Array(choices.enumerated())
+        let chunkedChoices = enumeratedChoices.chunked(into: 4)
+        
+        VStack(spacing: 12) {
+            ForEach(chunkedChoices.indices, id: \.self) { rowIndex in
+                let row = chunkedChoices[rowIndex]
+                HStack(spacing: 16) {
+                    ForEach(row, id: \.element.id) { index, choice in
+                        Button(action: {
+                            self.selectedChoiceId = choice.id
+                        }) {
+                            ZStack {
+                                Circle()
+                                    .fill(self.selectedChoiceId == choice.id ? Color.blue : Color.gray.opacity(0.2))
+                                    .frame(width: 50, height: 50)
+                                
+                                Text("\(index + 1)")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundColor(self.selectedChoiceId == choice.id ? .white : .primary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 8)
+    }
+}
 
 struct VoteActionsView: View {
     let skipAction: () -> Void
@@ -194,5 +253,13 @@ struct VoteActionsView: View {
 struct VoteScreen_Previews: PreviewProvider {
     static var previews: some View {
         VoteScreen(isPresented: .constant(true), navigationState: NavigationState())
+    }
+}
+
+extension Array {
+    func chunked(into size: Int) -> [[Element]] {
+        return stride(from: 0, to: count, by: size).map {
+            Array(self[$0 ..< Swift.min($0 + size, count)])
+        }
     }
 }
