@@ -14,18 +14,11 @@ struct QuestionScreen: View {
     private var mainContent: some View {
         VStack(spacing: 16) {
             if let question = question {
-                HStack {
-                    Text(question.category)
-                        .font(.system(size: 13))
-                        .foregroundColor(.white)
-                        .padding(8)
-                        .background(Color(red: 246/255, green: 93/255, blue: 188/255))
-                        .cornerRadius(12)
-                    Spacer()
-                }
+                // Category tag moved to navigation bar
                 Text(question.text)
                     .font(.title)
                     .padding(.bottom, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 VStack() {
                     ForEach(question.choices.filter { showAllChoices || ($0.votes ?? 0) > 0 }.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
                         if (choice.votes ?? 0) > 0 {
@@ -144,6 +137,7 @@ struct QuestionScreen: View {
     }
 
     var body: some View {
+
         NavigationView {
             ScrollView {
                 mainContent
@@ -155,6 +149,16 @@ struct QuestionScreen: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    if let question = question {
+                        Text(question.category)
+                            .font(.system(size: 13))
+                            .foregroundColor(Color(.systemBackground))
+                            .padding(8)
+                            .background(Color.accentColor)
+                            .cornerRadius(12)
+                    }
+                }
                 if errorMessage == nil {
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button(action: {
@@ -163,24 +167,17 @@ struct QuestionScreen: View {
                             Image(systemName: "clock")
                                 .font(.title2)
                                 .foregroundColor(Color(.systemBlue))
-                                // .padding(8)
-                                // .background(Color(.systemGray6))
-                                // .cornerRadius(12)
-                                // .shadow(color: Color(.systemBlue).opacity(0.08), radius: 2, x: 0, y: 1)
                         }
                     }
                 }
             }
-                        .sheet(isPresented: $showMyQuestions) {
-
+            .sheet(isPresented: $showMyQuestions) {
                 MyQuestionsScreen(onSelectQuestion: { questionId in
                     showMyQuestions = false
                     navigationState.selectedTab = 1
                     navigationState.votedQuestionId = questionId
                 })
-
             }
-
         }
 
         .overlay(
