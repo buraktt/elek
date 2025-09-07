@@ -52,10 +52,7 @@ private struct CommentsContentView: View {
                                         if comment.createdBy != userStore.user?.id {
                                             ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
                                         }
-                                        VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading, spacing: 2) {
-                                            Text(comment.name)
-                                                .font(.headline)
-                                        }
+                                        // username moved inside the bubble
                                         if comment.createdBy == userStore.user?.id {
                                             ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
                                         }
@@ -66,10 +63,11 @@ private struct CommentsContentView: View {
                                             question?.choices.first(where: { $0.id == choiceId })?.text
                                         }) : nil
                                         ChatBubble(
+                                            username: comment.name,
                                             highlight: highlightedChoice,
                                             text: comment.text,
                                             isSender: comment.createdBy == userStore.user?.id,
-                                            font: .body,
+                                            font: .subheadline,
                                             time: Self.timeFormatter.string(from: comment.getCreationDate())
                                         )
                                         if comment.createdBy != userStore.user?.id { Spacer() }
@@ -172,6 +170,7 @@ private struct CommentsContentView: View {
 }
 
 struct ChatBubble: View {
+    let username: String?
     let highlight: String?
     let text: String
     let isSender: Bool
@@ -181,13 +180,20 @@ struct ChatBubble: View {
     var body: some View {
         let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+            if let username = username {
+                Text(username)
+                    .font(.caption)
+                    .bold()
+                    .foregroundColor(isSender ? Color.white.opacity(0.9) : Color.gray)
+                    .lineLimit(1)
+            }
+
             if let highlight = highlight {
                 Text(highlight)
                     .font(.caption)
                     .padding(6)
                     .fixedSize(horizontal: false, vertical: true)
-                    // .frame(minWidth: 0, maxWidth: maxWidth - 16, alignment: .leading)
                     // Use a white highlight for sender so it stands out on the green bubble.
                     .background(isSender ? Color.white.opacity(0.90) : Color.blue.opacity(0.20))
                     .foregroundColor(isSender ? Color.green : .primary)
@@ -196,21 +202,8 @@ struct ChatBubble: View {
 
             Text(text)
                 .font(font)
-                // .lineLimit(nil)
-                // .fixedSize(horizontal: false, vertical: true)
-                // .frame(maxWidth: maxWidth - 16, alignment: .leading)
-
-                // .multilineTextAlignment(.leading)
-
-            // if let time = time {
-            //     HStack {
-            //         Spacer()
-            //         Text(time)
-            //             .font(.caption2)
-            //             .foregroundColor(isSender ? Color.white.opacity(0.85) : Color.gray)
-            //     }
-            //     .padding(.top, 4)
-            // }
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
         }
         .padding(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
         .foregroundColor(isSender ? .white : .primary)
@@ -218,8 +211,6 @@ struct ChatBubble: View {
             ChatBubbleShape(isSender: isSender)
                 .fill(isSender ? Color.green : Color.blue.opacity(0.12))
         )
-        // .fixedSize(horizontal: false, vertical: false)
-        // .frame(minWidth: 0, maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
     }
 }
 
