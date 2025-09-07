@@ -106,25 +106,7 @@ func (s *CommentService) Create(ctx context.Context, commentType model.EntityTyp
 }
 
 func (s *CommentService) List(ctx context.Context, userId string, commentType model.EntityType, parent string, before string, limit int) ([]*model.Comment, error) {
-
-	comments, err := s.data.Comment().List(ctx, userId, commentType, parent, before, limit)
-	if err != nil {
-		return nil, err
-	}
-	if len(comments) == 0 {
-		return nil, nil // No comments found
-	}
-
-	for i, comment := range comments {
-		if comment.ProfileImage != nil && *comment.ProfileImage != "" {
-			url := os.Getenv("S3_PUBLIC_URL") + "/" + *comment.ProfileImage
-			comments[i].ProfileImage = &url
-		} else {
-			comments[i].ProfileImage = nil // Ensure nil if no image
-		}
-	}
-
-	return comments, nil
+	return s.data.Comment().List(ctx, userId, commentType, parent, before, limit)
 }
 
 func (s *CommentService) IncrementLikes(ctx context.Context, id string) (*model.Comment, error) {
