@@ -16,7 +16,7 @@ struct QuestionScreen: View {
             if let question = question {
                 // Category tag moved to navigation bar
                 Text(question.text)
-                    .font(.title)
+                    .font(.system(size: 20, weight: .semibold))
                     .padding(.bottom, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 VStack() {
