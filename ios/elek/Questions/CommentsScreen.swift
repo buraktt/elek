@@ -555,7 +555,7 @@ struct PreviewCommentsScreen: View {
         text: "En 'baba' müzisyen?",
         category: "music",
         choices: [
-            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses neler olacak neler falan filan fesmekan hobarey mobarey", votes: 15),
+            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses ", votes: 15),
             Choice(id: "001u7COv3hpPYR3w7G9R", text: "Erkin Koray", votes: 1),
             Choice(id: "001u7COv4Y0JDI4Uwezu", text: "Orhan Gencebay", votes: 0)
         ],
