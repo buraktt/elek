@@ -50,10 +50,25 @@ struct QuestionScreen: View {
                     Button(action: likeQuestion) {
                         HStack(spacing: 6) {
                             Image("fire")
+                                .renderingMode(.template)
                                 .resizable()
                                 .frame(width: 20, height: 20)
-                            Text("\(LocalizedStrings.Question.mis) (\(question.likes ?? 0))")
+                                .foregroundColor(.white)
+                            Text(LocalizedStrings.Question.mis)
                                 .font(.system(size: 16))
+                            ZStack(alignment: .center) {
+                                // Invisible badge for height only, width 0
+                                Color.clear
+                                    .frame(width: 0, height: 22)
+                                if (question.likes ?? 0) > 0 {
+                                    Text("\(question.likes ?? 0)")
+                                        .font(.system(size: 12, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .padding(4)
+                                        .background(Color.red)
+                                        .clipShape(Circle())
+                                }
+                            }
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
@@ -65,10 +80,25 @@ struct QuestionScreen: View {
                     Button(action: dislikeQuestion) {
                         HStack(spacing: 6) {
                             Image("poop")
+                                .renderingMode(.template)
                                 .resizable()
                                 .frame(width: 20, height: 20)
-                            Text("\(LocalizedStrings.Question.pis) (\(question.dislikes ?? 0))")
+                                .foregroundColor(.white)
+                            Text(LocalizedStrings.Question.pis)
                                 .font(.system(size: 16))
+                            ZStack(alignment: .center) {
+                                // Invisible badge for height only, width 0
+                                Color.clear
+                                    .frame(width: 0, height: 22)
+                                if (question.dislikes ?? 0) > 0 {
+                                    Text("\(question.dislikes ?? 0)")
+                                        .font(.system(size: 12, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .padding(4)
+                                        .background(Color.red)
+                                        .clipShape(Circle())
+                                }
+                            }
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
@@ -80,10 +110,17 @@ struct QuestionScreen: View {
                     Button(action: { toggleFollow() }) {
                         HStack(spacing: 6) {
                             Image("footsteps")
+                                .renderingMode(.template)
                                 .resizable()
                                 .frame(width: 20, height: 20)
+                                .foregroundColor(.white)
                             Text(question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow)
                                 .font(.system(size: 16))
+                            // Invisible badge for height consistency
+                            ZStack(alignment: .center) {
+                                Color.clear
+                                    .frame(width: 0, height: 22)
+                            }
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
