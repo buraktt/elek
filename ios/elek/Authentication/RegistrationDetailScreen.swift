@@ -5,6 +5,7 @@ struct RegistrationDetailScreen: View {
     @State private var name = ""
     @State private var birthday = Date()
     @State private var errorMessage: String?
+    @State private var isLoading = false
 
     var isFormValid: Bool {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -14,43 +15,78 @@ struct RegistrationDetailScreen: View {
     }
 
     var body: some View {
-        VStack {
-            Text(LocalizedStrings.RegistrationDetail.completeRegistration)
-                .font(.largeTitle)
-                .padding()
+        ZStack {
+            Color(.systemGroupedBackground).edgesIgnoringSafeArea(.all)
+            VStack(spacing: 20) {
+                Text(LocalizedStrings.RegistrationDetail.completeRegistration)
+                    .font(.title)
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 50)
 
-            TextField(LocalizedStrings.RegistrationDetail.namePlaceholder, text: $name)
-                .padding()
-                // .autocapitalization(.words)
-                .onChange(of: name) { _ in
-                    validateForm()
+                VStack(alignment: .leading, spacing: 15) {
+                    Text(LocalizedStrings.RegistrationDetail.nameLabel)
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                    TextField("", text: $name)
+                        .padding()
+                        .background(Color(.secondarySystemBackground))
+                        .cornerRadius(10)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color(.separator), lineWidth: 1)
+                        )
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                        .onChange(of: name) { _ in
+                            validateForm()
+                        }
+                }
+                .padding(.horizontal)
+
+                VStack(alignment: .leading, spacing: 15) {
+                    Text(LocalizedStrings.RegistrationDetail.birthdayLabel)
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                    DatePicker("", selection: $birthday, displayedComponents: .date)
+                        .datePickerStyle(GraphicalDatePickerStyle())
+                        .padding()
+                        .background(Color(.secondarySystemBackground))
+                        .cornerRadius(10)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color(.separator), lineWidth: 1)
+                        )
+                        .onChange(of: birthday) { _ in
+                            validateForm()
+                        }
+                }
+                .padding(.horizontal)
+
+                if let errorMessage = errorMessage {
+                    Text(errorMessage)
+                        .foregroundColor(.red)
+                        .font(.caption)
+                        .padding(.horizontal)
                 }
 
-            DatePicker(LocalizedStrings.RegistrationDetail.birthday, selection: $birthday, displayedComponents: .date)
-                .datePickerStyle(GraphicalDatePickerStyle())
-                .padding()
-                .onChange(of: birthday) { _ in
-                    validateForm()
+                Button(action: {
+                    submit()
+                }) {
+                    Text(isLoading ? LocalizedStrings.RegistrationDetail.submitting : LocalizedStrings.RegistrationDetail.submit)
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(Color.blue)
+                        .cornerRadius(15)
+                        .shadow(radius: 5)
                 }
+                .padding(.horizontal)
+                .disabled(!isFormValid || isLoading)
 
-            if let errorMessage = errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
-                    .padding()
+                Spacer()
             }
-
-            Button(action: {
-                submit()
-            }) {
-                Text(LocalizedStrings.RegistrationDetail.submit)
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding()
-                    .frame(width: 220, height: 60)
-                    .background(Color.blue)
-                    .cornerRadius(15.0)
-            }
-            .disabled(!isFormValid)
             .padding()
         }
     }
@@ -80,6 +116,8 @@ struct RegistrationDetailScreen: View {
             return
         }
 
+        isLoading = true
+
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
 
         let dateFormatter = ISO8601DateFormatter()
@@ -90,6 +128,7 @@ struct RegistrationDetailScreen: View {
 
         ApiService.shared.updateUserInfo(updateInfo: updateInfo) { result in
             DispatchQueue.main.async {
+                isLoading = false
                 switch result {
                 case .success(let user):
                     userStore.user = user
