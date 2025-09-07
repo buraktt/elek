@@ -15,67 +15,111 @@ private struct CommentsContentView: View {
     let onReact: (Comment, String) -> Void
     let onLoadMore: () -> Void
 
+    var sortedComments: [Comment] {
+        comments.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+    }
+
     var body: some View {
         VStack {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
             }
-            List(comments) { comment in
-                VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
-                    HStack {
-                        ProfileImageView(imageUrl: comment.profileImage, size: 40, useThumbnail: true)
-                        Text(comment.name)
-                            .font(.headline)
-                    }
-                    if type == "question" {
-                        if let choiceId = comment.choice, let question = question, let choice = question.choices.first(where: { $0.id == choiceId }) {
-                            Text(choice.text)
-                                .font(.subheadline)
-                                .padding(5)
-                                .background(Color.gray.opacity(0.2))
-                                .cornerRadius(5)
+            GeometryReader { geometry in
+                ScrollView {
+                    LazyVStack {
+                        if sortedComments.isEmpty {
+                            if isLoading {
+                                ProgressView()
+                                    .padding()
+                            } else {
+                                Text("No comments yet")
+                                    .foregroundColor(.gray)
+                                    .padding()
+                            }
+                        } else {
+                            ForEach(sortedComments.indices, id: \.self) { index in
+                                let comment = sortedComments[index]
+
+                                VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
+                                    HStack {
+                                        ProfileImageView(imageUrl: comment.profileImage, size: 40, useThumbnail: true)
+                                        Text(comment.name)
+                                            .font(.headline)
+                                    }
+                                    if type == "question" {
+                                        if let choiceId = comment.choice, let question = question, let choice = question.choices.first(where: { $0.id == choiceId }) {
+                                            Text(choice.text)
+                                                .font(.subheadline)
+                                                .padding(5)
+                                                .background(Color.gray.opacity(0.2))
+                                                .cornerRadius(5)
+                                        }
+                                    }
+                                    Text(comment.text)
+                                        .font(.body)
+                                    HStack {
+                                        Spacer()
+                                        HStack {
+                                            Button(action: {
+                                                onReact(comment, "like")
+                                            }) {
+                                                Image(systemName: "hand.thumbsup.fill")
+                                            }
+                                            .buttonStyle(.borderless)
+                                            Text("\(comment.likes)")
+                                            Button(action: {
+                                                onReact(comment, "dislike")
+                                            }) {
+                                                Image(systemName: "hand.thumbsdown.fill")
+                                            }
+                                            .buttonStyle(.borderless)
+                                            Text("\(comment.dislikes)")
+                                        }
+                                    }
+                                }
+                                .padding()
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke(comment.createdBy == userStore.user?.id ? Color.blue : Color.gray, lineWidth: 1)
+                                )
+                                .rotationEffect(.degrees(180))
+                                .scaleEffect(x: -1, y: 1, anchor: .center)
+                                .onAppear {
+                                    if !sortedComments.isEmpty {
+                                        if sortedComments.count > 3 && comment.id == sortedComments[sortedComments.count - 3].id {
+                                            onLoadMore()
+                                        }
+                                    }
+                                }
+                                if shouldShowDateHeader(for: index) {
+                                    HeaderView(text: comment.getCreationDate().timeAgoDisplay())
+                                }
+                            }
                         }
                     }
-                    Text(comment.text)
-                        .font(.body)
-                    HStack {
-                        // Text(comment.createdBy)
-                        //     .font(.caption)
-                        //     .foregroundColor(.gray)
-                        Spacer()
-                        HStack {
-                            Button(action: {
-                                onReact(comment, "like")
-                            }) {
-                                Image(systemName: "hand.thumbsup.fill")
-                            }
-                            .buttonStyle(.borderless)
-                            Text("\(comment.likes)")
-                            Button(action: {
-                                onReact(comment, "dislike")
-                            }) {
-                                Image(systemName: "hand.thumbsdown.fill")
-                            }
-                            .buttonStyle(.borderless)
-                            Text("\(comment.dislikes)")
-                        }
+                    .background(GeometryReader {
+                        Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
+                    })
+                    .padding(.bottom, 20)
+                    
+                    if isLoading {
+                        ProgressView()
+                            .padding()
+                            .rotationEffect(.degrees(180))
+                            .scaleEffect(x: -1, y: 1, anchor: .center)
                     }
                 }
-                .padding()
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(comment.createdBy == userStore.user?.id ? Color.blue : Color.gray, lineWidth: 1)
-                )
-                .onAppear {
-                    if canLoadMore && !isLoading && comment.id == comments.last?.id {
+                .coordinateSpace(name: "scroll")
+                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
+                    if value > 100 && !isLoading && canLoadMore {
                         onLoadMore()
                     }
                 }
             }
-            if isLoading {
-                ProgressView()
-            }
+            .rotationEffect(.degrees(180))
+            .scaleEffect(x: -1, y: 1, anchor: .center)
+
             HStack {
                 TextField(LocalizedStrings.Comments.enterComment, text: $newCommentText, axis: .vertical)
                                    .lineLimit(5)
@@ -98,6 +142,20 @@ private struct CommentsContentView: View {
             }
             .padding()
         }
+    }
+
+    private func shouldShowDateHeader(for index: Int) -> Bool {
+        guard index < sortedComments.count else { return false }
+
+        let currentComment = sortedComments[index]
+
+        if index == sortedComments.count - 1 {
+            return true
+        }
+
+        let previousCommentInDisplay = sortedComments[index + 1]
+
+        return !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousCommentInDisplay.getCreationDate())
     }
 }
 
@@ -159,7 +217,9 @@ struct CommentsScreen: View {
         guard !isLoading else { return }
         isLoading = true
 
-        ApiService.shared.getComments(type: type, parent: parent, before: comments.last?.id) { result in
+        let oldestCommentId = comments.sorted(by: { $0.getCreationDate() < $1.getCreationDate() }).first?.id
+
+        ApiService.shared.getComments(type: type, parent: parent, before: oldestCommentId) { result in
             isLoading = false
             switch result {
             case .success(let newComments):
@@ -167,6 +227,7 @@ struct CommentsScreen: View {
                     canLoadMore = false
                 } else {
                     comments.append(contentsOf: newComments)
+                    canLoadMore = newComments.count == 20
                 }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription

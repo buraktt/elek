@@ -13,4 +13,9 @@ struct Comment: Codable, Identifiable {
     let name: String
     let profileImage: String?
     let choice: String?
+
+    // Helper method for date comparison
+    func getCreationDate() -> Date {
+        return createdAt.iso8601withFractionalSeconds ?? Date.distantPast
+    }
 }
