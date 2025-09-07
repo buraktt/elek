@@ -208,7 +208,10 @@ struct QuestionScreen: View {
                 mainContent
             }
             .edgesIgnoringSafeArea(.horizontal)
-            .onAppear(perform: loadQuestion)
+            .onAppear {
+                loadQuestion()
+
+            }
             .onChange(of: questionId) {
                 loadQuestion()
             }
@@ -216,12 +219,7 @@ struct QuestionScreen: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     if let question = question {
-                        Text(question.category)
-                            .font(.system(size: 13))
-                            .foregroundColor(Color(.systemBackground))
-                            .padding(8)
-                            .background(Color.accentColor)
-                            .cornerRadius(12)
+                        CategoryTag(categoryId: question.category)
                     }
                 }
                 if errorMessage == nil {

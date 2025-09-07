@@ -4,6 +4,7 @@ struct ContentView: View {
     @StateObject private var userStore = UserStore.shared
     @StateObject private var navigationState = NavigationState.shared
     @StateObject private var notificationManager = NotificationManager.shared
+    @StateObject private var categoryStore = CategoryStore.shared
     @State private var showRegistrationDetail = false
     @State private var isLoggedIn = false
     @State private var isShowingSplash = true
@@ -24,10 +25,12 @@ struct ContentView: View {
                         if user.registrationCompleted && !user.setupCompleted {
                             CategorySelectionScreen()
                                 .environmentObject(userStore)
+                                .environmentObject(categoryStore)
                         } else if user.registrationCompleted && user.setupCompleted {
                             HomeScreen(isLoggedIn: $isLoggedIn)
                                 .environmentObject(userStore)
                                 .environmentObject(navigationState)
+                                .environmentObject(categoryStore)
                         } else {
                             ProgressView()
                         }

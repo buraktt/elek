@@ -22,7 +22,7 @@ struct VoteScreen: View {
                     .foregroundColor(.red)
             } else if let question = question {
                 VStack(alignment: .leading) {
-                    CategoryTag(category: question.category).padding(.bottom, 8)
+                    CategoryTag(categoryId: question.category).padding(.bottom, 8)
                     QuestionText(text: question.text).padding(.bottom, 16)
                     VoteChoicesListView(choices: question.choices, selectedChoiceId: $selectedChoiceId)
                         // .padding(.top, 8)

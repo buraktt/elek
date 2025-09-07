@@ -4,6 +4,7 @@ struct HomeScreen: View {
     @Binding var isLoggedIn: Bool
     @EnvironmentObject var userStore: UserStore
     @EnvironmentObject var navigationState: NavigationState
+    @EnvironmentObject var categoryStore: CategoryStore
     @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
@@ -22,6 +23,7 @@ struct HomeScreen: View {
                         Label(LocalizedStrings.Home.questionTab, systemImage: "questionmark.circle")
                     }
                     .tag(1)
+                    .environmentObject(categoryStore)
                 Color.clear
                     .tabItem {
                         // Empty label for spacing
@@ -91,6 +93,7 @@ struct HomeScreen: View {
         // )
         .sheet(isPresented: $showVoteScreen) {
             VoteScreen(isPresented: $showVoteScreen, navigationState: navigationState)
+                .environmentObject(categoryStore)
         }
         .onChange(of: showVoteScreen) { _, newValue in
             if !newValue, submittedQuestionId != nil {

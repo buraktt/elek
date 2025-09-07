@@ -112,6 +112,7 @@ struct elekApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(UserStore.shared)
+                .environmentObject(CategoryStore.shared)
                 .onOpenURL { url in
                     GIDSignIn.sharedInstance.handle(url)
                 }

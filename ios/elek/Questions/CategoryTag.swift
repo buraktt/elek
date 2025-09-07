@@ -1,10 +1,12 @@
 import SwiftUI
 
 struct CategoryTag: View {
-    let category: String
+    let categoryId: String
+    @EnvironmentObject var categoryStore: CategoryStore
+    
     var body: some View {
         HStack {
-            Text(category)
+            Text(categoryStore.getCategoryLabel(for: categoryId))
                 .font(Font.custom("HelvetiHand", size: 13))
                 .foregroundColor(.white)
                 .padding(8)

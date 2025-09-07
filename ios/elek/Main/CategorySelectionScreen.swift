@@ -2,22 +2,21 @@ import SwiftUI
 
 struct CategorySelectionScreen: View {
     @EnvironmentObject var userStore: UserStore
-    @State private var categories: [Category] = []
+    @EnvironmentObject var categoryStore: CategoryStore
     @State private var selectedCategories = Set<String>()
-    @State private var isCategoriesLoading = false
     @State private var errorMessage: String?
     @State private var isLoading = false
 
     var body: some View {
         VStack {
-            if isCategoriesLoading {
+            if categoryStore.isLoading {
                 ProgressView()
-                } else if let errorMessage = errorMessage {
+                } else if let errorMessage = errorMessage ?? categoryStore.errorMessage {
                     Text(errorMessage)
                         .foregroundColor(.red)
                 } else {
                     List {
-                        ForEach(categories, id: \.id) { category in
+                        ForEach(categoryStore.categories, id: \.id) { category in
                             Toggle(isOn: Binding(
                                 get: { selectedCategories.contains(category.id) },
                                 set: { isSelected in
@@ -56,33 +55,40 @@ struct CategorySelectionScreen: View {
 
             }
             .navigationTitle(LocalizedStrings.Common.categories)
-            .onAppear(perform: loadData)
+            .onAppear {
+                loadData()
+                if categoryStore.categories.isEmpty {
+                    categoryStore.loadCategories()
+                }
+            }
             .onReceive(userStore.$user) { user in
                 if let user = user, let categories = user.categories, !categories.isEmpty {
                     self.selectedCategories = Set(categories)
                 } else if let user = user, user.categories?.isEmpty ?? true {
                     // If user has no categories selected, select all available categories
-                    self.selectedCategories = Set(self.categories.map { $0.id })
+                    self.selectedCategories = Set(self.categoryStore.categories.map { $0.id })
+                }
+            }
+            .onReceive(categoryStore.$categories) { categories in
+                if !categories.isEmpty && self.selectedCategories.isEmpty {
+                    if let user = userStore.user, let userCategories = user.categories, !userCategories.isEmpty {
+                        self.selectedCategories = Set(userCategories)
+                    } else {
+                        // If user has no categories selected, select all available categories
+                        self.selectedCategories = Set(categories.map { $0.id })
+                    }
                 }
             }
     }
 
     private func loadData() {
-        isCategoriesLoading = true
-        ApiService.shared.listCategories { result in
-            isCategoriesLoading = false
-            switch result {
-            case .success(let fetchedCategories):
-                self.categories = fetchedCategories
-                if let user = userStore.user, let categories = user.categories, !categories.isEmpty {
-                    self.selectedCategories = Set(categories)
-                } else {
-                    // If user has no categories selected, select all available categories
-                    self.selectedCategories = Set(fetchedCategories.map { $0.id })
-                }
-            case .failure(let error):
-                self.errorMessage = error.localizedDescription
-            }
+        // Categories are loaded by CategoryStore
+        // Just set selected categories based on user preferences
+        if let user = userStore.user, let categories = user.categories, !categories.isEmpty {
+            self.selectedCategories = Set(categories)
+        } else if let user = userStore.user, user.categories?.isEmpty ?? true, !categoryStore.categories.isEmpty {
+            // If user has no categories selected, select all available categories
+            self.selectedCategories = Set(categoryStore.categories.map { $0.id })
         }
     }
 
