@@ -179,12 +179,13 @@ struct ChatBubble: View {
     var time: String? = nil
 
     var body: some View {
-        let maxWidth = UIScreen.main.bounds.width * 0.78
+        let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
 
         VStack(alignment: .leading, spacing: 8) {
             if let highlight = highlight {
                 Text(highlight)
                     .font(.caption)
+                    .lineLimit(2)
                     .padding(6)
                     // Use a white highlight for sender so it stands out on the green bubble.
                     .background(isSender ? Color.white.opacity(0.90) : Color.blue.opacity(0.20))
@@ -213,6 +214,7 @@ struct ChatBubble: View {
             ChatBubbleShape(isSender: isSender)
                 .fill(isSender ? Color.green : Color.blue.opacity(0.12))
         )
+        .fixedSize(horizontal: true, vertical: false)
         .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
     }
 }
@@ -278,7 +280,7 @@ struct CommentsScreen: View {
         text: "En 'baba' müzisyen?",
         category: "music",
         choices: [
-            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses", votes: 15),
+            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses ve arkadaslari", votes: 15),
             Choice(id: "001u7COv3hpPYR3w7G9R", text: "Erkin Koray", votes: 1),
             Choice(id: "001u7COv4Y0JDI4Uwezu", text: "Orhan Gencebay", votes: 0)
         ],
@@ -549,7 +551,7 @@ struct PreviewCommentsScreen: View {
         text: "En 'baba' müzisyen?",
         category: "music",
         choices: [
-            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses", votes: 15),
+            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses ve arkadaslari neler yaptilar neler falan fesmekan", votes: 15),
             Choice(id: "001u7COv3hpPYR3w7G9R", text: "Erkin Koray", votes: 1),
             Choice(id: "001u7COv4Y0JDI4Uwezu", text: "Orhan Gencebay", votes: 0)
         ],
