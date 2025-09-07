@@ -4,6 +4,7 @@ struct QuestionScreen: View {
     let questionId: String?
     @State private var question: Question?
     @State private var errorMessage: String?
+    @State private var loadErrorMessage: String?
     @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
@@ -202,7 +203,6 @@ struct QuestionScreen: View {
     }
 
     var body: some View {
-
         NavigationView {
             ScrollView {
                 mainContent
@@ -244,61 +244,38 @@ struct QuestionScreen: View {
                 })
             }
         }
-
         .overlay(
-
             Group {
-
-                if let errorMessage = errorMessage {
-
+                if let loadErrorMessage = loadErrorMessage {
                     VStack {
-
                         Spacer()
-
                         VStack {
-
                             Image(systemName: "wind")
-
                                 .resizable()
-
                                 .scaledToFit()
-
                                 .frame(width: 100, height: 100)
-
                                 .foregroundColor(Color(.systemGray))
-
                             Text(LocalizedStrings.Warnings.noLastQuestion)
-
                                 .font(.headline)
-
                                 .foregroundColor(Color(.systemGray))
-
                         }
-
                         Spacer()
-
                     }
-
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                    // .edgesIgnoringSafeArea(.all)
-
                 }
-
             }
-
         )
     }
 
     private func loadQuestion() {
-        self.errorMessage = nil
+        self.loadErrorMessage = nil
         if let questionId = questionId {
             ApiService.shared.getQuestion(id: questionId) { result in
                 switch result {
                 case .success(let question):
                     self.question = question
                 case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+                    self.loadErrorMessage = error.localizedDescription
                 }
             }
         } else {
@@ -307,7 +284,7 @@ struct QuestionScreen: View {
                 case .success(let question):
                     self.question = question
                 case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+                    self.loadErrorMessage = error.localizedDescription
                 }
             }
         }
