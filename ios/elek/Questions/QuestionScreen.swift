@@ -130,73 +130,109 @@ struct QuestionScreen: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
-                LinearGradient(gradient: Gradient(colors: [.white, .blue.opacity(0.08), .purple.opacity(0.08)]), startPoint: .top, endPoint: .bottom)
-                    .ignoresSafeArea()
-                ScrollView {
-                    VStack(spacing: 16) {
-                        if let question = question {
-                            HStack {
-                                CategoryTag(category: question.category)
-                                Spacer()
-                            }
-                            QuestionText(text: question.text).padding(.bottom, 8)
-                            ChoicesListView(question: question).padding(.bottom, 16)
-                            QuestionStatsView(
-                                question: question,
-                                onLike: likeQuestion,
-                                onDislike: dislikeQuestion
-                            )
-                            FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
-                        } else if let errorMessage = errorMessage {
-                            VStack {
-                                Image(systemName: "wind")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 100, height: 100)
-                                    .foregroundColor(.gray)
-                                Text(LocalizedStrings.Warnings.noLastQuestion)
-                                    .font(.headline)
-                                    .foregroundColor(.gray)
-                            }
-                        } else {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .blue))
-                                .scaleEffect(1.5)
-                                .padding(32)
+            ScrollView {
+                VStack(spacing: 16) {
+                    if let question = question {
+                        HStack {
+                            CategoryTag(category: question.category)
+                            Spacer()
                         }
-                        Spacer()
+                        QuestionText(text: question.text).padding(.bottom, 8)
+                        ChoicesListView(question: question).padding(.bottom, 16)
+                        QuestionStatsView(
+                            question: question,
+                            onLike: likeQuestion,
+                            onDislike: dislikeQuestion
+                        )
+                        FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
+                    } else if errorMessage == nil {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: .blue))
+                            .scaleEffect(1.5)
+                            .padding(32)
                     }
-                    .padding()
+                    Spacer()
                 }
+                .padding()
             }
+            .edgesIgnoringSafeArea(.horizontal)
             .onAppear(perform: loadQuestion)
             .onChange(of: questionId) {
                 loadQuestion()
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
-                        self.showMyQuestions = true
-                    }) {
-                        Image(systemName: "clock")
-                            .font(.title2)
-                            .foregroundColor(.blue)
-                            .padding(8)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(12)
-                            .shadow(color: .blue.opacity(0.08), radius: 2, x: 0, y: 1)
+                if errorMessage == nil {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button(action: {
+                            self.showMyQuestions = true
+                        }) {
+                            Image(systemName: "clock")
+                                .font(.title2)
+                                .foregroundColor(.blue)
+                                .padding(8)
+                                .background(Color(.systemGray6))
+                                .cornerRadius(12)
+                                .shadow(color: .blue.opacity(0.08), radius: 2, x: 0, y: 1)
+                        }
                     }
                 }
             }
-            .sheet(isPresented: $showMyQuestions) {
+                        .sheet(isPresented: $showMyQuestions) {
+
                 MyQuestionsScreen()
+
             }
+
         }
+
+        .overlay(
+
+            Group {
+
+                if let errorMessage = errorMessage {
+
+                    VStack {
+
+                        Spacer()
+
+                        VStack {
+
+                            Image(systemName: "wind")
+
+                                .resizable()
+
+                                .scaledToFit()
+
+                                .frame(width: 100, height: 100)
+
+                                .foregroundColor(.gray)
+
+                            Text(LocalizedStrings.Warnings.noLastQuestion)
+
+                                .font(.headline)
+
+                                .foregroundColor(.gray)
+
+                        }
+
+                        Spacer()
+
+                    }
+
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    // .edgesIgnoringSafeArea(.all)
+
+                }
+
+            }
+
+        )
     }
 
     private func loadQuestion() {
+        self.errorMessage = nil
         if let questionId = questionId {
             ApiService.shared.getQuestion(id: questionId) { result in
                 switch result {
