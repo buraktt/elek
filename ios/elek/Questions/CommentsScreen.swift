@@ -1,18 +1,19 @@
 import SwiftUI
 
-struct CommentsScreen: View {
+private struct CommentsContentView: View {
+    @Binding var comments: [Comment]
+    @Binding var errorMessage: String?
+    @Binding var isLoading: Bool
+    @Binding var canLoadMore: Bool
+    @Binding var newCommentText: String
+    @Binding var isSending: Bool
+    @Binding var question: Question?
+    @ObservedObject var userStore: UserStore
     let type: String
     let parent: String
-
-    @State private var comments: [Comment] = []
-    @State private var errorMessage: String?
-    @State private var isLoading = false
-    @State private var canLoadMore = true
-    @State private var newCommentText = ""
-    @State private var isSending = false
-    @State private var question: Question?
-    @StateObject private var userStore = UserStore()
-
+    let onSendComment: () -> Void
+    let onReact: (Comment, String) -> Void
+    let onLoadMore: () -> Void
 
     var body: some View {
         VStack {
@@ -45,14 +46,14 @@ struct CommentsScreen: View {
                         Spacer()
                         HStack {
                             Button(action: {
-                                react(to: comment, with: "like")
+                                onReact(comment, "like")
                             }) {
                                 Image(systemName: "hand.thumbsup.fill")
                             }
                             .buttonStyle(.borderless)
                             Text("\(comment.likes)")
                             Button(action: {
-                                react(to: comment, with: "dislike")
+                                onReact(comment, "dislike")
                             }) {
                                 Image(systemName: "hand.thumbsdown.fill")
                             }
@@ -67,8 +68,8 @@ struct CommentsScreen: View {
                         .stroke(comment.createdBy == userStore.user?.id ? Color.blue : Color.gray, lineWidth: 1)
                 )
                 .onAppear {
-                    if self.canLoadMore && !self.isLoading && comment.id == self.comments.last?.id {
-                        loadComments()
+                    if canLoadMore && !isLoading && comment.id == comments.last?.id {
+                        onLoadMore()
                     }
                 }
             }
@@ -89,7 +90,7 @@ struct CommentsScreen: View {
                                        }
                                    }
 
-                Button(action: sendComment) {
+                Button(action: onSendComment) {
                     Image(systemName: "paperplane.fill")
                         .font(.system(size: 24))
                 }
@@ -97,6 +98,38 @@ struct CommentsScreen: View {
             }
             .padding()
         }
+    }
+}
+
+struct CommentsScreen: View {
+    let type: String
+    let parent: String
+
+    @State private var comments: [Comment] = []
+    @State private var errorMessage: String?
+    @State private var isLoading = false
+    @State private var canLoadMore = true
+    @State private var newCommentText = ""
+    @State private var isSending = false
+    @State private var question: Question?
+    @StateObject private var userStore = UserStore()
+
+    var body: some View {
+        CommentsContentView(
+            comments: $comments,
+            errorMessage: $errorMessage,
+            isLoading: $isLoading,
+            canLoadMore: $canLoadMore,
+            newCommentText: $newCommentText,
+            isSending: $isSending,
+            question: $question,
+            userStore: userStore,
+            type: type,
+            parent: parent,
+            onSendComment: sendComment,
+            onReact: react,
+            onLoadMore: loadComments
+        )
         .onAppear(perform: onAppear)
         .navigationTitle(LocalizedStrings.Common.comment)
     }
@@ -177,59 +210,79 @@ struct CommentsScreen: View {
 }
 struct CommentsScreen_Previews: PreviewProvider {
     static var previews: some View {
-        CommentsScreen(type: "question", parent: "sample-question-id")
-            .onAppear {
-                // Add some dummy comments for preview
-                let dummyComments = [
-                    Comment(
-                        id: "1",
-                        type: "question",
-                        parent: "sample-question-id",
-                        text: "This is a great question!",
-                        createdBy: "user1",
-                        likes: 3,
-                        dislikes: 0,
-                        createdAt: "2023-01-01T00:00:00Z",
-                        comments: 0,
-                        name: "Alice",
-                        profileImage: nil,
-                        choice: nil
-                    ),
-                    Comment(
-                        id: "2",
-                        type: "question",
-                        parent: "sample-question-id",
-                        text: "I have the same issue.",
-                        createdBy: "user2",
-                        likes: 1,
-                        dislikes: 1,
-                        createdAt: "2023-01-01T00:00:00Z",
-                        comments: 0,
-                        name: "Bob",
-                        profileImage: nil,
-                        choice: nil
-                    ),
-                    Comment(
-                        id: "3",
-                        type: "question",
-                        parent: "sample-question-id",
-                        text: "Try restarting your device.",
-                        createdBy: "user3",
-                        likes: 2,
-                        dislikes: 0,
-                        createdAt: "2023-01-01T00:00:00Z",
-                        comments: 0,
-                        name: "Charlie",
-                        profileImage: nil,
-                        choice: nil
-                    )
-                ]
-                // Use reflection to set the @State property for preview
-                let mirror = Mirror(reflecting: CommentsScreen(type: "question", parent: "sample-question-id"))
-                if let commentsState = mirror.children.first(where: { $0.label == "comments" }) {
-                    var comments = commentsState.value as! [Comment]
-                    comments = dummyComments
-                }
-            }
+        PreviewCommentsScreen()
+    }
+}
+
+struct PreviewCommentsScreen: View {
+    @State private var comments: [Comment] = [
+        Comment(
+            id: "1",
+            type: "question",
+            parent: "sample-question-id",
+            text: "This is a great question!",
+            createdBy: "user1",
+            likes: 3,
+            dislikes: 0,
+            createdAt: "2023-01-01T00:00:00Z",
+            comments: 0,
+            name: "Alice",
+            profileImage: nil,
+            choice: nil
+        ),
+        Comment(
+            id: "2",
+            type: "question",
+            parent: "sample-question-id",
+            text: "I have the same issue.",
+            createdBy: "user2",
+            likes: 1,
+            dislikes: 1,
+            createdAt: "2023-01-01T00:00:00Z",
+            comments: 0,
+            name: "Bob",
+            profileImage: nil,
+            choice: nil
+        ),
+        Comment(
+            id: "3",
+            type: "question",
+            parent: "sample-question-id",
+            text: "Try restarting your device.",
+            createdBy: "user3",
+            likes: 2,
+            dislikes: 0,
+            createdAt: "2023-01-01T00:00:00Z",
+            comments: 0,
+            name: "Charlie",
+            profileImage: nil,
+            choice: nil
+        )
+    ]
+    @State private var errorMessage: String?
+    @State private var isLoading = false
+    @State private var canLoadMore = true
+    @State private var newCommentText = ""
+    @State private var isSending = false
+    @State private var question: Question?
+    @StateObject private var userStore = UserStore()
+
+    var body: some View {
+        CommentsContentView(
+            comments: $comments,
+            errorMessage: $errorMessage,
+            isLoading: $isLoading,
+            canLoadMore: $canLoadMore,
+            newCommentText: $newCommentText,
+            isSending: $isSending,
+            question: $question,
+            userStore: userStore,
+            type: "question",
+            parent: "sample-question-id",
+            onSendComment: {},
+            onReact: { _, _ in },
+            onLoadMore: {}
+        )
+        .navigationTitle("Comment")
     }
 }
