@@ -74,25 +74,25 @@ private struct CommentsContentView: View {
                                         )
                                         if comment.createdBy != userStore.user?.id { Spacer() }
                                     }
-                                    HStack {
-                                        Spacer()
-                                        // HStack {
-                                        //     Button(action: {
-                                        //         onReact(comment, "like")
-                                        //     }) {
-                                        //         Image(systemName: "hand.thumbsup.fill")
-                                        //     }
-                                        //     .buttonStyle(.borderless)
-                                        //     Text("\(comment.likes)")
-                                        //     Button(action: {
-                                        //         onReact(comment, "dislike")
-                                        //     }) {
-                                        //         Image(systemName: "hand.thumbsdown.fill")
-                                        //     }
-                                        //     .buttonStyle(.borderless)
-                                        //     Text("\(comment.dislikes)")
-                                        // }
-                                    }
+                                    // HStack {
+                                    //     Spacer()
+                                    //     // HStack {
+                                    //     //     Button(action: {
+                                    //     //         onReact(comment, "like")
+                                    //     //     }) {
+                                    //     //         Image(systemName: "hand.thumbsup.fill")
+                                    //     //     }
+                                    //     //     .buttonStyle(.borderless)
+                                    //     //     Text("\(comment.likes)")
+                                    //     //     Button(action: {
+                                    //     //         onReact(comment, "dislike")
+                                    //     //     }) {
+                                    //     //         Image(systemName: "hand.thumbsdown.fill")
+                                    //     //     }
+                                    //     //     .buttonStyle(.borderless)
+                                    //     //     Text("\(comment.dislikes)")
+                                    //     // }
+                                    // }
                                 }
                                 .padding()
                                 .rotationEffect(.degrees(180))
@@ -185,8 +185,9 @@ struct ChatBubble: View {
             if let highlight = highlight {
                 Text(highlight)
                     .font(.caption)
-                    .lineLimit(2)
                     .padding(6)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // .frame(minWidth: 0, maxWidth: maxWidth - 16, alignment: .leading)
                     // Use a white highlight for sender so it stands out on the green bubble.
                     .background(isSender ? Color.white.opacity(0.90) : Color.blue.opacity(0.20))
                     .foregroundColor(isSender ? Color.green : .primary)
@@ -195,18 +196,21 @@ struct ChatBubble: View {
 
             Text(text)
                 .font(font)
-                .fixedSize(horizontal: false, vertical: true)
-                .multilineTextAlignment(.leading)
+                // .lineLimit(nil)
+                // .fixedSize(horizontal: false, vertical: true)
+                // .frame(maxWidth: maxWidth - 16, alignment: .leading)
 
-            if let time = time {
-                HStack {
-                    Spacer()
-                    Text(time)
-                        .font(.caption2)
-                        .foregroundColor(isSender ? Color.white.opacity(0.85) : Color.gray)
-                }
-                .padding(.top, 4)
-            }
+                // .multilineTextAlignment(.leading)
+
+            // if let time = time {
+            //     HStack {
+            //         Spacer()
+            //         Text(time)
+            //             .font(.caption2)
+            //             .foregroundColor(isSender ? Color.white.opacity(0.85) : Color.gray)
+            //     }
+            //     .padding(.top, 4)
+            // }
         }
         .padding(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
         .foregroundColor(isSender ? .white : .primary)
@@ -214,8 +218,8 @@ struct ChatBubble: View {
             ChatBubbleShape(isSender: isSender)
                 .fill(isSender ? Color.green : Color.blue.opacity(0.12))
         )
-        .fixedSize(horizontal: true, vertical: false)
-        .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
+        // .fixedSize(horizontal: false, vertical: false)
+        // .frame(minWidth: 0, maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
     }
 }
 
@@ -404,7 +408,7 @@ struct PreviewCommentsScreen: View {
             id: "30Db9IU1KaeqcuVQFkw7o8lfs0P",
             type: "question",
             parent: "001u7COv1OUCV83gVyLZ",
-            text: "This is a yorum 2",
+            text: "This is a yorum 2 asd asd asd asd asd asd asd asjdhjgashgd ajsdhg ajshdg ajshdg ajsdgajsdgajsdgajsdgasjdg",
             createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
             likes: 0,
             dislikes: 0,
@@ -551,7 +555,7 @@ struct PreviewCommentsScreen: View {
         text: "En 'baba' müzisyen?",
         category: "music",
         choices: [
-            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses ve arkadaslari neler yaptilar neler falan fesmekan", votes: 15),
+            Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses neler olacak neler falan filan fesmekan hobarey mobarey", votes: 15),
             Choice(id: "001u7COv3hpPYR3w7G9R", text: "Erkin Koray", votes: 1),
             Choice(id: "001u7COv4Y0JDI4Uwezu", text: "Orhan Gencebay", votes: 0)
         ],
