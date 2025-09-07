@@ -18,7 +18,8 @@ struct QuestionScreen: View {
                 Text(question.text)
                     .font(.system(size: 20, weight: .semibold))
                     .padding(.bottom, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .multilineTextAlignment(.center)
                 VStack() {
                     ForEach(question.choices.filter { showAllChoices || ($0.votes ?? 0) > 0 }.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
                         if (choice.votes ?? 0) > 0 {
@@ -130,7 +131,7 @@ struct QuestionScreen: View {
                         .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 4)
                 .padding(.vertical, 8)
 
                 // Stats and comments
