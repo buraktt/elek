@@ -8,7 +8,7 @@ struct ProfileImageView: View {
     var body: some View {
         let url = useThumbnail ? getThumbnailURL(from: imageUrl) : URL(string: imageUrl ?? "")
 
-        if let url = url {
+        if let url = url, let imageUrl = imageUrl, !imageUrl.isEmpty {
             AsyncImage(url: url) { image in
                 image.resizable()
             } placeholder: {
