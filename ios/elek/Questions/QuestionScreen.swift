@@ -8,6 +8,7 @@ struct QuestionScreen: View {
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
     @State private var showMyQuestions = false
+    @State private var showAllChoices = false
     @EnvironmentObject var navigationState: NavigationState
 
     private var mainContent: some View {
@@ -26,7 +27,7 @@ struct QuestionScreen: View {
                     .font(.title)
                     .padding(.bottom, 8)
                 VStack() {
-                    ForEach(question.choices) { choice in
+                    ForEach(question.choices.filter { showAllChoices || ($0.votes ?? 0) > 0 }.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
                         NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
                             VStack(spacing: 8) {
                                 if (choice.votes ?? 0) > 0 {
@@ -78,6 +79,14 @@ struct QuestionScreen: View {
                     }
                 }
                 .padding(.bottom, 16)
+                if question.choices.contains(where: { ($0.votes ?? 0) == 0 }) {
+                    Button(action: { showAllChoices.toggle() }) {
+                        Text(showAllChoices ? "Hide choices with 0 votes" : "Show all choices")
+                            .font(.subheadline)
+                            .foregroundColor(.blue)
+                    }
+                    .padding(.top, 8)
+                }
                 VStack(spacing: 16) {
                     HStack(spacing: 16) {
                         VStack(spacing: 4) {
