@@ -61,6 +61,7 @@ struct LocalizedStrings {
 
     struct Question {
         static let votes = "%d oy"
+        static let showAllChoices = "diğer seçenekler"
     }
 
     struct Comments {

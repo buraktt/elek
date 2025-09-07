@@ -79,11 +79,16 @@ struct QuestionScreen: View {
                     }
                 }
                 .padding(.bottom, 16)
-                if question.choices.contains(where: { ($0.votes ?? 0) == 0 }) {
+                if question.choices.contains(where: { ($0.votes ?? 0) == 0 }) && !showAllChoices {
                     Button(action: { showAllChoices.toggle() }) {
-                        Text(showAllChoices ? "Hide choices with 0 votes" : "Show all choices")
-                            .font(.subheadline)
-                            .foregroundColor(.blue)
+                        HStack {
+                            Text(LocalizedStrings.Question.showAllChoices)
+                                .font(.subheadline)
+                                .foregroundColor(.blue)
+                            Image(systemName: "chevron.down")
+                                .foregroundColor(.blue)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.top, 8)
                 }
