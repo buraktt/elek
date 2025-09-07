@@ -44,6 +44,59 @@ struct QuestionScreen: View {
                     }
                     // .padding(.top, 8)
                 }
+
+                // Like, Dislike, Follow buttons (moved here)
+                HStack(spacing: 16) {
+                    Button(action: likeQuestion) {
+                        HStack(spacing: 6) {
+                            Image("fire")
+                                .resizable()
+                                .frame(width: 20, height: 20)
+                            Text("\(LocalizedStrings.Question.mis) (\(question.likes ?? 0))")
+                                .font(.system(size: 16))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .foregroundColor(.white)
+                        .background(question.reaction == "like" ? Color(.systemBlue) : Color(.systemGray))
+                        .cornerRadius(16)
+                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+                    }
+                    Button(action: dislikeQuestion) {
+                        HStack(spacing: 6) {
+                            Image("poop")
+                                .resizable()
+                                .frame(width: 20, height: 20)
+                            Text("\(LocalizedStrings.Question.pis) (\(question.dislikes ?? 0))")
+                                .font(.system(size: 16))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .foregroundColor(.white)
+                        .background(question.reaction == "dislike" ? Color(.systemBlue) : Color(.systemGray))
+                        .cornerRadius(16)
+                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+                    }
+                    Button(action: { toggleFollow() }) {
+                        HStack(spacing: 6) {
+                            Image("footsteps")
+                                .resizable()
+                                .frame(width: 20, height: 20)
+                            Text(question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow)
+                                .font(.system(size: 16))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .foregroundColor(.white)
+                        .background(question.isFollowing ?? false ? Color(.systemRed) : Color(.systemBlue))
+                        .cornerRadius(16)
+                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+
+                // Stats and comments
                 VStack(spacing: 16) {
                     HStack(spacing: 16) {
                         VStack(spacing: 4) {
@@ -86,22 +139,6 @@ struct QuestionScreen: View {
                         .cornerRadius(12)
                     }
                     HStack(spacing: 16) {
-                        Button(action: likeQuestion) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "hand.thumbsup.fill")
-                                    .foregroundColor(question.reaction == "like" ? Color(.systemBlue) : .primary)
-                                Text("\(question.likes ?? 0)")
-                                    .font(.subheadline)
-                            }
-                        }
-                        Button(action: dislikeQuestion) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "hand.thumbsdown.fill")
-                                    .foregroundColor(question.reaction == "dislike" ? Color(.systemBlue) : .primary)
-                                Text("\(question.dislikes ?? 0)")
-                                    .font(.subheadline)
-                            }
-                        }
                         NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
                             HStack(spacing: 4) {
                                 Image(systemName: "text.bubble.fill")
@@ -114,16 +151,6 @@ struct QuestionScreen: View {
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 8)
-                Button(action: { toggleFollow() }) {
-                    Text(question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow)
-                        .font(.system(size: 16))
-                        .padding()
-                        .padding(.horizontal, 24)
-                        .foregroundColor(.white)
-                        .background(question.isFollowing ?? false ? Color(.systemRed) : Color(.systemBlue))
-                        .cornerRadius(16)
-                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
-                }
             } else if errorMessage == nil {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: Color(.systemBlue)))
