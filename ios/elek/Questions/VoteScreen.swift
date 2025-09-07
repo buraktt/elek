@@ -10,42 +10,71 @@ struct VoteScreen: View {
     @ObservedObject var navigationState: NavigationState
 
     var body: some View {
-        VStack {
-            if isLoading {
-                ProgressView()
-            } else if let badgeErrorData = badgeErrorData {
-                NavigationView {
-                    BadgeErrorView(mustHave: badgeErrorData.mustHave, mustNotHave: badgeErrorData.mustNotHave)
+        NavigationView {
+            ZStack(alignment: .bottom) {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        if isLoading {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: Color(.systemBlue)))
+                                .scaleEffect(1.5)
+                                .padding(32)
+                        } else if let badgeErrorData = badgeErrorData {
+                            BadgeErrorView(mustHave: badgeErrorData.mustHave, mustNotHave: badgeErrorData.mustNotHave)
+                        } else if let errorMessage = errorMessage {
+                            Text(errorMessage)
+                                .foregroundColor(.red)
+                        } else if let question = question {
+                            // Question text
+                            Text(question.text)
+                                .font(.system(size: 20, weight: .semibold))
+                                .padding(.bottom, 8)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                                .multilineTextAlignment(.center)
+                            
+                            // Choices
+                            VStack {
+                                ForEach(question.choices, id: \.id) { choice in
+                                    choiceView(for: choice)
+                                }
+                            }
+                            
+                            // Add bottom padding to account for overlaid buttons
+                            Spacer()
+                                .frame(height: 100)
+                        } else {
+                            Text(LocalizedStrings.Vote.noQuestionAvailable)
+                        }
+                    }
+                    .padding()
                 }
-            } else if let errorMessage = errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
-            } else if let question = question {
-                VStack(alignment: .leading) {
-                    CategoryTag(categoryId: question.category).padding(.bottom, 8)
-                    QuestionText(text: question.text).padding(.bottom, 16)
-                    VoteChoicesListView(choices: question.choices, selectedChoiceId: $selectedChoiceId)
-                        // .padding(.top, 8)
-
-                    Spacer()
-
-                    VoteChoicesGridView(choices: question.choices, selectedChoiceId: $selectedChoiceId)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.bottom)
-
+                .edgesIgnoringSafeArea(.horizontal)
+                .onAppear(perform: loadNextQuestion)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        if let question = question {
+                            CategoryTag(categoryId: question.category)
+                        }
+                    }
+                }
+                
+                // Action buttons at bottom of screen
+                if question != nil {
                     VoteActionsView(
                         skipAction: loadNextQuestion,
                         submitAction: submitVote,
                         submitDisabled: selectedChoiceId == nil
                     )
                     .padding(.horizontal)
+                    .padding(.bottom, 20)
+                    .background(
+                        Color(.systemBackground)
+                            .edgesIgnoringSafeArea(.bottom)
+                    )
                 }
-                .padding()
-            } else {
-                Text(LocalizedStrings.Vote.noQuestionAvailable)
             }
         }
-        .onAppear(perform: loadNextQuestion)
     }
 
     private func loadNextQuestion() {
@@ -81,96 +110,89 @@ struct VoteScreen: View {
             }
         }
     }
-}
-
-
-struct VoteChoicesListView: View {
-    let choices: [Choice]
-    @Binding var selectedChoiceId: String?
-    var body: some View {   
-        // Precompute enumerated choices to help type-checker
-        let enumeratedChoices = Array(choices.enumerated())
-        ForEach(enumeratedChoices, id: \ .element.id) { index, choice in
-            Button(action: {
-                self.selectedChoiceId = choice.id
-            }) {
-                RaisedBox(boxColor: self.selectedChoiceId == choice.id ? Color(red: 116/255, green: 192/255, blue: 252/255) : Color.clear) {
-                    HStack {
-                        Text(choice.text)
-                            .font(Font.custom("HelvetiHand", size: 16))
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        if self.selectedChoiceId == choice.id {
-                            Image(systemName: "\(index + 1).circle.fill")
-                        } else {
-                            Image(systemName: "\(index + 1).circle")
-                        }
-                    }
-                    .padding(12)
-                }
-            }
-            .foregroundColor(.primary)
-        }
-    }
-}
-
-struct VoteChoicesGridView: View {
-    let choices: [Choice]
-    @Binding var selectedChoiceId: String?
-    var body: some View {
-        // Precompute chunked choices to help type-checker
-        let enumeratedChoices = Array(choices.enumerated())
-        let chunkedChoices = enumeratedChoices.chunked(into: 4)
-        VStack {
-            ForEach(chunkedChoices.indices, id: \ .self) { rowIndex in
-                let row = chunkedChoices[rowIndex]
-                HStack {
-                    ForEach(row, id: \ .element.id) { index, choice in
-                        Button(action: {
-                            self.selectedChoiceId = choice.id
-                        }) {
-                            if self.selectedChoiceId == choice.id {
-                                Image(systemName: "\(index + 1).circle.fill")
-                                    .font(.largeTitle)
-                                    .foregroundColor(.blue)
-                            } else {
-                                Image(systemName: "\(index + 1).circle")
-                                    .font(.largeTitle)
-                                    .foregroundColor(.blue)
-                            }
-                        }
+    
+    private func choiceView(for choice: Choice) -> some View {
+        Button(action: {
+            self.selectedChoiceId = choice.id
+        }) {
+            HStack {
+                Text(choice.text)
+                    .font(.system(size: 14))
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.leading)
+                    .padding(.leading, 12)
+                    .padding(.vertical, 12)
+                
+                Spacer()
+                
+                // Always reserve space for checkmark to prevent layout shift
+                ZStack {
+                    // Invisible placeholder with same size as checkmark
+                    Image(systemName: "checkmark.circle.fill")
+                        .opacity(0)
+                        .padding(.trailing, 12)
+                    
+                    if selectedChoiceId == choice.id {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.blue)
+                            .padding(.trailing, 12)
                     }
                 }
             }
         }
+        .frame(maxWidth: .infinity)
+        .background(
+            selectedChoiceId == choice.id
+                ? Color(red: 1.0, green: 0.7, blue: 0.8).opacity(0.7)
+                : Color(.secondarySystemBackground)
+        )
+        .cornerRadius(12)
+        .padding(.bottom, 4)
     }
 }
+
 
 struct VoteActionsView: View {
     let skipAction: () -> Void
     let submitAction: () -> Void
     let submitDisabled: Bool
     var body: some View {
-        HStack(spacing: 20) {
-            RaisedButton(title: LocalizedStrings.Vote.skip, backgroundColor: Color(red: 0.9, green: 0.9, blue: 0.9), action: skipAction)
+        HStack(spacing: 16) {
+            Button(action: skipAction) {
+                HStack(spacing: 6) {
+                    Text(LocalizedStrings.Vote.skip)
+                        .font(.system(size: 16))
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .foregroundColor(.white)
+                .background(Color(.systemGray))
+                .cornerRadius(16)
+                .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+            }
+            
             Spacer(minLength: 0)
-            RaisedButton(title: LocalizedStrings.Common.submit, backgroundColor: submitDisabled ? Color(red: 0.3, green: 0.3, blue: 0.3) : Color(red: 0.62, green: 0.83, blue: 1.0), action: submitAction)
-
+            
+            Button(action: submitAction) {
+                HStack(spacing: 6) {
+                    Text(LocalizedStrings.Common.submit)
+                        .font(.system(size: 16))
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .foregroundColor(.white)
+                .background(submitDisabled ? Color(.systemGray) : Color(.systemBlue))
+                .cornerRadius(16)
+                .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+            }
+            .disabled(submitDisabled)
         }
-        .padding(.vertical, 48)
+        .padding(.vertical, 8)
     }
 }
 
 struct VoteScreen_Previews: PreviewProvider {
     static var previews: some View {
         VoteScreen(isPresented: .constant(true), navigationState: NavigationState())
-    }
-}
-
-extension Array {
-    func chunked(into size: Int) -> [[Element]] {
-        return stride(from: 0, to: count, by: size).map {
-            Array(self[$0 ..< Swift.min($0 + size, count)])
-        }
     }
 }
