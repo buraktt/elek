@@ -1,6 +1,6 @@
 import Foundation
 
-struct Question: Codable, Identifiable {
+struct Question: Codable, Identifiable, Equatable {
     let id: String
     let text: String
     let category: String
@@ -15,7 +15,7 @@ struct Question: Codable, Identifiable {
     var isFollowing: Bool?
 }
 
-struct Choice: Codable, Identifiable {
+struct Choice: Codable, Identifiable, Equatable {
     let id: String
     let text: String
     let votes: Int?

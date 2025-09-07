@@ -9,14 +9,14 @@ struct ChoicesListView: View {
                     let maxVotes = question.choices.map { $0.votes ?? 0 }.max() ?? 0
                     RaisedBox(
                         boxColor: choice.votes == maxVotes && maxVotes > 0
-                            ? Color(red: 99/255, green: 230/255, blue: 190/255)
+                            ? Color(.systemGreen)
                             : (question.choice == choice.id
-                                ? Color(red: 116/255, green: 192/255, blue: 252/255)
-                                : Color(red: 240/255, green: 241/255, blue: 243/255))
+                                ? Color(.systemBlue)
+                                : Color(.secondarySystemBackground))
                     ) {
                         if (choice.votes ?? 0) > 0 {
                             ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
-                                .progressViewStyle(LinearProgressViewStyle(tint: .blue))
+                                .progressViewStyle(LinearProgressViewStyle(tint: Color(.systemBlue)))
                                 .frame(height: 8)
                                 .cornerRadius(4)
                                 .padding(.horizontal, 12)
@@ -40,7 +40,7 @@ struct ChoicesListView: View {
                                         .foregroundColor(.secondary)
                                     Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
                                         .font(Font.custom("HelvetiHand", size: 11))
-                                        .foregroundColor(.blue)
+                                        .foregroundColor(Color(.systemBlue))
                                 }
                                 .frame(minWidth: 60, alignment: .trailing)
                                 .padding(.trailing, 12)
@@ -83,7 +83,7 @@ struct QuestionStatsView: View {
                 Button(action: onLike) {
                     HStack(spacing: 4) {
                         Image(systemName: "hand.thumbsup.fill")
-                            .foregroundColor(question.reaction == "like" ? .blue : .primary)
+                            .foregroundColor(question.reaction == "like" ? Color(.systemBlue) : .primary)
                         Text("\(question.likes ?? 0)")
                             .font(.subheadline)
                     }
@@ -91,7 +91,7 @@ struct QuestionStatsView: View {
                 Button(action: onDislike) {
                     HStack(spacing: 4) {
                         Image(systemName: "hand.thumbsdown.fill")
-                            .foregroundColor(question.reaction == "dislike" ? .blue : .primary)
+                            .foregroundColor(question.reaction == "dislike" ? Color(.systemBlue) : .primary)
                         Text("\(question.dislikes ?? 0)")
                             .font(.subheadline)
                     }
@@ -99,7 +99,7 @@ struct QuestionStatsView: View {
                 NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
                     HStack(spacing: 4) {
                         Image(systemName: "text.bubble.fill")
-                            .foregroundColor(.purple)
+                            .foregroundColor(Color(.systemPurple))
                         Text("Comments")
                             .font(.subheadline)
                     }
@@ -115,7 +115,7 @@ struct FollowButtonView: View {
     let isFollowing: Bool
     let onToggle: () -> Void
     var body: some View {
-        RaisedButton(title: isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow, backgroundColor: isFollowing ? Color(red: 255/255, green: 135/255, blue: 135/255) : Color.blue, action: onToggle)
+        RaisedButton(title: isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow, backgroundColor: isFollowing ? Color(.systemRed) : Color(.systemBlue), action: onToggle)
     }
 }
 
@@ -128,32 +128,37 @@ struct QuestionScreen: View {
     @State private var isQuestionScreenActive = false
     @State private var showMyQuestions = false
 
+    private var mainContent: some View {
+        VStack(spacing: 16) {
+            if let question = question {
+                HStack {
+                    CategoryTag(category: question.category)
+                    Spacer()
+                }
+                QuestionText(text: question.text).padding(.bottom, 8)
+                ChoicesListView(question: question).padding(.bottom, 16)
+                QuestionStatsView(
+                    question: question,
+                    onLike: likeQuestion,
+                    onDislike: dislikeQuestion
+                )
+                FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
+            } else if errorMessage == nil {
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle(tint: Color(.systemBlue)))
+                    .scaleEffect(1.5)
+                    .padding(32)
+            }
+            Spacer()
+        }
+        .animation(.easeInOut, value: question)
+        .padding()
+    }
+
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(spacing: 16) {
-                    if let question = question {
-                        HStack {
-                            CategoryTag(category: question.category)
-                            Spacer()
-                        }
-                        QuestionText(text: question.text).padding(.bottom, 8)
-                        ChoicesListView(question: question).padding(.bottom, 16)
-                        QuestionStatsView(
-                            question: question,
-                            onLike: likeQuestion,
-                            onDislike: dislikeQuestion
-                        )
-                        FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
-                    } else if errorMessage == nil {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .blue))
-                            .scaleEffect(1.5)
-                            .padding(32)
-                    }
-                    Spacer()
-                }
-                .padding()
+                mainContent
             }
             .edgesIgnoringSafeArea(.horizontal)
             .onAppear(perform: loadQuestion)
@@ -169,11 +174,11 @@ struct QuestionScreen: View {
                         }) {
                             Image(systemName: "clock")
                                 .font(.title2)
-                                .foregroundColor(.blue)
+                                .foregroundColor(Color(.systemBlue))
                                 .padding(8)
                                 .background(Color(.systemGray6))
                                 .cornerRadius(12)
-                                .shadow(color: .blue.opacity(0.08), radius: 2, x: 0, y: 1)
+                                .shadow(color: Color(.systemBlue).opacity(0.08), radius: 2, x: 0, y: 1)
                         }
                     }
                 }
@@ -206,13 +211,13 @@ struct QuestionScreen: View {
 
                                 .frame(width: 100, height: 100)
 
-                                .foregroundColor(.gray)
+                                .foregroundColor(Color(.systemGray))
 
                             Text(LocalizedStrings.Warnings.noLastQuestion)
 
                                 .font(.headline)
 
-                                .foregroundColor(.gray)
+                                .foregroundColor(Color(.systemGray))
 
                         }
 
