@@ -1,124 +1,5 @@
 import SwiftUI
 
-struct ChoicesListView: View {
-    let question: Question
-    var body: some View {
-        VStack() {
-            ForEach(question.choices) { choice in
-                NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
-                    let maxVotes = question.choices.map { $0.votes ?? 0 }.max() ?? 0
-                    RaisedBox(
-                        boxColor: choice.votes == maxVotes && maxVotes > 0
-                            ? Color(.systemGreen)
-                            : (question.choice == choice.id
-                                ? Color(.systemBlue)
-                                : Color(.secondarySystemBackground))
-                    ) {
-                        if (choice.votes ?? 0) > 0 {
-                            ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
-                                .progressViewStyle(LinearProgressViewStyle(tint: Color(.systemBlue)))
-                                .frame(height: 8)
-                                .cornerRadius(4)
-                                .padding(.horizontal, 12)
-                                .padding(.top, 12)
-                                .padding(.bottom, 0)
-                        }
-                        HStack {
-                            Text(choice.text)
-                                .font(Font.custom("HelvetiHand", size: 14))
-                                .foregroundColor(.primary)
-                                .multilineTextAlignment(.leading)
-                                .padding(.leading, 12)
-                                .padding(.bottom, 12)
-                                .padding(.top, 12)
-
-                            Spacer()
-                            if (choice.votes ?? 0) > 0 {
-                                VStack(alignment: .trailing, spacing: 2) {
-                                    Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
-                                        .font(Font.custom("HelvetiHand", size: 11))
-                                        .foregroundColor(.secondary)
-                                    Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
-                                        .font(Font.custom("HelvetiHand", size: 11))
-                                        .foregroundColor(Color(.systemBlue))
-                                }
-                                .frame(minWidth: 60, alignment: .trailing)
-                                .padding(.trailing, 12)
-                                .padding(.bottom, 12)
-                            }
-                        }
-                    }
-                    .padding(.bottom, 4)
-                    // .padding()
-                    // .background(choiceBackground(isSelected: question.choice == choice.id))
-                    // .cornerRadius(16)
-                    // .shadow(color: .gray.opacity(0.05), radius: 4, x: 0, y: 2)
-                }
-            }
-        }
-        // .padding(.horizontal)
-    }
-    
-    private func choiceBackground(isSelected: Bool) -> AnyView {
-        if isSelected {
-            return AnyView(LinearGradient(gradient: Gradient(colors: [.green.opacity(0.2), .blue.opacity(0.1)]), startPoint: .topLeading, endPoint: .bottomTrailing))
-        } else {
-            return AnyView(Color(.systemBackground))
-        }
-    }
-}
-
-struct QuestionStatsView: View {
-    let question: Question
-    let onLike: () -> Void
-    let onDislike: () -> Void
-    var body: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 16) {
-                StatCard(number: question.votes ?? 0, label: "Votes")
-                StatCard(number: question.skips ?? 0, label: "Skips")
-                StatCard(number: question.comments ?? 0, label: "Comments")
-            }
-            HStack(spacing: 16) {
-                Button(action: onLike) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "hand.thumbsup.fill")
-                            .foregroundColor(question.reaction == "like" ? Color(.systemBlue) : .primary)
-                        Text("\(question.likes ?? 0)")
-                            .font(.subheadline)
-                    }
-                }
-                Button(action: onDislike) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "hand.thumbsdown.fill")
-                            .foregroundColor(question.reaction == "dislike" ? Color(.systemBlue) : .primary)
-                        Text("\(question.dislikes ?? 0)")
-                            .font(.subheadline)
-                    }
-                }
-                NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "text.bubble.fill")
-                            .foregroundColor(Color(.systemPurple))
-                        Text("Comments")
-                            .font(.subheadline)
-                    }
-                }
-            }
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-    }
-}
-
-struct FollowButtonView: View {
-    let isFollowing: Bool
-    let onToggle: () -> Void
-    var body: some View {
-        RaisedButton(title: isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow, backgroundColor: isFollowing ? Color(.systemRed) : Color(.systemBlue), action: onToggle)
-    }
-}
-
 struct QuestionScreen: View {
     let questionId: String?
     @State private var question: Question?
@@ -133,17 +14,150 @@ struct QuestionScreen: View {
         VStack(spacing: 16) {
             if let question = question {
                 HStack {
-                    CategoryTag(category: question.category)
+                    Text(question.category)
+                        .font(.system(size: 13))
+                        .foregroundColor(.white)
+                        .padding(8)
+                        .background(Color(red: 246/255, green: 93/255, blue: 188/255))
+                        .cornerRadius(12)
                     Spacer()
                 }
-                QuestionText(text: question.text).padding(.bottom, 8)
-                ChoicesListView(question: question).padding(.bottom, 16)
-                QuestionStatsView(
-                    question: question,
-                    onLike: likeQuestion,
-                    onDislike: dislikeQuestion
-                )
-                FollowButtonView(isFollowing: question.isFollowing ?? false, onToggle: { toggleFollow() })
+                Text(question.text)
+                    .font(.title)
+                    .padding(.bottom, 8)
+                VStack() {
+                    ForEach(question.choices) { choice in
+                        NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
+                            VStack(spacing: 8) {
+                                if (choice.votes ?? 0) > 0 {
+                                    ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
+                                        .progressViewStyle(LinearProgressViewStyle(tint: Color(.systemBlue)))
+                                        .frame(height: 8)
+                                        .cornerRadius(4)
+                                        .padding(.horizontal, 12)
+                                        .padding(.top, 12)
+                                        .padding(.bottom, 0)
+                                }
+                                HStack {
+                                    Text(choice.text)
+                                        .font(Font.custom("HelvetiHand", size: 14))
+                                        .foregroundColor(.primary)
+                                        .multilineTextAlignment(.leading)
+                                        .padding(.leading, 12)
+                                        .padding(.bottom, 12)
+                                        .padding(.top, 12)
+
+                                    Spacer()
+                                    if (choice.votes ?? 0) > 0 {
+                                        VStack(alignment: .trailing, spacing: 2) {
+                                            Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
+                                                .font(Font.custom("HelvetiHand", size: 11))
+                                                .foregroundColor(.secondary)
+                                            Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                                                .font(Font.custom("HelvetiHand", size: 11))
+                                                .foregroundColor(Color(.systemBlue))
+                                        }
+                                        .frame(minWidth: 60, alignment: .trailing)
+                                        .padding(.trailing, 12)
+                                        .padding(.bottom, 12)
+                                    }
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .background(
+                                choice.votes == question.choices.map { $0.votes ?? 0 }.max() ?? 0 && (question.choices.map { $0.votes ?? 0 }.max() ?? 0) > 0
+                                    ? Color(.systemGreen)
+                                    : (question.choice == choice.id
+                                        ? Color(.systemBlue)
+                                        : Color(.secondarySystemBackground))
+                            )
+                            // .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 4)
+                            .cornerRadius(12)
+                            .padding(.bottom, 4)
+                        }
+                    }
+                }
+                .padding(.bottom, 16)
+                VStack(spacing: 16) {
+                    HStack(spacing: 16) {
+                        VStack(spacing: 4) {
+                            Text("\(question.votes ?? 0)")
+                                .font(.system(size: 20))
+                                .foregroundColor(.primary)
+                            Text("Votes")
+                                .font(.system(size: 14))
+                                .foregroundColor(.purple.opacity(0.8))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color(.systemBackground))
+                        .border(Color.primary.opacity(0.2), width: 1)
+                        .cornerRadius(12)
+                        VStack(spacing: 4) {
+                            Text("\(question.skips ?? 0)")
+                                .font(.system(size: 20))
+                                .foregroundColor(.primary)
+                            Text("Skips")
+                                .font(.system(size: 14))
+                                .foregroundColor(.purple.opacity(0.8))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color(.systemBackground))
+                        .cornerRadius(12)
+                        VStack(spacing: 4) {
+                            Text("\(question.comments ?? 0)")
+                                .font(.system(size: 20))
+                                .foregroundColor(.primary)
+                            Text("Comments")
+                                .font(.system(size: 14))
+                                .foregroundColor(.purple.opacity(0.8))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color(.systemBackground))
+                        .border(Color.primary.opacity(0.2), width: 1)
+                        .cornerRadius(12)
+                    }
+                    HStack(spacing: 16) {
+                        Button(action: likeQuestion) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "hand.thumbsup.fill")
+                                    .foregroundColor(question.reaction == "like" ? Color(.systemBlue) : .primary)
+                                Text("\(question.likes ?? 0)")
+                                    .font(.subheadline)
+                            }
+                        }
+                        Button(action: dislikeQuestion) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "hand.thumbsdown.fill")
+                                    .foregroundColor(question.reaction == "dislike" ? Color(.systemBlue) : .primary)
+                                Text("\(question.dislikes ?? 0)")
+                                    .font(.subheadline)
+                            }
+                        }
+                        NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "text.bubble.fill")
+                                    .foregroundColor(Color(.systemPurple))
+                                Text("Comments")
+                                    .font(.subheadline)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                Button(action: { toggleFollow() }) {
+                    Text(question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow)
+                        .font(.system(size: 16))
+                        .padding()
+                        .padding(.horizontal, 24)
+                        .foregroundColor(.white)
+                        .background(question.isFollowing ?? false ? Color(.systemRed) : Color(.systemBlue))
+                        .cornerRadius(16)
+                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+                }
             } else if errorMessage == nil {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: Color(.systemBlue)))
