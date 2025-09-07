@@ -10,7 +10,7 @@ struct VoteFeedItemView: View {
                     UserInfoView(user: user, createdAt: item.createdAt)
                 }
                 Spacer()
-                FeedTypeTagView(text: LocalizedStrings.Feed.votedOn, icon: "checkmark.rectangle", backgroundColor: Color.blue.opacity(0.3))
+                FeedTypeTagView(text: LocalizedStrings.Common.answer, icon: "checkmark.rectangle", backgroundColor: Color.blue.opacity(0.3))
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
@@ -44,9 +44,9 @@ struct FollowingFeedItemView: View {
                 }
                 Spacer()
                 if item.question != nil {
-                    FeedTypeTagView(text: LocalizedStrings.Feed.startedFollowingQuestion, icon: "magnifyingglass", backgroundColor: Color.red.opacity(0.5))
+                    FeedTypeTagView(text: LocalizedStrings.Common.stalk, icon: "magnifyingglass", backgroundColor: Color.red.opacity(0.5))
                 } else {
-                    FeedTypeTagView(text: LocalizedStrings.Feed.startedFollowingUser, icon: "person.crop.badge.magnifyingglass", backgroundColor: Color.red.opacity(0.5))
+                    FeedTypeTagView(text: LocalizedStrings.Common.stalk, icon: "person.crop.badge.magnifyingglass", backgroundColor: Color.red.opacity(0.5))
                 }
             }
             .padding(.vertical, 16)
@@ -112,7 +112,7 @@ struct CommentFeedItemView: View {
                     UserInfoView(user: user, createdAt: item.createdAt)
                 }
                 Spacer()
-                FeedTypeTagView(text: LocalizedStrings.Feed.commentedOn, icon: "message", backgroundColor: Color.gray.opacity(0.5))
+                FeedTypeTagView(text: LocalizedStrings.Common.comment, icon: "message", backgroundColor: Color.gray.opacity(0.5))
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 16)

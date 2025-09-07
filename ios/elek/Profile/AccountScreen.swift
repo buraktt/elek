@@ -52,7 +52,7 @@ struct AccountScreen: View {
                         }
                     }
                     NavigationLink(destination: CategorySelectionScreen()) {
-                        Text(LocalizedStrings.Account.categories)
+                        Text(LocalizedStrings.Common.categories)
                     }
                     NavigationLink(destination: BlockedUsersScreen()) {
                         Text(LocalizedStrings.BlockedUsers.blockedUsersTitle)
@@ -68,7 +68,7 @@ struct AccountScreen: View {
                     Button(action: {
                         showingLogoutAlert = true
                     }) {
-                        Text(LocalizedStrings.Account.logout)
+                        Text(LocalizedStrings.Common.logout)
                             .foregroundColor(.red)
                     }
                     .alert(isPresented: $showingLogoutAlert) {
@@ -85,7 +85,7 @@ struct AccountScreen: View {
                     }
                 }
             }
-            .navigationTitle(LocalizedStrings.Account.accountTitle)
+            .navigationTitle(LocalizedStrings.Common.account)
             .actionSheet(isPresented: $showingActionSheet) {
                 var buttons: [ActionSheet.Button] = [
                     .default(Text(LocalizedStrings.Account.takePhoto)) {

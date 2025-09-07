@@ -37,7 +37,7 @@ struct CategorySelectionScreen: View {
                             Button(action: {
                                 submitSelection()
                             }) {
-                                Text(isLoading ? LocalizedStrings.CategorySelection.submitting : LocalizedStrings.CategorySelection.submit)
+                                Text(isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit)
                                     .font(.headline)
                                     .foregroundColor(.white)
                                     .padding()
@@ -55,7 +55,7 @@ struct CategorySelectionScreen: View {
                 }
 
             }
-            .navigationTitle(LocalizedStrings.CategorySelection.categoriesTitle)
+            .navigationTitle(LocalizedStrings.Common.categories)
             .onAppear(perform: loadData)
             .onReceive(userStore.$user) { user in
                 if let user = user, let categories = user.categories, !categories.isEmpty {

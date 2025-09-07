@@ -59,7 +59,7 @@ struct ProfileView: View {
                 Button(action: {
                     toggleFollow()
                 }) {
-                    Text(profile.isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow)
+                    Text(profile.isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow)
                     .font(Font.custom("HelvetiHand", size: 25))
                     .frame(maxWidth: .infinity)
                     .padding()

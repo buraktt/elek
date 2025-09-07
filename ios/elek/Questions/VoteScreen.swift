@@ -154,7 +154,7 @@ struct VoteActionsView: View {
         HStack(spacing: 20) {
             RaisedButton(title: LocalizedStrings.Vote.skip, backgroundColor: Color(red: 0.9, green: 0.9, blue: 0.9), action: skipAction)
             Spacer(minLength: 0)
-            RaisedButton(title: LocalizedStrings.Vote.submit, backgroundColor: submitDisabled ? Color(red: 0.3, green: 0.3, blue: 0.3) : Color(red: 0.62, green: 0.83, blue: 1.0), action: submitAction)
+            RaisedButton(title: LocalizedStrings.Common.submit, backgroundColor: submitDisabled ? Color(red: 0.3, green: 0.3, blue: 0.3) : Color(red: 0.62, green: 0.83, blue: 1.0), action: submitAction)
 
         }
         .padding(.vertical, 48)

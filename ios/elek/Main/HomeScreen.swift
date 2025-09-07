@@ -38,7 +38,7 @@ struct HomeScreen: View {
                 AccountScreen(isLoggedIn: $isLoggedIn)
                     .environmentObject(navigationState)
                     .tabItem {
-                        Label(LocalizedStrings.Home.accountTab, systemImage: "person.crop.circle")
+                        Label(LocalizedStrings.Common.account, systemImage: "person.crop.circle")
                     }
                     .tag(4)
             }
@@ -85,7 +85,7 @@ struct HomeScreen: View {
         //             TokenStorage.shared.clearTokens()
         //             isLoggedIn = false
         //         }) {
-        //             Text(LocalizedStrings.Home.logoutButton)
+        //             Text(LocalizedStrings.Common.logout)
         //         }
         //     }
         // )

@@ -73,7 +73,7 @@ struct RegistrationDetailScreen: View {
                 Button(action: {
                     submit()
                 }) {
-                    Text(isLoading ? LocalizedStrings.RegistrationDetail.submitting : LocalizedStrings.RegistrationDetail.submit)
+                    Text(isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit)
                         .font(.headline)
                         .foregroundColor(.white)
                         .padding()

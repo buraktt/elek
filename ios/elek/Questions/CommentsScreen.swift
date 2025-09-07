@@ -98,7 +98,7 @@ struct CommentsScreen: View {
             .padding()
         }
         .onAppear(perform: onAppear)
-        .navigationTitle(LocalizedStrings.Comments.commentsTitle)
+        .navigationTitle(LocalizedStrings.Common.comment)
     }
 
     private func onAppear() {

@@ -20,7 +20,7 @@ struct FollowingScreen: View {
                             Button(action: {
                                 viewModel.unfollowUser(userId: user.id)
                             }) {
-                                Text(LocalizedStrings.Following.unfollow)
+                                Text(LocalizedStrings.Common.unfollow)
                                     .font(.subheadline)
                                     .foregroundColor(.red)
                             }

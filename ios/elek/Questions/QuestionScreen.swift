@@ -115,7 +115,7 @@ struct FollowButtonView: View {
     let isFollowing: Bool
     let onToggle: () -> Void
     var body: some View {
-        RaisedButton(title: isFollowing ? LocalizedStrings.Profile.unfollow : LocalizedStrings.Profile.follow, backgroundColor: isFollowing ? Color(red: 255/255, green: 135/255, blue: 135/255) : Color.blue, action: onToggle)
+        RaisedButton(title: isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow, backgroundColor: isFollowing ? Color(red: 255/255, green: 135/255, blue: 135/255) : Color.blue, action: onToggle)
     }
 }
 

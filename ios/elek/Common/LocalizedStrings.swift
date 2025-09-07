@@ -12,21 +12,16 @@ struct LocalizedStrings {
 
     struct Home {
         static let homeTab = "akış"
-        static let accountTab = "ben"
         static let chatTab = "söyleşiler"
         static let questionTab = "soru"
-        static let logoutButton = "çıkış"
         static let welcomeUser = "hoşgeldin, %@"
         static let loggedIn = "oturum açıldı"
     }
 
     struct Account {
-        static let accountTitle = "ben"
         static let age = "Age: %d"
-        static let categories = "soru kümeleri"
         static let changePassword = "parolayı değiştir"
         static let deleteAccount = "üyeliği sonlandır"
-        static let logout = "çıkış"
         static let logoutConfirmationTitle = "emin misin?"
         static let logoutConfirmationMessage = "oturumun sonlanacak."
         static let logoutConfirm = "çık"
@@ -39,9 +34,6 @@ struct LocalizedStrings {
     }
 
     struct CategorySelection {
-        static let categoriesTitle = "soru kümeleri"
-        static let submit = "aynen"
-        static let submitting = "cabaliyor"
     }
 
     struct ChangePassword {
@@ -61,8 +53,6 @@ struct LocalizedStrings {
         static let completeRegistration = "kayıt"
         static let nameLabel = "kullanıcı adı"
         static let birthdayLabel = "doğum tarihi"
-        static let submit = "aynen"
-        static let submitting = "cabaliyor"
     }
 
     struct MyQuestions {
@@ -71,18 +61,15 @@ struct LocalizedStrings {
 
     struct Question {
         static let votes = "%d oy"
-        static let answer = "yanıt"
     }
 
     struct Comments {
-        static let commentsTitle = "yorum"
         static let send = "gönder"
         static let enterComment = "yorum yaz"
     }
 
     struct Vote {
         static let skip = "ötele"
-        static let submit = "aynen"
         static let noQuestionAvailable = "soru kalmadı."
     }
 
@@ -100,15 +87,10 @@ struct LocalizedStrings {
 
     struct Profile {
         static let follow = "takip et"
-        static let unfollow = "bırak"
     }
 
     struct Feed {
-        static let votedOn = "yanıt"
-        static let startedFollowingQuestion = "dikiz"
-        static let startedFollowingUser = "dikiz"
         static let earnedNewBadge = "fiş"
-        static let commentedOn = "yorum"
     }
 
     struct BlockedUsers {
@@ -119,10 +101,21 @@ struct LocalizedStrings {
 
     struct Following {
         static let followingTitle = "takip"
-        static let unfollow = "bırak"
     }
 
     struct FollowedQuestions {
         static let title = "takipteki sorular"
+    }
+
+    struct Common {
+        static let submit = "aynen"
+        static let submitting = "çabalıyor"
+        static let account = "ben"
+        static let logout = "çıkış"
+        static let categories = "soru kümeleri"
+        static let comment = "yorum"
+        static let answer = "yanıt"
+        static let unfollow = "bırak"
+        static let stalk = "dikiz"
     }
 }
