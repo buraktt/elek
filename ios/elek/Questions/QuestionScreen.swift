@@ -42,7 +42,7 @@ struct QuestionScreen: View {
                             Image(systemName: "chevron.down")
                                 .foregroundColor(.blue)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .center)
                     }
                     // .padding(.top, 8)
                 }
@@ -217,7 +217,7 @@ struct QuestionScreen: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
+                ToolbarItem(placement: .principal) {
                     if let question = question {
                         CategoryTag(categoryId: question.category)
                     }
