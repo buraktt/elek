@@ -65,7 +65,7 @@ private struct CommentsContentView: View {
                                             highlight: highlightedChoice,
                                             text: comment.text,
                                             isSender: isSender,
-                                            font: .subheadline,
+                                            font: .caption,
                                             time: Self.timeFormatter.string(from: comment.getCreationDate())
                                         )
 
@@ -94,7 +94,8 @@ private struct CommentsContentView: View {
                                     //     // }
                                     // }
                                 }
-                                .padding()
+                                // .padding(.vertical, 8)
+                                .padding(.horizontal, 8)
                                 .rotationEffect(.degrees(180))
                                 .scaleEffect(x: -1, y: 1, anchor: .center)
                                 .onAppear {
@@ -194,7 +195,7 @@ struct ChatBubble: View {
             if let highlight = highlight {
                 Text(highlight)
                     .font(.caption)
-                    .padding(6)
+                    .padding(4)
                     .fixedSize(horizontal: false, vertical: true)
                     // Use a white highlight for sender so it stands out on the green bubble.
                     .background(isSender ? Color.white.opacity(0.90) : Color.blue.opacity(0.20))
@@ -207,7 +208,7 @@ struct ChatBubble: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
         }
-        .padding(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
+        .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
         .foregroundColor(isSender ? .white : .primary)
         .background(
             ChatBubbleShape(isSender: isSender)
