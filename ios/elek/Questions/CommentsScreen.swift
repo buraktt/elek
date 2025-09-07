@@ -43,7 +43,7 @@ private struct CommentsContentView: View {
 
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     HStack {
-                                        ProfileImageView(imageUrl: comment.profileImage, size: 40, useThumbnail: true)
+                                        ProfileImageView(imageUrl: comment.profileImage, size: 28, useThumbnail: true)
                                         Text(comment.name)
                                             .font(.headline)
                                     }
