@@ -50,14 +50,14 @@ private struct CommentsContentView: View {
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     HStack {
                                         if comment.createdBy != userStore.user?.id {
-                                            ProfileImageView(imageUrl: comment.profileImage, size: 35, useThumbnail: true)
+                                            ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
                                         }
                                         VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading, spacing: 2) {
                                             Text(comment.name)
                                                 .font(.headline)
                                         }
                                         if comment.createdBy == userStore.user?.id {
-                                            ProfileImageView(imageUrl: comment.profileImage, size: 35, useThumbnail: true)
+                                            ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
                                         }
                                     }
                                     HStack {
@@ -186,8 +186,9 @@ struct ChatBubble: View {
                 Text(highlight)
                     .font(.caption)
                     .padding(6)
-                    .background(isSender ? Color.white.opacity(0.15) : Color.yellow.opacity(0.25))
-                    .foregroundColor(isSender ? .white : .primary)
+                    // Use a white highlight for sender so it stands out on the green bubble.
+                    .background(isSender ? Color.white.opacity(0.90) : Color.blue.opacity(0.20))
+                    .foregroundColor(isSender ? Color.green : .primary)
                     .cornerRadius(8)
             }
 
@@ -210,7 +211,7 @@ struct ChatBubble: View {
         .foregroundColor(isSender ? .white : .primary)
         .background(
             ChatBubbleShape(isSender: isSender)
-                .fill(isSender ? Color.accentColor : Color.gray.opacity(0.12))
+                .fill(isSender ? Color.green : Color.blue.opacity(0.12))
         )
         .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
     }
