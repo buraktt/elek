@@ -228,19 +228,36 @@ struct ChatBubbleShape: Shape {
         let bubbleRect = rect
         path.addRoundedRect(in: bubbleRect, cornerSize: CGSize(width: cornerRadius, height: cornerRadius))
 
-        // Notch parameters (an internal rounded notch at the top edge)
-        let notchWidth: CGFloat = 22
-        let notchDepth: CGFloat = 8
+        // Tail parameters: draw a small isosceles triangle perpendicular to the top edge
+        // Keep the tail X-position consistent with previous implementation.
+        let tailWidth: CGFloat = 22
+        let tailHeight: CGFloat = 9
         let paddingFromEdge: CGFloat = 12
 
-        let centerX: CGFloat = isSender ? (bubbleRect.maxX - paddingFromEdge - notchWidth / 2) : (bubbleRect.minX + paddingFromEdge + notchWidth / 2)
-        let notchRect = CGRect(x: centerX - notchWidth / 2, y: bubbleRect.minY - (notchDepth / 2), width: notchWidth, height: notchDepth)
+        let centerX: CGFloat = isSender ? (bubbleRect.maxX - paddingFromEdge - tailWidth / 2) : (bubbleRect.minX + paddingFromEdge + tailWidth / 2)
+        let baseY: CGFloat = bubbleRect.minY
+        let leftBase = CGPoint(x: centerX - tailWidth / 2, y: baseY)
+        let rightBase = CGPoint(x: centerX + tailWidth / 2, y: baseY)
 
-        // Add the notch as a rounded rect that overlaps the top of bubbleRect.
-        // Using even-odd fill will make this indentation appear as a notch.
-        path.addPath(Path { p in
-            p.addRoundedRect(in: notchRect, cornerSize: CGSize(width: notchDepth / 2, height: notchDepth / 2))
-        })
+        // Make one side perpendicular to the bubble (vertical). For sender, make the right side vertical
+        // so the perpendicular side faces outward; for receiver, make the left side vertical.
+        if isSender {
+            let tip = CGPoint(x: rightBase.x, y: baseY - tailHeight)
+            path.addPath(Path { p in
+                p.move(to: leftBase)
+                p.addLine(to: rightBase)
+                p.addLine(to: tip)
+                p.closeSubpath()
+            })
+        } else {
+            let tip = CGPoint(x: leftBase.x, y: baseY - tailHeight)
+            path.addPath(Path { p in
+                p.move(to: leftBase)
+                p.addLine(to: tip)
+                p.addLine(to: rightBase)
+                p.closeSubpath()
+            })
+        }
 
         return path
     }
