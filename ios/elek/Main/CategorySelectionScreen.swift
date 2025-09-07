@@ -58,8 +58,11 @@ struct CategorySelectionScreen: View {
             .navigationTitle(LocalizedStrings.CategorySelection.categoriesTitle)
             .onAppear(perform: loadData)
             .onReceive(userStore.$user) { user in
-                if let user = user, let categories = user.categories {
+                if let user = user, let categories = user.categories, !categories.isEmpty {
                     self.selectedCategories = Set(categories)
+                } else if let user = user, user.categories?.isEmpty ?? true {
+                    // If user has no categories selected, select all available categories
+                    self.selectedCategories = Set(self.categories.map { $0.id })
                 }
             }
     }
@@ -71,8 +74,11 @@ struct CategorySelectionScreen: View {
             switch result {
             case .success(let fetchedCategories):
                 self.categories = fetchedCategories
-                if let user = userStore.user, let categories = user.categories {
+                if let user = userStore.user, let categories = user.categories, !categories.isEmpty {
                     self.selectedCategories = Set(categories)
+                } else {
+                    // If user has no categories selected, select all available categories
+                    self.selectedCategories = Set(fetchedCategories.map { $0.id })
                 }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
