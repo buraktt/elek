@@ -48,30 +48,32 @@ private struct CommentsContentView: View {
                                 let comment = sortedComments[index]
 
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
-                                    HStack {
-                                        if comment.createdBy != userStore.user?.id {
+                                    // Avatar and bubble on the same line
+                                    let isSender = comment.createdBy == userStore.user?.id
+
+                                    HStack(alignment: .top, spacing: 8) {
+                                        if !isSender {
                                             ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
                                         }
-                                        // username moved inside the bubble
-                                        if comment.createdBy == userStore.user?.id {
-                                            ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
-                                        }
-                                    }
-                                    HStack {
-                                        if comment.createdBy == userStore.user?.id { Spacer() }
+
                                         let highlightedChoice = (type == "question") ? (comment.choice.flatMap { choiceId in
                                             question?.choices.first(where: { $0.id == choiceId })?.text
                                         }) : nil
+
                                         ChatBubble(
                                             username: comment.name,
                                             highlight: highlightedChoice,
                                             text: comment.text,
-                                            isSender: comment.createdBy == userStore.user?.id,
+                                            isSender: isSender,
                                             font: .subheadline,
                                             time: Self.timeFormatter.string(from: comment.getCreationDate())
                                         )
-                                        if comment.createdBy != userStore.user?.id { Spacer() }
+
+                                        if isSender {
+                                            ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                        }
                                     }
+                                    .frame(maxWidth: .infinity, alignment: isSender ? .trailing : .leading)
                                     // HStack {
                                     //     Spacer()
                                     //     // HStack {
@@ -211,6 +213,7 @@ struct ChatBubble: View {
             ChatBubbleShape(isSender: isSender)
                 .fill(isSender ? Color.green : Color.blue.opacity(0.12))
         )
+        .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
     }
 }
 
@@ -225,33 +228,56 @@ struct ChatBubbleShape: Shape {
         let bubbleRect = rect
         path.addRoundedRect(in: bubbleRect, cornerSize: CGSize(width: cornerRadius, height: cornerRadius))
 
-        // Tail parameters: draw a small isosceles triangle perpendicular to the top edge
-        // Keep the tail X-position consistent with previous implementation.
-        let tailWidth: CGFloat = 22
-        let tailHeight: CGFloat = 9
-        let paddingFromEdge: CGFloat = 12
+        // Tail parameters: make it thinner and curvier while keeping side position
+    let tailVerticalSize: CGFloat = 8 // smaller vertical footprint (shorter)
+        let tailHorizontalSize: CGFloat = 6 // how far the tip extends outside the bubble (subtle)
+        let paddingFromTop: CGFloat = 10
 
-        let centerX: CGFloat = isSender ? (bubbleRect.maxX - paddingFromEdge - tailWidth / 2) : (bubbleRect.minX + paddingFromEdge + tailWidth / 2)
-        let baseY: CGFloat = bubbleRect.minY
-        let leftBase = CGPoint(x: centerX - tailWidth / 2, y: baseY)
-        let rightBase = CGPoint(x: centerX + tailWidth / 2, y: baseY)
+        // Center the tail a bit below the top edge
+        let centerY: CGFloat = bubbleRect.minY + paddingFromTop + tailVerticalSize / 2
 
-        // Make one side perpendicular to the bubble (vertical). For sender, make the right side vertical
-        // so the perpendicular side faces outward; for receiver, make the left side vertical.
         if isSender {
-            let tip = CGPoint(x: rightBase.x, y: baseY - tailHeight)
+            // Curved tail on the right side (sender)
+            let topBase = CGPoint(x: bubbleRect.maxX, y: centerY - tailVerticalSize / 2)
+            let bottomBase = CGPoint(x: bubbleRect.maxX, y: centerY + tailVerticalSize / 2)
+            let tip = CGPoint(x: bubbleRect.maxX + tailHorizontalSize, y: centerY)
+
             path.addPath(Path { p in
-                p.move(to: leftBase)
-                p.addLine(to: rightBase)
-                p.addLine(to: tip)
+                p.move(to: topBase)
+                // curve outward toward tip
+                p.addCurve(
+                    to: tip,
+                    control1: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.25, y: topBase.y + (centerY - topBase.y) * 0.2),
+                    control2: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.6, y: tip.y - tailVerticalSize * 0.15)
+                )
+                // curve back to bottom base
+                p.addCurve(
+                    to: bottomBase,
+                    control1: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.6, y: tip.y + tailVerticalSize * 0.15),
+                    control2: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.25, y: bottomBase.y - (bottomBase.y - centerY) * 0.2)
+                )
                 p.closeSubpath()
             })
         } else {
-            let tip = CGPoint(x: leftBase.x, y: baseY - tailHeight)
+            // Curved tail on the left side (receiver)
+            let topBase = CGPoint(x: bubbleRect.minX, y: centerY - tailVerticalSize / 2)
+            let bottomBase = CGPoint(x: bubbleRect.minX, y: centerY + tailVerticalSize / 2)
+            let tip = CGPoint(x: bubbleRect.minX - tailHorizontalSize, y: centerY)
+
             path.addPath(Path { p in
-                p.move(to: leftBase)
-                p.addLine(to: tip)
-                p.addLine(to: rightBase)
+                p.move(to: topBase)
+                // curve outward toward tip (mirrored)
+                p.addCurve(
+                    to: tip,
+                    control1: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.25, y: topBase.y + (centerY - topBase.y) * 0.2),
+                    control2: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.6, y: tip.y - tailVerticalSize * 0.15)
+                )
+                // curve back to bottom base
+                p.addCurve(
+                    to: bottomBase,
+                    control1: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.6, y: tip.y + tailVerticalSize * 0.15),
+                    control2: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.25, y: bottomBase.y - (bottomBase.y - centerY) * 0.2)
+                )
                 p.closeSubpath()
             })
         }
