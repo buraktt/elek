@@ -51,6 +51,7 @@ struct MessageBubbleView: View {
                         .textCase(.uppercase)
                         .tracking(0.5)
                     
+                    
                     // Enhanced replied message content with intelligent truncation
                     Text(repliedMessage.content)
                         .font(.caption)
@@ -61,14 +62,7 @@ struct MessageBubbleView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(EdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 10))
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(isCurrentUser ? Color.white.opacity(0.15) : Color.gray.opacity(0.08))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(isCurrentUser ? Color.white.opacity(0.2) : Color.gray.opacity(0.15), lineWidth: 0.5)
-                        )
-                )
+
                 .frame(maxWidth: 240, alignment: .leading)
             }
 
@@ -76,15 +70,25 @@ struct MessageBubbleView: View {
                 .font(.body)
                 .fontWeight(.regular)
                 .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
-                .background(isCurrentUser ? Color.blue : Color(UIColor.systemGray5))
                 .foregroundColor(isCurrentUser ? .white : .primary)
+
+            // Text(message.getCreationDate().toHourAndMinute())
+            //     .font(.caption2.weight(.medium))
+            //     .foregroundColor(.secondary)
+            //     .opacity(0.8)
+        }
+        // .background(isCurrentUser ? Color.blue : Color(UIColor.systemGray5))
+                        .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(isCurrentUser ? Color.white.opacity(0.15) : Color.gray.opacity(0.08))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(isCurrentUser ? Color.white.opacity(0.2) : Color.gray.opacity(0.15), lineWidth: 0.5)
+                        )
+                )
                 .cornerRadius(12)
 
-            Text(message.getCreationDate().toHourAndMinute())
-                .font(.caption2.weight(.medium))
-                .foregroundColor(.secondary)
-                .opacity(0.8)
-        }
+
     }
 }
 

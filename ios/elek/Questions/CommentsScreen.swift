@@ -46,14 +46,19 @@ private struct CommentsContentView: View {
                         } else {
                             ForEach(sortedComments.indices, id: \.self) { index in
                                 let comment = sortedComments[index]
+                                let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
 
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     // Avatar and bubble on the same line
-                                    let isSender = comment.createdBy == userStore.user?.id
+                                    let isCurrentUser = comment.createdBy == userStore.user?.id
 
                                     HStack(alignment: .bottom, spacing: 8) {
-                                        if !isSender {
-                                            ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                        if !isCurrentUser {
+                                            if showAvatarAndTail {
+                                                ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                            } else {
+                                                Spacer().frame(width: 30)
+                                            }
                                         }
 
                                         let highlightedChoice = (type == "question") ? (comment.choice.flatMap { choiceId in
@@ -64,16 +69,21 @@ private struct CommentsContentView: View {
                                             username: comment.name,
                                             highlight: highlightedChoice,
                                             text: comment.text,
-                                            isSender: isSender,
-                                            font: .caption,
-                                            time: Self.timeFormatter.string(from: comment.getCreationDate())
+                                            isCurrentUser: isCurrentUser,
+                                            font: .body,
+                                            time: Self.timeFormatter.string(from: comment.getCreationDate()),
+                                            showTail: showAvatarAndTail
                                         )
 
-                                        if isSender {
-                                            ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                        if isCurrentUser {
+                                            if showAvatarAndTail {
+                                                ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                            } else {
+                                                Spacer().frame(width: 30)
+                                            }
                                         }
                                     }
-                                    .frame(maxWidth: .infinity, alignment: isSender ? .trailing : .leading)
+                                    .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
                                     // HStack {
                                     //     Spacer()
                                     //     // HStack {
@@ -170,17 +180,36 @@ private struct CommentsContentView: View {
 
         return !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousCommentInDisplay.getCreationDate())
     }
+
+    private func shouldShowAvatarAndTail(for index: Int) -> Bool {
+        guard index < sortedComments.count else { return true }
+
+        let currentComment = sortedComments[index]
+
+        if index == 0 {
+            return true // First comment (newest) always shows
+        }
+
+        let previousComment = sortedComments[index - 1]
+
+        // Show if previous comment is from different user or different day (start of streak)
+        return currentComment.createdBy != previousComment.createdBy ||
+               !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousComment.getCreationDate())
+    }
 }
 
 struct ChatBubble: View {
     let username: String?
     let highlight: String?
     let text: String
-    let isSender: Bool
+    let isCurrentUser: Bool
     var font: Font = .caption
     var time: String? = nil
-    var senderColor: Color = .green
-    var receiverColor: Color = Color(UIColor.systemGray5)
+    var showTail: Bool = true
+    var currentUserColor: Color = .green
+    var otherUserColor: Color = .blue
+    var currentUserHighlight: Color = Color(red: 0.4, green: 0.8, blue: 0.4) // Darker green
+    var otherUserHighlight: Color = Color(red: 0.4, green: 0.4, blue: 0.8) // Darker blue
 
     var body: some View {
         let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
@@ -190,7 +219,7 @@ struct ChatBubble: View {
                 Text(username)
                     .font(.caption)
                     .bold()
-                    .foregroundColor(isSender ? Color.white.opacity(0.9) : Color.gray)
+                    .foregroundColor(.gray)
                     .lineLimit(1)
             }
 
@@ -199,9 +228,8 @@ struct ChatBubble: View {
                     .font(.caption)
                     .padding(4)
                     .fixedSize(horizontal: false, vertical: true)
-                    // Use a white highlight for sender so it stands out on the green bubble.
-                    .background(isSender ? senderColor.opacity(0.5) : receiverColor.opacity(0.5))
-                    .foregroundColor(isSender ? .white : .primary)
+                    .background(isCurrentUser ? currentUserHighlight : otherUserHighlight)
+                    .foregroundColor(.white)
                     .cornerRadius(8)
             }
 
@@ -211,24 +239,26 @@ struct ChatBubble: View {
                 .multilineTextAlignment(.leading)
         }
         .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-        .foregroundColor(isSender ? .white : .primary)
+        .foregroundColor(.white)
         .background(
-            ChatBubbleShape(isSender: isSender)
-                .fill(isSender ? senderColor : receiverColor)
+            ChatBubbleShape(isCurrentUser: isCurrentUser)
+                .fill(isCurrentUser ? currentUserColor : otherUserColor)
         )
-        .overlay(alignment: isSender ? .bottomTrailing: .bottomLeading) {
+        .overlay(alignment: isCurrentUser ? .bottomTrailing: .bottomLeading) {
+            if showTail {
                 Image(systemName: "arrowtriangle.down.fill")
                     .font(.caption)
-                    .rotationEffect(.degrees(isSender ? -60 : 60))
-                    .offset(x: isSender ? 5 : -5, y: 2)
-                    .foregroundColor(isSender ? senderColor : receiverColor)
+                    .rotationEffect(.degrees(isCurrentUser ? -60 : 60))
+                    .offset(x: isCurrentUser ? 5 : -5, y: 2)
+                    .foregroundColor(isCurrentUser ? currentUserColor : otherUserColor)
             }
-        .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
+        }
+        .frame(maxWidth: maxWidth, alignment: isCurrentUser ? .trailing : .leading)
     }
 }
 
 struct ChatBubbleShape: Shape {
-    let isSender: Bool
+    let isCurrentUser: Bool
 
     func path(in rect: CGRect) -> Path {
         let cornerRadius: CGFloat = 12
@@ -246,7 +276,7 @@ struct ChatBubbleShape: Shape {
         // // Center the tail a bit below the top edge
         // let centerY: CGFloat = bubbleRect.minY + paddingFromTop + tailVerticalSize / 2
 
-        // if isSender {
+        // if isCurrentUser {
         //     // Curved tail on the right side (sender)
         //     let topBase = CGPoint(x: bubbleRect.maxX, y: centerY - tailVerticalSize / 2)
         //     let bottomBase = CGPoint(x: bubbleRect.maxX, y: centerY + tailVerticalSize / 2)
