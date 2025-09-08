@@ -51,7 +51,7 @@ private struct CommentsContentView: View {
                                     // Avatar and bubble on the same line
                                     let isSender = comment.createdBy == userStore.user?.id
 
-                                    HStack(alignment: .top, spacing: 8) {
+                                    HStack(alignment: .bottom, spacing: 8) {
                                         if !isSender {
                                             ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
                                         }
@@ -219,8 +219,8 @@ struct ChatBubble: View {
         .overlay(alignment: isSender ? .bottomTrailing: .bottomLeading) {
                 Image(systemName: "arrowtriangle.down.fill")
                     .font(.caption)
-                    .rotationEffect(.degrees(isSender ? -45 : 45))
-                    .offset(x: isSender ? 3 : -3, y: 3)
+                    .rotationEffect(.degrees(isSender ? -60 : 60))
+                    .offset(x: isSender ? 5 : -5, y: 2)
                     .foregroundColor(isSender ? senderColor : receiverColor)
             }
         .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
