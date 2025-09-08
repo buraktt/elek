@@ -259,19 +259,25 @@ struct ChatBubble: View {
         }
         .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
         .foregroundColor(.white)
-        .background(
-            ChatBubbleShape(isCurrentUser: isCurrentUser)
-                .fill(isCurrentUser ? currentUserColor : otherUserColor)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(isCurrentUser ? currentUserColor : otherUserColor)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15), lineWidth: 0.5)
+                        )
+            // ChatBubbleShape(isCurrentUser: isCurrentUser)
+            //     .fill(isCurrentUser ? currentUserColor : otherUserColor)
         )
-        .overlay(alignment: isCurrentUser ? .bottomTrailing: .bottomLeading) {
-            if showTail {
-                Image(systemName: "arrowtriangle.down.fill")
-                    .font(.caption)
-                    .rotationEffect(.degrees(isCurrentUser ? -60 : 60))
-                    .offset(x: isCurrentUser ? 5 : -5, y: 2)
-                    .foregroundColor(isCurrentUser ? currentUserColor : otherUserColor)
-            }
-        }
+        // .overlay(alignment: isCurrentUser ? .bottomTrailing: .bottomLeading) {
+        //     if showTail {
+        //         Image(systemName: "arrowtriangle.down.fill")
+        //             .font(.caption)
+        //             // .rotationEffect(.degrees(isCurrentUser ? -60 : 60))
+        //             .offset(x: isCurrentUser ? 5 : -5, y: 2)
+        //             .foregroundColor(isCurrentUser ? currentUserColor : otherUserColor)
+        //     }
+        // }
         .frame(maxWidth: maxWidth, alignment: isCurrentUser ? .trailing : .leading)
     }
 }
