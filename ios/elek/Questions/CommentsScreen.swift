@@ -179,6 +179,8 @@ struct ChatBubble: View {
     let isSender: Bool
     var font: Font = .caption
     var time: String? = nil
+    var senderColor: Color = .green
+    var receiverColor: Color = Color(UIColor.systemGray5)
 
     var body: some View {
         let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
@@ -198,8 +200,8 @@ struct ChatBubble: View {
                     .padding(4)
                     .fixedSize(horizontal: false, vertical: true)
                     // Use a white highlight for sender so it stands out on the green bubble.
-                    .background(isSender ? Color.white.opacity(0.90) : Color.blue.opacity(0.20))
-                    .foregroundColor(isSender ? Color.green : .primary)
+                    .background(isSender ? senderColor.opacity(0.5) : receiverColor.opacity(0.5))
+                    .foregroundColor(isSender ? .white : .primary)
                     .cornerRadius(8)
             }
 
@@ -212,8 +214,15 @@ struct ChatBubble: View {
         .foregroundColor(isSender ? .white : .primary)
         .background(
             ChatBubbleShape(isSender: isSender)
-                .fill(isSender ? Color.green : Color.blue.opacity(0.12))
+                .fill(isSender ? senderColor : receiverColor)
         )
+        .overlay(alignment: isSender ? .bottomTrailing: .bottomLeading) {
+                Image(systemName: "arrowtriangle.down.fill")
+                    .font(.caption)
+                    .rotationEffect(.degrees(isSender ? -45 : 45))
+                    .offset(x: isSender ? 3 : -3, y: 3)
+                    .foregroundColor(isSender ? senderColor : receiverColor)
+            }
         .frame(maxWidth: maxWidth, alignment: isSender ? .trailing : .leading)
     }
 }
@@ -229,59 +238,59 @@ struct ChatBubbleShape: Shape {
         let bubbleRect = rect
         path.addRoundedRect(in: bubbleRect, cornerSize: CGSize(width: cornerRadius, height: cornerRadius))
 
-        // Tail parameters: make it thinner and curvier while keeping side position
-    let tailVerticalSize: CGFloat = 8 // smaller vertical footprint (shorter)
-        let tailHorizontalSize: CGFloat = 6 // how far the tip extends outside the bubble (subtle)
-        let paddingFromTop: CGFloat = 10
+        // // Tail parameters: make it thinner and curvier while keeping side position
+        // let tailVerticalSize: CGFloat = 8 // smaller vertical footprint (shorter)
+        // let tailHorizontalSize: CGFloat = 6 // how far the tip extends outside the bubble (subtle)
+        // let paddingFromTop: CGFloat = 10
 
-        // Center the tail a bit below the top edge
-        let centerY: CGFloat = bubbleRect.minY + paddingFromTop + tailVerticalSize / 2
+        // // Center the tail a bit below the top edge
+        // let centerY: CGFloat = bubbleRect.minY + paddingFromTop + tailVerticalSize / 2
 
-        if isSender {
-            // Curved tail on the right side (sender)
-            let topBase = CGPoint(x: bubbleRect.maxX, y: centerY - tailVerticalSize / 2)
-            let bottomBase = CGPoint(x: bubbleRect.maxX, y: centerY + tailVerticalSize / 2)
-            let tip = CGPoint(x: bubbleRect.maxX + tailHorizontalSize, y: centerY)
+        // if isSender {
+        //     // Curved tail on the right side (sender)
+        //     let topBase = CGPoint(x: bubbleRect.maxX, y: centerY - tailVerticalSize / 2)
+        //     let bottomBase = CGPoint(x: bubbleRect.maxX, y: centerY + tailVerticalSize / 2)
+        //     let tip = CGPoint(x: bubbleRect.maxX + tailHorizontalSize, y: centerY)
 
-            path.addPath(Path { p in
-                p.move(to: topBase)
-                // curve outward toward tip
-                p.addCurve(
-                    to: tip,
-                    control1: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.25, y: topBase.y + (centerY - topBase.y) * 0.2),
-                    control2: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.6, y: tip.y - tailVerticalSize * 0.15)
-                )
-                // curve back to bottom base
-                p.addCurve(
-                    to: bottomBase,
-                    control1: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.6, y: tip.y + tailVerticalSize * 0.15),
-                    control2: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.25, y: bottomBase.y - (bottomBase.y - centerY) * 0.2)
-                )
-                p.closeSubpath()
-            })
-        } else {
-            // Curved tail on the left side (receiver)
-            let topBase = CGPoint(x: bubbleRect.minX, y: centerY - tailVerticalSize / 2)
-            let bottomBase = CGPoint(x: bubbleRect.minX, y: centerY + tailVerticalSize / 2)
-            let tip = CGPoint(x: bubbleRect.minX - tailHorizontalSize, y: centerY)
+        //     path.addPath(Path { p in
+        //         p.move(to: topBase)
+        //         // curve outward toward tip
+        //         p.addCurve(
+        //             to: tip,
+        //             control1: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.25, y: topBase.y + (centerY - topBase.y) * 0.2),
+        //             control2: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.6, y: tip.y - tailVerticalSize * 0.15)
+        //         )
+        //         // curve back to bottom base
+        //         p.addCurve(
+        //             to: bottomBase,
+        //             control1: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.6, y: tip.y + tailVerticalSize * 0.15),
+        //             control2: CGPoint(x: bubbleRect.maxX + tailHorizontalSize * 0.25, y: bottomBase.y - (bottomBase.y - centerY) * 0.2)
+        //         )
+        //         p.closeSubpath()
+        //     })
+        // } else {
+        //     // Curved tail on the left side (receiver)
+        //     let topBase = CGPoint(x: bubbleRect.minX, y: centerY - tailVerticalSize / 2)
+        //     let bottomBase = CGPoint(x: bubbleRect.minX, y: centerY + tailVerticalSize / 2)
+        //     let tip = CGPoint(x: bubbleRect.minX - tailHorizontalSize, y: centerY)
 
-            path.addPath(Path { p in
-                p.move(to: topBase)
-                // curve outward toward tip (mirrored)
-                p.addCurve(
-                    to: tip,
-                    control1: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.25, y: topBase.y + (centerY - topBase.y) * 0.2),
-                    control2: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.6, y: tip.y - tailVerticalSize * 0.15)
-                )
-                // curve back to bottom base
-                p.addCurve(
-                    to: bottomBase,
-                    control1: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.6, y: tip.y + tailVerticalSize * 0.15),
-                    control2: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.25, y: bottomBase.y - (bottomBase.y - centerY) * 0.2)
-                )
-                p.closeSubpath()
-            })
-        }
+        //     path.addPath(Path { p in
+        //         p.move(to: topBase)
+        //         // curve outward toward tip (mirrored)
+        //         p.addCurve(
+        //             to: tip,
+        //             control1: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.25, y: topBase.y + (centerY - topBase.y) * 0.2),
+        //             control2: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.6, y: tip.y - tailVerticalSize * 0.15)
+        //         )
+        //         // curve back to bottom base
+        //         p.addCurve(
+        //             to: bottomBase,
+        //             control1: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.6, y: tip.y + tailVerticalSize * 0.15),
+        //             control2: CGPoint(x: bubbleRect.minX - tailHorizontalSize * 0.25, y: bottomBase.y - (bottomBase.y - centerY) * 0.2)
+        //         )
+        //         p.closeSubpath()
+        //     })
+        // }
 
         return path
     }
