@@ -12,11 +12,9 @@ import FirebaseMessaging
 import UserNotifications
 
 class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
+    var blurView: UIVisualEffectView?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-        print("AppDelegate: didFinishLaunchingWithOptions")
         FirebaseApp.configure()
-        print("Firebase configured")
-        
         Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
         
@@ -28,8 +26,28 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
                 NavigationState.shared.chatIdToNavigate = chatId
             }
         }
+        
+        // added for bluring app in preview
+        NotificationCenter.default.addObserver(self, selector: #selector(willResignActive), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(didBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
 
         return true
+    }
+    
+    @objc func willResignActive() {
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let window = windowScene.windows.first {
+            let blurEffect = UIBlurEffect(style: .regular)
+            blurView = UIVisualEffectView(effect: blurEffect)
+            blurView?.frame = window.bounds
+            blurView?.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            window.addSubview(blurView!)
+        }
+    }
+    
+    @objc func didBecomeActive() {
+        blurView?.removeFromSuperview()
+        blurView = nil
     }
     
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
