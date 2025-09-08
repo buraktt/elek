@@ -47,6 +47,7 @@ private struct CommentsContentView: View {
                             ForEach(sortedComments.indices, id: \.self) { index in
                                 let comment = sortedComments[index]
                                 let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
+                                let showChoice = shouldShowChoice(for: index)
 
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     // Avatar and bubble on the same line
@@ -72,7 +73,8 @@ private struct CommentsContentView: View {
                                             isCurrentUser: isCurrentUser,
                                             font: .body,
                                             time: Self.timeFormatter.string(from: comment.getCreationDate()),
-                                            showTail: showAvatarAndTail
+                                            showTail: showAvatarAndTail,
+                                            showChoice: showChoice
                                         )
 
                                         if isCurrentUser {
@@ -196,6 +198,22 @@ private struct CommentsContentView: View {
         return currentComment.createdBy != previousComment.createdBy ||
                !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousComment.getCreationDate())
     }
+
+    private func shouldShowChoice(for index: Int) -> Bool {
+        guard index < sortedComments.count else { return true }
+
+        let currentComment = sortedComments[index]
+
+        if index == sortedComments.count - 1 {
+            return true // Last comment (oldest) always shows choice
+        }
+
+        let nextComment = sortedComments[index + 1]
+
+        // Show choice if next comment is from different user or different day (end of streak)
+        return currentComment.createdBy != nextComment.createdBy ||
+               !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: nextComment.getCreationDate())
+    }
 }
 
 struct ChatBubble: View {
@@ -206,6 +224,7 @@ struct ChatBubble: View {
     var font: Font = .caption
     var time: String? = nil
     var showTail: Bool = true
+    var showChoice: Bool = true
     var currentUserColor: Color = .green
     var otherUserColor: Color = .blue
     var currentUserHighlight: Color = Color(red: 0.4, green: 0.8, blue: 0.4) // Darker green
@@ -223,7 +242,7 @@ struct ChatBubble: View {
                     .lineLimit(1)
             }
 
-            if let highlight = highlight {
+            if let highlight = highlight, showChoice {
                 Text(highlight)
                     .font(.caption)
                     .padding(4)
