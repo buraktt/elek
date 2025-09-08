@@ -156,7 +156,9 @@ struct LoginScreen: View {
     }
 
     func signInWithGoogle() {
-        guard let presentingViewController = UIApplication.shared.windows.first?.rootViewController else {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first,
+              let presentingViewController = window.rootViewController else {
             self.errorMessage = "Unable to present Google Sign-In"
             return
         }
