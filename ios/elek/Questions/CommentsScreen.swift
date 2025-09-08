@@ -335,7 +335,7 @@ struct CommentsScreen: View {
             loadQuestion()
         }
         Task {
-            await userStore.fetchUser()
+            userStore.fetchUser()
         }
     }
 

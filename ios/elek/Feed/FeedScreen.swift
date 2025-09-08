@@ -66,8 +66,8 @@ struct FeedScreen: View {
                             }
                         }
                     }
-                    .onChange(of: viewModel.scrollToId) { id in
-                        if let id = id {
+                    .onChange(of: viewModel.scrollToId) { oldValue, newValue in
+                        if let id = newValue {
                             proxy.scrollTo(id, anchor: .top)
                             viewModel.scrollToId = nil
                         }

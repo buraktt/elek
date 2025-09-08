@@ -38,7 +38,7 @@ struct RegistrationDetailScreen: View {
                         )
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
-                        .onChange(of: name) { _ in
+                        .onChange(of: name) {
                             validateForm()
                         }
                 }
@@ -57,7 +57,7 @@ struct RegistrationDetailScreen: View {
                             RoundedRectangle(cornerRadius: 10)
                                 .stroke(Color(.separator), lineWidth: 1)
                         )
-                        .onChange(of: birthday) { _ in
+                        .onChange(of: birthday) {
                             validateForm()
                         }
                 }

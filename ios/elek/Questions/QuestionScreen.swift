@@ -244,7 +244,7 @@ struct QuestionScreen: View {
         }
         .overlay(
             Group {
-                if let loadErrorMessage = loadErrorMessage {
+                if loadErrorMessage != nil {
                     VStack {
                         Spacer()
                         VStack {
