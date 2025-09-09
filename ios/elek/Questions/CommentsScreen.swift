@@ -56,7 +56,10 @@ private struct CommentsContentView: View {
                                     HStack(alignment: .bottom, spacing: 8) {
                                         if !isCurrentUser {
                                             if showAvatarAndTail {
-                                                ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                                NavigationLink(destination: ProfileView(userId: comment.createdBy)) {
+                                                    ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                                }
+                                                .buttonStyle(PlainButtonStyle())
                                             } else {
                                                 Spacer().frame(width: 30)
                                             }
@@ -79,7 +82,10 @@ private struct CommentsContentView: View {
 
                                         if isCurrentUser {
                                             if showAvatarAndTail {
-                                                ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                                NavigationLink(destination: ProfileView(userId: comment.createdBy)) {
+                                                    ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
+                                                }
+                                                .buttonStyle(PlainButtonStyle())
                                             } else {
                                                 Spacer().frame(width: 30)
                                             }
