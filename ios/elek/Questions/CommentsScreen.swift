@@ -14,19 +14,19 @@ private struct CommentsContentView: View {
     let onSendComment: () -> Void
     let onReact: (Comment, String) -> Void
     let onLoadMore: () -> Void
-
+    
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "HH:mm"
         return f
     }()
-
+    
     var sortedComments: [Comment] {
         comments.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
     }
-
+    
     var body: some View {
-        VStack {
+        VStack(spacing: 0) {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
@@ -48,11 +48,11 @@ private struct CommentsContentView: View {
                                 let comment = sortedComments[index]
                                 let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
                                 let showChoice = shouldShowChoice(for: index)
-
+                                
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     // Avatar and bubble on the same line
                                     let isCurrentUser = comment.createdBy == userStore.user?.id
-
+                                    
                                     HStack(alignment: .bottom, spacing: 8) {
                                         if !isCurrentUser {
                                             if showAvatarAndTail {
@@ -64,11 +64,11 @@ private struct CommentsContentView: View {
                                                 Spacer().frame(width: 30)
                                             }
                                         }
-
+                                        
                                         let highlightedChoice = (type == "question") ? (comment.choice.flatMap { choiceId in
                                             question?.choices.first(where: { $0.id == choiceId })?.text
                                         }) : nil
-
+                                        
                                         ChatBubble(
                                             username: comment.name,
                                             highlight: highlightedChoice,
@@ -79,7 +79,7 @@ private struct CommentsContentView: View {
                                             showTail: showAvatarAndTail,
                                             showChoice: showChoice
                                         )
-
+                                        
                                         if isCurrentUser {
                                             if showAvatarAndTail {
                                                 NavigationLink(destination: ProfileView(userId: comment.createdBy)) {
@@ -150,75 +150,86 @@ private struct CommentsContentView: View {
             }
             .rotationEffect(.degrees(180))
             .scaleEffect(x: -1, y: 1, anchor: .center)
-
+            
             HStack {
                 TextField(LocalizedStrings.Comments.enterComment, text: $newCommentText, axis: .vertical)
-                                   .lineLimit(5)
-                                   .padding(8)
-                                   .background(
-                                       RoundedRectangle(cornerRadius: 20)
-                                           .stroke(Color.gray, lineWidth: 1)
-                                   )
-                                   .onChange(of: newCommentText) {
-                                       if newCommentText.count > 500 {
-                                           newCommentText = String(newCommentText.prefix(500))
-                                       }
-                                   }
-
+                    .lineLimit(5)
+                    .padding(.vertical,4)
+                    .padding(.horizontal, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color(UIColor { traitCollection in
+                                traitCollection.userInterfaceStyle == .dark ? UIColor.secondarySystemBackground : .white
+                            }))
+                            .stroke(Color(.separator), lineWidth: 1)
+                    )
+                    .onChange(of: newCommentText) {
+                        if newCommentText.count > 500 {
+                            newCommentText = String(newCommentText.prefix(500))
+                        }
+                    }
+                
                 Button(action: onSendComment) {
                     Image(systemName: "paperplane.fill")
                         .font(.system(size: 24))
                 }
                 .disabled(newCommentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .padding()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(.secondarySystemBackground))
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundColor(Color(.separator))
+            }
         }
     }
-
+    
     private func shouldShowDateHeader(for index: Int) -> Bool {
         guard index < sortedComments.count else { return false }
-
+        
         let currentComment = sortedComments[index]
-
+        
         if index == sortedComments.count - 1 {
             return true
         }
-
+        
         let previousCommentInDisplay = sortedComments[index + 1]
-
+        
         return !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousCommentInDisplay.getCreationDate())
     }
-
+    
     private func shouldShowAvatarAndTail(for index: Int) -> Bool {
         guard index < sortedComments.count else { return true }
-
+        
         let currentComment = sortedComments[index]
-
+        
         if index == 0 {
             return true // First comment (newest) always shows
         }
-
+        
         let previousComment = sortedComments[index - 1]
-
+        
         // Show if previous comment is from different user or different day (start of streak)
         return currentComment.createdBy != previousComment.createdBy ||
-               !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousComment.getCreationDate())
+        !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousComment.getCreationDate())
     }
-
+    
     private func shouldShowChoice(for index: Int) -> Bool {
         guard index < sortedComments.count else { return true }
-
+        
         let currentComment = sortedComments[index]
-
+        
         if index == sortedComments.count - 1 {
             return true // Last comment (oldest) always shows choice
         }
-
+        
         let nextComment = sortedComments[index + 1]
-
+        
         // Show choice if next comment is from different user or different day (end of streak)
         return currentComment.createdBy != nextComment.createdBy ||
-               !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: nextComment.getCreationDate())
+        !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: nextComment.getCreationDate())
     }
 }
 
@@ -235,29 +246,29 @@ struct ChatBubble: View {
     var otherUserColor: Color = .blue
     var currentUserHighlight: Color = Color(red: 0.4, green: 0.8, blue: 0.4) // Darker green
     var otherUserHighlight: Color = Color(red: 0.4, green: 0.4, blue: 0.8) // Darker blue
-
+    
     var body: some View {
         let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
-
+        
         VStack(alignment: .leading, spacing: 6) {
             // HStack {
-                            if let username = username {
+            if let username = username {
                 Text(username)
                     .font(.caption2)
                     .bold()
                     .foregroundColor(.white.opacity(0.8))
                     .lineLimit(1)
             }
-                            // Spacer()
-
+            // Spacer()
+            
             //     if let time = time {
             //         Text(time)
             //             .font(.caption2)
             //             .foregroundColor(.white.opacity(0.8))
             //     }
             // }
-
-
+            
+            
             if let highlight = highlight, showChoice {
                 Text(highlight)
                     .font(.caption)
@@ -270,7 +281,7 @@ struct ChatBubble: View {
             HStack(alignment: .bottom) {
                 Text(text)
                     .font(font)
-                    // .fixedSize(horizontal: false, vertical: true)
+                // .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                 if let time = time {
                     Text(time)
@@ -278,33 +289,33 @@ struct ChatBubble: View {
                         .foregroundColor(.white.opacity(0.8))
                 }
             }
-
-
+            
+            
         }
         .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
         .foregroundColor(.white)
-                .background(
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(isCurrentUser ? currentUserColor : otherUserColor)
+                .overlay(
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(isCurrentUser ? currentUserColor : otherUserColor)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15), lineWidth: 0.5)
-                        )
-        //     ChatBubbleShape(isCurrentUser: isCurrentUser, showTail: showTail)
-        //         .fill(isCurrentUser ? currentUserColor : otherUserColor)
+                        .stroke(isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15), lineWidth: 0.5)
+                )
+            //     ChatBubbleShape(isCurrentUser: isCurrentUser, showTail: showTail)
+            //         .fill(isCurrentUser ? currentUserColor : otherUserColor)
         )
         .overlay(alignment: isCurrentUser ? .bottomTrailing: .bottomLeading) {
             if showTail {
-                    // Circle()
-                    //     .fill(isCurrentUser ? currentUserColor : otherUserColor)
-                    //     .frame(width: 6, height: 6)
-                    //     .overlay(
-                    //         Circle()
-                    //             .stroke((isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15)), lineWidth: 0.5)
-                    //     )
-                    //                         .offset(x: isCurrentUser ? 8 : -8, y: -3)
-
-                    //     .shadow(color: (isCurrentUser ? currentUserColor : otherUserColor).opacity(0.3), radius: 2, x: 0, y: 1)
+                // Circle()
+                //     .fill(isCurrentUser ? currentUserColor : otherUserColor)
+                //     .frame(width: 6, height: 6)
+                //     .overlay(
+                //         Circle()
+                //             .stroke((isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15)), lineWidth: 0.5)
+                //     )
+                //                         .offset(x: isCurrentUser ? 8 : -8, y: -3)
+                
+                //     .shadow(color: (isCurrentUser ? currentUserColor : otherUserColor).opacity(0.3), radius: 2, x: 0, y: 1)
             }
         }
         .frame(maxWidth: maxWidth, alignment: isCurrentUser ? .trailing : .leading)
@@ -314,7 +325,7 @@ struct ChatBubble: View {
 struct ChatBubbleShape: Shape {
     let isCurrentUser: Bool
     let showTail: Bool
-
+    
     func path(in rect: CGRect) -> Path {
         let width = rect.width
         let height = rect.height
@@ -359,7 +370,7 @@ struct ChatBubbleShape: Shape {
 struct CommentsScreen: View {
     let type: String
     let parent: String
-
+    
     @State private var comments: [Comment] = []
     @State private var errorMessage: String?
     @State private var isLoading = false
@@ -368,7 +379,7 @@ struct CommentsScreen: View {
     @State private var isSending = false
     @State private var question: Question? = nil
     @StateObject private var userStore = UserStore()
-
+    
     var body: some View {
         CommentsContentView(
             comments: $comments,
@@ -388,7 +399,7 @@ struct CommentsScreen: View {
         .onAppear(perform: onAppear)
         .navigationTitle(LocalizedStrings.Common.comment)
     }
-
+    
     private func onAppear() {
         loadComments()
         if type == "question" {
@@ -398,7 +409,7 @@ struct CommentsScreen: View {
             userStore.fetchUser()
         }
     }
-
+    
     private func loadQuestion() {
         ApiService.shared.getQuestion(id: parent) { result in
             switch result {
@@ -409,13 +420,13 @@ struct CommentsScreen: View {
             }
         }
     }
-
+    
     private func loadComments() {
         guard !isLoading else { return }
         isLoading = true
-
+        
         let oldestCommentId = comments.sorted(by: { $0.getCreationDate() < $1.getCreationDate() }).first?.id
-
+        
         ApiService.shared.getComments(type: type, parent: parent, before: oldestCommentId) { result in
             isLoading = false
             switch result {
@@ -431,15 +442,15 @@ struct CommentsScreen: View {
             }
         }
     }
-
+    
     private func sendComment() {
         guard !newCommentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return
         }
-
+        
         isSending = true
         errorMessage = nil
-
+        
         ApiService.shared.createComment(type: "question", parent: parent, text: newCommentText) { result in
             isSending = false
             switch result {
@@ -451,7 +462,7 @@ struct CommentsScreen: View {
             }
         }
     }
-
+    
     private func react(to comment: Comment, with reaction: String) {
         ApiService.shared.createReaction(type: "comment", parent: comment.id, reaction: reaction) { result in
             switch result {
@@ -639,7 +650,7 @@ struct PreviewCommentsScreen: View {
         isFollowing: false
     )
     @StateObject private var userStore = UserStore()
-
+    
     var body: some View {
         CommentsContentView(
             comments: $comments,
@@ -669,7 +680,7 @@ struct PreviewCommentsScreen: View {
                                   profileImageUrl: nil,
                                   profileImage: nil,
                                   isProfileImageSafe: nil)
-
+            
             // Randomly pick some comments to be from preview user
             comments = comments.enumerated().map { idx, c in
                 if Bool.random() {
