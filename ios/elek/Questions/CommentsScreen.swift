@@ -26,10 +26,8 @@ private struct CommentsContentView: View {
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            // Sticky header
-            HeaderView(text: "kelle", isFlipped: false)
-            
+        ZStack(alignment: .top) {
+            VStack(spacing: 0) {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
@@ -187,6 +185,8 @@ private struct CommentsContentView: View {
                     .foregroundColor(Color(.separator))
             }
         }
+        HeaderView(text: "kelle", isFlipped: false)
+    }
     }
     
     private func shouldShowDateHeader(for index: Int) -> Bool {
