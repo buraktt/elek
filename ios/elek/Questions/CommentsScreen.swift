@@ -132,7 +132,7 @@ private struct CommentsContentView: View {
                     .background(GeometryReader {
                         Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
                     })
-                    .padding(.bottom, 20)
+                    .padding(.vertical, 20)
                     
                     if isLoading {
                         ProgressView()
