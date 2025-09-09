@@ -442,14 +442,21 @@ struct ChatDetailScreen: View {
 
 struct HeaderView: View {
     let text: String
+    var isFlipped: Bool = true
 
     var body: some View {
         Text(text)
+            .font(.caption)
             .bold()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.secondary.opacity(0.1))
+            )
+            .rotationEffect(.degrees(isFlipped ? 180 : 0))
+            .scaleEffect(x: isFlipped ? -1 : 1, y: 1, anchor: .center)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding()
-            .rotationEffect(.degrees(180))
-            .scaleEffect(x: -1, y: 1, anchor: .center)
     }
 }
 
