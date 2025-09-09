@@ -272,16 +272,16 @@ struct ChatBubble: View {
         )
         .overlay(alignment: isCurrentUser ? .bottomTrailing: .bottomLeading) {
             if showTail {
-                    Circle()
-                        .fill(isCurrentUser ? currentUserColor : otherUserColor)
-                        .frame(width: 6, height: 6)
-                        .overlay(
-                            Circle()
-                                .stroke((isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15)), lineWidth: 0.5)
-                        )
-                                            .offset(x: isCurrentUser ? 8 : -8, y: -3)
+                    // Circle()
+                    //     .fill(isCurrentUser ? currentUserColor : otherUserColor)
+                    //     .frame(width: 6, height: 6)
+                    //     .overlay(
+                    //         Circle()
+                    //             .stroke((isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15)), lineWidth: 0.5)
+                    //     )
+                    //                         .offset(x: isCurrentUser ? 8 : -8, y: -3)
 
-                        .shadow(color: (isCurrentUser ? currentUserColor : otherUserColor).opacity(0.3), radius: 2, x: 0, y: 1)
+                    //     .shadow(color: (isCurrentUser ? currentUserColor : otherUserColor).opacity(0.3), radius: 2, x: 0, y: 1)
             }
         }
         .frame(maxWidth: maxWidth, alignment: isCurrentUser ? .trailing : .leading)
