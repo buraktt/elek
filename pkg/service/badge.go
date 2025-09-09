@@ -58,6 +58,11 @@ func (s *BadgeService) Create(ctx context.Context, user, badge string, meta any,
 		if err != nil {
 			log.Printf("Failed to create feed item for badge: %v", err)
 		}
+		cacheKey := fmt.Sprintf(model.UserBadgeCacheKey, user)
+		err = s.svc.Cache().Delete(ctx, cacheKey)
+		if err != nil {
+			log.Printf("Failed to delete cache for user badges: %v", err)
+		}
 	}()
 	return b, nil
 }
@@ -114,6 +119,7 @@ func (s *BadgeService) HasBadges(ctx context.Context, userID string, mustHave, m
 	if err != nil {
 		return false, err
 	}
+	log.Printf("User %s badges: %+v", userID, badges)
 
 	activeBadges := make(map[string]bool)
 	for _, b := range badges {
@@ -121,6 +127,7 @@ func (s *BadgeService) HasBadges(ctx context.Context, userID string, mustHave, m
 			activeBadges[b.Badge] = true
 		}
 	}
+	log.Printf("User %s active badges: %+v", userID, activeBadges)
 
 	if len(mustHave) > 0 {
 		foundMustHave := false
