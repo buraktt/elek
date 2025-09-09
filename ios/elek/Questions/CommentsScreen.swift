@@ -27,6 +27,9 @@ private struct CommentsContentView: View {
     
     var body: some View {
         VStack(spacing: 0) {
+            // Sticky header
+            HeaderView(text: "kelle", isFlipped: false)
+            
             if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
