@@ -48,7 +48,7 @@ func (suite *BadgeServiceTestSuite) TestCreate_Success() {
 	suite.mockBadgeRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Badge")).Return(nil)
 	suite.mockFeedSvc.On("Create", mock.Anything, mock.AnythingOfType("model.FeedItemDB")).Return(nil)
 
-	badge, err := suite.badgeService.Create(context.Background(), "user-123", "test-badge", nil)
+	badge, err := suite.badgeService.Create(context.Background(), "user-123", "test-badge", nil, nil)
 
 	assert.NoError(suite.T(), err)
 	assert.NotNil(suite.T(), badge)
@@ -65,7 +65,7 @@ func (suite *BadgeServiceTestSuite) TestCreate_Success() {
 func (suite *BadgeServiceTestSuite) TestCreate_RepoError() {
 	suite.mockBadgeRepo.On("Create", mock.Anything, mock.AnythingOfType("*model.Badge")).Return(errors.New("repo error"))
 
-	badge, err := suite.badgeService.Create(context.Background(), "user-123", "test-badge", nil)
+	badge, err := suite.badgeService.Create(context.Background(), "user-123", "test-badge", nil, nil)
 
 	assert.Error(suite.T(), err)
 	assert.Nil(suite.T(), badge)

@@ -122,7 +122,7 @@ type MockBadgeServiceInterface struct {
 func (m *MockBadgeServiceInterface) SetSvc(svc ServiceInterface) {
 	m.Called(svc)
 }
-func (m *MockBadgeServiceInterface) Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error) {
+func (m *MockBadgeServiceInterface) Create(ctx context.Context, user, badge string, meta any, expiresAt *time.Time) (*model.Badge, error) {
 	args := m.Called(ctx, user, badge, meta)
 	return args.Get(0).(*model.Badge), args.Error(1)
 }

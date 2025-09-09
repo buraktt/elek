@@ -88,15 +88,18 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 		if newCount == 1 {
 			s.svc.Cache().Expire(ctx, cacheKey, 24*time.Hour)
 		}
+		log.Printf("User %s has voted %d times in the last 24 hours", userId, newCount)
 
-		if newCount == 5 {
+		if newCount == 10 {
 			hasUnlimited, err := s.svc.Badge().HasBadges(ctx, userId, []string{model.BadgeModerator}, nil)
 			if err != nil {
 				log.Printf("failed to check for unlimited votes badge for user %s: %v", userId, err)
 				return
 			}
+			log.Printf("User %s has reached 10 votes in 24 hours, has unlimited: %v", userId, hasUnlimited)
 			if !hasUnlimited {
-				_, err := s.svc.Badge().Create(ctx, userId, model.BadgeVoteNotAllowed, nil)
+				expiresAt := time.Now().Add(24 * time.Hour)
+				_, err := s.svc.Badge().Create(ctx, userId, model.BadgeVoteNotAllowed, nil, &expiresAt)
 				if err != nil {
 					log.Printf("failed to create vote not allowed badge for user %s: %v", userId, err)
 				}

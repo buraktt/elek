@@ -6,6 +6,7 @@ import (
 	"elek/api/pkg/model"
 	"errors"
 	"fmt"
+	"log"
 	"math/rand"
 	"strconv"
 	"time"
@@ -56,6 +57,7 @@ func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*
 	if err != nil {
 		return nil, err
 	}
+	log.Printf("User %s can continue voting: %v", userId, canContinue)
 
 	if !canContinue {
 		return nil, model.ErrBadge

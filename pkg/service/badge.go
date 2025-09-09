@@ -14,7 +14,7 @@ import (
 
 type BadgeServiceInterface interface {
 	SetSvc(svc ServiceInterface)
-	Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error)
+	Create(ctx context.Context, user, badge string, meta any, expiresAt *time.Time) (*model.Badge, error)
 	GetByUser(ctx context.Context, userID string) ([]*model.UserBadgeResponse, error)
 	HasBadges(ctx context.Context, userID string, mustHave, mustNotHave []string) (bool, error)
 }
@@ -33,13 +33,16 @@ func (s *BadgeService) SetSvc(svc ServiceInterface) {
 	s.svc = svc
 }
 
-func (s *BadgeService) Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error) {
+func (s *BadgeService) Create(ctx context.Context, user, badge string, meta any, expiresAt *time.Time) (*model.Badge, error) {
 	b := &model.Badge{
 		ID:        ksuid.New().String(),
 		User:      user,
 		Badge:     badge,
 		CreatedAt: time.Now(),
 		Meta:      meta,
+	}
+	if expiresAt != nil {
+		b.ExpiresAt = expiresAt
 	}
 	if err := s.data.Badge().Create(ctx, b); err != nil {
 		return nil, err
