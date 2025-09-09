@@ -9,6 +9,7 @@ private struct CommentsContentView: View {
     @Binding var isSending: Bool
     @Binding var question: Question?
     @ObservedObject var userStore: UserStore
+    @State private var visibleCommentIds: Set<String> = []
     let type: String
     let parent: String
     let onSendComment: () -> Void
@@ -23,6 +24,12 @@ private struct CommentsContentView: View {
     
     var sortedComments: [Comment] {
         comments.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+    }
+    
+    var lastVisibleDate: Date? {
+        let visible = sortedComments.filter { visibleCommentIds.contains($0.id) }
+        let maxComment = visible.max(by: { $1.getCreationDate() < $0.getCreationDate() })
+        return maxComment?.getCreationDate()
     }
     
     var body: some View {
@@ -124,6 +131,12 @@ private struct CommentsContentView: View {
                                         }
                                     }
                                 }
+                                .onAppear {
+                                    visibleCommentIds.insert(comment.id)
+                                }
+                                .onDisappear {
+                                    visibleCommentIds.remove(comment.id)
+                                }
                                 if shouldShowDateHeader(for: index) {
                                     HeaderView(text: comment.getCreationDate().timeAgoDisplay())
                                 }
@@ -185,7 +198,7 @@ private struct CommentsContentView: View {
                     .foregroundColor(Color(.separator))
             }
         }
-        HeaderView(text: "kelle", isFlipped: false)
+        HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "kelle", isFlipped: false)
     }
     }
     
