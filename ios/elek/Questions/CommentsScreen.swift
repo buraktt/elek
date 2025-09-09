@@ -234,13 +234,23 @@ struct ChatBubble: View {
         let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
 
         VStack(alignment: .leading, spacing: 6) {
-            if let username = username {
+            // HStack {
+                            if let username = username {
                 Text(username)
-                    .font(.caption)
+                    .font(.caption2)
                     .bold()
-                    .foregroundColor(.gray)
+                    .foregroundColor(.white.opacity(0.8))
                     .lineLimit(1)
             }
+                            // Spacer()
+
+            //     if let time = time {
+            //         Text(time)
+            //             .font(.caption2)
+            //             .foregroundColor(.white.opacity(0.8))
+            //     }
+            // }
+
 
             if let highlight = highlight, showChoice {
                 Text(highlight)
@@ -251,12 +261,19 @@ struct ChatBubble: View {
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }
+            HStack(alignment: .bottom) {
+                Text(text)
+                    .font(font)
+                    // .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
+                if let time = time {
+                    Text(time)
+                        .font(.caption2)
+                        .foregroundColor(.white.opacity(0.8))
+                }
+            }
 
-            Text(text)
-                .font(font)
-                .fixedSize(horizontal: false, vertical: true)
-                .multilineTextAlignment(.leading)
-            
+
         }
         .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
         .foregroundColor(.white)
