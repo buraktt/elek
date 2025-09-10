@@ -72,6 +72,7 @@
 		0B255C3D2E69E22B00403F96 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */; };
 		0B255C402E69E63500403F96 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B255C3F2E69E63500403F96 /* NotificationManager.swift */; };
 		0B3F6E282E71C3410036833C /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3F6E272E71C3410036833C /* HeaderView.swift */; };
+		0B3F6E2A2E71CFC10036833C /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3F6E292E71CFC10036833C /* MessageBubble.swift */; };
 		6385AFF12E4098BD008F8D89 /* ApiDownScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */; };
 		638AFACF2E426A6D0092F9A2 /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFACE2E426A6D0092F9A2 /* ErrorView.swift */; };
 		638AFAD32E4279C50092F9A2 /* VoteScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFAD22E4279C50092F9A2 /* VoteScreen.swift */; };
@@ -168,6 +169,7 @@
 		0B255C3E2E69E2E500403F96 /* elek.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = elek.entitlements; sourceTree = "<group>"; };
 		0B255C3F2E69E63500403F96 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		0B3F6E272E71C3410036833C /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
+		0B3F6E292E71CFC10036833C /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubble.swift; sourceTree = "<group>"; };
 		6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiDownScreen.swift; sourceTree = "<group>"; };
 		638AFACE2E426A6D0092F9A2 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
 		638AFAD22E4279C50092F9A2 /* VoteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoteScreen.swift; sourceTree = "<group>"; };
@@ -330,6 +332,7 @@
 		052F33E42E7BC0E80055C24F /* Questions */ = {
 			isa = PBXGroup;
 			children = (
+				0B3F6E292E71CFC10036833C /* MessageBubble.swift */,
 				63EE9B892E464C2A0056D954 /* QuestionText.swift */,
 				63EE9B872E464B7D0056D954 /* CategoryTag.swift */,
 				638AFAD22E4279C50092F9A2 /* VoteScreen.swift */,
@@ -550,6 +553,7 @@
 				052F345D2E7BC0E80055C24F /* Date+Extensions.swift in Sources */,
 				638AFAD32E4279C50092F9A2 /* VoteScreen.swift in Sources */,
 				052F34792E7BC0E80055C24F /* Message.swift in Sources */,
+				0B3F6E2A2E71CFC10036833C /* MessageBubble.swift in Sources */,
 				052F34772E7BC0E80055C24F /* ChatScreen.swift in Sources */,
 				052F34752E7BC0E80055C24F /* ChatDetailScreen.swift in Sources */,
 				052F34732E7BC0E80055C24F /* Chat.swift in Sources */,

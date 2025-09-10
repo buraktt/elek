@@ -68,8 +68,8 @@ private struct CommentsContentView: View {
                         } else {
                             ForEach(Array(sortedComments.enumerated()), id: \.element.id) { (index, comment) in
                                 let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
-                                let showChoice = shouldShowChoice(for: index)
-                                
+                                let showHighlight = shouldShowChoice(for: index)
+
                                 VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
                                     // Avatar and bubble on the same line
                                     let isCurrentUser = comment.createdBy == userStore.user?.id
@@ -90,7 +90,7 @@ private struct CommentsContentView: View {
                                             question?.choices.first(where: { $0.id == choiceId })?.text
                                         }) : nil
                                         
-                                        ChatBubble(
+                                        MessageBubble(
                                             username: comment.name,
                                             highlight: highlightedChoice,
                                             text: comment.text,
@@ -98,7 +98,7 @@ private struct CommentsContentView: View {
                                             font: .body,
                                             time: Self.timeFormatter.string(from: comment.getCreationDate()),
                                             showTail: showAvatarAndTail,
-                                            showChoice: showChoice
+                                            showHighlight: showHighlight
                                         )
                                         
                                         if isCurrentUser {
@@ -263,140 +263,6 @@ private struct CommentsContentView: View {
         // Show choice if next comment is from different user or different day (end of streak)
         return currentComment.createdBy != nextComment.createdBy ||
         !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: nextComment.getCreationDate())
-    }
-}
-
-struct ChatBubble: View {
-    let username: String?
-    let highlight: String?
-    let text: String
-    let isCurrentUser: Bool
-    var font: Font = .caption
-    var time: String? = nil
-    var showTail: Bool = true
-    var showChoice: Bool = true
-    var currentUserColor: Color = .green
-    var otherUserColor: Color = .blue
-    var currentUserHighlight: Color = Color(red: 0.4, green: 0.8, blue: 0.4) // Darker green
-    var otherUserHighlight: Color = Color(red: 0.4, green: 0.4, blue: 0.8) // Darker blue
-    
-    var body: some View {
-        let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
-        
-        VStack(alignment: .leading, spacing: 6) {
-            // HStack {
-            if let username = username {
-                Text(username)
-                    .font(.caption2)
-                    .bold()
-                    .foregroundColor(.white.opacity(0.8))
-                    .lineLimit(1)
-            }
-            // Spacer()
-            
-            //     if let time = time {
-            //         Text(time)
-            //             .font(.caption2)
-            //             .foregroundColor(.white.opacity(0.8))
-            //     }
-            // }
-            
-            
-            if let highlight = highlight, showChoice {
-                Text(highlight)
-                    .font(.caption)
-                    .padding(4)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .background(isCurrentUser ? currentUserHighlight : otherUserHighlight)
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
-            }
-            HStack(alignment: .bottom) {
-                Text(text)
-                    .font(font)
-                // .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.leading)
-                if let time = time {
-                    Text(time)
-                        .font(.caption2)
-                        .foregroundColor(.white.opacity(0.8))
-                }
-            }
-            
-            
-        }
-        .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-        .foregroundColor(.white)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(isCurrentUser ? currentUserColor : otherUserColor)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15), lineWidth: 0.5)
-                )
-            //     ChatBubbleShape(isCurrentUser: isCurrentUser, showTail: showTail)
-            //         .fill(isCurrentUser ? currentUserColor : otherUserColor)
-        )
-        .overlay(alignment: isCurrentUser ? .bottomTrailing: .bottomLeading) {
-            if showTail {
-                // Circle()
-                //     .fill(isCurrentUser ? currentUserColor : otherUserColor)
-                //     .frame(width: 6, height: 6)
-                //     .overlay(
-                //         Circle()
-                //             .stroke((isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15)), lineWidth: 0.5)
-                //     )
-                //                         .offset(x: isCurrentUser ? 8 : -8, y: -3)
-                
-                //     .shadow(color: (isCurrentUser ? currentUserColor : otherUserColor).opacity(0.3), radius: 2, x: 0, y: 1)
-            }
-        }
-        .frame(maxWidth: maxWidth, alignment: isCurrentUser ? .trailing : .leading)
-    }
-}
-
-struct ChatBubbleShape: Shape {
-    let isCurrentUser: Bool
-    let showTail: Bool
-    
-    func path(in rect: CGRect) -> Path {
-        let width = rect.width
-        let height = rect.height
-        
-        if !showTail {
-            // Simple rounded rectangle when no tail
-            return Path(roundedRect: rect, cornerRadius: 12)
-        }
-        
-        let bezierPath = UIBezierPath()
-        if !isCurrentUser {
-            bezierPath.move(to: CGPoint(x: 20, y: height))
-            bezierPath.addLine(to: CGPoint(x: width - 15, y: height))
-            bezierPath.addCurve(to: CGPoint(x: width, y: height - 15), controlPoint1: CGPoint(x: width - 8, y: height), controlPoint2: CGPoint(x: width, y: height - 8))
-            bezierPath.addLine(to: CGPoint(x: width, y: 15))
-            bezierPath.addCurve(to: CGPoint(x: width - 15, y: 0), controlPoint1: CGPoint(x: width, y: 8), controlPoint2: CGPoint(x: width - 8, y: 0))
-            bezierPath.addLine(to: CGPoint(x: 20, y: 0))
-            bezierPath.addCurve(to: CGPoint(x: 5, y: 15), controlPoint1: CGPoint(x: 12, y: 0), controlPoint2: CGPoint(x: 5, y: 8))
-            bezierPath.addLine(to: CGPoint(x: 5, y: height - 10))
-            bezierPath.addCurve(to: CGPoint(x: 0, y: height), controlPoint1: CGPoint(x: 5, y: height - 1), controlPoint2: CGPoint(x: 0, y: height))
-            bezierPath.addLine(to: CGPoint(x: -1, y: height))
-            bezierPath.addCurve(to: CGPoint(x: 12, y: height - 4), controlPoint1: CGPoint(x: 4, y: height + 1), controlPoint2: CGPoint(x: 8, y: height - 1))
-            bezierPath.addCurve(to: CGPoint(x: 20, y: height), controlPoint1: CGPoint(x: 15, y: height), controlPoint2: CGPoint(x: 20, y: height))
-        } else {
-            bezierPath.move(to: CGPoint(x: width - 20, y: height))
-            bezierPath.addLine(to: CGPoint(x: 15, y: height))
-            bezierPath.addCurve(to: CGPoint(x: 0, y: height - 15), controlPoint1: CGPoint(x: 8, y: height), controlPoint2: CGPoint(x: 0, y: height - 8))
-            bezierPath.addLine(to: CGPoint(x: 0, y: 15))
-            bezierPath.addCurve(to: CGPoint(x: 15, y: 0), controlPoint1: CGPoint(x: 0, y: 8), controlPoint2: CGPoint(x: 8, y: 0))
-            bezierPath.addLine(to: CGPoint(x: width - 20, y: 0))
-            bezierPath.addCurve(to: CGPoint(x: width - 5, y: 15), controlPoint1: CGPoint(x: width - 12, y: 0), controlPoint2: CGPoint(x: width - 5, y: 8))
-            bezierPath.addLine(to: CGPoint(x: width - 5, y: height - 12))
-            bezierPath.addCurve(to: CGPoint(x: width, y: height), controlPoint1: CGPoint(x: width - 5, y: height - 1), controlPoint2: CGPoint(x: width, y: height))
-            bezierPath.addLine(to: CGPoint(x: width + 1, y: height))
-            bezierPath.addCurve(to: CGPoint(x: width - 12, y: height - 4), controlPoint1: CGPoint(x: width - 4, y: height + 1), controlPoint2: CGPoint(x: width - 8, y: height - 1))
-            bezierPath.addCurve(to: CGPoint(x: width - 20, y: height), controlPoint1: CGPoint(x: width - 15, y: height), controlPoint2: CGPoint(x: width - 20, y: height))
-        }
-        return Path(bezierPath.cgPath)
     }
 }
 
