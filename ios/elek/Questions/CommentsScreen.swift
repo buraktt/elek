@@ -11,6 +11,7 @@ private struct CommentsContentView: View {
     @ObservedObject var userStore: UserStore
     @State private var visibleCommentIds: Set<String> = []
     @State private var visibleDateHeaderIds: Set<String> = []
+    @State private var sortedComments: [Comment] = []
     let type: String
     let parent: String
     let onSendComment: () -> Void
@@ -28,10 +29,6 @@ private struct CommentsContentView: View {
         f.dateFormat = "yyyy.MM.dd"
         return f
     }()
-    
-    var sortedComments: [Comment] {
-        comments.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
-    }
     
     var lastVisibleDate: Date? {
         let visible = sortedComments.filter { visibleCommentIds.contains($0.id) }
@@ -69,8 +66,7 @@ private struct CommentsContentView: View {
                                     .padding()
                             }
                         } else {
-                            ForEach(sortedComments.indices, id: \.self) { index in
-                                let comment = sortedComments[index]
+                            ForEach(Array(sortedComments.enumerated()), id: \.element.id) { (index, comment) in
                                 let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
                                 let showChoice = shouldShowChoice(for: index)
                                 
@@ -216,6 +212,9 @@ private struct CommentsContentView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(Color(.secondarySystemBackground))
+        }
+        .onChange(of: comments) { newValue in
+            sortedComments = newValue.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
         }
     }
     }
@@ -459,7 +458,8 @@ struct CommentsScreen: View {
         guard !isLoading else { return }
         isLoading = true
         
-        let oldestCommentId = comments.sorted(by: { $0.getCreationDate() < $1.getCreationDate() }).first?.id
+        let oldestComment = comments.min(by: { $0.getCreationDate() < $1.getCreationDate() })
+        let oldestCommentId = oldestComment?.id
         
         ApiService.shared.getComments(type: type, parent: parent, before: oldestCommentId) { result in
             isLoading = false
