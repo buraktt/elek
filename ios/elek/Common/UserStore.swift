@@ -7,14 +7,17 @@ class UserStore: ObservableObject {
     @Published var user: User?
     @Published var registrationCompleted = false
     
-    func fetchUser() {
-        ApiService.shared.fetchUser { [weak self] result in
-            DispatchQueue.main.async {
-                switch result {
-                case .success(let user):
-                    self?.user = user
-                case .failure(let error):
-                    print("Error fetching user: \(error)")
+    func fetchUser() async {
+        await withCheckedContinuation { continuation in
+            ApiService.shared.fetchUser { [weak self] result in
+                DispatchQueue.main.async {
+                    switch result {
+                    case .success(let user):
+                        self?.user = user
+                    case .failure(let error):
+                        print("Error fetching user: \(error)")
+                    }
+                    continuation.resume()
                 }
             }
         }

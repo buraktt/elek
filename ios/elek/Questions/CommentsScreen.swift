@@ -8,6 +8,7 @@ private struct CommentsContentView: View {
     @Binding var newCommentText: String
     @Binding var isSending: Bool
     @Binding var question: Question?
+    @Binding var isUserLoading: Bool
     @ObservedObject var userStore: UserStore
     @State private var visibleCommentIds: Set<String> = []
     @State private var visibleDateHeaderIds: Set<String> = []
@@ -56,7 +57,10 @@ private struct CommentsContentView: View {
             GeometryReader { geometry in
                 ScrollView {
                     LazyVStack {
-                        if sortedComments.isEmpty {
+                        if isUserLoading {
+                            ProgressView()
+                                .padding()
+                        } else if sortedComments.isEmpty {
                             if isLoading {
                                 ProgressView()
                                     .padding()
@@ -277,6 +281,7 @@ struct CommentsScreen: View {
     @State private var newCommentText = ""
     @State private var isSending = false
     @State private var question: Question? = nil
+    @State private var isUserLoading = true
     @StateObject private var userStore = UserStore()
     
     var body: some View {
@@ -288,6 +293,7 @@ struct CommentsScreen: View {
             newCommentText: $newCommentText,
             isSending: $isSending,
             question: $question,
+            isUserLoading: $isUserLoading,
             userStore: userStore,
             type: type,
             parent: parent,
@@ -305,7 +311,8 @@ struct CommentsScreen: View {
             loadQuestion()
         }
         Task {
-            userStore.fetchUser()
+            await userStore.fetchUser()
+            isUserLoading = false
         }
     }
     
@@ -531,6 +538,7 @@ struct PreviewCommentsScreen: View {
     @State private var canLoadMore = true
     @State private var newCommentText = ""
     @State private var isSending = false
+    @State private var isUserLoading = false
     @State private var question: Question? = Question(
         id: "001u7COv1OUCV83gVyLZ",
         text: "En 'baba' müzisyen?",
@@ -560,6 +568,7 @@ struct PreviewCommentsScreen: View {
             newCommentText: $newCommentText,
             isSending: $isSending,
             question: $question,
+            isUserLoading: $isUserLoading,
             userStore: userStore,
             type: "question",
             parent: "001u7COv1OUCV83gVyLZ",
