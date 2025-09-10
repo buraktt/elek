@@ -452,7 +452,7 @@ struct HeaderView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: 16)
                     .fill(Color(.secondarySystemBackground).opacity(0.8))
             )
             .rotationEffect(.degrees(isFlipped ? 180 : 0))
