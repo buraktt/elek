@@ -46,11 +46,8 @@ private struct CommentsContentView: View {
     
     var body: some View {
         ZStack(alignment: .top) {
-                        if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
+            if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
                 HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "kelle", isFlipped: false, id: lastVisibleDateId)
-                    .onAppear {
-                        print("DEBUG: Showing sticky header for date: \(lastVisibleDateId)")
-                    }
                     .zIndex(1)
             }
             VStack(spacing: 0) {
@@ -152,22 +149,18 @@ private struct CommentsContentView: View {
                                     }
                                 }
                                 .onAppear {
-                                    print("DEBUG: Comment appeared: \(comment.id)")
                                     visibleCommentIds.insert(comment.id)
                                 }
                                 .onDisappear {
-                                    print("DEBUG: Comment disappeared: \(comment.id)")
                                     visibleCommentIds.remove(comment.id)
                                 }
                                 if shouldShowDateHeader(for: index) {
                                     let dateId = Self.dateIdFormatter.string(from: comment.getCreationDate())
                                     HeaderView(text: comment.getCreationDate().timeAgoDisplay(), id: dateId)
                                         .onAppear {
-                                            print("DEBUG: Date header appeared: \(dateId)")
                                             visibleDateHeaderIds.insert(dateId)
                                         }
                                         .onDisappear {
-                                            print("DEBUG: Date header disappeared: \(dateId)")
                                             visibleDateHeaderIds.remove(dateId)
                                         }
                                 }
@@ -188,8 +181,6 @@ private struct CommentsContentView: View {
                 }
                 .coordinateSpace(name: "scroll")
                 .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                    print("DEBUG: Scroll preference changed: \(value)")
-                    print("DEBUG: Scroll offset: \(value), lastVisibleDateId: \(lastVisibleDateId ?? "nil"), visibleDateHeaderIds: \(visibleDateHeaderIds)")
                     if value > 100 && !isLoading && canLoadMore {
                         onLoadMore()
                     }
