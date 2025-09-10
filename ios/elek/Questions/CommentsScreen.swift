@@ -46,11 +46,19 @@ private struct CommentsContentView: View {
     
     var body: some View {
         ZStack(alignment: .top) {
+                        if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
+                HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "kelle", isFlipped: false, id: lastVisibleDateId)
+                    .onAppear {
+                        print("DEBUG: Showing sticky header for date: \(lastVisibleDateId)")
+                    }
+                    .zIndex(1)
+            }
             VStack(spacing: 0) {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
             }
+
             GeometryReader { geometry in
                 ScrollView {
                     LazyVStack {
@@ -217,24 +225,6 @@ private struct CommentsContentView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(Color(.secondarySystemBackground))
-            .overlay(alignment: .top) {
-                VStack(spacing: 0) {
-                    if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
-                        HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "kelle", isFlipped: false, id: lastVisibleDateId)
-                            .onAppear {
-                                print("DEBUG: Showing sticky header for date: \(lastVisibleDateId)")
-                            }
-                    } else {
-                        EmptyView()
-                            .onAppear {
-                                print("DEBUG: Hiding sticky header - lastVisibleDateId: \(lastVisibleDateId ?? "nil"), visibleDateHeaderIds: \(visibleDateHeaderIds)")
-                            }
-                    }
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(Color(.separator))
-                }
-            }
         }
     }
     }
