@@ -10,6 +10,7 @@ private struct CommentsContentView: View {
     @Binding var question: Question?
     @ObservedObject var userStore: UserStore
     @State private var visibleCommentIds: Set<String> = []
+    @State private var visibleDateHeaderIds: Set<String> = []
     let type: String
     let parent: String
     let onSendComment: () -> Void
@@ -22,6 +23,12 @@ private struct CommentsContentView: View {
         return f
     }()
     
+    private static let dateIdFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy.MM.dd"
+        return f
+    }()
+    
     var sortedComments: [Comment] {
         comments.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
     }
@@ -30,6 +37,11 @@ private struct CommentsContentView: View {
         let visible = sortedComments.filter { visibleCommentIds.contains($0.id) }
         let maxComment = visible.max(by: { $1.getCreationDate() < $0.getCreationDate() })
         return maxComment?.getCreationDate()
+    }
+    
+    var lastVisibleDateId: String? {
+        guard let lastVisibleDate = lastVisibleDate else { return nil }
+        return Self.dateIdFormatter.string(from: lastVisibleDate)
     }
     
     var body: some View {
@@ -132,13 +144,24 @@ private struct CommentsContentView: View {
                                     }
                                 }
                                 .onAppear {
+                                    print("DEBUG: Comment appeared: \(comment.id)")
                                     visibleCommentIds.insert(comment.id)
                                 }
                                 .onDisappear {
+                                    print("DEBUG: Comment disappeared: \(comment.id)")
                                     visibleCommentIds.remove(comment.id)
                                 }
                                 if shouldShowDateHeader(for: index) {
-                                    HeaderView(text: comment.getCreationDate().timeAgoDisplay())
+                                    let dateId = Self.dateIdFormatter.string(from: comment.getCreationDate())
+                                    HeaderView(text: comment.getCreationDate().timeAgoDisplay(), id: dateId)
+                                        .onAppear {
+                                            print("DEBUG: Date header appeared: \(dateId)")
+                                            visibleDateHeaderIds.insert(dateId)
+                                        }
+                                        .onDisappear {
+                                            print("DEBUG: Date header disappeared: \(dateId)")
+                                            visibleDateHeaderIds.remove(dateId)
+                                        }
                                 }
                             }
                         }
@@ -157,6 +180,8 @@ private struct CommentsContentView: View {
                 }
                 .coordinateSpace(name: "scroll")
                 .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
+                    print("DEBUG: Scroll preference changed: \(value)")
+                    print("DEBUG: Scroll offset: \(value), lastVisibleDateId: \(lastVisibleDateId ?? "nil"), visibleDateHeaderIds: \(visibleDateHeaderIds)")
                     if value > 100 && !isLoading && canLoadMore {
                         onLoadMore()
                     }
@@ -193,12 +218,24 @@ private struct CommentsContentView: View {
             .padding(.vertical, 8)
             .background(Color(.secondarySystemBackground))
             .overlay(alignment: .top) {
-                Rectangle()
-                    .frame(height: 1)
-                    .foregroundColor(Color(.separator))
+                VStack(spacing: 0) {
+                    if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
+                        HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "kelle", isFlipped: false, id: lastVisibleDateId)
+                            .onAppear {
+                                print("DEBUG: Showing sticky header for date: \(lastVisibleDateId)")
+                            }
+                    } else {
+                        EmptyView()
+                            .onAppear {
+                                print("DEBUG: Hiding sticky header - lastVisibleDateId: \(lastVisibleDateId ?? "nil"), visibleDateHeaderIds: \(visibleDateHeaderIds)")
+                            }
+                    }
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundColor(Color(.separator))
+                }
             }
         }
-        HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "kelle", isFlipped: false)
     }
     }
     

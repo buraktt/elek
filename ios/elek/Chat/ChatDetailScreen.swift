@@ -443,6 +443,7 @@ struct ChatDetailScreen: View {
 struct HeaderView: View {
     let text: String
     var isFlipped: Bool = true
+    var id: String? = nil
 
     var body: some View {
         Text(text)
@@ -457,6 +458,7 @@ struct HeaderView: View {
             .rotationEffect(.degrees(isFlipped ? 180 : 0))
             .scaleEffect(x: isFlipped ? -1 : 1, y: 1, anchor: .center)
             .frame(maxWidth: .infinity, alignment: .center)
+            .id(id)
     }
 }
 
