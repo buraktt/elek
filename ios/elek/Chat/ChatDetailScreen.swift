@@ -351,7 +351,7 @@ struct ChatDetailScreen: View {
                 text: $messageContent,
                 maxLength: 500,
                 lineLimit: 5,
-                filled: false,
+                filled: true,
                 strokeColor: Color(.separator),
                 onSend: {
                     viewModel.createMessage(content: messageContent)

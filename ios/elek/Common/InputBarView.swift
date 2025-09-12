@@ -27,10 +27,13 @@ struct InputBarView: View {
     }
 
     var body: some View {
-        HStack {
+        // compute disabled state once so we can reuse it for styling
+        HStack(spacing: 12) {
+            let isSendDisabled = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
             TextField(placeholder, text: $text, axis: .vertical)
                 .lineLimit(lineLimit)
-                .padding(.vertical, 4)
+                .padding(.vertical, 8)
                 .padding(.horizontal, 12)
                 .background(
                     RoundedRectangle(cornerRadius: 20)
@@ -49,14 +52,30 @@ struct InputBarView: View {
                 }
 
             Button(action: onSend) {
-                Image(systemName: "paperplane.fill")
-                    .font(.system(size: 24))
+                ZStack {
+                    Circle()
+                        .fill(isSendDisabled ? Color(UIColor.systemGray4) : Color.accentColor)
+                        .frame(width: 40, height: 40)
+
+                    Image(systemName: "paperplane.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(isSendDisabled ? Color(.systemGray2) : Color.white)
+                }
             }
-            .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(isSendDisabled)
+            .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel("Send")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(filled ? Color(.secondarySystemBackground) : Color.clear)
+        // top border for the whole bar
+        .overlay(
+            Rectangle()
+                .frame(height: 1)
+                .foregroundColor(Color(.separator)),
+            alignment: .top
+        )
     }
 }
 
