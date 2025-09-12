@@ -1,0 +1,197 @@
+import SwiftUI
+
+/// Reusable bubble-style inverted list view that handles sorting, visibility tracking,
+/// date headers and load-more detection. Designed to be used for comments/messages
+/// where newest items appear at the top but the ScrollView is inverted for natural
+/// scrolling to the top for newest items.
+struct BubbleListView: View {
+    @Binding var items: [Comment]
+    @Binding var isLoading: Bool
+    @Binding var canLoadMore: Bool
+    @ObservedObject var userStore: UserStore
+    let type: String
+    let question: Question?
+    let onLoadMore: () -> Void
+
+    @State private var visibleItemIds: Set<String> = []
+    @State private var visibleDateHeaderIds: Set<String> = []
+    @State private var sortedItems: [Comment] = []
+
+    private static let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm"
+        return f
+    }()
+
+    private static let dateIdFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy.MM.dd"
+        return f
+    }()
+
+    private var lastVisibleDate: Date? {
+        let visible = sortedItems.filter { visibleItemIds.contains($0.id) }
+        let maxItem = visible.max(by: { $1.getCreationDate() < $0.getCreationDate() })
+        return maxItem?.getCreationDate()
+    }
+
+    private var lastVisibleDateId: String? {
+        guard let lastVisibleDate = lastVisibleDate else { return nil }
+        return Self.dateIdFormatter.string(from: lastVisibleDate)
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
+                HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "", isFlipped: false, id: lastVisibleDateId)
+                    .zIndex(1)
+            }
+
+            GeometryReader { geometry in
+                ScrollView {
+                    LazyVStack {
+                        if isLoading && sortedItems.isEmpty {
+                            ProgressView()
+                                .padding()
+                        } else if sortedItems.isEmpty {
+                            Text("No items yet")
+                                .foregroundColor(.gray)
+                                .padding()
+                        } else {
+                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { (index, item) in
+                                let isCurrentUser = item.createdBy == userStore.user?.id
+                                let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
+                                let showHighlight = shouldShowChoice(for: index)
+
+                                VStack(alignment: item.createdBy == userStore.user?.id ? .trailing : .leading) {
+                                    HStack(alignment: .bottom, spacing: 8) {
+                                        if !isCurrentUser {
+                                            if showAvatarAndTail {
+                                                NavigationLink(destination: ProfileView(userId: item.createdBy)) {
+                                                    ProfileImageView(imageUrl: item.profileImage, size: 30, useThumbnail: true)
+                                                }
+                                                .buttonStyle(PlainButtonStyle())
+                                            } else {
+                                                Spacer().frame(width: 30)
+                                            }
+                                        }
+
+                                        let highlightedChoice = (type == "question") ? (item.choice.flatMap { choiceId in
+                                            question?.choices.first(where: { $0.id == choiceId })?.text
+                                        }) : nil
+
+                                        MessageBubble(
+                                            username: item.name,
+                                            highlight: highlightedChoice,
+                                            text: item.text,
+                                            isCurrentUser: isCurrentUser,
+                                            font: .body,
+                                            time: Self.timeFormatter.string(from: item.getCreationDate()),
+                                            showTail: showAvatarAndTail,
+                                            showHighlight: showHighlight
+                                        )
+
+                                        if isCurrentUser {
+                                            if showAvatarAndTail {
+                                                NavigationLink(destination: ProfileView(userId: item.createdBy)) {
+                                                    ProfileImageView(imageUrl: item.profileImage, size: 30, useThumbnail: true)
+                                                }
+                                                .buttonStyle(PlainButtonStyle())
+                                            } else {
+                                                Spacer().frame(width: 30)
+                                            }
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
+                                }
+                                .padding(.horizontal, 8)
+                                .rotationEffect(.degrees(180))
+                                .scaleEffect(x: -1, y: 1, anchor: .center)
+                                .onAppear {
+                                    if !sortedItems.isEmpty {
+                                        if sortedItems.count > 3 && item.id == sortedItems[sortedItems.count - 3].id {
+                                            onLoadMore()
+                                        }
+                                    }
+                                }
+                                .onAppear {
+                                    visibleItemIds.insert(item.id)
+                                }
+                                .onDisappear {
+                                    visibleItemIds.remove(item.id)
+                                }
+
+                                if shouldShowDateHeader(for: index) {
+                                    let dateId = Self.dateIdFormatter.string(from: item.getCreationDate())
+                                    HeaderView(text: item.getCreationDate().timeAgoDisplay(), id: dateId)
+                                        .onAppear {
+                                            visibleDateHeaderIds.insert(dateId)
+                                        }
+                                        .onDisappear {
+                                            visibleDateHeaderIds.remove(dateId)
+                                        }
+                                }
+                            }
+                        }
+                    }
+                    .background(GeometryReader {
+                        Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
+                    })
+                    .padding(.vertical, 20)
+
+                    if isLoading {
+                        ProgressView()
+                            .padding()
+                            .rotationEffect(.degrees(180))
+                            .scaleEffect(x: -1, y: 1, anchor: .center)
+                    }
+                }
+                .coordinateSpace(name: "scroll")
+                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
+                    if value > 100 && !isLoading && canLoadMore {
+                        onLoadMore()
+                    }
+                }
+            }
+            .rotationEffect(.degrees(180))
+            .scaleEffect(x: -1, y: 1, anchor: .center)
+        }
+        .onChange(of: items) { newValue in
+            sortedItems = newValue.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+        }
+    }
+
+    // MARK: - Helpers
+    private func shouldShowDateHeader(for index: Int) -> Bool {
+        guard index < sortedItems.count else { return false }
+
+        let current = sortedItems[index]
+
+        if index == sortedItems.count - 1 { return true }
+
+        let previousInDisplay = sortedItems[index + 1]
+        return !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: previousInDisplay.getCreationDate())
+    }
+
+    private func shouldShowAvatarAndTail(for index: Int) -> Bool {
+        guard index < sortedItems.count else { return true }
+
+        let current = sortedItems[index]
+        if index == 0 { return true }
+
+        let previous = sortedItems[index - 1]
+        return current.createdBy != previous.createdBy ||
+        !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: previous.getCreationDate())
+    }
+
+    private func shouldShowChoice(for index: Int) -> Bool {
+        guard index < sortedItems.count else { return true }
+
+        let current = sortedItems[index]
+        if index == sortedItems.count - 1 { return true }
+
+        let next = sortedItems[index + 1]
+        return current.createdBy != next.createdBy ||
+        !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: next.getCreationDate())
+    }
+}

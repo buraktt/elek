@@ -10,185 +10,31 @@ private struct CommentsContentView: View {
     @Binding var question: Question?
     @Binding var isUserLoading: Bool
     @ObservedObject var userStore: UserStore
-    @State private var visibleCommentIds: Set<String> = []
-    @State private var visibleDateHeaderIds: Set<String> = []
-    @State private var sortedComments: [Comment] = []
     let type: String
     let parent: String
     let onSendComment: () -> Void
     let onReact: (Comment, String) -> Void
     let onLoadMore: () -> Void
-    
-    private static let timeFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        return f
-    }()
-    
-    private static let dateIdFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy.MM.dd"
-        return f
-    }()
-    
-    var lastVisibleDate: Date? {
-        let visible = sortedComments.filter { visibleCommentIds.contains($0.id) }
-        let maxComment = visible.max(by: { $1.getCreationDate() < $0.getCreationDate() })
-        return maxComment?.getCreationDate()
-    }
-    
-    var lastVisibleDateId: String? {
-        guard let lastVisibleDate = lastVisibleDate else { return nil }
-        return Self.dateIdFormatter.string(from: lastVisibleDate)
-    }
-    
+
     var body: some View {
-        ZStack(alignment: .top) {
-            if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
-                HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "kelle", isFlipped: false, id: lastVisibleDateId)
-                    .zIndex(1)
-            }
-            VStack(spacing: 0) {
+        VStack(spacing: 0) {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundColor(.red)
             }
 
-            GeometryReader { geometry in
-                ScrollView {
-                    LazyVStack {
-                        if isUserLoading {
-                            ProgressView()
-                                .padding()
-                        } else if sortedComments.isEmpty {
-                            if isLoading {
-                                ProgressView()
-                                    .padding()
-                            } else {
-                                Text("No comments yet")
-                                    .foregroundColor(.gray)
-                                    .padding()
-                            }
-                        } else {
-                            ForEach(Array(sortedComments.enumerated()), id: \.element.id) { (index, comment) in
-                                let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
-                                let showHighlight = shouldShowChoice(for: index)
+            // Delegate list rendering and inversion behavior to BubbleListView
+            BubbleListView(
+                items: $comments,
+                isLoading: $isLoading,
+                canLoadMore: $canLoadMore,
+                userStore: userStore,
+                type: type,
+                question: question,
+                onLoadMore: onLoadMore
+            )
 
-                                VStack(alignment: comment.createdBy == userStore.user?.id ? .trailing : .leading) {
-                                    // Avatar and bubble on the same line
-                                    let isCurrentUser = comment.createdBy == userStore.user?.id
-                                    
-                                    HStack(alignment: .bottom, spacing: 8) {
-                                        if !isCurrentUser {
-                                            if showAvatarAndTail {
-                                                NavigationLink(destination: ProfileView(userId: comment.createdBy)) {
-                                                    ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
-                                                }
-                                                .buttonStyle(PlainButtonStyle())
-                                            } else {
-                                                Spacer().frame(width: 30)
-                                            }
-                                        }
-                                        
-                                        let highlightedChoice = (type == "question") ? (comment.choice.flatMap { choiceId in
-                                            question?.choices.first(where: { $0.id == choiceId })?.text
-                                        }) : nil
-                                        
-                                        MessageBubble(
-                                            username: comment.name,
-                                            highlight: highlightedChoice,
-                                            text: comment.text,
-                                            isCurrentUser: isCurrentUser,
-                                            font: .body,
-                                            time: Self.timeFormatter.string(from: comment.getCreationDate()),
-                                            showTail: showAvatarAndTail,
-                                            showHighlight: showHighlight
-                                        )
-                                        
-                                        if isCurrentUser {
-                                            if showAvatarAndTail {
-                                                NavigationLink(destination: ProfileView(userId: comment.createdBy)) {
-                                                    ProfileImageView(imageUrl: comment.profileImage, size: 30, useThumbnail: true)
-                                                }
-                                                .buttonStyle(PlainButtonStyle())
-                                            } else {
-                                                Spacer().frame(width: 30)
-                                            }
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
-                                    // HStack {
-                                    //     Spacer()
-                                    //     // HStack {
-                                    //     //     Button(action: {
-                                    //     //         onReact(comment, "like")
-                                    //     //     }) {
-                                    //     //         Image(systemName: "hand.thumbsup.fill")
-                                    //     //     }
-                                    //     //     .buttonStyle(.borderless)
-                                    //     //     Text("\(comment.likes)")
-                                    //     //     Button(action: {
-                                    //     //         onReact(comment, "dislike")
-                                    //     //     }) {
-                                    //     //         Image(systemName: "hand.thumbsdown.fill")
-                                    //     //     }
-                                    //     //     .buttonStyle(.borderless)
-                                    //     //     Text("\(comment.dislikes)")
-                                    //     // }
-                                    // }
-                                }
-                                // .padding(.vertical, 8)
-                                .padding(.horizontal, 8)
-                                .rotationEffect(.degrees(180))
-                                .scaleEffect(x: -1, y: 1, anchor: .center)
-                                .onAppear {
-                                    if !sortedComments.isEmpty {
-                                        if sortedComments.count > 3 && comment.id == sortedComments[sortedComments.count - 3].id {
-                                            onLoadMore()
-                                        }
-                                    }
-                                }
-                                .onAppear {
-                                    visibleCommentIds.insert(comment.id)
-                                }
-                                .onDisappear {
-                                    visibleCommentIds.remove(comment.id)
-                                }
-                                if shouldShowDateHeader(for: index) {
-                                    let dateId = Self.dateIdFormatter.string(from: comment.getCreationDate())
-                                    HeaderView(text: comment.getCreationDate().timeAgoDisplay(), id: dateId)
-                                        .onAppear {
-                                            visibleDateHeaderIds.insert(dateId)
-                                        }
-                                        .onDisappear {
-                                            visibleDateHeaderIds.remove(dateId)
-                                        }
-                                }
-                            }
-                        }
-                    }
-                    .background(GeometryReader {
-                        Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
-                    })
-                    .padding(.vertical, 20)
-                    
-                    if isLoading {
-                        ProgressView()
-                            .padding()
-                            .rotationEffect(.degrees(180))
-                            .scaleEffect(x: -1, y: 1, anchor: .center)
-                    }
-                }
-                .coordinateSpace(name: "scroll")
-                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                    if value > 100 && !isLoading && canLoadMore {
-                        onLoadMore()
-                    }
-                }
-            }
-            .rotationEffect(.degrees(180))
-            .scaleEffect(x: -1, y: 1, anchor: .center)
-            
+            // Input area
             HStack {
                 TextField(LocalizedStrings.Comments.enterComment, text: $newCommentText, axis: .vertical)
                     .lineLimit(5)
@@ -206,7 +52,7 @@ private struct CommentsContentView: View {
                             newCommentText = String(newCommentText.prefix(500))
                         }
                     }
-                
+
                 Button(action: onSendComment) {
                     Image(systemName: "paperplane.fill")
                         .font(.system(size: 24))
@@ -217,63 +63,13 @@ private struct CommentsContentView: View {
             .padding(.vertical, 8)
             .background(Color(.secondarySystemBackground))
         }
-        .onChange(of: comments) { newValue in
-            sortedComments = newValue.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
-        }
-    }
-    }
-    
-    private func shouldShowDateHeader(for index: Int) -> Bool {
-        guard index < sortedComments.count else { return false }
-        
-        let currentComment = sortedComments[index]
-        
-        if index == sortedComments.count - 1 {
-            return true
-        }
-        
-        let previousCommentInDisplay = sortedComments[index + 1]
-        
-        return !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousCommentInDisplay.getCreationDate())
-    }
-    
-    private func shouldShowAvatarAndTail(for index: Int) -> Bool {
-        guard index < sortedComments.count else { return true }
-        
-        let currentComment = sortedComments[index]
-        
-        if index == 0 {
-            return true // First comment (newest) always shows
-        }
-        
-        let previousComment = sortedComments[index - 1]
-        
-        // Show if previous comment is from different user or different day (start of streak)
-        return currentComment.createdBy != previousComment.createdBy ||
-        !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: previousComment.getCreationDate())
-    }
-    
-    private func shouldShowChoice(for index: Int) -> Bool {
-        guard index < sortedComments.count else { return true }
-        
-        let currentComment = sortedComments[index]
-        
-        if index == sortedComments.count - 1 {
-            return true // Last comment (oldest) always shows choice
-        }
-        
-        let nextComment = sortedComments[index + 1]
-        
-        // Show choice if next comment is from different user or different day (end of streak)
-        return currentComment.createdBy != nextComment.createdBy ||
-        !Calendar.current.isDate(currentComment.getCreationDate(), inSameDayAs: nextComment.getCreationDate())
     }
 }
 
 struct CommentsScreen: View {
     let type: String
     let parent: String
-    
+
     @State private var comments: [Comment] = []
     @State private var errorMessage: String?
     @State private var isLoading = false
@@ -283,7 +79,7 @@ struct CommentsScreen: View {
     @State private var question: Question? = nil
     @State private var isUserLoading = true
     @StateObject private var userStore = UserStore()
-    
+
     var body: some View {
         CommentsContentView(
             comments: $comments,
@@ -304,7 +100,7 @@ struct CommentsScreen: View {
         .onAppear(perform: onAppear)
         .navigationTitle(LocalizedStrings.Common.comment)
     }
-    
+
     private func onAppear() {
         loadComments()
         if type == "question" {
@@ -315,7 +111,7 @@ struct CommentsScreen: View {
             isUserLoading = false
         }
     }
-    
+
     private func loadQuestion() {
         ApiService.shared.getQuestion(id: parent) { result in
             switch result {
@@ -326,14 +122,14 @@ struct CommentsScreen: View {
             }
         }
     }
-    
+
     private func loadComments() {
         guard !isLoading else { return }
         isLoading = true
-        
+
         let oldestComment = comments.min(by: { $0.getCreationDate() < $1.getCreationDate() })
         let oldestCommentId = oldestComment?.id
-        
+
         ApiService.shared.getComments(type: type, parent: parent, before: oldestCommentId) { result in
             isLoading = false
             switch result {
@@ -349,15 +145,15 @@ struct CommentsScreen: View {
             }
         }
     }
-    
+
     private func sendComment() {
         guard !newCommentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return
         }
-        
+
         isSending = true
         errorMessage = nil
-        
+
         ApiService.shared.createComment(type: "question", parent: parent, text: newCommentText) { result in
             isSending = false
             switch result {
@@ -369,7 +165,7 @@ struct CommentsScreen: View {
             }
         }
     }
-    
+
     private func react(to comment: Comment, with reaction: String) {
         ApiService.shared.createReaction(type: "comment", parent: comment.id, reaction: reaction) { result in
             switch result {
@@ -384,6 +180,7 @@ struct CommentsScreen: View {
         }
     }
 }
+
 struct CommentsScreen_Previews: PreviewProvider {
     static var previews: some View {
         PreviewCommentsScreen()
@@ -462,76 +259,6 @@ struct PreviewCommentsScreen: View {
             profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
             choice: "001u7COv2dKreK1K2jpK"
         ),
-        Comment(
-            id: "302PzP0Tf8QsT561iAloUFTDkgP",
-            type: "question",
-            parent: "001u7COv1OUCV83gVyLZ",
-            text: "Kelle",
-            createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
-            likes: 0,
-            dislikes: 0,
-            createdAt: "2025-07-18T07:15:55.021Z",
-            comments: 0,
-            name: "Test",
-            profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
-            choice: "001u7COv2dKreK1K2jpK"
-        ),
-        Comment(
-            id: "302PrQZbZvCxfWGXXzY5MkjBkRL",
-            type: "question",
-            parent: "001u7COv1OUCV83gVyLZ",
-            text: "Asdasdasd",
-            createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
-            likes: 0,
-            dislikes: 0,
-            createdAt: "2025-07-18T07:14:52.369Z",
-            comments: 0,
-            name: "Test",
-            profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
-            choice: "001u7COv2dKreK1K2jpK"
-        ),
-        Comment(
-            id: "302PrFQw8rLeWZ4NWQw17JjcuEW",
-            type: "question",
-            parent: "001u7COv1OUCV83gVyLZ",
-            text: "Asdasdasd",
-            createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
-            likes: 0,
-            dislikes: 0,
-            createdAt: "2025-07-18T07:14:50.447Z",
-            comments: 0,
-            name: "Test",
-            profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
-            choice: "001u7COv2dKreK1K2jpK"
-        ),
-        Comment(
-            id: "302PjwrWqyvfKG29uRXV6DxdH3l",
-            type: "question",
-            parent: "001u7COv1OUCV83gVyLZ",
-            text: "Asdasdasd",
-            createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
-            likes: 0,
-            dislikes: 0,
-            createdAt: "2025-07-18T07:13:52.3Z",
-            comments: 0,
-            name: "Test",
-            profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
-            choice: "001u7COv2dKreK1K2jpK"
-        ),
-        Comment(
-            id: "302PjYKJBZaBHbygcOqaTA1BuoJ",
-            type: "question",
-            parent: "001u7COv1OUCV83gVyLZ",
-            text: "Asdasdasd",
-            createdBy: "2zmgpvg9eJzOOrYYK49T4qqIBTo",
-            likes: 0,
-            dislikes: 0,
-            createdAt: "2025-07-18T07:13:49.724Z",
-            comments: 0,
-            name: "Test",
-            profileImage: "https://pp-development.elek.app/user/2zmgpvg9eJzOOrYYK49T4qqIBTo/30gl83Ec7Q4rxoovFeqtfY0Z32b.jpg",
-            choice: "001u7COv2dKreK1K2jpK"
-        )
     ]
     @State private var errorMessage: String?
     @State private var isLoading = false
@@ -558,7 +285,7 @@ struct PreviewCommentsScreen: View {
         isFollowing: false
     )
     @StateObject private var userStore = UserStore()
-    
+
     var body: some View {
         CommentsContentView(
             comments: $comments,
@@ -589,7 +316,7 @@ struct PreviewCommentsScreen: View {
                                   profileImageUrl: nil,
                                   profileImage: nil,
                                   isProfileImageSafe: nil)
-            
+
             // Randomly pick some comments to be from preview user
             comments = comments.enumerated().map { idx, c in
                 if Bool.random() {
