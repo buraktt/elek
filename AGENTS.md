@@ -2,6 +2,10 @@
 
 This document outlines the common patterns and conventions used in this Go project. Adhering to these patterns will help maintain consistency and readability across the codebase.
 
+## General Conventions
+
+- **JSON Package**: Always use `encoding/json/v2` instead of the standard `encoding/json` for improved performance and features. This requires Go 1.21 or later.
+
 ## `cmd/api`
 
 The `cmd/api` directory is the entry point for the API application.
