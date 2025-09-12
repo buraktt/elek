@@ -117,7 +117,7 @@ struct LocalizedStrings {
     }
 
     struct Common {
-        static let submit = "aynen"
+        static let submit = "peki"
         static let submitting = "çabalıyor"
         static let account = "ben"
         static let logout = "çıkış"

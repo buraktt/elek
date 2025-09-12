@@ -10,13 +10,13 @@ struct FollowedQuestionsScreen: View {
                     HStack {
                         Text(question.text)
                         Spacer()
-                        Button(action: {
-                            viewModel.unfollowQuestion(questionId: question.questionId)
-                        }) {
-                            Image(systemName: "hand.thumbsdown.fill")
-                                .foregroundColor(.red)
-                        }
-                        .buttonStyle(BorderlessButtonStyle())
+                    }
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) {
+                        viewModel.unfollowQuestion(questionId: question.questionId)
+                    } label: {
+                        Image(systemName: "trash")
                     }
                 }
                 .onAppear {

@@ -4,44 +4,43 @@ struct FollowingScreen: View {
     @StateObject private var viewModel = FollowingViewModel()
 
     var body: some View {
-        NavigationView {
-            List {
-                ForEach(viewModel.users) { user in
-                    NavigationLink(destination: ProfileView(userId: user.userId)) {
-                        HStack {
-                            ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
-                            VStack(alignment: .leading) {
-                                Text(user.name)
-                                    .font(.headline)
-                                Text(String(format: LocalizedStrings.Account.age, user.age))
-                                    .font(.subheadline)
-                            }
-                            Spacer()
-                            Button(action: {
-                                viewModel.unfollowUser(userId: user.id)
-                            }) {
-                                Text(LocalizedStrings.Common.unfollow)
-                                    .font(.subheadline)
-                                    .foregroundColor(.red)
-                            }
+        List {
+            ForEach(viewModel.users) { user in
+                NavigationLink(destination: ProfileView(userId: user.userId)) {
+                    HStack {
+                        ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
+                        VStack(alignment: .leading) {
+                            Text(user.name)
+                                .font(.headline)
+                            Text(String(format: LocalizedStrings.Account.age, user.age))
+                                .font(.subheadline)
                         }
+                        Spacer()
                     }
-                    .onAppear {
-                        if self.viewModel.users.last?.id == user.id {
-                            self.viewModel.fetchFollowingUsers(before: user.id)
-                        }
+                    .padding(.vertical, 8)
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) {
+                        viewModel.unfollowUser(userId: user.id)
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                }
+                .onAppear {
+                    if self.viewModel.users.last?.id == user.id {
+                        self.viewModel.fetchFollowingUsers(before: user.id)
                     }
                 }
             }
-            .navigationTitle(LocalizedStrings.Following.followingTitle)
-            .onAppear {
-                if viewModel.users.isEmpty {
-                    viewModel.fetchFollowingUsers()
-                }
+        }
+        .navigationTitle(LocalizedStrings.Following.followingTitle)
+        .onAppear {
+            if viewModel.users.isEmpty {
+                viewModel.fetchFollowingUsers()
             }
-            .refreshable {
-                await viewModel.refreshFollowingUsers()
-            }
+        }
+        .refreshable {
+            await viewModel.refreshFollowingUsers()
         }
     }
 }
