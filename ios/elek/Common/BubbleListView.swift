@@ -23,6 +23,8 @@ struct BubbleListView<Item: BubbleListItem>: View {
     @ObservedObject var userStore: UserStore
     let type: String
     let question: Question?
+    // When true, never show user avatars or bubble tails (pure bubble-only UI)
+    let bubbleOnly: Bool
     let onLoadMore: () -> Void
 
     @State private var visibleItemIds: Set<String> = []
@@ -62,7 +64,8 @@ struct BubbleListView<Item: BubbleListItem>: View {
                         } else {
                             ForEach(Array(sortedItems.enumerated()), id: \.element.id) { (index, item) in
                                 let isCurrentUser = item.authorId == userStore.user?.id
-                                let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
+                                // If bubbleOnly is enabled, never show avatars or tails.
+                                let showAvatarAndTail = !bubbleOnly && shouldShowAvatarAndTail(for: index)
                                 let showHighlight = shouldShowChoice(for: index)
 
                                 VStack(alignment: item.authorId == userStore.user?.id ? .trailing : .leading) {
@@ -74,7 +77,10 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                                 }
                                                 .buttonStyle(PlainButtonStyle())
                                             } else {
-                                                Spacer().frame(width: 30)
+                                                if !bubbleOnly {
+                                                    Spacer().frame(width: 30)
+                                                }
+                                                // when bubbleOnly is true, don't reserve space for the avatar
                                             }
                                         }
 
@@ -100,7 +106,10 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                                 }
                                                 .buttonStyle(PlainButtonStyle())
                                             } else {
-                                                Spacer().frame(width: 30)
+                                                if !bubbleOnly {
+                                                    Spacer().frame(width: 30)
+                                                }
+                                                // when bubbleOnly is true, don't reserve space for the avatar
                                             }
                                         }
                                     }

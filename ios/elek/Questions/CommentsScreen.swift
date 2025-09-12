@@ -12,6 +12,8 @@ private struct CommentsContentView: View {
     @ObservedObject var userStore: UserStore
     let type: String
     let parent: String
+    // When true, hide avatars and tails in the list (bubble-only UI)
+    let bubbleOnly: Bool
     let onSendComment: () -> Void
     let onReact: (Comment, String) -> Void
     let onLoadMore: () -> Void
@@ -31,6 +33,7 @@ private struct CommentsContentView: View {
                 userStore: userStore,
                 type: type,
                 question: question,
+                bubbleOnly: bubbleOnly,
                 onLoadMore: onLoadMore
             )
 
@@ -93,6 +96,7 @@ struct CommentsScreen: View {
             userStore: userStore,
             type: type,
             parent: parent,
+            bubbleOnly: false,
             onSendComment: sendComment,
             onReact: react,
             onLoadMore: loadComments
@@ -299,6 +303,7 @@ struct PreviewCommentsScreen: View {
             userStore: userStore,
             type: "question",
             parent: "001u7COv1OUCV83gVyLZ",
+            bubbleOnly: true,
             onSendComment: {},
             onReact: { _, _ in },
             onLoadMore: {}
