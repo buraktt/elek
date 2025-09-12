@@ -342,7 +342,7 @@ struct PreviewCommentsScreen: View {
             userStore: userStore,
             type: "question",
             parent: "001u7COv1OUCV83gVyLZ",
-            bubbleOnly: true,
+            bubbleOnly: false,
             onSendComment: {},
             onReact: { _, _ in },
             onLoadMore: {},
