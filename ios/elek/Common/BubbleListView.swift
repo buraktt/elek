@@ -3,12 +3,14 @@ import SwiftUI
 private let bubbleListTimeFormatter: DateFormatter = {
     let f = DateFormatter()
     f.dateFormat = "HH:mm"
+    f.locale = Locale(identifier: "tr_TR")
     return f
 }()
 
 private let bubbleListDateIdFormatter: DateFormatter = {
     let f = DateFormatter()
     f.dateFormat = "yyyy.MM.dd"
+    f.locale = Locale(identifier: "tr_TR")
     return f
 }()
 
@@ -249,3 +251,5 @@ extension BubbleListView {
         }
     }
 }
+
+// (date logic delegated to Date.timeAgoDisplay())
