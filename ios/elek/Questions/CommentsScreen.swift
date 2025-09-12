@@ -45,34 +45,16 @@ private struct CommentsContentView: View {
                 onReply: nil
             )
 
-            // Input area
-            HStack {
-                TextField(LocalizedStrings.Comments.enterComment, text: $newCommentText, axis: .vertical)
-                    .lineLimit(5)
-                    .padding(.vertical,4)
-                    .padding(.horizontal, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(Color(UIColor { traitCollection in
-                                traitCollection.userInterfaceStyle == .dark ? UIColor.secondarySystemBackground : .white
-                            }))
-                            .stroke(Color(.separator), lineWidth: 1)
-                    )
-                    .onChange(of: newCommentText) {
-                        if newCommentText.count > 500 {
-                            newCommentText = String(newCommentText.prefix(500))
-                        }
-                    }
-
-                Button(action: onSendComment) {
-                    Image(systemName: "paperplane.fill")
-                        .font(.system(size: 24))
-                }
-                .disabled(newCommentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color(.secondarySystemBackground))
+            // Input area (reusable)
+            InputBarView(
+                placeholder: LocalizedStrings.Comments.enterComment,
+                text: $newCommentText,
+                maxLength: 500,
+                lineLimit: 5,
+                filled: true,
+                strokeColor: Color(.separator),
+                onSend: onSendComment
+            )
         }
     }
 }

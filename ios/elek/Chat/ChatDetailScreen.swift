@@ -346,30 +346,18 @@ struct ChatDetailScreen: View {
                 }, viewModel: viewModel)
             }
 
-            HStack {
-                TextField(LocalizedStrings.ChatDetail.enterMessage, text: $messageContent, axis: .vertical)
-                                   .lineLimit(5)
-                                   .padding(8)
-                                   .background(
-                                       RoundedRectangle(cornerRadius: 20)
-                                           .stroke(Color.gray, lineWidth: 1)
-                                   )
-                                   .onChange(of: messageContent) {
-                                       if messageContent.count > 500 {
-                                           messageContent = String(messageContent.prefix(500))
-                                       }
-                                   }
-
-                Button(action: {
+            InputBarView(
+                placeholder: LocalizedStrings.ChatDetail.enterMessage,
+                text: $messageContent,
+                maxLength: 500,
+                lineLimit: 5,
+                filled: false,
+                strokeColor: Color(.separator),
+                onSend: {
                     viewModel.createMessage(content: messageContent)
                     messageContent = ""
-                }) {
-                    Image(systemName: "paperplane.fill")
-                        .font(.system(size: 24))
                 }
-                .disabled(messageContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-            .padding()
+            )
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
