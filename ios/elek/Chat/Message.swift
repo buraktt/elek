@@ -33,3 +33,23 @@ struct Message: Codable, Identifiable, Equatable, Hashable {
         return createdAt.iso8601withFractionalSeconds ?? Date.distantPast
     }
 }
+
+extension Message: BubbleListItem {
+    var authorId: String { senderId }
+    var profileImageUrl: String? { nil }
+    var displayName: String? { nil }
+    var textContent: String { content }
+    var choiceId: String? { nil }
+}
+
+// RepliedMessage can also satisfy BubbleListItem when used as a preview
+extension RepliedMessage: BubbleListItem {
+    var authorId: String { senderId }
+    var profileImageUrl: String? { nil }
+    var displayName: String? { nil }
+    var textContent: String { content }
+    var choiceId: String? { nil }
+    func getCreationDate() -> Date {
+        return createdAt.iso8601withFractionalSeconds ?? Date.distantPast
+    }
+}

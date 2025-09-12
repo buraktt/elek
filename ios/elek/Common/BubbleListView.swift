@@ -1,11 +1,23 @@
 import SwiftUI
 
+private let bubbleListTimeFormatter: DateFormatter = {
+    let f = DateFormatter()
+    f.dateFormat = "HH:mm"
+    return f
+}()
+
+private let bubbleListDateIdFormatter: DateFormatter = {
+    let f = DateFormatter()
+    f.dateFormat = "yyyy.MM.dd"
+    return f
+}()
+
 /// Reusable bubble-style inverted list view that handles sorting, visibility tracking,
 /// date headers and load-more detection. Designed to be used for comments/messages
 /// where newest items appear at the top but the ScrollView is inverted for natural
 /// scrolling to the top for newest items.
-struct BubbleListView: View {
-    @Binding var items: [Comment]
+struct BubbleListView<Item: BubbleListItem>: View {
+    @Binding var items: [Item]
     @Binding var isLoading: Bool
     @Binding var canLoadMore: Bool
     @ObservedObject var userStore: UserStore
@@ -15,19 +27,9 @@ struct BubbleListView: View {
 
     @State private var visibleItemIds: Set<String> = []
     @State private var visibleDateHeaderIds: Set<String> = []
-    @State private var sortedItems: [Comment] = []
+    @State private var sortedItems: [Item] = []
 
-    private static let timeFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        return f
-    }()
-
-    private static let dateIdFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy.MM.dd"
-        return f
-    }()
+    // formatters are file-level constants to avoid static stored properties on generic types
 
     private var lastVisibleDate: Date? {
         let visible = sortedItems.filter { visibleItemIds.contains($0.id) }
@@ -37,7 +39,7 @@ struct BubbleListView: View {
 
     private var lastVisibleDateId: String? {
         guard let lastVisibleDate = lastVisibleDate else { return nil }
-        return Self.dateIdFormatter.string(from: lastVisibleDate)
+        return bubbleListDateIdFormatter.string(from: lastVisibleDate)
     }
 
     var body: some View {
@@ -59,16 +61,16 @@ struct BubbleListView: View {
                                 .padding()
                         } else {
                             ForEach(Array(sortedItems.enumerated()), id: \.element.id) { (index, item) in
-                                let isCurrentUser = item.createdBy == userStore.user?.id
+                                let isCurrentUser = item.authorId == userStore.user?.id
                                 let showAvatarAndTail = shouldShowAvatarAndTail(for: index)
                                 let showHighlight = shouldShowChoice(for: index)
 
-                                VStack(alignment: item.createdBy == userStore.user?.id ? .trailing : .leading) {
+                                VStack(alignment: item.authorId == userStore.user?.id ? .trailing : .leading) {
                                     HStack(alignment: .bottom, spacing: 8) {
                                         if !isCurrentUser {
                                             if showAvatarAndTail {
-                                                NavigationLink(destination: ProfileView(userId: item.createdBy)) {
-                                                    ProfileImageView(imageUrl: item.profileImage, size: 30, useThumbnail: true)
+                                                NavigationLink(destination: ProfileView(userId: item.authorId)) {
+                                                    ProfileImageView(imageUrl: item.profileImageUrl, size: 30, useThumbnail: true)
                                                 }
                                                 .buttonStyle(PlainButtonStyle())
                                             } else {
@@ -76,25 +78,25 @@ struct BubbleListView: View {
                                             }
                                         }
 
-                                        let highlightedChoice = (type == "question") ? (item.choice.flatMap { choiceId in
+                                        let highlightedChoice = (type == "question") ? (item.choiceId.flatMap { choiceId in
                                             question?.choices.first(where: { $0.id == choiceId })?.text
                                         }) : nil
 
                                         MessageBubble(
-                                            username: item.name,
+                                            username: item.displayName,
                                             highlight: highlightedChoice,
-                                            text: item.text,
+                                            text: item.textContent,
                                             isCurrentUser: isCurrentUser,
                                             font: .body,
-                                            time: Self.timeFormatter.string(from: item.getCreationDate()),
+                                            time: bubbleListTimeFormatter.string(from: item.getCreationDate()),
                                             showTail: showAvatarAndTail,
                                             showHighlight: showHighlight
                                         )
 
                                         if isCurrentUser {
                                             if showAvatarAndTail {
-                                                NavigationLink(destination: ProfileView(userId: item.createdBy)) {
-                                                    ProfileImageView(imageUrl: item.profileImage, size: 30, useThumbnail: true)
+                                                NavigationLink(destination: ProfileView(userId: item.authorId)) {
+                                                    ProfileImageView(imageUrl: item.profileImageUrl, size: 30, useThumbnail: true)
                                                 }
                                                 .buttonStyle(PlainButtonStyle())
                                             } else {
@@ -122,7 +124,7 @@ struct BubbleListView: View {
                                 }
 
                                 if shouldShowDateHeader(for: index) {
-                                    let dateId = Self.dateIdFormatter.string(from: item.getCreationDate())
+                                    let dateId = bubbleListDateIdFormatter.string(from: item.getCreationDate())
                                     HeaderView(text: item.getCreationDate().timeAgoDisplay(), id: dateId)
                                         .onAppear {
                                             visibleDateHeaderIds.insert(dateId)
@@ -156,8 +158,13 @@ struct BubbleListView: View {
             .rotationEffect(.degrees(180))
             .scaleEffect(x: -1, y: 1, anchor: .center)
         }
-        .onChange(of: items) { newValue in
-            sortedItems = newValue.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+        .onAppear {
+            // initialize sorted items on first appearance
+            sortedItems = items.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
+        }
+        // Observe id list changes instead of the full array to avoid requiring Item: Equatable
+        .onChange(of: items.map { $0.id }) { _ in
+            sortedItems = items.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
         }
     }
 
@@ -180,7 +187,7 @@ struct BubbleListView: View {
         if index == 0 { return true }
 
         let previous = sortedItems[index - 1]
-        return current.createdBy != previous.createdBy ||
+        return current.authorId != previous.authorId ||
         !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: previous.getCreationDate())
     }
 
@@ -191,7 +198,7 @@ struct BubbleListView: View {
         if index == sortedItems.count - 1 { return true }
 
         let next = sortedItems[index + 1]
-        return current.createdBy != next.createdBy ||
+        return current.authorId != next.authorId ||
         !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: next.getCreationDate())
     }
 }

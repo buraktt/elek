@@ -72,6 +72,7 @@
 		0B255C3D2E69E22B00403F96 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */; };
 		0B255C402E69E63500403F96 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B255C3F2E69E63500403F96 /* NotificationManager.swift */; };
 		0B3738472E73DE6700491928 /* BubbleListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3738462E73DE6700491928 /* BubbleListView.swift */; };
+		0B3738492E73E67600491928 /* BubbleListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3738482E73E67600491928 /* BubbleListItem.swift */; };
 		0B3F6E282E71C3410036833C /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3F6E272E71C3410036833C /* HeaderView.swift */; };
 		0B3F6E2A2E71CFC10036833C /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3F6E292E71CFC10036833C /* MessageBubble.swift */; };
 		6385AFF12E4098BD008F8D89 /* ApiDownScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */; };
@@ -170,6 +171,7 @@
 		0B255C3E2E69E2E500403F96 /* elek.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = elek.entitlements; sourceTree = "<group>"; };
 		0B255C3F2E69E63500403F96 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		0B3738462E73DE6700491928 /* BubbleListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleListView.swift; sourceTree = "<group>"; };
+		0B3738482E73E67600491928 /* BubbleListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleListItem.swift; sourceTree = "<group>"; };
 		0B3F6E272E71C3410036833C /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
 		0B3F6E292E71CFC10036833C /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubble.swift; sourceTree = "<group>"; };
 		6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiDownScreen.swift; sourceTree = "<group>"; };
@@ -260,6 +262,7 @@
 		052F33E02E7BC0E80055C24F /* Common */ = {
 			isa = PBXGroup;
 			children = (
+				0B3738482E73E67600491928 /* BubbleListItem.swift */,
 				0B3738462E73DE6700491928 /* BubbleListView.swift */,
 				0B003B2A2E6D952700457970 /* CategoryStore.swift */,
 				0B255C3F2E69E63500403F96 /* NotificationManager.swift */,
@@ -591,6 +594,7 @@
 				052F342F2E7BC0E80055C24F /* UpdateProfileImageResponse.swift in Sources */,
 				052F342D2E7BC0E80055C24F /* ProfileView.swift in Sources */,
 				052F342B2E7BC0E80055C24F /* Profile.swift in Sources */,
+				0B3738492E73E67600491928 /* BubbleListItem.swift in Sources */,
 				052F34292E7BC0E80055C24F /* FollowingViewModel.swift in Sources */,
 				052F34272E7BC0E80055C24F /* FollowingScreen.swift in Sources */,
 				052F34252E7BC0E80055C24F /* FollowedUser.swift in Sources */,

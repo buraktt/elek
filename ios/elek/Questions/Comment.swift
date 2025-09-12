@@ -19,3 +19,12 @@ struct Comment: Codable, Identifiable, Equatable {
         return createdAt.iso8601withFractionalSeconds ?? Date.distantPast
     }
 }
+
+// Conform to BubbleListItem so BubbleListView can be generic
+extension Comment: BubbleListItem {
+    var authorId: String { createdBy }
+    var profileImageUrl: String? { profileImage }
+    var displayName: String? { name }
+    var textContent: String { text }
+    var choiceId: String? { choice }
+}
