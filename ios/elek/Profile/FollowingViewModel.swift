@@ -52,7 +52,7 @@ class FollowingViewModel: ObservableObject {
         ApiService.shared.unfollow(type: "user", parent: userId) { result in
             switch result {
             case .success:
-                self.users.removeAll { $0.id == userId }
+                self.users.removeAll { $0.userId == userId }
             case .failure(let error):
                 print(error.localizedDescription)
             }

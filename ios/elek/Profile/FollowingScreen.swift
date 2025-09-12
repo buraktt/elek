@@ -21,7 +21,7 @@ struct FollowingScreen: View {
                 }
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) {
-                        viewModel.unfollowUser(userId: user.id)
+                        viewModel.unfollowUser(userId: user.userId)
                     } label: {
                         Image(systemName: "trash")
                     }
