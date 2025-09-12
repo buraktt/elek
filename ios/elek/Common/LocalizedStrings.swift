@@ -94,6 +94,7 @@ struct LocalizedStrings {
 
     struct Feed {
         static let earnedNewBadge = "fiş"
+        static let feedTitle = "akış"
     }
 
     struct Warnings {

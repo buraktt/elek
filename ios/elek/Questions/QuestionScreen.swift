@@ -235,6 +235,11 @@ struct QuestionScreen: View {
                     .onChange(of: questionId) { _ in
                         loadQuestion()
                     }
+                    .onChange(of: navigationState.votedQuestionId) { _ in
+                        // Also reload when the global navigation state's votedQuestionId changes
+                        // (e.g. user selected a question from MyQuestions or just voted).
+                        loadQuestion()
+                    }
             }
             .navigationBarHidden(true)
             .toolbar(.hidden, for: .navigationBar)
@@ -242,8 +247,10 @@ struct QuestionScreen: View {
         .sheet(isPresented: $showMyQuestions) {
             MyQuestionsScreen(onSelectQuestion: { questionId in
                 showMyQuestions = false
-                navigationState.selectedTab = 1
+                // Ensure the votedQuestionId is set before switching tabs so
+                // QuestionScreen reads the correct id on appear.
                 navigationState.votedQuestionId = questionId
+                navigationState.selectedTab = 1
             })
         }
         .overlay(
@@ -271,11 +278,22 @@ struct QuestionScreen: View {
 
     private func loadQuestion() {
         self.loadErrorMessage = nil
-        if let questionId = questionId {
-            ApiService.shared.getQuestion(id: questionId) { result in
+        // Prefer navigationState.votedQuestionId (set when user selects a question
+        // from MyQuestions or after voting). Fall back to the view's questionId
+        // parameter if navigationState doesn't have an id, and finally request
+        // the last question when neither is present.
+        let idToLoad = navigationState.votedQuestionId ?? questionId
+
+        if let id = idToLoad {
+            ApiService.shared.getQuestion(id: id) { result in
                 switch result {
                 case .success(let question):
                     self.question = question
+                    // If we loaded the question from the navigation state, clear it
+                    // so it doesn't interfere with future navigation.
+                    if navigationState.votedQuestionId == id {
+                        navigationState.votedQuestionId = nil
+                    }
                 case .failure(let error):
                     self.loadErrorMessage = error.localizedDescription
                 }

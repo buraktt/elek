@@ -100,7 +100,7 @@ struct FeedScreen: View {
                 }
             }
             .background(Color(UIColor.systemGray6))
-            .navigationTitle("Feed")
+            .navigationTitle(LocalizedStrings.Feed.feedTitle)
             .onAppear {
                 if viewModel.feedItems.isEmpty {
                     viewModel.fetchFeed()
