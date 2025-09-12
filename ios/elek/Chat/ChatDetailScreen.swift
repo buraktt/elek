@@ -268,100 +268,77 @@ struct ChatDetailScreen: View {
 
     var body: some View {
         VStack {
-            GeometryReader { geometry in
-                ScrollView {
-                    if viewModel.isLoading && viewModel.messages.isEmpty {
-                        ProgressView()
-                            .padding()
-                            .rotationEffect(.degrees(180))
-                            .scaleEffect(x: -1, y: 1, anchor: .center)
-                    }
-                    
-                    LazyVStack {
-                        if viewModel.messages.isEmpty {
-                            if viewModel.isLoading {
-                                ProgressView()
-                                    .padding()
-                            } else {
-                                Text(LocalizedStrings.ChatDetail.noMessagesYet)
-                                    .foregroundColor(.gray)
-                                    .padding()
-                                    .rotationEffect(.degrees(180))
-                                    .scaleEffect(x: -1, y: 1, anchor: .center)
-                            }
-                        } else {
-                            ForEach(viewModel.sortedMessages.indices, id: \.self) { index in
-                                let message = viewModel.sortedMessages[index]
+            // Use the shared BubbleListView for rendering the inverted bubble list.
+            // Bind directly to the view model messages and loading state. BubbleListView
+            // handles inversion and load-more detection internally.
+            BubbleListView(items: $viewModel.messages,
+                           isLoading: $viewModel.isLoading,
+                           canLoadMore: $viewModel.canLoadMore,
+                           userStore: userStore,
+                           type: "chat",
+                           question: nil,
+                           bubbleOnly: true,
+                           onLoadMore: {
+                               viewModel.fetchMoreMessages()
+                           },
+                           shouldShowHighlight: { index, items in
+                               guard index < items.count else { return false }
+                               if let message = items[index] as? Message {
+                                   return message.replyToMessage != nil
+                               }
+                               return false
+                           },
+                           highlightViewProvider: { index, items in
+                               guard index < items.count else { return nil }
+                               if let message = items[index] as? Message, let replied = message.replyToMessage {
+                                   // Determine sender name for the reply preview
+                                   let senderName: String
+                                   if replied.senderId == userStore.user?.id {
+                                       senderName = "You"
+                                   } else {
+                                       senderName = viewModel.participant?.name ?? "User"
+                                   }
 
-                                HStack {
-                                    if message.senderId == userStore.user?.id {
-                                        Spacer()
-                                        MessageBubbleView(message: message, isCurrentUser: true, viewModel: viewModel)
-                                    } else {
-                                        MessageBubbleView(message: message, isCurrentUser: false, viewModel: viewModel)
-                                        Spacer()
-                                    }
-                                }
-                                .padding(.horizontal)
-                                .rotationEffect(.degrees(180))
-                                .scaleEffect(x: -1, y: 1, anchor: .center)
-                                .id(message.id)
-                                .contextMenu {
-                                    Button {
-                                        viewModel.selectMessageToReply(message)
-                                    } label: {
-                                        Label("Reply", systemImage: "arrowshape.turn.up.left")
-                                    }
-                                }
-                                .onAppear {
-                                    if !viewModel.messages.isEmpty {
-                                        let sortedMessages = viewModel.messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
-                                        if sortedMessages.count > 3 && message.id == sortedMessages[sortedMessages.count - 3].id {
-                                            print("Near oldest messages - triggering load more")
-                                            viewModel.fetchMoreMessages()
-                                        }
-                                    }
-                                }
-                                if shouldShowDateHeader(for: index) {
-                                    HeaderView(text: message.getCreationDate().timeAgoDisplay())
-                                }
-                            }
-                        }
-                    }
-                    .background(GeometryReader {
-                        Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
-                    })
-                    .padding(.bottom, 20) // Add padding to help with scroll detection
-                    
-                    if viewModel.isLoading {
-                        ProgressView()
-                            .padding()
-                            .rotationEffect(.degrees(180))
-                            .scaleEffect(x: -1, y: 1, anchor: .center)
-                    }
-                }
-                .coordinateSpace(name: "scroll")
-                .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
-                    // Only trigger load on significant scroll up (to older messages)
-                    if value > 100 && !viewModel.isLoading && viewModel.canLoadMore {
-                        print("Scroll trigger: value=\(value), loading more messages")
-                        viewModel.fetchMoreMessages()
-                    }
-                }
-            }
-            .onAppear {
-                viewModel.fetchChatAndMessages()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .refreshChatMessages)) { notification in
-                if let userInfo = notification.userInfo,
-                   let refreshChatId = userInfo["chatId"] as? String,
-                   refreshChatId == chatId {
-                    print("ChatDetailScreen: Refreshing messages for chat \(chatId)")
+                                   return AnyView(
+                                       VStack(alignment: .leading, spacing: 4) {
+                                           Text(senderName)
+                                               .font(.caption2.weight(.semibold))
+                                               .foregroundColor(.blue)
+                                               .textCase(.uppercase)
+
+                                           Text(replied.content)
+                                               .font(.caption)
+                                               .foregroundColor(.secondary)
+                                               .lineLimit(2)
+                                               .multilineTextAlignment(.leading)
+                                               .fixedSize(horizontal: false, vertical: true)
+                                       }
+                                                                   .fixedSize(horizontal: false, vertical: true)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                                       .padding(6)
+                                       .background(Color(UIColor.systemGray6))
+                                       .cornerRadius(6)
+                                   )
+                               }
+                               return nil
+                           },
+                           onReply: { item in
+                               if let message = item as? Message {
+                                   viewModel.selectMessageToReply(message)
+                               }
+                           })
+                .onAppear {
                     viewModel.fetchChatAndMessages()
                 }
-            }
-            .rotationEffect(.degrees(180))
-            .scaleEffect(x: -1, y: 1, anchor: .center)
+                .onReceive(NotificationCenter.default.publisher(for: .refreshChatMessages)) { notification in
+                    if let userInfo = notification.userInfo,
+                       let refreshChatId = userInfo["chatId"] as? String,
+                       refreshChatId == chatId {
+                        print("ChatDetailScreen: Refreshing messages for chat \(chatId)")
+                        viewModel.fetchChatAndMessages()
+                    }
+                }
 
             if let replyingToMessage = viewModel.replyingToMessage {
                 ReplyPreviewView(message: replyingToMessage, onCancel: {

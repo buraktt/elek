@@ -41,7 +41,8 @@ private struct CommentsContentView: View {
                 bubbleOnly: bubbleOnly,
                 onLoadMore: onLoadMore,
                 shouldShowHighlight: shouldShowChoice,
-                highlightViewProvider: highlightViewProvider
+                highlightViewProvider: highlightViewProvider,
+                onReply: nil
             )
 
             // Input area

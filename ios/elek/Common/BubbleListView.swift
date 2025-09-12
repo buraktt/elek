@@ -31,6 +31,8 @@ struct BubbleListView<Item: BubbleListItem>: View {
     // Optional closure that returns a custom highlight view for a given item index and
     // the items array. If nil, no highlight view will be rendered.
     let highlightViewProvider: ((Int, [Item]) -> AnyView?)?
+    // Optional callback when the user wants to reply to an item (e.g. long-press "Reply")
+    let onReply: ((Item) -> Void)?
 
     @State private var visibleItemIds: Set<String> = []
     @State private var visibleDateHeaderIds: Set<String> = []
@@ -199,6 +201,13 @@ extension BubbleListView {
                         }
                         // when bubbleOnly is true, don't reserve space for the avatar
                     }
+                }
+            }
+            .contextMenu {
+                Button {
+                    onReply?(item)
+                } label: {
+                    Label("Reply", systemImage: "arrowshape.turn.up.left")
                 }
             }
             .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
