@@ -162,7 +162,8 @@ extension BubbleListView {
         let showHighlight = shouldShowHighlight(index, sortedItems)
         let highlightView = computeHighlightView(for: index, item: item, isCurrentUser: isCurrentUser)
 
-        VStack(alignment: item.authorId == userStore.user?.id ? .trailing : .leading) {
+        // Build the main bubble content once, then conditionally attach a context menu
+        let mainContent = VStack(alignment: item.authorId == userStore.user?.id ? .trailing : .leading) {
             HStack(alignment: .bottom, spacing: 8) {
                 if !isCurrentUser {
                     if showAvatarAndTail {
@@ -203,13 +204,6 @@ extension BubbleListView {
                     }
                 }
             }
-            .contextMenu {
-                Button {
-                    onReply?(item)
-                } label: {
-                    Label("Reply", systemImage: "arrowshape.turn.up.left")
-                }
-            }
             .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
         }
         .padding(.horizontal, 8)
@@ -227,6 +221,20 @@ extension BubbleListView {
         }
         .onDisappear {
             visibleItemIds.remove(item.id)
+        }
+
+        // Only attach a context menu when the reply handler exists. This prevents
+        // long-press from doing anything when `onReply` is nil.
+        if onReply != nil {
+            mainContent.contextMenu {
+                Button {
+                    onReply?(item)
+                } label: {
+                    Label("Reply", systemImage: "arrowshape.turn.up.left")
+                }
+            }
+        } else {
+            mainContent
         }
 
         if shouldShowDateHeader(for: index) {
