@@ -15,7 +15,23 @@ struct QuestionScreen: View {
     private var mainContent: some View {
         VStack(spacing: 16) {
             if let question = question {
-                // Category tag moved to navigation bar
+                // Category tag and clock button moved to the top of the content (left/right)
+                HStack(alignment: .center) {
+                    CategoryTag(categoryId: question.category)
+                    Spacer()
+                    // Only show history (clock) when the app is currently on the Questions tab
+                    if navigationState.selectedTab == 1 {
+                        Button(action: {
+                            self.showMyQuestions = true
+                        }) {
+                            Image(systemName: "clock")
+                                .font(.title2)
+                                .foregroundColor(Color(.systemBlue))
+                        }
+                    }
+                }
+                .padding(.horizontal, 4)
+
                 Text(question.text)
                     .font(.system(size: 20, weight: .semibold))
                     .padding(.bottom, 8)
@@ -220,26 +236,8 @@ struct QuestionScreen: View {
                         loadQuestion()
                     }
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationTitle("Question")
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    if let question = question {
-                        CategoryTag(categoryId: question.category)
-                    }
-                }
-                if loadErrorMessage == nil {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button(action: {
-                            self.showMyQuestions = true
-                        }) {
-                            Image(systemName: "clock")
-                                .font(.title2)
-                                .foregroundColor(Color(.systemBlue))
-                        }
-                    }
-                }
-            }
+            .navigationBarHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
         }
         .sheet(isPresented: $showMyQuestions) {
             MyQuestionsScreen(onSelectQuestion: { questionId in
@@ -403,4 +401,5 @@ struct QuestionScreen: View {
 
 #Preview {
     QuestionScreen(questionId: "sample-question-id")
+        .environmentObject(NavigationState.shared)
 }
