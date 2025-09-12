@@ -203,44 +203,47 @@ struct QuestionScreen: View {
     }
 
     var body: some View {
-        NavigationView {
-            ScrollView {
-                mainContent
-            }
-            .edgesIgnoringSafeArea(.horizontal)
-            .onAppear {
-                loadQuestion()
+        ZStack {
+            Color(UIColor.systemGray6)
+                .edgesIgnoringSafeArea(.all)
 
-            }
-            .onChange(of: questionId) {
-                loadQuestion()
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    if let question = question {
-                        CategoryTag(categoryId: question.category)
-                    }
+                ScrollView {
+                    mainContent
                 }
-                if errorMessage == nil {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button(action: {
-                            self.showMyQuestions = true
-                        }) {
-                            Image(systemName: "clock")
-                                .font(.title2)
-                                .foregroundColor(Color(.systemBlue))
+                .scrollContentBackground(.hidden)
+                .edgesIgnoringSafeArea(.horizontal)
+                .onAppear {
+                    loadQuestion()
+                }
+                .onChange(of: questionId) { _ in
+                    loadQuestion()
+                }
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        if let question = question {
+                            CategoryTag(categoryId: question.category)
+                        }
+                    }
+                    if errorMessage == nil {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            Button(action: {
+                                self.showMyQuestions = true
+                            }) {
+                                Image(systemName: "clock")
+                                    .font(.title2)
+                                    .foregroundColor(Color(.systemBlue))
+                            }
                         }
                     }
                 }
-            }
-            .sheet(isPresented: $showMyQuestions) {
-                MyQuestionsScreen(onSelectQuestion: { questionId in
-                    showMyQuestions = false
-                    navigationState.selectedTab = 1
-                    navigationState.votedQuestionId = questionId
-                })
-            }
+                .sheet(isPresented: $showMyQuestions) {
+                    MyQuestionsScreen(onSelectQuestion: { questionId in
+                        showMyQuestions = false
+                        navigationState.selectedTab = 1
+                        navigationState.votedQuestionId = questionId
+                    })
+                }
         }
         .overlay(
             Group {

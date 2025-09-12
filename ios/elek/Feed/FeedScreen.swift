@@ -66,6 +66,7 @@ struct FeedScreen: View {
                             }
                         }
                     }
+                    .scrollContentBackground(.hidden)
                     .onChange(of: viewModel.scrollToId) { oldValue, newValue in
                         if let id = newValue {
                             proxy.scrollTo(id, anchor: .top)
@@ -96,8 +97,9 @@ struct FeedScreen: View {
                     Spacer()
                 }
             }
-        }
-        .navigationTitle("Feed")
+    }
+    .background(Color(UIColor.systemGray6))
+    .navigationTitle("Feed")
         .onAppear {
             if viewModel.feedItems.isEmpty {
                 viewModel.fetchFeed()
