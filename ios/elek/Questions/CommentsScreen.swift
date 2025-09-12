@@ -17,6 +17,9 @@ private struct CommentsContentView: View {
     let onSendComment: () -> Void
     let onReact: (Comment, String) -> Void
     let onLoadMore: () -> Void
+    // Optional provider to build a highlight view for an item. If nil, BubbleListView
+    // will not render a custom highlight view (it may fall back to its own simple rendering).
+    let highlightViewProvider: ((Int, [Comment]) -> AnyView?)?
     // Delegate for deciding whether to show a highlighted choice/badge for a comment
     let shouldShowChoice: (Int, [Comment]) -> Bool
 
@@ -37,7 +40,8 @@ private struct CommentsContentView: View {
                 question: question,
                 bubbleOnly: bubbleOnly,
                 onLoadMore: onLoadMore,
-                shouldShowHighlight: shouldShowChoice
+                shouldShowHighlight: shouldShowChoice,
+                highlightViewProvider: highlightViewProvider
             )
 
             // Input area
@@ -102,8 +106,25 @@ struct CommentsScreen: View {
             bubbleOnly: false,
             onSendComment: sendComment,
             onReact: react,
-            onLoadMore: loadComments
-            , shouldShowChoice: shouldShowChoice
+            onLoadMore: loadComments,
+            highlightViewProvider: { idx, items in
+                guard idx < items.count else { return nil }
+                let item = items[idx]
+                if type == "question", let choiceId = item.choiceId, let text = question?.choices.first(where: { $0.id == choiceId })?.text {
+                    return AnyView(
+                        Text(text)
+                            .font(.caption)
+                            .padding(4)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
+                            .foregroundColor(.white)
+                            .cornerRadius(8)
+                    )
+                }
+                return nil
+            },
+            shouldShowChoice: shouldShowChoice
+            
         )
         .onAppear(perform: onAppear)
         .navigationTitle(LocalizedStrings.Common.comment)
@@ -325,6 +346,22 @@ struct PreviewCommentsScreen: View {
             onSendComment: {},
             onReact: { _, _ in },
             onLoadMore: {},
+            highlightViewProvider: { idx, items in
+                guard idx < items.count else { return nil }
+                let item = items[idx]
+                if let choiceId = item.choiceId, let text = question?.choices.first(where: { $0.id == choiceId })?.text {
+                    return AnyView(
+                        Text(text)
+                            .font(.caption)
+                            .padding(4)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
+                            .foregroundColor(.white)
+                            .cornerRadius(8)
+                    )
+                }
+                return nil
+            },
             shouldShowChoice: { idx, items in
                 guard idx < items.count else { return true }
                 let current = items[idx]

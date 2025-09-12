@@ -28,6 +28,9 @@ struct BubbleListView<Item: BubbleListItem>: View {
     let onLoadMore: () -> Void
     // Closure delegated from the caller to decide whether to show the choice/highlight
     let shouldShowHighlight: (Int, [Item]) -> Bool
+    // Optional closure that returns a custom highlight view for a given item index and
+    // the items array. If nil, no highlight view will be rendered.
+    let highlightViewProvider: ((Int, [Item]) -> AnyView?)?
 
     @State private var visibleItemIds: Set<String> = []
     @State private var visibleDateHeaderIds: Set<String> = []
@@ -65,85 +68,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                 .padding()
                         } else {
                             ForEach(Array(sortedItems.enumerated()), id: \.element.id) { (index, item) in
-                                let isCurrentUser = item.authorId == userStore.user?.id
-                                // If bubbleOnly is enabled, never show avatars or tails.
-                                let showAvatarAndTail = !bubbleOnly && shouldShowAvatarAndTail(for: index)
-                                let showHighlight = shouldShowHighlight(index, sortedItems)
-
-                                VStack(alignment: item.authorId == userStore.user?.id ? .trailing : .leading) {
-                                    HStack(alignment: .bottom, spacing: 8) {
-                                        if !isCurrentUser {
-                                            if showAvatarAndTail {
-                                                NavigationLink(destination: ProfileView(userId: item.authorId)) {
-                                                    ProfileImageView(imageUrl: item.profileImageUrl, size: 30, useThumbnail: true)
-                                                }
-                                                .buttonStyle(PlainButtonStyle())
-                                            } else {
-                                                if !bubbleOnly {
-                                                    Spacer().frame(width: 30)
-                                                }
-                                                // when bubbleOnly is true, don't reserve space for the avatar
-                                            }
-                                        }
-
-                                        let highlightedChoice = (type == "question") ? (item.choiceId.flatMap { choiceId in
-                                            question?.choices.first(where: { $0.id == choiceId })?.text
-                                        }) : nil
-
-                                        MessageBubble(
-                                            username: item.displayName,
-                                            highlight: highlightedChoice,
-                                            text: item.textContent,
-                                            isCurrentUser: isCurrentUser,
-                                            font: .body,
-                                            time: bubbleListTimeFormatter.string(from: item.getCreationDate()),
-                                            showTail: showAvatarAndTail,
-                                            showHighlight: showHighlight
-                                        )
-
-                                        if isCurrentUser {
-                                            if showAvatarAndTail {
-                                                NavigationLink(destination: ProfileView(userId: item.authorId)) {
-                                                    ProfileImageView(imageUrl: item.profileImageUrl, size: 30, useThumbnail: true)
-                                                }
-                                                .buttonStyle(PlainButtonStyle())
-                                            } else {
-                                                if !bubbleOnly {
-                                                    Spacer().frame(width: 30)
-                                                }
-                                                // when bubbleOnly is true, don't reserve space for the avatar
-                                            }
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
-                                }
-                                .padding(.horizontal, 8)
-                                .rotationEffect(.degrees(180))
-                                .scaleEffect(x: -1, y: 1, anchor: .center)
-                                .onAppear {
-                                    if !sortedItems.isEmpty {
-                                        if sortedItems.count > 3 && item.id == sortedItems[sortedItems.count - 3].id {
-                                            onLoadMore()
-                                        }
-                                    }
-                                }
-                                .onAppear {
-                                    visibleItemIds.insert(item.id)
-                                }
-                                .onDisappear {
-                                    visibleItemIds.remove(item.id)
-                                }
-
-                                if shouldShowDateHeader(for: index) {
-                                    let dateId = bubbleListDateIdFormatter.string(from: item.getCreationDate())
-                                    HeaderView(text: item.getCreationDate().timeAgoDisplay(), id: dateId)
-                                        .onAppear {
-                                            visibleDateHeaderIds.insert(dateId)
-                                        }
-                                        .onDisappear {
-                                            visibleDateHeaderIds.remove(dateId)
-                                        }
-                                }
+                                rowView(index: index, item: item)
                             }
                         }
                     }
@@ -203,4 +128,107 @@ struct BubbleListView<Item: BubbleListItem>: View {
     }
 
     // Note: shouldShowHighlight is provided by the caller (e.g. CommentsScreen)
+}
+
+extension BubbleListView {
+    // Compute the optional highlight AnyView for a specific item index.
+    private func computeHighlightView(for index: Int, item: Item, isCurrentUser: Bool) -> AnyView? {
+        if let provider = highlightViewProvider {
+            return provider(index, sortedItems)
+        }
+
+        if type == "question", let choiceId = item.choiceId,
+           let text = question?.choices.first(where: { $0.id == choiceId })?.text {
+            return AnyView(
+                Text(text)
+                    .font(.caption)
+                    .padding(4)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .background(isCurrentUser ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
+                    .foregroundColor(.white)
+                    .cornerRadius(8)
+            )
+        }
+
+        return nil
+    }
+
+    @ViewBuilder
+    private func rowView(index: Int, item: Item) -> some View {
+        let isCurrentUser = item.authorId == userStore.user?.id
+        let showAvatarAndTail = !bubbleOnly && shouldShowAvatarAndTail(for: index)
+        let showHighlight = shouldShowHighlight(index, sortedItems)
+        let highlightView = computeHighlightView(for: index, item: item, isCurrentUser: isCurrentUser)
+
+        VStack(alignment: item.authorId == userStore.user?.id ? .trailing : .leading) {
+            HStack(alignment: .bottom, spacing: 8) {
+                if !isCurrentUser {
+                    if showAvatarAndTail {
+                        NavigationLink(destination: ProfileView(userId: item.authorId)) {
+                            ProfileImageView(imageUrl: item.profileImageUrl, size: 30, useThumbnail: true)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    } else {
+                        if !bubbleOnly {
+                            Spacer().frame(width: 30)
+                        }
+                        // when bubbleOnly is true, don't reserve space for the avatar
+                    }
+                }
+
+                MessageBubble(
+                    username: item.displayName,
+                    highlightView: highlightView,
+                    text: item.textContent,
+                    isCurrentUser: isCurrentUser,
+                    font: .body,
+                    time: bubbleListTimeFormatter.string(from: item.getCreationDate()),
+                    showTail: showAvatarAndTail,
+                    showHighlight: showHighlight
+                )
+
+                if isCurrentUser {
+                    if showAvatarAndTail {
+                        NavigationLink(destination: ProfileView(userId: item.authorId)) {
+                            ProfileImageView(imageUrl: item.profileImageUrl, size: 30, useThumbnail: true)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    } else {
+                        if !bubbleOnly {
+                            Spacer().frame(width: 30)
+                        }
+                        // when bubbleOnly is true, don't reserve space for the avatar
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
+        }
+        .padding(.horizontal, 8)
+        .rotationEffect(.degrees(180))
+        .scaleEffect(x: -1, y: 1, anchor: .center)
+        .onAppear {
+            if !sortedItems.isEmpty {
+                if sortedItems.count > 3 && item.id == sortedItems[sortedItems.count - 3].id {
+                    onLoadMore()
+                }
+            }
+        }
+        .onAppear {
+            visibleItemIds.insert(item.id)
+        }
+        .onDisappear {
+            visibleItemIds.remove(item.id)
+        }
+
+        if shouldShowDateHeader(for: index) {
+            let dateId = bubbleListDateIdFormatter.string(from: item.getCreationDate())
+            HeaderView(text: item.getCreationDate().timeAgoDisplay(), id: dateId)
+                .onAppear {
+                    visibleDateHeaderIds.insert(dateId)
+                }
+                .onDisappear {
+                    visibleDateHeaderIds.remove(dateId)
+                }
+        }
+    }
 }

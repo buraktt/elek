@@ -3,7 +3,9 @@ import UIKit
 
 struct MessageBubble: View {
     let username: String?
-    let highlight: String?
+    // Instead of a plain string, accept an optional highlight view so callers
+    // can provide custom UI. If nil, no highlight is rendered.
+    var highlightView: AnyView? = nil
     let text: String
     let isCurrentUser: Bool
     var font: Font = .caption
@@ -27,14 +29,10 @@ struct MessageBubble: View {
                     .foregroundColor(.white.opacity(0.8))
                     .lineLimit(1)
             } 
-            if let highlight = highlight, showHighlight {
-                Text(highlight)
-                    .font(.caption)
-                    .padding(4)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .background(isCurrentUser ? currentUserHighlight : otherUserHighlight)
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
+            // Render the provided highlight view if present and enabled by
+            // showHighlight. The caller is responsible for styling the view.
+            if showHighlight, let highlightView = highlightView {
+                highlightView
             }
             HStack(alignment: .bottom) {
                 Text(text)
