@@ -103,7 +103,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
             sortedItems = items.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
         }
         // Observe id list changes instead of the full array to avoid requiring Item: Equatable
-        .onChange(of: items.map { $0.id }) { _ in
+        .onChange(of: items.map { $0.id }) { _, _ in
             sortedItems = items.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
         }
     }

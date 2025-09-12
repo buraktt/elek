@@ -283,14 +283,13 @@ struct ChatDetailScreen: View {
                            },
                            shouldShowHighlight: { index, items in
                                guard index < items.count else { return false }
-                               if let message = items[index] as? Message {
-                                   return message.replyToMessage != nil
-                               }
-                               return false
+                               let message = items[index]
+                               return message.replyToMessage != nil
                            },
                            highlightViewProvider: { index, items in
                                guard index < items.count else { return nil }
-                               if let message = items[index] as? Message, let replied = message.replyToMessage {
+                               let message = items[index]
+                               if let replied = message.replyToMessage {
                                    // Determine sender name for the reply preview
                                    let senderName: String
                                    if replied.senderId == userStore.user?.id {
@@ -324,9 +323,8 @@ struct ChatDetailScreen: View {
                                return nil
                            },
                            onReply: { item in
-                               if let message = item as? Message {
-                                   viewModel.selectMessageToReply(message)
-                               }
+                               let message = item
+                               viewModel.selectMessageToReply(message)
                            })
                 .onAppear {
                     viewModel.fetchChatAndMessages()

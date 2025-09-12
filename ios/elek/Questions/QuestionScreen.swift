@@ -232,10 +232,10 @@ struct QuestionScreen: View {
                     .onAppear {
                         loadQuestion()
                     }
-                    .onChange(of: questionId) { _ in
+                    .onChange(of: questionId) { _, _ in
                         loadQuestion()
                     }
-                    .onChange(of: navigationState.votedQuestionId) { _ in
+                    .onChange(of: navigationState.votedQuestionId) { _, _ in
                         // Also reload when the global navigation state's votedQuestionId changes
                         // (e.g. user selected a question from MyQuestions or just voted).
                         loadQuestion()
