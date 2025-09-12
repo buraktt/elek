@@ -26,6 +26,8 @@ struct BubbleListView<Item: BubbleListItem>: View {
     // When true, never show user avatars or bubble tails (pure bubble-only UI)
     let bubbleOnly: Bool
     let onLoadMore: () -> Void
+    // Closure delegated from the caller to decide whether to show the choice/highlight
+    let shouldShowHighlight: (Int, [Item]) -> Bool
 
     @State private var visibleItemIds: Set<String> = []
     @State private var visibleDateHeaderIds: Set<String> = []
@@ -66,7 +68,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                 let isCurrentUser = item.authorId == userStore.user?.id
                                 // If bubbleOnly is enabled, never show avatars or tails.
                                 let showAvatarAndTail = !bubbleOnly && shouldShowAvatarAndTail(for: index)
-                                let showHighlight = shouldShowChoice(for: index)
+                                let showHighlight = shouldShowHighlight(index, sortedItems)
 
                                 VStack(alignment: item.authorId == userStore.user?.id ? .trailing : .leading) {
                                     HStack(alignment: .bottom, spacing: 8) {
@@ -200,14 +202,5 @@ struct BubbleListView<Item: BubbleListItem>: View {
         !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: previous.getCreationDate())
     }
 
-    private func shouldShowChoice(for index: Int) -> Bool {
-        guard index < sortedItems.count else { return true }
-
-        let current = sortedItems[index]
-        if index == sortedItems.count - 1 { return true }
-
-        let next = sortedItems[index + 1]
-        return current.authorId != next.authorId ||
-        !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: next.getCreationDate())
-    }
+    // Note: shouldShowHighlight is provided by the caller (e.g. CommentsScreen)
 }

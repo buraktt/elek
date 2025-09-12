@@ -17,6 +17,8 @@ private struct CommentsContentView: View {
     let onSendComment: () -> Void
     let onReact: (Comment, String) -> Void
     let onLoadMore: () -> Void
+    // Delegate for deciding whether to show a highlighted choice/badge for a comment
+    let shouldShowChoice: (Int, [Comment]) -> Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,7 +36,8 @@ private struct CommentsContentView: View {
                 type: type,
                 question: question,
                 bubbleOnly: bubbleOnly,
-                onLoadMore: onLoadMore
+                onLoadMore: onLoadMore,
+                shouldShowHighlight: shouldShowChoice
             )
 
             // Input area
@@ -100,6 +103,7 @@ struct CommentsScreen: View {
             onSendComment: sendComment,
             onReact: react,
             onLoadMore: loadComments
+            , shouldShowChoice: shouldShowChoice
         )
         .onAppear(perform: onAppear)
         .navigationTitle(LocalizedStrings.Common.comment)
@@ -182,6 +186,20 @@ struct CommentsScreen: View {
                 self.errorMessage = error.localizedDescription
             }
         }
+    }
+
+    // Decide whether to show the highlighted choice for a comment at `index` in `items`.
+    // Logic mirrors previous behavior from BubbleListView: show the highlight when the
+    // next item is from a different author or a different day.
+    private func shouldShowChoice(index: Int, items: [Comment]) -> Bool {
+        guard index < items.count else { return true }
+
+        let current = items[index]
+        if index == items.count - 1 { return true }
+
+        let next = items[index + 1]
+        return current.createdBy != next.createdBy ||
+            !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: next.getCreationDate())
     }
 }
 
@@ -306,7 +324,15 @@ struct PreviewCommentsScreen: View {
             bubbleOnly: true,
             onSendComment: {},
             onReact: { _, _ in },
-            onLoadMore: {}
+            onLoadMore: {},
+            shouldShowChoice: { idx, items in
+                guard idx < items.count else { return true }
+                let current = items[idx]
+                if idx == items.count - 1 { return true }
+                let next = items[idx + 1]
+                return current.createdBy != next.createdBy ||
+                    !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: next.getCreationDate())
+            }
         )
         .navigationTitle("Comment")
         .onAppear {
