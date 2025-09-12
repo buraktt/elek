@@ -81,16 +81,6 @@ struct HomeScreen: View {
                 .padding(.bottom, 0)
             }
         }
-        // .navigationBarItems(trailing:
-        //     HStack {
-        //         Button(action: {
-        //             TokenStorage.shared.clearTokens()
-        //             isLoggedIn = false
-        //         }) {
-        //             Text(LocalizedStrings.Common.logout)
-        //         }
-        //     }
-        // )
         .sheet(isPresented: $showVoteScreen) {
             VoteScreen(isPresented: $showVoteScreen, navigationState: navigationState)
                 .environmentObject(categoryStore)

@@ -203,47 +203,50 @@ struct QuestionScreen: View {
     }
 
     var body: some View {
-        ZStack {
-            Color(UIColor.systemGray6)
-                .edgesIgnoringSafeArea(.all)
+        NavigationView {
+            ZStack {
+                Color(UIColor.systemGray6)
+                    .edgesIgnoringSafeArea(.all)
 
-                ScrollView {
-                    mainContent
-                }
-                .scrollContentBackground(.hidden)
-                .edgesIgnoringSafeArea(.horizontal)
-                .onAppear {
-                    loadQuestion()
-                }
-                .onChange(of: questionId) { _ in
-                    loadQuestion()
-                }
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        if let question = question {
-                            CategoryTag(categoryId: question.category)
-                        }
+                    ScrollView {
+                        mainContent
                     }
-                    if errorMessage == nil {
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            Button(action: {
-                                self.showMyQuestions = true
-                            }) {
-                                Image(systemName: "clock")
-                                    .font(.title2)
-                                    .foregroundColor(Color(.systemBlue))
-                            }
-                        }
+                    .scrollContentBackground(.hidden)
+                    .edgesIgnoringSafeArea(.horizontal)
+                    .onAppear {
+                        loadQuestion()
+                    }
+                    .onChange(of: questionId) { _ in
+                        loadQuestion()
+                    }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Question")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    if let question = question {
+                        CategoryTag(categoryId: question.category)
                     }
                 }
-                .sheet(isPresented: $showMyQuestions) {
-                    MyQuestionsScreen(onSelectQuestion: { questionId in
-                        showMyQuestions = false
-                        navigationState.selectedTab = 1
-                        navigationState.votedQuestionId = questionId
-                    })
+                if loadErrorMessage == nil {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button(action: {
+                            self.showMyQuestions = true
+                        }) {
+                            Image(systemName: "clock")
+                                .font(.title2)
+                                .foregroundColor(Color(.systemBlue))
+                        }
+                    }
                 }
+            }
+        }
+        .sheet(isPresented: $showMyQuestions) {
+            MyQuestionsScreen(onSelectQuestion: { questionId in
+                showMyQuestions = false
+                navigationState.selectedTab = 1
+                navigationState.votedQuestionId = questionId
+            })
         }
         .overlay(
             Group {
