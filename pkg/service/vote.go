@@ -90,7 +90,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 		}
 		log.Printf("User %s has voted %d times in the last 24 hours", userId, newCount)
 
-		if newCount > 10 {
+		if newCount > model.DailyVoteLimit {
 			hasUnlimited, err := s.svc.Badge().HasBadges(ctx, userId, []string{model.BadgeModerator}, nil)
 			if err != nil {
 				log.Printf("failed to check for unlimited votes badge for user %s: %v", userId, err)

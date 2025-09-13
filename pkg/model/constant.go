@@ -18,3 +18,7 @@ const (
 	BadgeVoteNotAllowed = "kurtlu"
 	BadgeModerator      = "origamici"
 )
+
+const (
+	DailyVoteLimit = 100
+)
