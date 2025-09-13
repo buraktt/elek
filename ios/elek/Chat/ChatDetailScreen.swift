@@ -15,11 +15,10 @@ struct MessageBubbleView: View {
         }
     }
     
-    // Intelligent line limit based on content length and readability
+    // Intelligent line limit based on content length and readability (hardcoded)
     private func intelligentLineLimit(for content: String) -> Int {
         let contentLength = content.count
-        let screenWidth = UIScreen.main.bounds.width
-        
+
         // For very short messages, allow single line
         if contentLength <= 30 {
             return 1
@@ -28,15 +27,9 @@ struct MessageBubbleView: View {
         else if contentLength <= 80 {
             return 2
         }
-        // For longer messages, use more lines on larger screens
+        // For longer messages, allow up to 3 lines
         else {
-            if screenWidth >= 768 { // iPad and larger
-                return 3
-            } else if screenWidth >= 414 { // Large phones
-                return 2
-            } else { // Small phones
-                return 2
-            }
+            return 3
         }
     }
 
@@ -57,7 +50,7 @@ struct MessageBubbleView: View {
                         .font(.caption)
                         .fontWeight(.regular)
                         .foregroundColor(isCurrentUser ? Color.black.opacity(0.75) : Color.primary.opacity(0.7))
-                        .lineLimit(intelligentLineLimit(for: repliedMessage.content))
+                        .lineLimit(3)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -107,51 +100,49 @@ struct ReplyPreviewView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .topTrailing) {
-                HStack(alignment: .center, spacing: 8) {
-                    Rectangle()
-                        .fill(Color.blue)
-                        .frame(width: 4)
+        // Using hardcoded values inline (no screen-size calculations)
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        // Only show the sender name (localized) per new requirement
-                        Text(senderName)
-                            .font(responsiveHeaderFont(for: geometry.size))
-                            .foregroundColor(.blue)
-                            .lineLimit(1)
-                        
-                        Text(intelligentlyTruncatedContent(message.content, for: geometry.size))
-                            .font(responsiveContentFont(for: geometry.size))
-                            .foregroundColor(.secondary)
-                            .lineLimit(responsiveLineLimit(for: geometry.size))
-                            .multilineTextAlignment(.leading)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
+        ZStack(alignment: .topTrailing) {
+            HStack(alignment: .center, spacing: 8) {
+                Rectangle()
+                    .fill(Color.blue)
+                    .frame(width: 4)
 
-                // Overlayed compact close button at top-right
-                Button(action: onCancel) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: responsiveIconSize(for: geometry.size) * 0.9))
-                        .foregroundColor(.white)
-                        .frame(width: 14, height: 14)
-                        .padding(6)
-                        .background(Color.secondary.opacity(0.7))
-                        .clipShape(Circle())
-                        .contentShape(Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    // Only show the sender name (localized)
+                    Text(senderName)
+                        .font(.caption.bold())
+                        .foregroundColor(.blue)
+                        .lineLimit(1)
+
+                    Text(message.content)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
                 }
-                .buttonStyle(PlainButtonStyle())
-                .accessibilityLabel(LocalizedStrings.ChatDetail.close)
-                // .padding(.trailing, responsiveHorizontalPadding(for: geometry.size))
-                .padding(.top, responsiveVerticalPadding(for: geometry.size) / 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, responsiveHorizontalPadding(for: geometry.size))
-            .padding(.vertical, responsiveVerticalPadding(for: geometry.size))
+
+            // Compact circular close button overlayed at top-right
+            Button(action: onCancel) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14))
+                    .foregroundColor(.white)
+                    .frame(width: 14, height: 14)
+                    .padding(6)
+                    .background(Color.secondary.opacity(0.7))
+                    .clipShape(Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel(LocalizedStrings.ChatDetail.close)
+            .padding(.top, 4)
+            .padding(.trailing, 12)
         }
-    .frame(maxHeight: responsiveMaxHeight())
-    // .padding(.bottom, 8) // Add gap between reply preview and input bar so it doesn't stick
-        // .fixedSize(horizontal: false, vertical: true)
+    .padding(.horizontal, 12)
+    .padding(.vertical, 8)
+    .fixedSize(horizontal: false, vertical: true)
         .background(Color(UIColor.systemGray6))
         .cornerRadius(8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -159,111 +150,8 @@ struct ReplyPreviewView: View {
         .padding(.bottom, 8)
     }
     
-    // MARK: - Responsive Layout Helpers
     
-    private func responsiveMaxHeight() -> CGFloat {
-        // Use screen bounds to determine appropriate max height
-        let screenHeight = UIScreen.main.bounds.height
-        
-        // Adjust max height based on screen size
-        if screenHeight <= 568 { // iPhone SE and smaller
-            return screenHeight * 0.18 // 18% for very small screens
-        } else if screenHeight <= 667 { // iPhone 8 and similar
-            return screenHeight * 0.16 // 16% for small screens
-        } else if screenHeight <= 844 { // iPhone 14 and similar
-            return screenHeight * 0.15 // 15% for standard screens
-        } else { // iPad and larger screens
-            return screenHeight * 0.12 // 12% for large screens
-        }
-    }
-    
-    private func responsiveHeaderFont(for size: CGSize) -> Font {
-        if size.width <= 375 { // Small screens
-            return .caption2.bold()
-        } else if size.width <= 414 { // Medium screens
-            return .caption.bold()
-        } else { // Large screens
-            return .footnote.bold()
-        }
-    }
-    
-    private func responsiveContentFont(for size: CGSize) -> Font {
-        if size.width <= 375 { // Small screens
-            return .caption2
-        } else if size.width <= 414 { // Medium screens
-            return .caption
-        } else { // Large screens
-            return .footnote
-        }
-    }
-    
-    private func responsiveLineLimit(for size: CGSize) -> Int {
-        // Ensure minimum 2 lines for meaningful context as per requirement 2.2
-        // Allow more lines on larger screens if height permits
-        if size.width >= 768 { // iPad and larger
-            return 3
-        } else if size.width >= 414 { // Medium screens (iPhone 14 Plus, etc.)
-            return 2
-        } else { // Small screens
-            return 2 // Minimum 2 lines even on small screens for meaningful context
-        }
-    }
-    
-    private func responsiveIconSize(for size: CGSize) -> CGFloat {
-        if size.width <= 375 { // Small screens
-            return 14
-        } else if size.width <= 414 { // Medium screens
-            return 16
-        } else { // Large screens
-            return 18
-        }
-    }
-    
-    private func responsiveHorizontalPadding(for size: CGSize) -> CGFloat {
-        if size.width <= 375 { // Small screens
-            return 10
-        } else if size.width <= 414 { // Medium screens
-            return 12
-        } else { // Large screens
-            return 16
-        }
-    }
-    
-    private func responsiveVerticalPadding(for size: CGSize) -> CGFloat {
-        if size.width <= 375 { // Small screens
-            return 6
-        } else { // Medium and large screens
-            return 8
-        }
-    }
-    
-    // Intelligently truncate content while preserving meaningful context
-    private func intelligentlyTruncatedContent(_ content: String, for size: CGSize) -> String {
-        let lineLimit = responsiveLineLimit(for: size)
-        let estimatedCharsPerLine = Int(size.width / 8) // Rough estimate based on font size
-        let maxChars = estimatedCharsPerLine * lineLimit
-        
-        // If content fits within limits, return as-is
-        if content.count <= maxChars {
-            return content
-        }
-        
-        // Find a good truncation point that preserves word boundaries
-        let truncationPoint = min(maxChars - 3, content.count) // Leave space for "..."
-        let truncatedContent = String(content.prefix(truncationPoint))
-        
-        // Try to truncate at word boundary for better readability
-        if let lastSpaceIndex = truncatedContent.lastIndex(of: " ") {
-            let wordBoundaryTruncation = String(truncatedContent[..<lastSpaceIndex])
-            // Only use word boundary if it doesn't remove too much content
-            if wordBoundaryTruncation.count >= maxChars * 2 / 3 {
-                return wordBoundaryTruncation + "..."
-            }
-        }
-        
-        // Fallback to character-based truncation
-        return truncatedContent + "..."
-    }
+    // Reply preview uses the raw message content and relies on SwiftUI's lineLimit(3) for truncation.
 }
 
 struct ChatDetailScreen: View {
