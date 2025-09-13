@@ -9,7 +9,7 @@ struct MessageBubbleView: View {
     private var repliedMessageSenderName: String? {
         guard let repliedMessage = message.replyToMessage else { return nil }
         if repliedMessage.senderId == userStore.user?.id {
-            return "You"
+            return LocalizedStrings.ChatDetail.you
         } else {
             return viewModel.participant?.name
         }
@@ -100,51 +100,63 @@ struct ReplyPreviewView: View {
 
     private var senderName: String {
         if message.senderId == userStore.user?.id {
-            return "You"
+            return LocalizedStrings.ChatDetail.you
         } else {
-            return viewModel.participant?.name ?? "User"
+            return viewModel.participant?.name ?? LocalizedStrings.ChatDetail.user
         }
     }
 
     var body: some View {
         GeometryReader { geometry in
-            HStack(alignment: .center, spacing: 8) {
-                Rectangle()
-                    .fill(Color.blue)
-                    .frame(width: 4)
+            ZStack(alignment: .topTrailing) {
+                HStack(alignment: .center, spacing: 8) {
+                    Rectangle()
+                        .fill(Color.blue)
+                        .frame(width: 4)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Replying to \(senderName)")
-                        .font(responsiveHeaderFont(for: geometry.size))
-                        .foregroundColor(.blue)
-                        .lineLimit(1)
-                    
-                    Text(intelligentlyTruncatedContent(message.content, for: geometry.size))
-                        .font(responsiveContentFont(for: geometry.size))
-                        .foregroundColor(.secondary)
-                        .lineLimit(responsiveLineLimit(for: geometry.size))
-                        .multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        // Only show the sender name (localized) per new requirement
+                        Text(senderName)
+                            .font(responsiveHeaderFont(for: geometry.size))
+                            .foregroundColor(.blue)
+                            .lineLimit(1)
+                        
+                        Text(intelligentlyTruncatedContent(message.content, for: geometry.size))
+                            .font(responsiveContentFont(for: geometry.size))
+                            .foregroundColor(.secondary)
+                            .lineLimit(responsiveLineLimit(for: geometry.size))
+                            .multilineTextAlignment(.leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
 
+                // Overlayed compact close button at top-right
                 Button(action: onCancel) {
                     Image(systemName: "xmark")
-                        .font(.system(size: responsiveIconSize(for: geometry.size)))
-                        .foregroundColor(.secondary)
-                        .frame(width: 44, height: 44) // Ensure minimum touch target
-                        .contentShape(Rectangle()) // Expand touch area
+                        .font(.system(size: responsiveIconSize(for: geometry.size) * 0.9))
+                        .foregroundColor(.white)
+                        .frame(width: 14, height: 14)
+                        .padding(6)
+                        .background(Color.secondary.opacity(0.7))
+                        .clipShape(Circle())
+                        .contentShape(Circle())
                 }
                 .buttonStyle(PlainButtonStyle())
+                .accessibilityLabel(LocalizedStrings.ChatDetail.close)
+                // .padding(.trailing, responsiveHorizontalPadding(for: geometry.size))
+                .padding(.top, responsiveVerticalPadding(for: geometry.size) / 2)
             }
             .padding(.horizontal, responsiveHorizontalPadding(for: geometry.size))
             .padding(.vertical, responsiveVerticalPadding(for: geometry.size))
         }
-        .frame(maxHeight: responsiveMaxHeight())
+    .frame(maxHeight: responsiveMaxHeight())
+    // .padding(.bottom, 8) // Add gap between reply preview and input bar so it doesn't stick
         // .fixedSize(horizontal: false, vertical: true)
         .background(Color(UIColor.systemGray6))
         .cornerRadius(8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .padding(.horizontal)
+        .padding(.bottom, 8)
     }
     
     // MARK: - Responsive Layout Helpers
@@ -293,9 +305,9 @@ struct ChatDetailScreen: View {
                                    // Determine sender name for the reply preview
                                    let senderName: String
                                    if replied.senderId == userStore.user?.id {
-                                       senderName = "You"
+                                       senderName = LocalizedStrings.ChatDetail.you
                                    } else {
-                                       senderName = viewModel.participant?.name ?? "User"
+                                       senderName = viewModel.participant?.name ?? LocalizedStrings.ChatDetail.user
                                    }
 
                                    return AnyView(
@@ -303,7 +315,7 @@ struct ChatDetailScreen: View {
                                            Text(senderName)
                                                .font(.caption2.weight(.semibold))
                                                .foregroundColor(.blue)
-                                               .textCase(.uppercase)
+                                            //    .textCase(.uppercase)
 
                                            Text(replied.content)
                                                .font(.caption)

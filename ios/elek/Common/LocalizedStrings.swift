@@ -86,6 +86,9 @@ struct LocalizedStrings {
         static let enterMessage = "mesaj yaz"
         static let send = "yolla"
         static let chatTitle = "fiskos et"
+        static let you = "Sen"
+        static let user = "Kullanıcı"
+        static let close = "kapat"
     }
 
     struct Profile {
