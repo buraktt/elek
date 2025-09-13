@@ -62,6 +62,10 @@ private struct CommentsContentView: View {
 struct CommentsScreen: View {
     let type: String
     let parent: String
+    // When true, this screen was opened from the QuestionScreen so the
+    // preview at the top should not navigate back to the question (avoids
+    // pushing the same screen again).
+    let openedFromQuestionScreen: Bool
 
     @State private var comments: [Comment] = []
     @State private var errorMessage: String?
@@ -83,7 +87,17 @@ struct CommentsScreen: View {
             // NOT_VOTED condition we hide the comments list and input below,
             // but still show the question so the user knows what they're
             // answering.
-            QuestionPreview(question: question)
+            // Make the preview pressable and push a QuestionScreen onto the
+            // navigation stack (same behavior as feed items). If there's no
+            // question id yet, render the preview without navigation.
+            if let id = question?.id, !openedFromQuestionScreen {
+                NavigationLink(destination: QuestionScreen(questionId: id)) {
+                    QuestionPreview(question: question)
+                }
+                .buttonStyle(PlainButtonStyle())
+            } else {
+                QuestionPreview(question: question)
+            }
 
             // If we have a NOT_VOTED condition (loadErrorMessage set and we
             // remembered notVotedQuestionId), don't render the comments list or

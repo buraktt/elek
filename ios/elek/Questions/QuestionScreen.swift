@@ -184,7 +184,7 @@ struct QuestionScreen: View {
                         .cornerRadius(12)
                     }
                     HStack(spacing: 16) {
-                        NavigationLink(destination: CommentsScreen(type: "question", parent: question.id)) {
+                        NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
                             HStack(spacing: 4) {
                                 Image(systemName: "text.bubble.fill")
                                     .foregroundColor(Color(.systemPurple))

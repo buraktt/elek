@@ -117,8 +117,8 @@ struct CommentFeedItemView: View {
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
             HStack() {
-                if let data = item.data, let questionId = item.question {
-                    NavigationLink(destination: CommentsScreen(type: "question", parent: questionId)) {
+                    if let data = item.data, let questionId = item.question {
+                    NavigationLink(destination: CommentsScreen(type: "question", parent: questionId, openedFromQuestionScreen: false)) {
                         VStack(alignment: .leading) {
                             Text(data.question ?? "")
                                 .font(.headline)
