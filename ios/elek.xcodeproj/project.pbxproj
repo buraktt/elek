@@ -72,6 +72,7 @@
 		0B255C3D2E69E22B00403F96 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */; };
 		0B255C402E69E63500403F96 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B255C3F2E69E63500403F96 /* NotificationManager.swift */; };
 		0B2ABEB72E743FF300591F63 /* InputBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2ABEB62E743FF300591F63 /* InputBarView.swift */; };
+		0B2C5DA62E75C2B00009831C /* QuestionPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2C5DA52E75C2B00009831C /* QuestionPreview.swift */; };
 		0B3738472E73DE6700491928 /* BubbleListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3738462E73DE6700491928 /* BubbleListView.swift */; };
 		0B3738492E73E67600491928 /* BubbleListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3738482E73E67600491928 /* BubbleListItem.swift */; };
 		0B3F6E282E71C3410036833C /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3F6E272E71C3410036833C /* HeaderView.swift */; };
@@ -172,6 +173,7 @@
 		0B255C3E2E69E2E500403F96 /* elek.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = elek.entitlements; sourceTree = "<group>"; };
 		0B255C3F2E69E63500403F96 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		0B2ABEB62E743FF300591F63 /* InputBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputBarView.swift; sourceTree = "<group>"; };
+		0B2C5DA52E75C2B00009831C /* QuestionPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionPreview.swift; sourceTree = "<group>"; };
 		0B3738462E73DE6700491928 /* BubbleListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleListView.swift; sourceTree = "<group>"; };
 		0B3738482E73E67600491928 /* BubbleListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleListItem.swift; sourceTree = "<group>"; };
 		0B3F6E272E71C3410036833C /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
@@ -341,6 +343,7 @@
 		052F33E42E7BC0E80055C24F /* Questions */ = {
 			isa = PBXGroup;
 			children = (
+				0B2C5DA52E75C2B00009831C /* QuestionPreview.swift */,
 				0B3F6E292E71CFC10036833C /* MessageBubble.swift */,
 				63EE9B892E464C2A0056D954 /* QuestionText.swift */,
 				63EE9B872E464B7D0056D954 /* CategoryTag.swift */,
@@ -569,6 +572,7 @@
 				052F34752E7BC0E80055C24F /* ChatDetailScreen.swift in Sources */,
 				052F34732E7BC0E80055C24F /* Chat.swift in Sources */,
 				052F34832E7BC0E80055C24F /* RegistrationDetailScreen.swift in Sources */,
+				0B2C5DA62E75C2B00009831C /* QuestionPreview.swift in Sources */,
 				052F34812E7BC0E80055C24F /* PasswordModal.swift in Sources */,
 				052F347F2E7BC0E80055C24F /* LoginScreen.swift in Sources */,
 				052F347D2E7BC0E80055C24F /* DeleteAccountScreen.swift in Sources */,

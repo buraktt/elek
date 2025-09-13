@@ -79,13 +79,19 @@ struct CommentsScreen: View {
 
     var body: some View {
         Group {
+            // Always show the question preview at the top. If we have a
+            // NOT_VOTED condition we hide the comments list and input below,
+            // but still show the question so the user knows what they're
+            // answering.
+            QuestionPreview(question: question)
+
             // If we have a NOT_VOTED condition (loadErrorMessage set and we
             // remembered notVotedQuestionId), don't render the comments list or
             // the input area. Leave the overlay (below) to show the call-to-action.
             if loadErrorMessage != nil && notVotedQuestionId != nil {
-                // Render a blank background so overlay is the only visible UI
-                Color(.systemBackground)
-                    .edgesIgnoringSafeArea(.all)
+                // Render an empty spacer to keep layout stable; overlay will
+                // provide the CTA.
+                Spacer()
             } else {
                 CommentsContentView(
                     comments: $comments,
