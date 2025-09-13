@@ -126,5 +126,6 @@ struct LocalizedStrings {
         static let answer = "yanıt"
         static let unfollow = "bırak"
         static let stalk = "dikiz"
+        static let noItemsYet = "buralar şu anda dutluk"
     }
 }

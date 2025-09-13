@@ -67,9 +67,12 @@ struct BubbleListView<Item: BubbleListItem>: View {
                             ProgressView()
                                 .padding()
                         } else if sortedItems.isEmpty {
-                            Text("No items yet")
+                            Text(LocalizedStrings.Common.noItemsYet)
                                 .foregroundColor(.gray)
                                 .padding()
+                                // counter the parent inverted ScrollView so the text is upright
+                                .rotationEffect(.degrees(180))
+                                .scaleEffect(x: -1, y: 1, anchor: .center)
                         } else {
                             ForEach(Array(sortedItems.enumerated()), id: \.element.id) { (index, item) in
                                 rowView(index: index, item: item)
