@@ -174,10 +174,17 @@ struct CommentsScreen: View {
 
     private func loadQuestion() {
         self.loadErrorMessage = nil
+        // Clear any transient inline error so successful loads remove the message
+        self.errorMessage = nil
+        
         ApiService.shared.getQuestion(id: parent) { result in
+            
             switch result {
             case .success(let question):
                 self.question = question
+                
+                // Clear inline error when question successfully loaded
+                self.errorMessage = nil
                 // After successfully loading question, load comments
                 self.loadComments()
             case .failure(let error):
@@ -195,6 +202,9 @@ struct CommentsScreen: View {
 
     private func loadComments() {
         guard !isLoading else { return }
+        // Clear any inline error while (re)loading comments
+        self.errorMessage = nil
+        
         isLoading = true
 
         let oldestComment = comments.min(by: { $0.getCreationDate() < $1.getCreationDate() })
@@ -202,8 +212,11 @@ struct CommentsScreen: View {
 
         ApiService.shared.getComments(type: type, parent: parent, before: oldestCommentId) { result in
             isLoading = false
+            
             switch result {
             case .success(let newComments):
+                // Clear inline error on successful comments load
+                self.errorMessage = nil
                 if newComments.isEmpty {
                     canLoadMore = false
                 } else {
@@ -230,6 +243,7 @@ struct CommentsScreen: View {
 
         isSending = true
         errorMessage = nil
+    
 
         ApiService.shared.createComment(type: "question", parent: parent, text: newCommentText) { result in
             isSending = false
