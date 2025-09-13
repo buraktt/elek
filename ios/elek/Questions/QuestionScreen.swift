@@ -38,7 +38,7 @@ struct QuestionScreen: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
                 VStack() {
-                    ForEach(question.choices.filter { showAllChoices || ($0.votes ?? 0) > 0 }.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
+                    ForEach(question.choices.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
                         if (choice.votes ?? 0) > 0 {
                             NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
                                 choiceView(for: choice, question: question)
@@ -49,19 +49,7 @@ struct QuestionScreen: View {
                     }
                 }
                 // .padding(.bottom, 16)
-                if question.choices.contains(where: { ($0.votes ?? 0) == 0 }) && !showAllChoices {
-                    Button(action: { showAllChoices.toggle() }) {
-                        HStack {
-                            Text(LocalizedStrings.Question.showAllChoices)
-                                .font(.subheadline)
-                                .foregroundColor(.blue)
-                            Image(systemName: "chevron.down")
-                                .foregroundColor(.blue)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .center)
-                    }
-                    // .padding(.top, 8)
-                }
+                // All choices shown unconditionally
 
                 // Like, Dislike, Follow buttons (moved here)
                 HStack(spacing: 16) {
@@ -379,9 +367,12 @@ struct QuestionScreen: View {
     }
 
     private func choiceView(for choice: Choice, question: Question) -> some View {
-        VStack(spacing: 8) {
+        // Avoid division by zero when computing percentages/progress
+        let totalVotes = max(question.votes ?? 0, 1)
+
+    return VStack(spacing: 8) {
             if (choice.votes ?? 0) > 0 {
-                ProgressView(value: (Double(choice.votes ?? 0) / Double(question.votes ?? 1)))
+                ProgressView(value: (Double(choice.votes ?? 0) / Double(totalVotes)))
                     .progressViewStyle(LinearProgressViewStyle(tint: Color.black))
                     .frame(height: 8)
                     .cornerRadius(4)
@@ -404,7 +395,7 @@ struct QuestionScreen: View {
                         Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
-                        Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(question.votes ?? 1)) * 100))
+                        Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(totalVotes)) * 100))
                             .font(.system(size: 11))
                             .foregroundColor(Color.black)
                     }
