@@ -267,11 +267,11 @@ struct ChatDetailScreen: View {
     }
 
     var body: some View {
-        VStack {
+        VStack(spacing: 0) {
             // Use the shared BubbleListView for rendering the inverted bubble list.
             // Bind directly to the view model messages and loading state. BubbleListView
             // handles inversion and load-more detection internally.
-            BubbleListView(items: $viewModel.messages,
+                BubbleListView(items: $viewModel.messages,
                            isLoading: $viewModel.isLoading,
                            canLoadMore: $viewModel.canLoadMore,
                            userStore: userStore,
@@ -326,6 +326,8 @@ struct ChatDetailScreen: View {
                                let message = item
                                viewModel.selectMessageToReply(message)
                            })
+                .frame(maxHeight: .infinity)
+                .ignoresSafeArea(.keyboard, edges: .bottom)
                 .onAppear {
                     viewModel.fetchChatAndMessages()
                 }
