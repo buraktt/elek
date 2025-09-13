@@ -232,13 +232,23 @@ struct QuestionScreen: View {
                     .onAppear {
                         loadQuestion()
                     }
-                    .onChange(of: questionId) { _, _ in
-                        loadQuestion()
+                    .onChange(of: questionId) { _, newValue in
+                        // Only reload when a non-nil questionId is provided. If the
+                        // parameter becomes nil (for example after navigationState
+                        // is cleared) we should not reload because that would fall
+                        // back to fetching the last question and overwrite the
+                        // currently-displayed question.
+                        if newValue != nil {
+                            loadQuestion()
+                        }
                     }
-                    .onChange(of: navigationState.votedQuestionId) { _, _ in
-                        // Also reload when the global navigation state's votedQuestionId changes
-                        // (e.g. user selected a question from MyQuestions or just voted).
-                        loadQuestion()
+                    .onChange(of: navigationState.votedQuestionId) { _, newValue in
+                        // Only reload when a new votedQuestionId is set; ignore when it's
+                        // cleared to avoid fetching the last question and overwriting
+                        // an explicitly-selected question.
+                        if newValue != nil {
+                            loadQuestion()
+                        }
                     }
             }
             .navigationBarHidden(true)
