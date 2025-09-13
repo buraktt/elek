@@ -78,41 +78,51 @@ struct CommentsScreen: View {
     @StateObject private var userStore = UserStore()
 
     var body: some View {
-        CommentsContentView(
-            comments: $comments,
-            errorMessage: $errorMessage,
-            isLoading: $isLoading,
-            canLoadMore: $canLoadMore,
-            newCommentText: $newCommentText,
-            isSending: $isSending,
-            question: $question,
-            isUserLoading: $isUserLoading,
-            userStore: userStore,
-            type: type,
-            parent: parent,
-            bubbleOnly: false,
-            onSendComment: sendComment,
-            onReact: react,
-            onLoadMore: loadComments,
-            highlightViewProvider: { idx, items in
-                guard idx < items.count else { return nil }
-                let item = items[idx]
-                if type == "question", let choiceId = item.choiceId, let text = question?.choices.first(where: { $0.id == choiceId })?.text {
-                    return AnyView(
-                        Text(text)
-                            .font(.caption)
-                            .padding(4)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
-                            .foregroundColor(.white)
-                            .cornerRadius(8)
-                    )
-                }
-                return nil
-            },
-            shouldShowChoice: shouldShowChoice
-            
-        )
+        Group {
+            // If we have a NOT_VOTED condition (loadErrorMessage set and we
+            // remembered notVotedQuestionId), don't render the comments list or
+            // the input area. Leave the overlay (below) to show the call-to-action.
+            if loadErrorMessage != nil && notVotedQuestionId != nil {
+                // Render a blank background so overlay is the only visible UI
+                Color(.systemBackground)
+                    .edgesIgnoringSafeArea(.all)
+            } else {
+                CommentsContentView(
+                    comments: $comments,
+                    errorMessage: $errorMessage,
+                    isLoading: $isLoading,
+                    canLoadMore: $canLoadMore,
+                    newCommentText: $newCommentText,
+                    isSending: $isSending,
+                    question: $question,
+                    isUserLoading: $isUserLoading,
+                    userStore: userStore,
+                    type: type,
+                    parent: parent,
+                    bubbleOnly: false,
+                    onSendComment: sendComment,
+                    onReact: react,
+                    onLoadMore: loadComments,
+                    highlightViewProvider: { idx, items in
+                        guard idx < items.count else { return nil }
+                        let item = items[idx]
+                        if type == "question", let choiceId = item.choiceId, let text = question?.choices.first(where: { $0.id == choiceId })?.text {
+                            return AnyView(
+                                Text(text)
+                                    .font(.caption)
+                                    .padding(4)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
+                                    .foregroundColor(.white)
+                                    .cornerRadius(8)
+                            )
+                        }
+                        return nil
+                    },
+                    shouldShowChoice: shouldShowChoice
+                )
+            }
+        }
         .onAppear(perform: onAppear)
         .overlay(
             Group {
