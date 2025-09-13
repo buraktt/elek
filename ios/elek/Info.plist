@@ -17,5 +17,7 @@
 	<array>
 		<string>HelvetiHand.ttf</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera to let you take photos for your profile and to attach images to posts.</string>
 </dict>
 </plist>
