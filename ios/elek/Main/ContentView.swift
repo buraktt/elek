@@ -107,7 +107,7 @@ struct ContentView: View {
                 // Request notification permission and register device after successful login
                 NotificationManager.shared.requestPermissionAndRegister()
                 NotificationManager.shared.checkFirebaseConfiguration()
-                NotificationManager.shared.debugTokenRetrieval()
+                // NotificationManager.shared.debugTokenRetrieval()
                 // Also try to register device in case token was already received
                 NotificationManager.shared.registerDevice()
             case .failure(let error):
