@@ -221,7 +221,7 @@ struct QuestionScreen: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color(UIColor.systemGray6)
+                Color(UIColor.systemBackground)
                     .edgesIgnoringSafeArea(.all)
 
                     ScrollView {

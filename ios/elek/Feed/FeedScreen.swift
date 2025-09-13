@@ -99,7 +99,7 @@ struct FeedScreen: View {
                     }
                 }
             }
-            .background(Color(UIColor.systemGray6))
+            .background(Color(UIColor.systemBackground))
             .navigationTitle(LocalizedStrings.Feed.feedTitle)
             .onAppear {
                 if viewModel.feedItems.isEmpty {

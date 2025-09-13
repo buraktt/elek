@@ -143,7 +143,7 @@ struct ReplyPreviewView: View {
     .padding(.horizontal, 12)
     .padding(.vertical, 8)
     .fixedSize(horizontal: false, vertical: true)
-        .background(Color(UIColor.systemGray6))
+    .background(Color(UIColor.systemBackground))
         .cornerRadius(8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .padding(.horizontal)
@@ -216,7 +216,7 @@ struct ChatDetailScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
 
                                        .padding(6)
-                                       .background(Color(UIColor.systemGray6))
+                                       .background(Color(UIColor.systemBackground))
                                        .cornerRadius(6)
                                    )
                                }
