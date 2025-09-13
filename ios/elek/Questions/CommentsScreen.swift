@@ -65,12 +65,16 @@ struct CommentsScreen: View {
 
     @State private var comments: [Comment] = []
     @State private var errorMessage: String?
+    @State private var loadErrorMessage: String?
+    @State private var notVotedQuestionId: String? = nil
+    @State private var showVoteScreenForNotVoted = false
     @State private var isLoading = false
     @State private var canLoadMore = true
     @State private var newCommentText = ""
     @State private var isSending = false
     @State private var question: Question? = nil
     @State private var isUserLoading = true
+    @EnvironmentObject var navigationState: NavigationState
     @StateObject private var userStore = UserStore()
 
     var body: some View {
@@ -110,13 +114,57 @@ struct CommentsScreen: View {
             
         )
         .onAppear(perform: onAppear)
+        .overlay(
+            Group {
+                if let msg = loadErrorMessage {
+                    VStack {
+                        Spacer()
+                        VStack(spacing: 12) {
+                            Image(systemName: "wind")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 100, height: 100)
+                                .foregroundColor(Color(.systemGray))
+                            Text(msg)
+                                .font(.headline)
+                                .foregroundColor(Color(.systemGray))
+                            if let id = notVotedQuestionId {
+                                Button(action: {
+                                    self.showVoteScreenForNotVoted = true
+                                }) {
+                                    Text(LocalizedStrings.Question.answerButton)
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .padding(.horizontal, 16)
+                                        .padding(.vertical, 8)
+                                        .foregroundColor(.white)
+                                        .background(Color(.systemBlue))
+                                        .cornerRadius(12)
+                                }
+                            }
+                        }
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        )
+
+        .sheet(isPresented: $showVoteScreenForNotVoted) {
+            VoteScreen(isPresented: $showVoteScreenForNotVoted, navigationState: navigationState, questionId: notVotedQuestionId, onSubmit: {
+                // After voting, reload question and comments
+                self.loadQuestion()
+                self.loadComments()
+            })
+        }
         .navigationTitle(LocalizedStrings.Common.comment)
     }
 
     private func onAppear() {
-        loadComments()
+        // For questions, load the question first. If successful, then load comments.
         if type == "question" {
             loadQuestion()
+        } else {
+            loadComments()
         }
         Task {
             await userStore.fetchUser()
@@ -125,12 +173,22 @@ struct CommentsScreen: View {
     }
 
     private func loadQuestion() {
+        self.loadErrorMessage = nil
         ApiService.shared.getQuestion(id: parent) { result in
             switch result {
             case .success(let question):
                 self.question = question
+                // After successfully loading question, load comments
+                self.loadComments()
             case .failure(let error):
-                self.errorMessage = error.localizedDescription
+                if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
+                    self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
+                    self.errorMessage = self.loadErrorMessage
+                    self.notVotedQuestionId = parent
+                } else {
+                    self.loadErrorMessage = error.localizedDescription
+                    self.errorMessage = error.localizedDescription
+                }
             }
         }
     }
@@ -153,7 +211,14 @@ struct CommentsScreen: View {
                     canLoadMore = newComments.count == 20
                 }
             case .failure(let error):
-                self.errorMessage = error.localizedDescription
+                // If comments endpoint returns NOT_VOTED, mirror QuestionScreen behavior
+                if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
+                    self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
+                    self.errorMessage = self.loadErrorMessage
+                    self.notVotedQuestionId = parent
+                } else {
+                    self.errorMessage = error.localizedDescription
+                }
             }
         }
     }
