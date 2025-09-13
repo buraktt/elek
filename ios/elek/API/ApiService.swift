@@ -146,6 +146,10 @@ class ApiService {
         request(endpoint: "/question/\(id)", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
+    func getQuestionForVote(id: String, completion: @escaping (Result<Question, Error>) -> Void) {
+        request(endpoint: "/question/\(id)/forVote", method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
     func saveVote(questionId: String, choiceId: String?, completion: @escaping (Result<Void, Error>) -> Void) {
         var requestBody: [String: Any] = ["questionId": questionId]
         if let choiceId = choiceId {

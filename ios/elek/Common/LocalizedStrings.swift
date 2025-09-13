@@ -64,6 +64,8 @@ struct LocalizedStrings {
     static let showAllChoices = "burun kıvırılmış seçenekler"
     static let mis = "mis"
     static let pis = "pis"
+    static let notVotedMessage = "bu soruyu yanitlamadin"
+    static let answerButton = "yanitla"
     }
 
     struct Comments {

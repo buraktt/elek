@@ -5,6 +5,8 @@ struct QuestionScreen: View {
     @State private var question: Question?
     @State private var errorMessage: String?
     @State private var loadErrorMessage: String?
+    @State private var notVotedQuestionId: String? = nil
+    @State private var showVoteScreenForNotVoted = false
     @State private var showVoteScreen = false
     @State private var submittedQuestionId: String? = nil
     @State private var isQuestionScreenActive = false
@@ -253,18 +255,31 @@ struct QuestionScreen: View {
         }
         .overlay(
             Group {
-                if loadErrorMessage != nil {
+                if let msg = loadErrorMessage {
                     VStack {
                         Spacer()
-                        VStack {
+                        VStack(spacing: 12) {
                             Image(systemName: "wind")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 100, height: 100)
                                 .foregroundColor(Color(.systemGray))
-                            Text(LocalizedStrings.Warnings.noLastQuestion)
+                            Text(msg)
                                 .font(.headline)
                                 .foregroundColor(Color(.systemGray))
+                            if let id = notVotedQuestionId {
+                                Button(action: {
+                                    self.showVoteScreenForNotVoted = true
+                                }) {
+                                    Text(LocalizedStrings.Question.answerButton)
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .padding(.horizontal, 16)
+                                        .padding(.vertical, 8)
+                                        .foregroundColor(.white)
+                                        .background(Color(.systemBlue))
+                                        .cornerRadius(12)
+                                }
+                            }
                         }
                         Spacer()
                     }
@@ -272,6 +287,13 @@ struct QuestionScreen: View {
                 }
             }
         )
+
+        .sheet(isPresented: $showVoteScreenForNotVoted) {
+            VoteScreen(isPresented: $showVoteScreenForNotVoted, navigationState: navigationState, questionId: notVotedQuestionId, onSubmit: {
+                // Reload the current question in-place when the vote is submitted
+                self.loadQuestion()
+            })
+        }
     }
 
     private func loadQuestion() {
@@ -293,7 +315,17 @@ struct QuestionScreen: View {
                         navigationState.votedQuestionId = nil
                     }
                 case .failure(let error):
-                    self.loadErrorMessage = error.localizedDescription
+                    if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
+                        // Show a localized message and offer to answer
+                        self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
+                        // also set errorMessage so the ProgressView stops showing
+                        self.errorMessage = self.loadErrorMessage
+                        // remember the id so VoteScreen can load the question via /question/{id}/forVote
+                        self.notVotedQuestionId = id
+                    } else {
+                        self.loadErrorMessage = error.localizedDescription
+                        self.errorMessage = error.localizedDescription
+                    }
                 }
             }
         } else {
@@ -302,7 +334,16 @@ struct QuestionScreen: View {
                 case .success(let question):
                     self.question = question
                 case .failure(let error):
-                    self.loadErrorMessage = error.localizedDescription
+                    if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
+                        self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
+                        // also set errorMessage so the ProgressView stops showing
+                        self.errorMessage = self.loadErrorMessage
+                        // No id available here (loading last question) so don't set notVotedQuestionId
+                        self.notVotedQuestionId = nil
+                    } else {
+                        self.loadErrorMessage = error.localizedDescription
+                        self.errorMessage = error.localizedDescription
+                    }
                 }
             }
         }

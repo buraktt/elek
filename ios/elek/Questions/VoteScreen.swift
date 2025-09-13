@@ -8,6 +8,11 @@ struct VoteScreen: View {
     @State private var errorMessage: String?
     @State private var badgeErrorData: BadgeErrorData?
     @ObservedObject var navigationState: NavigationState
+    // Optional question id to load a specific question for voting
+    var questionId: String? = nil
+    // Optional callback invoked when a vote is successfully submitted.
+    // If provided, VoteScreen will call this instead of switching tabs.
+    var onSubmit: (() -> Void)? = nil
 
     var body: some View {
         NavigationView {
@@ -49,7 +54,13 @@ struct VoteScreen: View {
                     .padding()
                 }
                 .edgesIgnoringSafeArea(.horizontal)
-                .onAppear(perform: loadNextQuestion)
+                .onAppear {
+                    if let questionId = questionId {
+                        loadQuestionForVote(id: questionId)
+                    } else {
+                        loadNextQuestion()
+                    }
+                }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .principal) {
@@ -122,14 +133,39 @@ struct VoteScreen: View {
         }
     }
 
+
+    private func loadQuestionForVote(id: String) {
+        isLoading = true
+        errorMessage = nil
+        selectedChoiceId = nil
+
+        ApiService.shared.getQuestionForVote(id: id) { result in
+            isLoading = false
+            switch result {
+            case .success(let question):
+                self.question = question
+            case .failure(let error):
+                if let apiError = error as? ApiError, apiError.code == "BADGE_NOT_SATISFIED" {
+                    self.badgeErrorData = apiError.data
+                } else {
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
     private func submitVote() {
         guard let question = question, let choiceId = selectedChoiceId else { return }
         ApiService.shared.saveVote(questionId: question.id, choiceId: choiceId) { result in
             switch result {
             case .success:
-                self.navigationState.votedQuestionId = question.id
-                self.navigationState.selectedTab = 1
-                self.isPresented = false
+                if let onSubmit = self.onSubmit {
+                    onSubmit()
+                    self.isPresented = false
+                } else {
+                    self.navigationState.votedQuestionId = question.id
+                    self.navigationState.selectedTab = 1
+                    self.isPresented = false
+                }
             case .failure(let error):
                 self.errorMessage = error.localizedDescription
             }
@@ -252,7 +288,7 @@ struct VoteActionsView: View {
 
 struct VoteScreen_Previews: PreviewProvider {
     static var previews: some View {
-        VoteScreen(isPresented: .constant(true), navigationState: NavigationState())
+        VoteScreen(isPresented: .constant(true), navigationState: NavigationState(), questionId: nil)
     }
 }
 
