@@ -214,6 +214,10 @@ func (r *QuestionRepository) GetMyQuestion(ctx context.Context, id string, userI
 		return nil, err
 	}
 
+	if question.Choice == "" {
+		return nil, nil
+	}
+
 	return &question, nil
 }
 
