@@ -46,6 +46,7 @@ func main() {
 	mux.HandleFunc("GET /question/getLastQuestion", auth.WithAuth(routeHandlers.Question().GetLastQuestion))
 	mux.HandleFunc("GET /question/getNextQuestion", auth.WithAuth(routeHandlers.Question().GetNextQuestion))
 	mux.HandleFunc("GET /question/{questionId}", auth.WithAuth(routeHandlers.Question().GetQuestion))
+	mux.HandleFunc("GET /question/{questionId}/forVote", auth.WithAuth(routeHandlers.Question().GetQuestionForVote))
 	mux.HandleFunc("POST /category/create", auth.WithAuth(routeHandlers.Category().Create))
 	mux.HandleFunc("GET /category/listCategories", auth.WithAuth(routeHandlers.Category().ListAllActive))
 	mux.HandleFunc("POST /vote/saveVote", auth.WithAuth(routeHandlers.Vote().SaveVote))

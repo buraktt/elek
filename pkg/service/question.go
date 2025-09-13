@@ -16,6 +16,7 @@ type QuestionServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	GetQuestion(ctx context.Context, id string) (*model.MyQuestion, error)
 	GetNextQuestion(ctx context.Context, userId string) (*model.Question, error)
+	GetQuestionForVote(ctx context.Context, id string) (*model.NextQuestion, error)
 	GetLastQuestion(ctx context.Context) (*model.MyQuestion, error)
 	IncrementLikes(ctx context.Context, id string) (*model.Question, error)
 	DecrementLikes(ctx context.Context, id string) (*model.Question, error)
@@ -50,6 +51,30 @@ func (s *QuestionService) GetQuestion(ctx context.Context, id string) (*model.My
 	}
 
 	return question, nil
+}
+
+func (s *QuestionService) GetQuestionForVote(ctx context.Context, id string) (*model.NextQuestion, error) {
+	// Load the plain question (no user-specific fields) and convert to NextQuestion
+	question, err := s.data.Question().GetQuestion(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if question == nil {
+		return nil, nil
+	}
+
+	var nextQuestion model.NextQuestion
+	nextQuestion.ID = question.ID
+	nextQuestion.Text = question.Text
+	for _, choice := range question.Choices {
+		nextQuestion.Choices = append(nextQuestion.Choices, model.NextQuestionChoice{
+			ID:   choice.ID,
+			Text: choice.Text,
+		})
+	}
+	nextQuestion.Category = question.Category
+
+	return &nextQuestion, nil
 }
 
 func (s *QuestionService) GetNextQuestion(ctx context.Context, userId string) (*model.Question, error) {

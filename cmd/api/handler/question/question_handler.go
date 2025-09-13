@@ -8,6 +8,7 @@ import (
 type QuestionHandlerInterface interface {
 	GetQuestion(w http.ResponseWriter, r *http.Request)
 	GetNextQuestion(w http.ResponseWriter, r *http.Request)
+	GetQuestionForVote(w http.ResponseWriter, r *http.Request)
 	GetLastQuestion(w http.ResponseWriter, r *http.Request)
 }
 
