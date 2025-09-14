@@ -14,25 +14,11 @@ struct QuestionScreen: View {
     @State private var showAllChoices = false
     @EnvironmentObject var navigationState: NavigationState
 
+    let embeddedInTab: Bool
+
     private var mainContent: some View {
         VStack(spacing: 16) {
             if let question = question {
-                // Category tag and clock button moved to the top of the content (left/right)
-                HStack(alignment: .center) {
-                    CategoryTag(categoryId: question.category)
-                    Spacer()
-                    // Only show history (clock) when the app is currently on the Questions tab
-                    if navigationState.selectedTab == 1 {
-                        Button(action: {
-                            self.showMyQuestions = true
-                        }) {
-                            Image(systemName: "clock")
-                                .font(.title2)
-                                .foregroundColor(Color(.systemBlue))
-                        }
-                    }
-                }
-                .padding(.horizontal, 4)
 
                 Text(question.text)
                     .font(.system(size: 20, weight: .semibold))
@@ -209,10 +195,11 @@ struct QuestionScreen: View {
     }
 
     var body: some View {
-        NavigationView {
-            ZStack {
-                Color(UIColor.systemBackground)
-                    .edgesIgnoringSafeArea(.all)
+        if embeddedInTab {
+            NavigationView {
+                ZStack {
+                    Color(UIColor.systemBackground)
+                        .edgesIgnoringSafeArea(.all)
 
                     ScrollView {
                         mainContent
@@ -240,59 +227,127 @@ struct QuestionScreen: View {
                             loadQuestion()
                         }
                     }
-            }
-            .navigationBarHidden(true)
-            .toolbar(.hidden, for: .navigationBar)
-        }
-        .sheet(isPresented: $showMyQuestions) {
-            MyQuestionsScreen(onSelectQuestion: { questionId in
-                showMyQuestions = false
-                // Ensure the votedQuestionId is set before switching tabs so
-                // QuestionScreen reads the correct id on appear.
-                navigationState.votedQuestionId = questionId
-                navigationState.selectedTab = 1
-            })
-        }
-        .overlay(
-            Group {
-                if let msg = loadErrorMessage {
-                    VStack {
-                        Spacer()
-                        VStack(spacing: 12) {
-                            Image(systemName: "wind")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 100, height: 100)
-                                .foregroundColor(Color(.systemGray))
-                            Text(msg)
-                                .font(.headline)
-                                .foregroundColor(Color(.systemGray))
-                            if let id = notVotedQuestionId {
-                                Button(action: {
-                                    self.showVoteScreenForNotVoted = true
-                                }) {
-                                    Text(LocalizedStrings.Question.answerButton)
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .padding(.horizontal, 16)
-                                        .padding(.vertical, 8)
-                                        .foregroundColor(.white)
-                                        .background(Color(.systemBlue))
-                                        .cornerRadius(12)
-                                }
+                }
+                .navigationBarHidden(false)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        if let question = question {
+                            CategoryTag(categoryId: question.category)
+                        }
+                    }
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        // History button moved to the right of toolbar
+                        if navigationState.selectedTab == 1 {
+                            Button(action: {
+                                self.showMyQuestions = true
+                            }) {
+                                Image(systemName: "clock")
+                                    .font(.title2)
+                                    .foregroundColor(Color(.systemBlue))
                             }
                         }
-                        Spacer()
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-        )
+            .sheet(isPresented: $showMyQuestions) {
+                MyQuestionsScreen(onSelectQuestion: { questionId in
+                    showMyQuestions = false
+                    // Ensure the votedQuestionId is set before switching tabs so
+                    // QuestionScreen reads the correct id on appear.
+                    navigationState.votedQuestionId = questionId
+                    navigationState.selectedTab = 1
+                })
+            }
+            .overlay(
+                Group {
+                    if let msg = loadErrorMessage {
+                        VStack {
+                            Spacer()
+                            VStack(spacing: 12) {
+                                Image(systemName: "wind")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 100, height: 100)
+                                    .foregroundColor(Color(.systemGray))
+                                Text(msg)
+                                    .font(.headline)
+                                    .foregroundColor(Color(.systemGray))
+                                if let id = notVotedQuestionId {
+                                    Button(action: {
+                                        self.showVoteScreenForNotVoted = true
+                                    }) {
+                                        Text(LocalizedStrings.Question.answerButton)
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .padding(.horizontal, 16)
+                                            .padding(.vertical, 8)
+                                            .foregroundColor(.white)
+                                            .background(Color(.systemBlue))
+                                            .cornerRadius(12)
+                                    }
+                                }
+                            }
+                            Spacer()
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            )
+            .sheet(isPresented: $showVoteScreenForNotVoted) {
+                VoteScreen(isPresented: $showVoteScreenForNotVoted, navigationState: navigationState, questionId: notVotedQuestionId, onSubmit: {
+                    // Reload the current question in-place when the vote is submitted
+                    self.loadQuestion()
+                })
+            }
+        } else {
+            ZStack {
+                Color(UIColor.systemBackground)
+                    .edgesIgnoringSafeArea(.all)
 
-        .sheet(isPresented: $showVoteScreenForNotVoted) {
-            VoteScreen(isPresented: $showVoteScreenForNotVoted, navigationState: navigationState, questionId: notVotedQuestionId, onSubmit: {
-                // Reload the current question in-place when the vote is submitted
-                self.loadQuestion()
-            })
+                ScrollView {
+                    mainContent
+                }
+                .scrollContentBackground(.hidden)
+                .edgesIgnoringSafeArea(.horizontal)
+                .onAppear {
+                    loadQuestion()
+                }
+                .onChange(of: questionId) { _, newValue in
+                    // Only reload when a non-nil questionId is provided. If the
+                    // parameter becomes nil (for example after navigationState
+                    // is cleared) we should not reload because that would fall
+                    // back to fetching the last question and overwrite the
+                    // currently-displayed question.
+                    if newValue != nil {
+                        loadQuestion()
+                    }
+                }
+                .onChange(of: navigationState.votedQuestionId) { _, newValue in
+                    // Only reload when a new votedQuestionId is set; ignore when it's
+                    // cleared to avoid fetching the last question and overwriting
+                    // an explicitly-selected question.
+                    if newValue != nil {
+                        loadQuestion()
+                    }
+                }
+            }
+            .navigationTitle("Question") // Use generic title, let parent override if needed
+            .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showMyQuestions) {
+                MyQuestionsScreen(onSelectQuestion: { questionId in
+                    showMyQuestions = false
+                    // Ensure the votedQuestionId is set before switching tabs so
+                    // that HomeScreen knows to switch to the Questions tab when
+                    // this sheet dismisses.
+                    navigationState.votedQuestionId = questionId
+                    navigationState.selectedTab = 1
+                })
+            }
+            .sheet(isPresented: $showVoteScreenForNotVoted) {
+                VoteScreen(isPresented: $showVoteScreenForNotVoted, navigationState: navigationState, questionId: notVotedQuestionId, onSubmit: {
+                    // After voting, reload the current question
+                    self.loadQuestion()
+                })
+            }
         }
     }
 
@@ -411,7 +466,7 @@ struct QuestionScreen: View {
         // Avoid division by zero when computing percentages/progress
         let totalVotes = max(question.votes ?? 0, 1)
 
-    return VStack(spacing: 8) {
+        return VStack(spacing: 8) {
             if (choice.votes ?? 0) > 0 {
                 ProgressView(value: (Double(choice.votes ?? 0) / Double(totalVotes)))
                     .progressViewStyle(LinearProgressViewStyle(tint: Color.black))
@@ -452,7 +507,7 @@ struct QuestionScreen: View {
                 ? Color(.systemGreen).opacity(0.7)
                 : (question.choice == choice.id
                     ? Color(red: 1.0, green: 0.7, blue: 0.8).opacity(0.7)
-                    : Color(.secondarySystemBackground))
+                    : Color(.systemBackground))
         )
         .cornerRadius(12)
         .padding(.bottom, 4)
@@ -460,6 +515,6 @@ struct QuestionScreen: View {
 }
 
 #Preview {
-    QuestionScreen(questionId: "sample-question-id")
+    QuestionScreen(questionId: "sample-question-id", embeddedInTab: true)
         .environmentObject(NavigationState.shared)
 }

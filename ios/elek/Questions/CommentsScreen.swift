@@ -91,7 +91,7 @@ struct CommentsScreen: View {
             // navigation stack (same behavior as feed items). If there's no
             // question id yet, render the preview without navigation.
             if let id = question?.id, !openedFromQuestionScreen {
-                NavigationLink(destination: QuestionScreen(questionId: id)) {
+                NavigationLink(destination: QuestionScreen(questionId: id, embeddedInTab: false)) {
                     QuestionPreview(question: question)
                 }
                 .buttonStyle(PlainButtonStyle())

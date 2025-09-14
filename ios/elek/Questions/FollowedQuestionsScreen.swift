@@ -6,7 +6,7 @@ struct FollowedQuestionsScreen: View {
     var body: some View {
         List {
             ForEach(viewModel.questions) { question in
-                NavigationLink(destination: QuestionScreen(questionId: question.questionId)) {
+                NavigationLink(destination: QuestionScreen(questionId: question.questionId, embeddedInTab: false)) {
                     HStack {
                         Text(question.text)
                         Spacer()
@@ -48,51 +48,54 @@ class FollowedQuestionsViewModel: ObservableObject {
         guard !isLoading else { return }
         isLoading = true
 
-        let after = questions.first?.id
-
-        ApiService.shared.getFollowedQuestions(after: after) { result in
-            self.isLoading = false
-            switch result {
-            case .success(let newQuestions):
-                if !newQuestions.isEmpty {
-                    self.questions.insert(contentsOf: newQuestions, at: 0)
+        // Call the API with completion handler
+        ApiService.shared.getFollowedQuestions { result in
+            Task {
+                do {
+                    let questions = try result.get()
+                    await MainActor.run {
+                        self.questions = questions
+                    }
+                } catch {
+                    print("Failed to refresh followed questions: \(error)")
                 }
-            case .failure(let error):
-                print(error.localizedDescription)
+                await MainActor.run {
+                    self.isLoading = false
+                }
             }
         }
     }
-
-    func fetchFollowedQuestions(before: String? = nil) {
-        guard !isLoading, canLoadMore else { return }
-        isLoading = true
-
-        ApiService.shared.getFollowedQuestions(before: before) { result in
-            self.isLoading = false
-            switch result {
-            case .success(let newQuestions):
-                if newQuestions.isEmpty {
-                    self.canLoadMore = false
-                    return
+    
+    @MainActor
+    func fetchFollowedQuestions() {
+        // Call the API with completion handler
+        ApiService.shared.getFollowedQuestions { result in
+            Task {
+                do {
+                    let questions = try result.get()
+                    await MainActor.run {
+                        self.questions = questions
+                    }
+                } catch {
+                    print("Failed to fetch followed questions: \(error)")
                 }
-                if before == nil {
-                    self.questions = newQuestions
-                } else {
-                    self.questions.append(contentsOf: newQuestions)
-                }
-            case .failure(let error):
-                print(error.localizedDescription)
             }
         }
     }
-
+    
     func unfollowQuestion(questionId: String) {
+        // Call the API with completion handler
         ApiService.shared.unfollow(type: "question", parent: questionId) { result in
-            switch result {
-            case .success:
-                self.questions.removeAll { $0.questionId == questionId }
-            case .failure(let error):
-                print(error.localizedDescription)
+            Task {
+                do {
+                    _ = try result.get()
+                    // Remove the question from the list
+                    await MainActor.run {
+                        self.questions.removeAll { $0.questionId == questionId }
+                    }
+                } catch {
+                    print("Failed to unfollow question: \(error)")
+                }
             }
         }
     }

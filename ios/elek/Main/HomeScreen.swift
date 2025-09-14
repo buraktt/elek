@@ -18,7 +18,7 @@ struct HomeScreen: View {
                         Label(LocalizedStrings.Home.homeTab, systemImage: "list.bullet.rectangle")
                     }
                     .tag(0)
-                QuestionScreen(questionId: navigationState.votedQuestionId)
+                QuestionScreen(questionId: navigationState.votedQuestionId, embeddedInTab: true)
                     .tabItem {
                         Label(LocalizedStrings.Home.questionTab, systemImage: "questionmark.circle")
                     }
@@ -91,7 +91,7 @@ struct HomeScreen: View {
             }
         }
         .navigationDestination(isPresented: $isQuestionScreenActive) {
-            QuestionScreen(questionId: submittedQuestionId ?? "")
+            QuestionScreen(questionId: submittedQuestionId ?? "", embeddedInTab: false)
         }
     }
 }
