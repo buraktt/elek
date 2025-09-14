@@ -19,6 +19,11 @@ struct QuestionScreen: View {
     private var mainContent: some View {
         VStack(spacing: 16) {
             if let question = question {
+                // Category tag and clock button moved to the top of the content (left/right)
+                HStack(alignment: .center) {
+                    Spacer()
+                }
+                .padding(.horizontal, 4)
 
                 Text(question.text)
                     .font(.system(size: 20, weight: .semibold))
@@ -330,8 +335,15 @@ struct QuestionScreen: View {
                     }
                 }
             }
-            .navigationTitle("Question") // Use generic title, let parent override if needed
+            .navigationTitle("soru") // Empty title to make room for CategoryTag
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    if let question = question {
+                        CategoryTag(categoryId: question.category)
+                    }
+                }
+            }
             .sheet(isPresented: $showMyQuestions) {
                 MyQuestionsScreen(onSelectQuestion: { questionId in
                     showMyQuestions = false
