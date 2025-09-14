@@ -13,26 +13,27 @@ struct QuestionPreview: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            // CategoryTag requires a category id; callers can embed a separate
-            // CategoryTag if they need one. Keep this preview minimal.
+        HStack() {
+
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(questionText)
                     .font(.headline)
                     .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
 
                 if let choice = choiceText, !choice.isEmpty {
                     Text(choice)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer()
+            .padding(8)
+            .background(Color(UIColor.systemBackground))
+            .cornerRadius(8)
+                        .frame(maxWidth: .infinity)
+
         }
-        .padding(12)
+         .padding(8)
         .background(Color(UIColor.secondarySystemBackground))
     }
 }
