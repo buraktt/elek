@@ -61,6 +61,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
             if let lastVisibleDateId = lastVisibleDateId, !visibleDateHeaderIds.contains(lastVisibleDateId) {
                 HeaderView(text: lastVisibleDate?.timeAgoDisplay() ?? "", isFlipped: false, id: lastVisibleDateId)
                     .zIndex(1)
+                    .padding(.top, 8)
             }
 
             GeometryReader { geometry in
@@ -85,7 +86,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
                     .background(GeometryReader {
                         Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
                     })
-                    .padding(.vertical, 20)
+                    .padding(.vertical, 10)
 
                     if isLoading {
                         ProgressView()
