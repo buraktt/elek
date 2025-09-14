@@ -82,7 +82,7 @@ struct CommentsScreen: View {
     @StateObject private var userStore = UserStore()
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
             // Always show the question preview at the top. If we have a
             // NOT_VOTED condition we hide the comments list and input below,
             // but still show the question so the user knows what they're
