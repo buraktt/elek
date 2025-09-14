@@ -1,6 +1,6 @@
 import Foundation
 
-public enum Environment {
+public enum AppEnvironment {
     public static func variable(named: String) -> String? {
         let processInfo = ProcessInfo.processInfo
         guard let envFileUrl = Bundle.main.url(forResource: ".env", withExtension: nil),

@@ -122,12 +122,8 @@ Keep model decoding stable: ApiService uses `JSONDecoder()` without special stra
 
 ## Configuration and environment
 
-- `Config.apiUrl` is read from `Environment.variable(named: "API_URL")` (see `elek/Api/Config.swift`). Make sure `API_URL` is set in scheme or environment for runs/tests.
-- `Config.googleClientId` reads `GOOGLE_CLIENT_ID` from the environment.
-- Firebase configuration relies on `GoogleService-Info.plist` being present in the project root (the repo contains `GoogleService-Info.plist` in `elek/elek` folder).
 
-å--
-
+ `Config.apiUrl` is read from `AppEnvironment.variable(named: "API_URL")` (see `elek/Api/Config.swift`). Make sure `API_URL` is set in scheme or environment for runs/tests.
 ## Quick troubleshooting tips
 
 - 401 loops: check `TokenStorage` contains a valid refresh token; enable logs in `ApiService.refreshToken`.
