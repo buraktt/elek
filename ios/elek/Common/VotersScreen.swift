@@ -32,7 +32,13 @@ struct VotersScreen: View {
                             }
                         }
                     }
-                }
+                
+
+                                        .listRowBackground(Color(UIColor.secondarySystemBackground))
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(Color(UIColor.systemBackground))
+
 
             }
         }
