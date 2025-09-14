@@ -5,18 +5,16 @@ struct VotersScreen: View {
     let choice: String
     let choiceId: String
 
+
     @State private var voters: [Voter] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
 
     var body: some View {
         VStack {
-            Text(question)
-                .font(.title)
-                .padding()
-            Text(choice)
-                .font(.headline)
-                .padding()
+            // Reuse QuestionPreview for consistent question display and show the selected choice
+            QuestionPreview(questionText: question, choiceText: choice)
+                .padding(.top)
 
             if isLoading {
                 ProgressView()

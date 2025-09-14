@@ -92,11 +92,11 @@ struct CommentsScreen: View {
             // question id yet, render the preview without navigation.
             if let id = question?.id, !openedFromQuestionScreen {
                 NavigationLink(destination: QuestionScreen(questionId: id, embeddedInTab: false)) {
-                    QuestionPreview(question: question)
+                    QuestionPreview(questionText: question?.text ?? "", choiceText: nil)
                 }
                 .buttonStyle(PlainButtonStyle())
             } else {
-                QuestionPreview(question: question)
+                QuestionPreview(questionText: question?.text ?? "", choiceText: nil)
             }
 
             // If we have a NOT_VOTED condition (loadErrorMessage set and we
