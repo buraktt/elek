@@ -14,8 +14,6 @@ struct VotersScreen: View {
         VStack {
             // Reuse QuestionPreview for consistent question display and show the selected choice
             QuestionPreview(questionText: question, choiceText: choice)
-                .padding(.top)
-
             if isLoading {
                 ProgressView()
             } else if let errorMessage = errorMessage {
@@ -35,6 +33,7 @@ struct VotersScreen: View {
                         }
                     }
                 }
+
             }
         }
         .onAppear(perform: loadVoters)
