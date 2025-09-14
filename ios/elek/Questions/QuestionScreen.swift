@@ -20,10 +20,7 @@ struct QuestionScreen: View {
         VStack(spacing: 16) {
             if let question = question {
                 // Category tag and clock button moved to the top of the content (left/right)
-                HStack(alignment: .center) {
-                    Spacer()
-                }
-                .padding(.horizontal, 4)
+                // Toolbar handles CategoryTag; no top placeholder here to avoid extra spacing
 
                 Text(question.text)
                     .font(.system(size: 20, weight: .semibold))
