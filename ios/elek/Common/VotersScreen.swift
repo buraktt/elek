@@ -11,7 +11,7 @@ struct VotersScreen: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        VStack {
+    VStack(spacing: 0) {
             // Reuse QuestionPreview for consistent question display and show the selected choice
             QuestionPreview(questionText: question, choiceText: choice)
             if isLoading {
@@ -32,12 +32,11 @@ struct VotersScreen: View {
                             }
                         }
                     }
-                
-
-                                        .listRowBackground(Color(UIColor.secondarySystemBackground))
+                        .listRowBackground(Color(UIColor.secondarySystemBackground))
                     }
-                    .scrollContentBackground(.hidden)
-                    .background(Color(UIColor.systemBackground))
+                    // .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background(Color(UIColor.systemBackground))
 
 
             }
