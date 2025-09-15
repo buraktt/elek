@@ -29,8 +29,8 @@ func (m *MockBadgeService) GetByUser(ctx context.Context, userId string) ([]*mod
 	return args.Get(0).([]*model.UserBadgeResponse), args.Error(1)
 }
 
-func (m *MockBadgeService) Create(ctx context.Context, user, badge string, meta any) (*model.Badge, error) {
-	args := m.Called(ctx, user, badge, meta)
+func (m *MockBadgeService) Create(ctx context.Context, user, badge string, meta any, expiresAt *time.Time) (*model.Badge, error) {
+	args := m.Called(ctx, user, badge, meta, expiresAt)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}

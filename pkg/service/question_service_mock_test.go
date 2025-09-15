@@ -70,3 +70,11 @@ func (m *MockQuestionService) DecrementDislikes(ctx context.Context, id string) 
 	}
 	return args.Get(0).(*model.Question), args.Error(1)
 }
+
+func (m *MockQuestionService) GetQuestionForVote(ctx context.Context, id string) (*model.NextQuestion, error) {
+	args := m.Called(ctx, id)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*model.NextQuestion), args.Error(1)
+}
