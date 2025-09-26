@@ -82,10 +82,10 @@ func (suite *ConsumerServiceTestSuite) SetupTest() {
 
 	suite.consumerService.SetSvc(suite.mockService)
 	suite.consumerService.taskHandlers = map[string]func(ctx context.Context, message map[string]any) error{
-		"createThumbnail":      suite.consumerService.createThumbnail,
-		"resetVoteVectors":     suite.consumerService.resetVoteVectors,
-		"syncVoteVectors":      suite.consumerService.syncVoteVectors,
-		"sendChatNotification": suite.consumerService.sendChatNotification,
+		TaskCreateThumbnail:      suite.consumerService.createThumbnail,
+		TaskResetVoteVectors:     suite.consumerService.resetVoteVectors,
+		TaskSyncVoteVectors:      suite.consumerService.syncVoteVectors,
+		TaskSendChatNotification: suite.consumerService.sendChatNotification,
 	}
 }
 

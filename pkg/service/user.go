@@ -278,7 +278,7 @@ func (s *UserService) FinalizeUploadImage(ctx context.Context, userId, imageId s
 	}
 
 	go func() {
-		err := s.svc.Publisher().Publish("createThumbnail", map[string]any{
+		err := s.svc.Publisher().Publish(TaskCreateThumbnail, map[string]any{
 			"imageId": imageId,
 		})
 		if err != nil {
@@ -379,7 +379,7 @@ func (s *UserService) DeleteAccount(ctx context.Context, userId string) error {
 
 	// Publish message to delete related data asynchronously
 	go func() {
-		err := s.svc.Publisher().Publish("deleteUserData", map[string]any{
+		err := s.svc.Publisher().Publish(TaskDeleteUserData, map[string]any{
 			"userId": userId,
 		})
 		if err != nil {

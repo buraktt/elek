@@ -22,6 +22,15 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 )
 
+const (
+	TaskSendEmail            = "sendEmail"
+	TaskCreateThumbnail      = "createThumbnail"
+	TaskResetVoteVectors     = "resetVoteVectors"
+	TaskSyncVoteVectors      = "syncVoteVectors"
+	TaskDeleteUserData       = "deleteUserData"
+	TaskSendChatNotification = "sendChatNotification"
+)
+
 type ConsumerServiceInterface interface {
 	SetSvc(svc ServiceInterface)
 	Consume()
@@ -42,12 +51,12 @@ func NewConsumerService(data data.DataInterface, sess *session.Session, queueURL
 		queueURL: queueURL,
 	}
 	c.taskHandlers = map[string]func(ctx context.Context, message map[string]any) error{
-		"sendEmail":            c.sendEmail,
-		"createThumbnail":      c.createThumbnail,
-		"resetVoteVectors":     c.resetVoteVectors,
-		"syncVoteVectors":      c.syncVoteVectors,
-		"deleteUserData":       c.deleteUserData,
-		"sendChatNotification": c.sendChatNotification,
+		TaskSendEmail:            c.sendEmail,
+		TaskCreateThumbnail:      c.createThumbnail,
+		TaskResetVoteVectors:     c.resetVoteVectors,
+		TaskSyncVoteVectors:      c.syncVoteVectors,
+		TaskDeleteUserData:       c.deleteUserData,
+		TaskSendChatNotification: c.sendChatNotification,
 	}
 	go c.Consume()
 	return c
@@ -199,7 +208,7 @@ func (c *ConsumerService) resetVoteVectors(ctx context.Context, message map[stri
 	log.Printf("Found %d users to sync.", len(users))
 
 	for _, userId := range users {
-		err := c.svc.Publisher().Publish("syncVoteVectors", map[string]any{
+		err := c.svc.Publisher().Publish(TaskSyncVoteVectors, map[string]any{
 			"userId": userId,
 		})
 		if err != nil {

@@ -124,7 +124,7 @@ func (s *ChatService) CreateMessage(ctx context.Context, chatID, senderID, conte
 
 	// Publish notification task in a goroutine
 	go func() {
-		err := s.svc.Publisher().Publish("sendChatNotification", map[string]any{
+		err := s.svc.Publisher().Publish(TaskSendChatNotification, map[string]any{
 			"chatId":         chatID,
 			"senderId":       senderID,
 			"messageContent": content,
