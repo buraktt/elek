@@ -207,7 +207,7 @@ func (r *UserRepository) IncrementLikes(ctx context.Context, id string) (*model.
 	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"_id": id},
 		bson.M{"$inc": bson.M{"likes": 1}},
-		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
 		return nil, err
@@ -223,7 +223,7 @@ func (r *UserRepository) DecrementLikes(ctx context.Context, id string) (*model.
 	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"_id": id},
 		bson.M{"$inc": bson.M{"likes": -1}},
-		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
 		return nil, err
@@ -239,7 +239,7 @@ func (r *UserRepository) IncrementDislikes(ctx context.Context, id string) (*mod
 	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"_id": id},
 		bson.M{"$inc": bson.M{"dislikes": 1}},
-		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
 		return nil, err
@@ -255,7 +255,7 @@ func (r *UserRepository) DecrementDislikes(ctx context.Context, id string) (*mod
 	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"_id": id},
 		bson.M{"$inc": bson.M{"dislikes": -1}},
-		options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After),
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
 		return nil, err
