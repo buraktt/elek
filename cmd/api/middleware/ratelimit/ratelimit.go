@@ -101,27 +101,50 @@ func WithRateLimit(next http.HandlerFunc) http.HandlerFunc {
 			ident = fmt.Sprintf("ip:%s", ip)
 		}
 
-		key := fmt.Sprintf("rate:%s", ident)
+		key := fmt.Sprintf(model.RateLimitCacheKey, ident)
 
-		cnt, err := client.Incr(redisCtx, key).Result()
-		if err != nil {
+		// First check the current count without incrementing
+		cntStr, err := client.Get(redisCtx, key).Result()
+		if err != nil && err != redis.Nil {
 			// If Redis is unavailable, allow the request but log the error.
+			log.Printf("redis get error: %v", err)
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		var cnt int64
+		if err == redis.Nil {
+			// Key doesn't exist, this is the first request
+			cnt = 0
+		} else {
+			cnt, err = strconv.ParseInt(cntStr, 10, 64)
+			if err != nil {
+				log.Printf("redis parse error: %v", err)
+				next.ServeHTTP(w, r)
+				return
+			}
+		}
+
+		// Check if we're over the limit before incrementing
+		if cnt >= reqLimit {
+			w.Header().Set("Retry-After", strconv.Itoa(int(window.Seconds())))
+			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+			return
+		}
+
+		// Only increment if we're under the limit
+		newCnt, err := client.Incr(redisCtx, key).Result()
+		if err != nil {
 			log.Printf("redis incr error: %v", err)
 			next.ServeHTTP(w, r)
 			return
 		}
 
-		if cnt == 1 {
+		if newCnt == 1 {
 			// First hit in this window; set expiry
 			if err := client.Expire(redisCtx, key, window).Err(); err != nil {
 				log.Printf("redis expire error: %v", err)
 			}
-		}
-
-		if cnt > reqLimit {
-			w.Header().Set("Retry-After", strconv.Itoa(int(window.Seconds())))
-			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
-			return
 		}
 
 		next.ServeHTTP(w, r)
@@ -159,25 +182,48 @@ func WithRateLimitHandler(next http.Handler) http.Handler {
 			ident = fmt.Sprintf("ip:%s", ip)
 		}
 
-		key := fmt.Sprintf("rate:%s", ident)
+		key := fmt.Sprintf(model.RateLimitCacheKey, ident)
 
-		cnt, err := client.Incr(redisCtx, key).Result()
+		// First check the current count without incrementing
+		cntStr, err := client.Get(redisCtx, key).Result()
+		if err != nil && err != redis.Nil {
+			log.Printf("redis get error: %v", err)
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		var cnt int64
+		if err == redis.Nil {
+			// Key doesn't exist, this is the first request
+			cnt = 0
+		} else {
+			cnt, err = strconv.ParseInt(cntStr, 10, 64)
+			if err != nil {
+				log.Printf("redis parse error: %v", err)
+				next.ServeHTTP(w, r)
+				return
+			}
+		}
+
+		// Check if we're over the limit before incrementing
+		if cnt >= reqLimit {
+			w.Header().Set("Retry-After", strconv.Itoa(int(window.Seconds())))
+			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+			return
+		}
+
+		// Only increment if we're under the limit
+		newCnt, err := client.Incr(redisCtx, key).Result()
 		if err != nil {
 			log.Printf("redis incr error: %v", err)
 			next.ServeHTTP(w, r)
 			return
 		}
 
-		if cnt == 1 {
+		if newCnt == 1 {
 			if err := client.Expire(redisCtx, key, window).Err(); err != nil {
 				log.Printf("redis expire error: %v", err)
 			}
-		}
-
-		if cnt > reqLimit {
-			w.Header().Set("Retry-After", strconv.Itoa(int(window.Seconds())))
-			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
-			return
 		}
 
 		next.ServeHTTP(w, r)

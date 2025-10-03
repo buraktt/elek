@@ -12,6 +12,7 @@ var (
 	SimilarityCacheKey      = "similarity:%s:%s"
 	UserFiltersCacheKey     = "user:%s:filters"
 	UserFollowedIdsCacheKey = "user:%s:followed_ids"
+	RateLimitCacheKey       = "rate:%s"
 )
 
 const (
