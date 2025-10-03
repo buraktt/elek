@@ -3,6 +3,7 @@ package main
 import (
 	"elek/api/cmd/api/handler"
 	"elek/api/cmd/api/middleware/auth"
+	"elek/api/cmd/api/middleware/ratelimit"
 	"elek/api/pkg/data"
 	"elek/api/pkg/service"
 	"elek/api/pkg/util/database"
@@ -29,64 +30,88 @@ func main() {
 
 	mux := http.NewServeMux()
 
+	// Middleware composer helpers
+	type Middleware func(http.HandlerFunc) http.HandlerFunc
+
+	Chain := func(mws ...Middleware) Middleware {
+		return func(final http.HandlerFunc) http.HandlerFunc {
+			h := final
+			// apply in reverse so Chain(a,b)(h) => a(b(h))
+			for i := len(mws) - 1; i >= 0; i-- {
+				h = mws[i](h)
+			}
+			return h
+		}
+	}
+
+	// protect composes authentication then rate limiting.
+	// Order: auth runs first, then rate limit sees ctx set by auth and can apply per-user limits.
+	protect := func(h http.HandlerFunc) http.HandlerFunc {
+		return Chain(Middleware(auth.WithAuth), Middleware(ratelimit.WithRateLimit))(h)
+	}
+
 	mux.HandleFunc("POST /user/register", routeHandlers.User().Register)
 	mux.HandleFunc("POST /user/loginWithEmail", routeHandlers.User().LoginWithEmail)
 	mux.HandleFunc("POST /user/loginWithGoogle", routeHandlers.User().LoginWithGoogle)
 	mux.HandleFunc("POST /user/loginWithApple", routeHandlers.User().LoginWithApple)
 	mux.HandleFunc("POST /user/refreshAccessToken", routeHandlers.User().RefreshAccessToken)
-	mux.HandleFunc("GET /user/me", auth.WithAuth(routeHandlers.User().Me))
-	mux.HandleFunc("POST /user/updateCategories", auth.WithAuth(routeHandlers.User().UpdateCategories))
-	mux.HandleFunc("POST /user/updateInfo", auth.WithAuth(routeHandlers.User().UpdateInfo))
-	mux.HandleFunc("POST /user/uploadImage", auth.WithAuth(routeHandlers.User().UploadImage))
-	mux.HandleFunc("POST /user/finalizeUploadImage", auth.WithAuth(routeHandlers.User().FinalizeUploadImage))
-	mux.HandleFunc("POST /user/removeProfileImage", auth.WithAuth(routeHandlers.User().RemoveProfileImage))
-	mux.HandleFunc("GET /user/similar", auth.WithAuth(routeHandlers.User().Similar))
-	mux.HandleFunc("GET /user/{id}/similarity", auth.WithAuth(routeHandlers.Vote().Similarity))
-	mux.HandleFunc("GET /user/{id}", auth.WithAuth(routeHandlers.User().GetUser))
-	mux.HandleFunc("GET /question/getLastQuestion", auth.WithAuth(routeHandlers.Question().GetLastQuestion))
-	mux.HandleFunc("GET /question/getNextQuestion", auth.WithAuth(routeHandlers.Question().GetNextQuestion))
-	mux.HandleFunc("GET /question/{questionId}", auth.WithAuth(routeHandlers.Question().GetQuestion))
-	mux.HandleFunc("GET /question/{questionId}/forVote", auth.WithAuth(routeHandlers.Question().GetQuestionForVote))
-	mux.HandleFunc("POST /category/create", auth.WithAuth(routeHandlers.Category().Create))
-	mux.HandleFunc("GET /category/listCategories", auth.WithAuth(routeHandlers.Category().ListAllActive))
-	mux.HandleFunc("POST /vote/saveVote", auth.WithAuth(routeHandlers.Vote().SaveVote))
-	mux.HandleFunc("GET /vote/getMyVotes", auth.WithAuth(routeHandlers.Vote().GetMyVotes))
-	mux.HandleFunc("GET /vote/{choiceId}/voters", auth.WithAuth(routeHandlers.Vote().GetVoters))
+	mux.HandleFunc("GET /user/me", protect(routeHandlers.User().Me))
+	mux.HandleFunc("POST /user/updateCategories", protect(routeHandlers.User().UpdateCategories))
+	mux.HandleFunc("POST /user/updateInfo", protect(routeHandlers.User().UpdateInfo))
+	mux.HandleFunc("POST /user/uploadImage", protect(routeHandlers.User().UploadImage))
+	mux.HandleFunc("POST /user/finalizeUploadImage", protect(routeHandlers.User().FinalizeUploadImage))
+	mux.HandleFunc("POST /user/removeProfileImage", protect(routeHandlers.User().RemoveProfileImage))
+	mux.HandleFunc("GET /user/similar", protect(routeHandlers.User().Similar))
+	mux.HandleFunc("GET /user/{id}/similarity", protect(routeHandlers.Vote().Similarity))
+	mux.HandleFunc("GET /user/{id}", protect(routeHandlers.User().GetUser))
+	mux.HandleFunc("GET /question/getLastQuestion", protect(routeHandlers.Question().GetLastQuestion))
+	mux.HandleFunc("GET /question/getNextQuestion", protect(routeHandlers.Question().GetNextQuestion))
+	mux.HandleFunc("GET /question/{questionId}", protect(routeHandlers.Question().GetQuestion))
+	mux.HandleFunc("GET /question/{questionId}/forVote", protect(routeHandlers.Question().GetQuestionForVote))
+	mux.HandleFunc("POST /category/create", protect(routeHandlers.Category().Create))
+	mux.HandleFunc("GET /category/listCategories", protect(routeHandlers.Category().ListAllActive))
+	mux.HandleFunc("POST /vote/saveVote", protect(routeHandlers.Vote().SaveVote))
+	mux.HandleFunc("GET /vote/getMyVotes", protect(routeHandlers.Vote().GetMyVotes))
+	mux.HandleFunc("GET /vote/{choiceId}/voters", protect(routeHandlers.Vote().GetVoters))
 
-	mux.HandleFunc("POST /reaction/create", auth.WithAuth(routeHandlers.Reaction().CreateReaction))
-	mux.HandleFunc("POST /reaction/remove/{reactionId}", auth.WithAuth(routeHandlers.Reaction().DeleteReaction))
+	mux.HandleFunc("POST /reaction/create", protect(routeHandlers.Reaction().CreateReaction))
+	mux.HandleFunc("POST /reaction/remove/{reactionId}", protect(routeHandlers.Reaction().DeleteReaction))
 
-	mux.HandleFunc("POST /comment/create", auth.WithAuth(routeHandlers.Comment().Create))
-	mux.HandleFunc("GET /comment/{type}/{parent}", auth.WithAuth(routeHandlers.Comment().List))
+	mux.HandleFunc("POST /comment/create", protect(routeHandlers.Comment().Create))
+	mux.HandleFunc("GET /comment/{type}/{parent}", protect(routeHandlers.Comment().List))
 
-	mux.HandleFunc("POST /chat/create", auth.WithAuth(routeHandlers.Chat().CreateChat))
-	mux.HandleFunc("GET /chats", auth.WithAuth(routeHandlers.Chat().GetChats))
-	mux.HandleFunc("GET /chat/{chatId}", auth.WithAuth(routeHandlers.Chat().GetChat))
-	mux.HandleFunc("GET /chat/{id}/messages", auth.WithAuth(routeHandlers.Chat().GetMessages))
-	mux.HandleFunc("POST /chat/{id}/messages/create", auth.WithAuth(routeHandlers.Chat().CreateMessage))
-	mux.HandleFunc("POST /chat/{id}/view", auth.WithAuth(routeHandlers.Chat().UpdateLastViewedAt))
+	mux.HandleFunc("POST /chat/create", protect(routeHandlers.Chat().CreateChat))
+	mux.HandleFunc("GET /chats", protect(routeHandlers.Chat().GetChats))
+	mux.HandleFunc("GET /chat/{chatId}", protect(routeHandlers.Chat().GetChat))
+	mux.HandleFunc("GET /chat/{id}/messages", protect(routeHandlers.Chat().GetMessages))
+	mux.HandleFunc("POST /chat/{id}/messages/create", protect(routeHandlers.Chat().CreateMessage))
+	mux.HandleFunc("POST /chat/{id}/view", protect(routeHandlers.Chat().UpdateLastViewedAt))
 
-	mux.HandleFunc("POST /user/block", auth.WithAuth(routeHandlers.BlockedUser().BlockUser))
-	mux.HandleFunc("POST /user/unblock", auth.WithAuth(routeHandlers.BlockedUser().RemoveBlock))
-	mux.HandleFunc("GET /user/blocked_users", auth.WithAuth(routeHandlers.BlockedUser().ListBlockedUsers))
+	mux.HandleFunc("POST /user/block", protect(routeHandlers.BlockedUser().BlockUser))
+	mux.HandleFunc("POST /user/unblock", protect(routeHandlers.BlockedUser().RemoveBlock))
+	mux.HandleFunc("GET /user/blocked_users", protect(routeHandlers.BlockedUser().ListBlockedUsers))
 
-	mux.HandleFunc("GET /feed/list", auth.WithAuth(routeHandlers.Feed().List))
-	mux.HandleFunc("GET /feed/count", auth.WithAuth(routeHandlers.Feed().Count))
+	mux.HandleFunc("GET /feed/list", protect(routeHandlers.Feed().List))
+	mux.HandleFunc("GET /feed/count", protect(routeHandlers.Feed().Count))
 
-	mux.HandleFunc("POST /following/follow", auth.WithAuth(routeHandlers.Following().Follow))
-	mux.HandleFunc("POST /following/unfollow", auth.WithAuth(routeHandlers.Following().Unfollow))
-	mux.HandleFunc("GET /following/{type}/list", auth.WithAuth(routeHandlers.Following().GetFollowed))
-	mux.HandleFunc("GET /badge/{userID}", auth.WithAuth(routeHandlers.Badge().GetByUser))
-	mux.HandleFunc("DELETE /user/deleteAccount", auth.WithAuth(routeHandlers.User().DeleteAccount))
+	mux.HandleFunc("POST /following/follow", protect(routeHandlers.Following().Follow))
+	mux.HandleFunc("POST /following/unfollow", protect(routeHandlers.Following().Unfollow))
+	mux.HandleFunc("GET /following/{type}/list", protect(routeHandlers.Following().GetFollowed))
+	mux.HandleFunc("GET /badge/{userID}", protect(routeHandlers.Badge().GetByUser))
+	mux.HandleFunc("DELETE /user/deleteAccount", protect(routeHandlers.User().DeleteAccount))
 
-	mux.HandleFunc("GET /device/list", auth.WithAuth(routeHandlers.Device().GetUserDevices))
-	mux.HandleFunc("POST /device/unregister", auth.WithAuth(routeHandlers.Device().UnregisterDevice))
-	mux.HandleFunc("POST /device/register", auth.WithAuth(routeHandlers.Device().Register))
+	mux.HandleFunc("GET /device/list", protect(routeHandlers.Device().GetUserDevices))
+	mux.HandleFunc("POST /device/unregister", protect(routeHandlers.Device().UnregisterDevice))
+	mux.HandleFunc("POST /device/register", protect(routeHandlers.Device().Register))
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080" // Default port if not set in .env
 	}
+	// Wrap the top-level mux so unmatched routes (404) also go through rate limiting.
+	handler := http.Handler(mux)
+	handler = ratelimit.WithRateLimitHandler(handler)
+
 	fmt.Printf("Server listening on port %s\n", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	log.Fatal(http.ListenAndServe(":"+port, handler))
 }
