@@ -10,8 +10,13 @@ import (
 	"google.golang.org/api/option"
 )
 
+type MessagingClient interface {
+	Send(ctx context.Context, message *messaging.Message) (string, error)
+	SendEach(ctx context.Context, messages []*messaging.Message) (*messaging.BatchResponse, error)
+}
+
 type NotificationService struct {
-	client *messaging.Client
+	client MessagingClient
 }
 
 func NewNotificationService(ctx context.Context, serviceAccountKey string) (*NotificationService, error) {
