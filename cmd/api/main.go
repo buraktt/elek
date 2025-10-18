@@ -58,6 +58,7 @@ func main() {
 	mux.HandleFunc("GET /user/me", protect(routeHandlers.User().Me))
 	mux.HandleFunc("POST /user/updateCategories", protect(routeHandlers.User().UpdateCategories))
 	mux.HandleFunc("POST /user/updateInfo", protect(routeHandlers.User().UpdateInfo))
+	mux.HandleFunc("POST /user/updateCommunicationSettings", protect(routeHandlers.User().UpdateCommunicationSettings))
 	mux.HandleFunc("POST /user/uploadImage", protect(routeHandlers.User().UploadImage))
 	mux.HandleFunc("POST /user/finalizeUploadImage", protect(routeHandlers.User().FinalizeUploadImage))
 	mux.HandleFunc("POST /user/removeProfileImage", protect(routeHandlers.User().RemoveProfileImage))

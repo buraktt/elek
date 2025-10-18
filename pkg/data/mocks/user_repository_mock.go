@@ -36,6 +36,11 @@ func (m *MockUserRepository) UpdateInfo(ctx context.Context, userId, name string
 	return args.Get(0).(model.User), args.Error(1)
 }
 
+func (m *MockUserRepository) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.User, error) {
+	args := m.Called(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply)
+	return args.Get(0).(model.User), args.Error(1)
+}
+
 func (m *MockUserRepository) FindAndUpdate(ctx context.Context, userId string, updates bson.M) (*model.User, error) {
 	args := m.Called(ctx, userId, updates)
 	if args.Get(0) == nil {

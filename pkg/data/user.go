@@ -18,6 +18,7 @@ type UserRepositoryInterface interface {
 	FindByID(ctx context.Context, id string) (*model.User, error)
 	UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error)
 	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error)
+	UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.User, error)
 	FindAndUpdate(ctx context.Context, userId string, updates bson.M) (*model.User, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
@@ -269,6 +270,25 @@ func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, bi
 		"birthdate":             birthdate,
 		"registrationCompleted": true,
 		"updatedAt":             time.Now(),
+	}
+
+	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)
+	if err != nil {
+		return model.User{}, err
+	}
+	if updatedUser.ID == "" {
+		return model.User{}, mongo.ErrNoDocuments
+	}
+	return *updatedUser, nil
+}
+
+func (r *UserRepository) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.User, error) {
+	updates := bson.M{
+		"chatThreshold":   chatThreshold,
+		"notifyOnPublish": notifyOnPublish,
+		"notifyOnFollow":  notifyOnFollow,
+		"notifyOnReply":   notifyOnReply,
+		"updatedAt":       time.Now(),
 	}
 
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)

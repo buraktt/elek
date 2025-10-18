@@ -57,6 +57,10 @@ func (m *MockUserService) UpdateInfo(ctx context.Context, userId, name string, b
 	args := m.Called(ctx, userId, name, birthdate)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
+func (m *MockUserService) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply)
+	return args.Get(0).(model.MeResponse), args.Error(1)
+}
 func (m *MockUserService) IncrementLikes(ctx context.Context, id string) (*model.User, error) {
 	args := m.Called(ctx, id)
 	if args.Get(0) == nil {

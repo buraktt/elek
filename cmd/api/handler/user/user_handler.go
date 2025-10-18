@@ -8,6 +8,7 @@ import (
 type UserHandlerInterface interface {
 	Register(w http.ResponseWriter, r *http.Request)
 	UpdateInfo(w http.ResponseWriter, r *http.Request)
+	UpdateCommunicationSettings(w http.ResponseWriter, r *http.Request)
 	RemoveProfileImage(w http.ResponseWriter, r *http.Request)
 	FinalizeUploadImage(w http.ResponseWriter, r *http.Request)
 	UploadImage(w http.ResponseWriter, r *http.Request)

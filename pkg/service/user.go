@@ -27,6 +27,7 @@ type UserServiceInterface interface {
 	GetUserByID(ctx context.Context, id string) (*model.User, error)
 	UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error)
 	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error)
+	UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.User, error)
@@ -219,6 +220,32 @@ func (s *UserService) UpdateInfo(ctx context.Context, userId, name string, birth
 		Categories:            updatedUser.Categories,
 		RegistrationCompleted: updatedUser.RegistrationCompleted,
 		SetupCompleted:        updatedUser.SetupCompleted,
+	}, nil
+}
+
+func (s *UserService) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error) {
+	if chatThreshold < 0 || chatThreshold > 100 {
+		return model.MeResponse{}, model.ErrInvalidChatThreshold
+	}
+
+	updatedUser, err := s.data.User().UpdateCommunicationSettings(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply)
+	if err != nil {
+		return model.MeResponse{}, err
+	}
+
+	return model.MeResponse{
+		ID:                    updatedUser.ID,
+		Name:                  updatedUser.Name,
+		Birthdate:             updatedUser.Birthdate,
+		Categories:            updatedUser.Categories,
+		RegistrationCompleted: updatedUser.RegistrationCompleted,
+		SetupCompleted:        updatedUser.SetupCompleted,
+		ProfileImage:          updatedUser.ProfileImage,
+		IsProfileImageSafe:    updatedUser.IsProfileImageSafe,
+		ChatThreshold:         updatedUser.ChatThreshold,
+		NotifyOnPublish:       updatedUser.NotifyOnPublish,
+		NotifyOnFollow:        updatedUser.NotifyOnFollow,
+		NotifyOnReply:         updatedUser.NotifyOnReply,
 	}, nil
 }
 

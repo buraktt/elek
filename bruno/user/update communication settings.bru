@@ -1,0 +1,20 @@
+meta {
+  name: update communication settings
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{API_URL}}/user/updateCommunicationSettings
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "chatThreshold": 50,
+    "notifyOnPublish": true,
+    "notifyOnFollow": false,
+    "notifyOnReply": true
+  }
+}

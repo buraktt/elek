@@ -19,6 +19,10 @@ type User struct {
 	UpdatedAt             time.Time  `bson:"updatedAt" json:"-"`
 	ProfileImage          string     `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
 	IsProfileImageSafe    bool       `bson:"isProfileImageSafe" json:"isProfileImageSafe"`
+	ChatThreshold         int        `bson:"chatThreshold" json:"chatThreshold"`
+	NotifyOnPublish       bool       `bson:"notifyOnPublish" json:"notifyOnPublish"`
+	NotifyOnFollow        bool       `bson:"notifyOnFollow" json:"notifyOnFollow"`
+	NotifyOnReply         bool       `bson:"notifyOnReply" json:"notifyOnReply"`
 }
 
 type UpdateInfoRequest struct {
@@ -40,6 +44,10 @@ type MeResponse struct {
 	SetupCompleted        bool       `json:"setupCompleted"`
 	ProfileImage          string     `json:"profileImage,omitempty"`
 	IsProfileImageSafe    bool       `json:"isProfileImageSafe"`
+	ChatThreshold         int        `json:"chatThreshold"`
+	NotifyOnPublish       bool       `json:"notifyOnPublish"`
+	NotifyOnFollow        bool       `json:"notifyOnFollow"`
+	NotifyOnReply         bool       `json:"notifyOnReply"`
 }
 
 type RegisterRequest struct {
@@ -110,4 +118,11 @@ type UserProfile struct {
 type UserFilters struct {
 	Categories []string `json:"categories"`
 	Labels     []string `json:"labels"`
+}
+
+type UpdateCommunicationSettingsRequest struct {
+	ChatThreshold   int  `json:"chatThreshold"`
+	NotifyOnPublish bool `json:"notifyOnPublish"`
+	NotifyOnFollow  bool `json:"notifyOnFollow"`
+	NotifyOnReply   bool `json:"notifyOnReply"`
 }
