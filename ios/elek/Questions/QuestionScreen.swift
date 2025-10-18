@@ -17,17 +17,19 @@ struct QuestionScreen: View {
     let embeddedInTab: Bool
 
     private var mainContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 20) {
             if let question = question {
-                // Category tag and clock button moved to the top of the content (left/right)
-                // Toolbar handles CategoryTag; no top placeholder here to avoid extra spacing
-
+                // Question text with better spacing
                 Text(question.text)
-                    .font(.system(size: 20, weight: .semibold))
-                    .padding(.bottom, 8)
+                    .font(.system(size: 24, weight: .bold))
+                    .padding(.top, 8)
+                    .padding(.horizontal, 4)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
-                VStack() {
+                    .lineSpacing(4)
+                
+                // Choices section with improved spacing
+                VStack(spacing: 12) {
                     ForEach(question.choices.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
                         if (choice.votes ?? 0) > 0 {
                             NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
@@ -38,152 +40,157 @@ struct QuestionScreen: View {
                         }
                     }
                 }
-                // .padding(.bottom, 16)
-                // All choices shown unconditionally
+                .padding(.top, 8)
 
-                // Like, Dislike, Follow buttons (moved here)
-                HStack(spacing: 16) {
+                // Reaction buttons with modern design
+                HStack(spacing: 12) {
                     Button(action: likeQuestion) {
                         HStack(spacing: 6) {
                             Image("fire")
                                 .renderingMode(.template)
                                 .resizable()
-                                .frame(width: 20, height: 20)
+                                .frame(width: 18, height: 18)
                                 .foregroundColor(.white)
                             Text(LocalizedStrings.Question.mis)
-                                .font(.system(size: 16))
-                            ZStack(alignment: .center) {
-                                // Invisible badge for height only, width 0
-                                Color.clear
-                                    .frame(width: 0, height: 22)
-                                if (question.likes ?? 0) > 0 {
-                                    Text("\(question.likes ?? 0)")
-                                        .font(.system(size: 12, weight: .bold))
-                                        .foregroundColor(.white)
-                                        .padding(4)
-                                        .background(Color.red)
-                                        .clipShape(Circle())
-                                }
+                                .font(.system(size: 15, weight: .semibold))
+                            if (question.likes ?? 0) > 0 {
+                                Text("\(question.likes ?? 0)")
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.white.opacity(0.3))
+                                    .clipShape(Capsule())
                             }
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
                         .foregroundColor(.white)
-                        .background(question.reaction == "like" ? Color(.systemBlue) : Color(.systemGray))
-                        .cornerRadius(16)
-                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+                        .background(question.reaction == "like" ? Color.orange : Color(.systemGray4))
+                        .cornerRadius(20)
+                        .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
                     }
+                    
                     Button(action: dislikeQuestion) {
                         HStack(spacing: 6) {
                             Image("poop")
                                 .renderingMode(.template)
                                 .resizable()
-                                .frame(width: 20, height: 20)
+                                .frame(width: 18, height: 18)
                                 .foregroundColor(.white)
                             Text(LocalizedStrings.Question.pis)
-                                .font(.system(size: 16))
-                            ZStack(alignment: .center) {
-                                // Invisible badge for height only, width 0
-                                Color.clear
-                                    .frame(width: 0, height: 22)
-                                if (question.dislikes ?? 0) > 0 {
-                                    Text("\(question.dislikes ?? 0)")
-                                        .font(.system(size: 12, weight: .bold))
-                                        .foregroundColor(.white)
-                                        .padding(4)
-                                        .background(Color.red)
-                                        .clipShape(Circle())
-                                }
+                                .font(.system(size: 15, weight: .semibold))
+                            if (question.dislikes ?? 0) > 0 {
+                                Text("\(question.dislikes ?? 0)")
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.white.opacity(0.3))
+                                    .clipShape(Capsule())
                             }
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
                         .foregroundColor(.white)
-                        .background(question.reaction == "dislike" ? Color(.systemBlue) : Color(.systemGray))
-                        .cornerRadius(16)
-                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+                        .background(question.reaction == "dislike" ? Color.blue : Color(.systemGray4))
+                        .cornerRadius(20)
+                        .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
                     }
+                    
                     Button(action: { toggleFollow() }) {
                         HStack(spacing: 6) {
                             Image("footsteps")
                                 .renderingMode(.template)
                                 .resizable()
-                                .frame(width: 20, height: 20)
+                                .frame(width: 18, height: 18)
                                 .foregroundColor(.white)
                             Text(question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow)
-                                .font(.system(size: 16))
-                            // Invisible badge for height consistency
-                            ZStack(alignment: .center) {
-                                Color.clear
-                                    .frame(width: 0, height: 22)
-                            }
+                                .font(.system(size: 15, weight: .semibold))
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
                         .foregroundColor(.white)
-                        .background(question.isFollowing ?? false ? Color(.systemRed) : Color(.systemBlue))
+                        .background(question.isFollowing ?? false ? Color.red : Color.blue)
+                        .cornerRadius(20)
+                        .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
+                    }
+                }
+                .padding(.vertical, 4)
+
+                // Stats cards with improved design
+                VStack(spacing: 16) {
+                    HStack(spacing: 12) {
+                        VStack(spacing: 6) {
+                            Text("\(question.votes ?? 0)")
+                                .font(.system(size: 24, weight: .bold))
+                                .foregroundColor(.primary)
+                            Text("Votes")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.secondary)
+                                .textCase(.uppercase)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color(.secondarySystemBackground))
+                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                        )
+                        
+                        VStack(spacing: 6) {
+                            Text("\(question.skips ?? 0)")
+                                .font(.system(size: 24, weight: .bold))
+                                .foregroundColor(.primary)
+                            Text("Skips")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.secondary)
+                                .textCase(.uppercase)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color(.secondarySystemBackground))
+                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                        )
+                        
+                        VStack(spacing: 6) {
+                            Text("\(question.comments ?? 0)")
+                                .font(.system(size: 24, weight: .bold))
+                                .foregroundColor(.primary)
+                            Text("Comments")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.secondary)
+                                .textCase(.uppercase)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color(.secondarySystemBackground))
+                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                        )
+                    }
+                    
+                    // Comments button with better styling
+                    NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "text.bubble.fill")
+                                .font(.system(size: 16))
+                            Text("Comments")
+                                .font(.system(size: 16, weight: .semibold))
+                        }
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Color.blue)
                         .cornerRadius(16)
-                        .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
+                        .shadow(color: Color.blue.opacity(0.3), radius: 8, x: 0, y: 4)
                     }
                 }
                 .padding(.horizontal, 4)
-                .padding(.vertical, 8)
-
-                // Stats and comments
-                VStack(spacing: 16) {
-                    HStack(spacing: 16) {
-                        VStack(spacing: 4) {
-                            Text("\(question.votes ?? 0)")
-                                .font(.system(size: 20))
-                                .foregroundColor(.primary)
-                            Text("Votes")
-                                .font(.system(size: 14))
-                                .foregroundColor(.purple.opacity(0.8))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color(.systemBackground))
-                        .border(Color.primary.opacity(0.2), width: 1)
-                        .cornerRadius(12)
-                        VStack(spacing: 4) {
-                            Text("\(question.skips ?? 0)")
-                                .font(.system(size: 20))
-                                .foregroundColor(.primary)
-                            Text("Skips")
-                                .font(.system(size: 14))
-                                .foregroundColor(.purple.opacity(0.8))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color(.systemBackground))
-                        .cornerRadius(12)
-                        VStack(spacing: 4) {
-                            Text("\(question.comments ?? 0)")
-                                .font(.system(size: 20))
-                                .foregroundColor(.primary)
-                            Text("Comments")
-                                .font(.system(size: 14))
-                                .foregroundColor(.purple.opacity(0.8))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color(.systemBackground))
-                        .border(Color.primary.opacity(0.2), width: 1)
-                        .cornerRadius(12)
-                    }
-                    HStack(spacing: 16) {
-                        NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "text.bubble.fill")
-                                    .foregroundColor(Color(.systemPurple))
-                                Text("Comments")
-                                    .font(.subheadline)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 8)
+                .padding(.top, 8)
             } else if errorMessage == nil {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: Color(.systemBlue)))
@@ -193,7 +200,8 @@ struct QuestionScreen: View {
             Spacer()
         }
         .animation(.easeInOut, value: question)
-        .padding()
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
     }
 
     var body: some View {
@@ -265,32 +273,43 @@ struct QuestionScreen: View {
                     if let msg = loadErrorMessage {
                         VStack {
                             Spacer()
-                            VStack(spacing: 12) {
+                            VStack(spacing: 20) {
                                 Image(systemName: "wind")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 100, height: 100)
-                                    .foregroundColor(Color(.systemGray))
+                                    .frame(width: 80, height: 80)
+                                    .foregroundColor(Color(.systemGray3))
                                 Text(msg)
-                                    .font(.headline)
-                                    .foregroundColor(Color(.systemGray))
+                                    .font(.system(size: 18, weight: .medium))
+                                    .foregroundColor(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 32)
                                 if let id = notVotedQuestionId {
                                     Button(action: {
                                         self.showVoteScreenForNotVoted = true
                                     }) {
                                         Text(LocalizedStrings.Question.answerButton)
                                             .font(.system(size: 16, weight: .semibold))
-                                            .padding(.horizontal, 16)
-                                            .padding(.vertical, 8)
                                             .foregroundColor(.white)
-                                            .background(Color(.systemBlue))
-                                            .cornerRadius(12)
+                                            .padding(.horizontal, 32)
+                                            .padding(.vertical, 14)
+                                            .background(Color.blue)
+                                            .cornerRadius(16)
+                                            .shadow(color: Color.blue.opacity(0.3), radius: 8, x: 0, y: 4)
                                     }
                                 }
                             }
+                            .padding(32)
+                            .background(
+                                RoundedRectangle(cornerRadius: 24)
+                                    .fill(Color(.secondarySystemBackground))
+                                    .shadow(color: Color.black.opacity(0.1), radius: 20, x: 0, y: 10)
+                            )
+                            .padding(.horizontal, 24)
                             Spacer()
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(.systemBackground).opacity(0.95))
                     }
                 }
             )
@@ -474,52 +493,79 @@ struct QuestionScreen: View {
     private func choiceView(for choice: Choice, question: Question) -> some View {
         // Avoid division by zero when computing percentages/progress
         let totalVotes = max(question.votes ?? 0, 1)
+        let percentage = (Double(choice.votes ?? 0) / Double(totalVotes)) * 100
+        let isWinning = choice.votes == question.choices.map { $0.votes ?? 0 }.max() ?? 0 && (question.choices.map { $0.votes ?? 0 }.max() ?? 0) > 0
+        let isUserChoice = question.choice == choice.id
 
-        return VStack(spacing: 8) {
-            if (choice.votes ?? 0) > 0 {
-                ProgressView(value: (Double(choice.votes ?? 0) / Double(totalVotes)))
-                    .progressViewStyle(LinearProgressViewStyle(tint: Color.black))
-                    .frame(height: 8)
-                    .cornerRadius(4)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 12)
-                    .padding(.bottom, 0)
-            }
-            HStack {
+        return VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
                 Text(choice.text)
-                    .font(.system(size: 14))
+                    .font(.system(size: 16, weight: isWinning ? .semibold : .regular))
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.leading)
-                    .padding(.leading, 12)
-                    .padding(.bottom, 12)
-                    .padding(.top, 12)
+                    .lineSpacing(2)
+                    .padding(.vertical, 2)
 
                 Spacer()
+                
                 if (choice.votes ?? 0) > 0 {
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text(String(format: "%.1f%%", percentage))
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(isWinning ? Color.green : .primary)
                         Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
-                            .font(.system(size: 11))
+                            .font(.system(size: 11, weight: .medium))
                             .foregroundColor(.secondary)
-                        Text(String(format: "%.1f%%", (Double(choice.votes ?? 0) / Double(totalVotes)) * 100))
-                            .font(.system(size: 11))
-                            .foregroundColor(Color.black)
                     }
-                    .frame(minWidth: 60, alignment: .trailing)
-                    .padding(.trailing, 12)
-                    .padding(.bottom, 12)
+                    .frame(minWidth: 65, alignment: .trailing)
                 }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            
+            if (choice.votes ?? 0) > 0 {
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        // Background bar
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(Color.gray.opacity(0.15))
+                            .frame(height: 6)
+                        
+                        // Progress bar with gradient
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(isWinning ? Color.green : Color.blue)
+                            .frame(width: geometry.size.width * CGFloat(percentage / 100.0), height: 6)
+                            .animation(.easeInOut(duration: 0.5), value: percentage)
+                    }
+                }
+                .frame(height: 6)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
             }
         }
         .frame(maxWidth: .infinity)
         .background(
-            choice.votes == question.choices.map { $0.votes ?? 0 }.max() ?? 0 && (question.choices.map { $0.votes ?? 0 }.max() ?? 0) > 0
-                ? Color(.systemGreen).opacity(0.7)
-                : (question.choice == choice.id
-                    ? Color(red: 1.0, green: 0.7, blue: 0.8).opacity(0.7)
-                    : Color(.systemBackground))
+            RoundedRectangle(cornerRadius: 16)
+                .fill(
+                    isWinning 
+                        ? Color.green.opacity(0.12)
+                        : (isUserChoice 
+                            ? Color.pink.opacity(0.12)
+                            : Color(.secondarySystemBackground))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(
+                            isWinning 
+                                ? Color.green.opacity(0.4)
+                                : (isUserChoice 
+                                    ? Color.pink.opacity(0.4)
+                                    : Color.clear),
+                            lineWidth: 2
+                        )
+                )
         )
-        .cornerRadius(12)
-        .padding(.bottom, 4)
+        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
     }
 }
 
