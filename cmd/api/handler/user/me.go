@@ -33,5 +33,9 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 		SetupCompleted:        user.SetupCompleted,
 		ProfileImage:          profileImage,
 		IsProfileImageSafe:    user.IsProfileImageSafe,
+		ChatThreshold:         user.ChatThreshold,
+		NotifyOnPublish:       user.NotifyOnPublish,
+		NotifyOnFollow:        user.NotifyOnFollow,
+		NotifyOnReply:         user.NotifyOnReply,
 	})
 }
