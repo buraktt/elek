@@ -133,4 +133,14 @@ struct LocalizedStrings {
         static let stalk = "dikiz"
         static let noItemsYet = "buralar şu anda dutluk"
     }
+
+    struct Communication {
+        static let screenTitle = "iletisim tercihleri"
+        static let chatThresholdHeader = "kafa denkligi eşiği"
+        static let notificationsHeader = "bildirimler"
+        static let notifyOnPublish = "sorum onaylanınca bildir"
+        static let notifyOnFollow = "takip edildiğimde bildir"
+        static let notifyOnReply = "cevap geldiğinde bildir"
+        static let save = "kaydet"
+    }
 }

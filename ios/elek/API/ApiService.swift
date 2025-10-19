@@ -587,6 +587,22 @@ class ApiService {
             }
         }
     }
+
+    func updateCommunicationSettings(chatThreshold: Int, notifyOnPublish: Bool, notifyOnFollow: Bool, notifyOnReply: Bool, completion: @escaping (Result<User, Error>) -> Void) {
+        let body: [String: Any] = [
+            "chatThreshold": chatThreshold,
+            "notifyOnPublish": notifyOnPublish,
+            "notifyOnFollow": notifyOnFollow,
+            "notifyOnReply": notifyOnReply
+        ]
+
+        guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+
+        request(endpoint: "/user/updateCommunicationSettings", method: "POST", body: bodyData, completion: completion)
+    }
 }
 
 struct UploadResponse: Decodable {

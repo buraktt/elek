@@ -54,6 +54,9 @@ struct AccountScreen: View {
                     NavigationLink(destination: CategorySelectionScreen()) {
                         Text(LocalizedStrings.Common.categories)
                     }
+                    NavigationLink(destination: CommunicationSettingsScreen()) {
+                        Text(LocalizedStrings.Communication.screenTitle)
+                    }
                     NavigationLink(destination: BlockedUsersScreen()) {
                         Text(LocalizedStrings.BlockedUsers.blockedUsersTitle)
                     }

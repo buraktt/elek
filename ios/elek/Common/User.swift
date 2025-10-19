@@ -13,6 +13,11 @@ struct User: Codable, Equatable {
     let profileImageUrl: String?
     var profileImage: String?
     var isProfileImageSafe: Bool?
+    // Communication settings from the server
+    var chatThreshold: Int?
+    var notifyOnPublish: Bool?
+    var notifyOnFollow: Bool?
+    var notifyOnReply: Bool?
 
     static func == (lhs: User, rhs: User) -> Bool {
         lhs.id == rhs.id &&
@@ -24,5 +29,9 @@ struct User: Codable, Equatable {
         lhs.profileImage == rhs.profileImage &&
         lhs.isProfileImageSafe == rhs.isProfileImageSafe &&
         lhs.categories == rhs.categories
+        && lhs.chatThreshold == rhs.chatThreshold
+        && lhs.notifyOnPublish == rhs.notifyOnPublish
+        && lhs.notifyOnFollow == rhs.notifyOnFollow
+        && lhs.notifyOnReply == rhs.notifyOnReply
     }
 }
