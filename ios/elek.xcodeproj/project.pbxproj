@@ -77,6 +77,7 @@
 		0B3738492E73E67600491928 /* BubbleListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3738482E73E67600491928 /* BubbleListItem.swift */; };
 		0B3F6E282E71C3410036833C /* HeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3F6E272E71C3410036833C /* HeaderView.swift */; };
 		0B3F6E2A2E71CFC10036833C /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3F6E292E71CFC10036833C /* MessageBubble.swift */; };
+		0B9117BC2EA6877800F41F4D /* QuestionDisplayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B9117BB2EA6877800F41F4D /* QuestionDisplayState.swift */; };
 		0BC482452EA4E76200FF95F6 /* CommunicationSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BC482442EA4E76200FF95F6 /* CommunicationSettingsScreen.swift */; };
 		6385AFF12E4098BD008F8D89 /* ApiDownScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */; };
 		638AFACF2E426A6D0092F9A2 /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638AFACE2E426A6D0092F9A2 /* ErrorView.swift */; };
@@ -179,6 +180,7 @@
 		0B3738482E73E67600491928 /* BubbleListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleListItem.swift; sourceTree = "<group>"; };
 		0B3F6E272E71C3410036833C /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
 		0B3F6E292E71CFC10036833C /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubble.swift; sourceTree = "<group>"; };
+		0B9117BB2EA6877800F41F4D /* QuestionDisplayState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionDisplayState.swift; sourceTree = "<group>"; };
 		0BC482442EA4E76200FF95F6 /* CommunicationSettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunicationSettingsScreen.swift; sourceTree = "<group>"; };
 		6385AFF02E4098BC008F8D89 /* ApiDownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiDownScreen.swift; sourceTree = "<group>"; };
 		638AFACE2E426A6D0092F9A2 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
@@ -346,6 +348,7 @@
 		052F33E42E7BC0E80055C24F /* Questions */ = {
 			isa = PBXGroup;
 			children = (
+				0B9117BB2EA6877800F41F4D /* QuestionDisplayState.swift */,
 				0B2C5DA52E75C2B00009831C /* QuestionPreview.swift */,
 				0B3F6E292E71CFC10036833C /* MessageBubble.swift */,
 				63EE9B892E464C2A0056D954 /* QuestionText.swift */,
@@ -551,6 +554,7 @@
 				052F34592E7BC0E80055C24F /* FeedTypeTagView.swift in Sources */,
 				052F34572E7BC0E80055C24F /* FeedScreen.swift in Sources */,
 				63EE9B942E4866B80056D954 /* Badge.swift in Sources */,
+				0B9117BC2EA6877800F41F4D /* QuestionDisplayState.swift in Sources */,
 				052F34552E7BC0E80055C24F /* FeedItemViews.swift in Sources */,
 				052F34532E7BC0E80055C24F /* FeedItem.swift in Sources */,
 				63EE9B8A2E464C350056D954 /* QuestionText.swift in Sources */,

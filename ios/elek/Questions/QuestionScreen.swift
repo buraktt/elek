@@ -13,6 +13,7 @@ struct QuestionScreen: View {
     @State private var showMyQuestions = false
     @State private var showAllChoices = false
     @EnvironmentObject var navigationState: NavigationState
+    @StateObject private var displayState = QuestionDisplayState.shared
 
     let embeddedInTab: Bool
 
@@ -383,15 +384,19 @@ struct QuestionScreen: View {
         self.loadErrorMessage = nil
         // Prefer navigationState.votedQuestionId (set when user selects a question
         // from MyQuestions or after voting). Fall back to the view's questionId
-        // parameter if navigationState doesn't have an id, and finally request
-        // the last question when neither is present.
-        let idToLoad = navigationState.votedQuestionId ?? questionId
+        // parameter if navigationState doesn't have an id, then fall back to the
+        // displayState's previously displayed question to preserve the question
+        // when returning from nested screens (like Comments). Finally, request
+        // the last question when none of these are present.
+        let idToLoad = navigationState.votedQuestionId ?? questionId ?? displayState.displayedQuestionId
 
         if let id = idToLoad {
             ApiService.shared.getQuestion(id: id) { result in
                 switch result {
                 case .success(let question):
                     self.question = question
+                    // Persist this question in the display state for later retrieval
+                    self.displayState.setDisplayedQuestion(id: id, question: question)
                     // If we loaded the question from the navigation state, clear it
                     // so it doesn't interfere with future navigation.
                     if navigationState.votedQuestionId == id {
@@ -416,6 +421,8 @@ struct QuestionScreen: View {
                 switch result {
                 case .success(let question):
                     self.question = question
+                    // Persist this question in the display state for later retrieval
+                    self.displayState.setDisplayedQuestion(id: question.id, question: question)
                 case .failure(let error):
                     if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
                         self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
