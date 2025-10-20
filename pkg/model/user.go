@@ -115,6 +115,8 @@ type UserProfile struct {
 	IsFollowing  bool `bson:"isFollowing" json:"isFollowing"`
 	// Similarity score to the current user (0.0 - 1.0). Populated when fetching a profile
 	Similarity float64 `bson:"similarity,omitempty" json:"similarity,omitempty"`
+	// ChatId is the id of a direct chat between the current user and this user, if any
+	ChatId string `bson:"chatId,omitempty" json:"chatId,omitempty"`
 }
 
 type UserFilters struct {

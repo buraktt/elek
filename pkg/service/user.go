@@ -352,6 +352,15 @@ func (s *UserService) GetUser(ctx context.Context, id string, currentUserId stri
 		profile.Similarity = 100.0
 	}
 
+	// Also try to find an existing direct chat between the current user and the requested user
+	if currentUserId != "" && currentUserId != id {
+		chat, err := s.data.Chat().GetByParticipants(ctx, []string{currentUserId, id})
+		if err == nil && chat != nil {
+			profile.ChatId = chat.ID
+		}
+		// ignore errors (no chat found or DB error) and return profile without chatId
+	}
+
 	return profile, nil
 }
 
