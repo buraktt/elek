@@ -32,6 +32,10 @@ struct LoginWithAppleResponse: Decodable {
     let refreshToken: String
 }
 
+struct CreateChatResponse: Decodable {
+    let id: String
+}
+
 class ApiService {
     static let shared = ApiService()
     private var isRefreshing = false
@@ -273,6 +277,16 @@ class ApiService {
             endpoint += "?before=\(before)"
         }
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    func createChat(with userId: String, message: String, completion: @escaping (Result<CreateChatResponse, Error>) -> Void) {
+        let body: [String: String] = ["with": userId, "message": message]
+        guard let bodyData = try? JSONEncoder().encode(body) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+
+        request(endpoint: "/chat/create", method: "POST", body: bodyData, completion: completion)
     }
 
     func getChat(chatId: String, completion: @escaping (Result<Chat, Error>) -> Void) {

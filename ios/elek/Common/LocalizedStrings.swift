@@ -95,6 +95,9 @@ struct LocalizedStrings {
 
     struct Profile {
         static let follow = "takip et"
+        static let viewBadges = "rozetleri gör"
+        static let openChat = "sohbeti aç"
+        static let sendMessage = "mesaj gönder"
     }
 
     struct Feed {

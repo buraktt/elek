@@ -11,6 +11,7 @@ struct Profile: Codable {
     let votes: Int
     var isFollowing: Bool
     var similarity: Double?
+    var chatId: String?
 }
 
 struct Similarity: Codable {
