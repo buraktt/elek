@@ -10,10 +10,12 @@ import (
 	"log"
 	"os"
 	"regexp"
+	"sync"
 	"time"
 
 	"github.com/segmentio/ksuid"
 	"go.mongodb.org/mongo-driver/bson"
+	"golang.org/x/sync/errgroup"
 )
 
 type UserServiceInterface interface {
@@ -326,39 +328,61 @@ func (s *UserService) RemoveProfileImage(ctx context.Context, userId string) err
 }
 
 func (s *UserService) GetUser(ctx context.Context, id string, currentUserId string) (*model.UserProfile, error) {
-	isBlocked, err := s.data.BlockedUser().IsBlocked(ctx, currentUserId, id)
-	if err != nil {
+	var (
+		isBlocked bool
+		profile   *model.UserProfile
+		err       error
+	)
+
+	// Run blocked check and profile fetch concurrently to reduce latency.
+	eg, egCtx := errgroup.WithContext(ctx)
+
+	eg.Go(func() error {
+		isBlocked, err = s.data.BlockedUser().IsBlocked(egCtx, currentUserId, id)
+		return err
+	})
+
+	eg.Go(func() error {
+		profile, err = s.data.User().GetUserProfile(egCtx, id, currentUserId)
+		return err
+	})
+
+	if err = eg.Wait(); err != nil {
 		return nil, err
 	}
 
 	if isBlocked {
 		return nil, model.ErrUserNotFound
 	}
-	profile, err := s.data.User().GetUserProfile(ctx, id, currentUserId)
-	if err != nil {
-		return nil, err
-	}
 
-	// If we have a current user, ask Vote service for a cached/derived similarity score
+	// If we have a current user and it's not the same as the requested user,
+	// fetch similarity and chat concurrently. Errors are ignored per original behavior.
 	if currentUserId != "" && currentUserId != id {
-		similarityResp, err := s.svc.Vote().GetSimilarity(ctx, currentUserId, id)
-		if err == nil && similarityResp != nil {
-			profile.Similarity = similarityResp.Similarity
-		}
-		// If Vote.GetSimilarity fails, ignore and return profile without similarity.
+		var wg sync.WaitGroup
+		wg.Add(2)
+
+		go func() {
+			defer wg.Done()
+			similarityResp, err := s.svc.Vote().GetSimilarity(ctx, currentUserId, id)
+			if err == nil && similarityResp != nil {
+				profile.Similarity = similarityResp.Similarity
+			}
+		}()
+
+		go func() {
+			defer wg.Done()
+			chat, err := s.data.Chat().GetByParticipants(ctx, []string{currentUserId, id})
+			if err == nil && chat != nil {
+				profile.ChatId = chat.ID
+			}
+		}()
+
+		wg.Wait()
 	}
 
+	// If the current user requested their own profile, set similarity to 100.
 	if currentUserId == id {
 		profile.Similarity = 100.0
-	}
-
-	// Also try to find an existing direct chat between the current user and the requested user
-	if currentUserId != "" && currentUserId != id {
-		chat, err := s.data.Chat().GetByParticipants(ctx, []string{currentUserId, id})
-		if err == nil && chat != nil {
-			profile.ChatId = chat.ID
-		}
-		// ignore errors (no chat found or DB error) and return profile without chatId
 	}
 
 	return profile, nil
