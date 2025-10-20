@@ -334,7 +334,25 @@ func (s *UserService) GetUser(ctx context.Context, id string, currentUserId stri
 	if isBlocked {
 		return nil, model.ErrUserNotFound
 	}
-	return s.data.User().GetUserProfile(ctx, id, currentUserId)
+	profile, err := s.data.User().GetUserProfile(ctx, id, currentUserId)
+	if err != nil {
+		return nil, err
+	}
+
+	// If we have a current user, ask Vote service for a cached/derived similarity score
+	if currentUserId != "" && currentUserId != id {
+		similarityResp, err := s.svc.Vote().GetSimilarity(ctx, currentUserId, id)
+		if err == nil && similarityResp != nil {
+			profile.Similarity = similarityResp.Similarity
+		}
+		// If Vote.GetSimilarity fails, ignore and return profile without similarity.
+	}
+
+	if currentUserId == id {
+		profile.Similarity = 100.0
+	}
+
+	return profile, nil
 }
 
 func (s *UserService) GetSimilarUsers(ctx context.Context, userId string, limit uint64) ([]*model.UserResponse, error) {

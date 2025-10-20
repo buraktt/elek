@@ -113,6 +113,8 @@ type UserProfile struct {
 	Dislikes     int  `bson:"dislikes" json:"dislikes"`
 	Votes        int  `bson:"votes" json:"votes"`
 	IsFollowing  bool `bson:"isFollowing" json:"isFollowing"`
+	// Similarity score to the current user (0.0 - 1.0). Populated when fetching a profile
+	Similarity   float64 `bson:"similarity,omitempty" json:"similarity,omitempty"`
 }
 
 type UserFilters struct {
