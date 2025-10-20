@@ -66,6 +66,33 @@ func (s *ChatService) CreateChat(ctx context.Context, withID string, message str
 		return chat, nil
 	}
 
+	// If chat doesn't exist, check similarity and the recipient's chatThreshold
+	similarityResp, err := s.svc.Vote().GetSimilarity(ctx, currentUserID, withID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Get the recipient user's settings
+	recipient, err := s.svc.User().GetUserByID(ctx, withID)
+	if err != nil {
+		return nil, err
+	}
+	if recipient == nil {
+		return nil, model.ErrUserNotFound
+	}
+
+	var similarityValue float64
+	if similarityResp != nil {
+		similarityValue = similarityResp.Similarity
+	} else {
+		similarityValue = 0
+	}
+
+	// similarity is stored as percentage (0-100). Compare against recipient's ChatThreshold.
+	if similarityValue < float64(recipient.ChatThreshold) {
+		return nil, model.ErrBlocked
+	}
+
 	now := time.Now()
 	participants := []model.Participant{
 		{

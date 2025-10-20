@@ -54,6 +54,17 @@ func (suite *ChatServiceTestSuite) SetupTest() {
 	mockPublisher.On("Publish", mock.Anything, mock.Anything).Return(nil)
 	suite.mockSvc.On("BlockedUser").Return(blockedUserService)
 	suite.mockSvc.On("Publisher").Return(mockPublisher)
+
+	// default mock vote and user services to satisfy similarity/threshold checks
+	mockVote := new(MockVoteService)
+	mockUserSvc := new(MockUserService)
+
+	// by default, return 100 similarity and a recipient user with 0 threshold
+	mockVote.On("GetSimilarity", mock.Anything, mock.Anything, mock.Anything).Return(&model.SimilarityResponse{Similarity: 100}, nil)
+	mockUserSvc.On("GetUserByID", mock.Anything, mock.Anything).Return(&model.User{ChatThreshold: 0}, nil)
+
+	suite.mockSvc.On("Vote").Return(mockVote)
+	suite.mockSvc.On("User").Return(mockUserSvc)
 	suite.chatService.SetSvc(suite.mockSvc)
 }
 
