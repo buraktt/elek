@@ -149,6 +149,19 @@ func (suite *CreateChatHandlerTestSuite) TestCreateChat_BlockedError() {
 	suite.mockChatSvc.AssertExpectations(suite.T())
 }
 
+func (suite *CreateChatHandlerTestSuite) TestCreateChat_SelfChatError() {
+	reqBody := CreateChatRequest{With: "user-1", Message: "Hello"}
+	body, _ := json.Marshal(reqBody)
+	req := httptest.NewRequest(http.MethodPost, "/chats", bytes.NewReader(body))
+	ctx := context.WithValue(req.Context(), model.UserIDKey, "user-1")
+	req = req.WithContext(ctx)
+	rr := httptest.NewRecorder()
+
+	suite.handler.CreateChat(rr, req)
+
+	assert.Equal(suite.T(), http.StatusBadRequest, rr.Code)
+}
+
 func TestCreateChatHandler(t *testing.T) {
 	suite.Run(t, new(CreateChatHandlerTestSuite))
 }

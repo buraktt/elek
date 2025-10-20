@@ -113,6 +113,14 @@ func (suite *ChatServiceTestSuite) TestCreateChat_Blocked() {
 	suite.mockBlockedUserRepo.AssertExpectations(suite.T())
 }
 
+func (suite *ChatServiceTestSuite) TestCreateChat_SelfChat() {
+	ctx := context.WithValue(context.Background(), model.UserIDKey, "user-1")
+	_, err := suite.chatService.CreateChat(ctx, "user-1", "Hello")
+
+	assert.Error(suite.T(), err)
+	assert.Equal(suite.T(), model.ErrCannotChatWithSelf, err)
+}
+
 func (suite *ChatServiceTestSuite) TestGetChat_Success() {
 	expectedChat := &model.Chat{ID: "chat-1"}
 	suite.mockChatRepo.On("GetChat", mock.Anything, "chat-1", "user-1").Return(expectedChat, nil)

@@ -35,6 +35,10 @@ func (s *ChatService) SetSvc(svc ServiceInterface) {
 func (s *ChatService) CreateChat(ctx context.Context, withID string, message string) (*model.Chat, error) {
 	currentUserID, _ := ctx.Value(model.UserIDKey).(string)
 
+	if withID == currentUserID {
+		return nil, model.ErrCannotChatWithSelf
+	}
+
 	// check if blocked
 	isBlocked, err := s.svc.BlockedUser().IsBlocked(ctx, currentUserID, withID)
 	if err != nil {

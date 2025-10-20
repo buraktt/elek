@@ -11,6 +11,7 @@ var (
 	ErrUserNotFound         = errors.New("user not found")
 	ErrBadge                = errors.New("badge error")
 	ErrBlocked              = errors.New("user is blocked")
+	ErrCannotChatWithSelf   = errors.New("cannot create chat with self")
 )
 
 var (
