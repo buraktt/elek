@@ -6,34 +6,36 @@ struct PeopleView: View {
     @State private var errorMessage: String? = nil
 
     var body: some View {
-        VStack(spacing: 0) {
-            if isLoading {
-                ProgressView()
-            } else if let errorMessage = errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
-            } else {
-                List(users) { user in
-                    NavigationLink(destination: ProfileView(userId: user.id)) {
-                        HStack {
-                            ProfileImageView(imageUrl: nil, size: 40, useThumbnail: true)
-                            VStack(alignment: .leading) {
-                                Text(user.name)
-                                    .font(.headline)
-                                Text("Age: \(user.age)")
-                                    .font(.subheadline)
+        NavigationView {
+            ZStack {
+                if isLoading {
+                    ProgressView()
+                } else if let errorMessage = errorMessage {
+                    Text(errorMessage)
+                        .foregroundColor(.red)
+                } else {
+                    List(users) { user in
+                        NavigationLink(destination: ProfileView(userId: user.id)) {
+                            HStack {
+                                ProfileImageView(imageUrl: nil, size: 40, useThumbnail: true)
+                                VStack(alignment: .leading) {
+                                    Text(user.name)
+                                        .font(.headline)
+                                    Text("Age: \(user.age)")
+                                        .font(.subheadline)
+                                }
                             }
                         }
+                        .listRowBackground(Color(UIColor.secondarySystemBackground))
                     }
-                    .listRowBackground(Color(UIColor.secondarySystemBackground))
+                    // .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .background(Color(UIColor.systemBackground))
                 }
-                // .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                .background(Color(UIColor.systemBackground))
             }
+            .navigationTitle(LocalizedStrings.Common.people)
+            .onAppear(perform: load)
         }
-        .onAppear(perform: load)
-        .navigationTitle(LocalizedStrings.Common.people)
     }
 
     private func load() {
