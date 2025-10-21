@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"elek/api/pkg/model"
+	"elek/api/pkg/util/database"
 	"sync"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -146,32 +147,49 @@ func (r *QuestionRepository) GetMyQuestion(ctx context.Context, id string, userI
 			}},
 			{Key: "as", Value: "following"},
 		}}},
+		bson.D{{Key: "$lookup", Value: bson.D{
+			{Key: "from", Value: "users"},
+			{Key: "let", Value: bson.D{{Key: "createdById", Value: "$createdBy"}}},
+			{Key: "pipeline", Value: mongo.Pipeline{
+				bson.D{{Key: "$match", Value: bson.D{
+					{Key: "$expr", Value: bson.D{
+						{Key: "$eq", Value: bson.A{"$_id", "$$createdById"}},
+					}},
+				}}},
+				bson.D{{Key: "$project", Value: bson.D{
+					{Key: "_id", Value: 1},
+					{Key: "name", Value: 1},
+					{Key: "profileImage", Value: 1},
+					{Key: "isProfileImageSafe", Value: 1},
+				}}},
+			}},
+			{Key: "as", Value: "creator"},
+		}}},
 		bson.D{{Key: "$unwind", Value: bson.D{{Key: "path", Value: "$vote"}, {Key: "preserveNullAndEmptyArrays", Value: true}}}},
+		bson.D{{Key: "$unwind", Value: bson.D{{Key: "path", Value: "$creator"}, {Key: "preserveNullAndEmptyArrays", Value: true}}}},
 		bson.D{
 			{Key: "$addFields",
-				Value: bson.D{
-					{Key: "reaction",
-						Value: bson.D{
-							{Key: "$cond",
-								Value: bson.D{
-									{Key: "if", Value: bson.D{{Key: "$gt", Value: bson.A{bson.D{{Key: "$size", Value: "$reaction"}}, 0}}}},
-									{Key: "then", Value: bson.D{{Key: "$arrayElemAt", Value: bson.A{"$reaction.reaction", 0}}}},
-									{Key: "else", Value: nil},
-								},
+				Value: bson.M{
+					"reaction": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$gt": []interface{}{bson.M{"$size": "$reaction"}, 0},
 							},
+							"then": bson.M{"$arrayElemAt": []interface{}{"$reaction.reaction", 0}},
+							"else": nil,
 						},
 					},
-					{Key: "isFollowing",
-						Value: bson.D{
-							{Key: "$cond",
-								Value: bson.D{
-									{Key: "if", Value: bson.D{{Key: "$gt", Value: bson.A{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
-									{Key: "then", Value: true},
-									{Key: "else", Value: false},
-								},
+					"isFollowing": bson.M{
+						"$cond": bson.M{
+							"if": bson.M{
+								"$gt": []interface{}{bson.M{"$size": "$following"}, 0},
 							},
+							"then": true,
+							"else": false,
 						},
 					},
+					"createdByName":         "$creator.name",
+					"createdByProfileImage": database.ProfileImage(userId, "$creator._id", "$creator.profileImage", "$creator.isProfileImageSafe"),
 				},
 			},
 		},
@@ -188,6 +206,8 @@ func (r *QuestionRepository) GetMyQuestion(ctx context.Context, id string, userI
 					{Key: "dislikes", Value: 1},
 					{Key: "skips", Value: 1},
 					{Key: "createdBy", Value: 1},
+					{Key: "createdByName", Value: 1},
+					{Key: "createdByProfileImage", Value: 1},
 					{Key: "choice", Value: "$vote.choice"},
 					{Key: "reaction", Value: 1},
 					{Key: "comments", Value: 1},

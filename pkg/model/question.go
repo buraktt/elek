@@ -57,18 +57,20 @@ type NextQuestionChoice struct {
 }
 
 type MyQuestion struct {
-	ID          string    `bson:"_id" json:"id"`
-	Text        string    `bson:"text" json:"text"`
-	Category    string    `bson:"category" json:"category"`
-	CreatedAt   time.Time `bson:"createdAt" json:"createdAt"`
-	Choices     []Choice  `bson:"choices" json:"choices"`
-	Votes       int       `bson:"votes" json:"votes"`
-	Likes       int       `bson:"likes" json:"likes"`
-	Dislikes    int       `bson:"dislikes" json:"dislikes"`
-	Skips       int       `bson:"skips" json:"skips"`
-	Comments    int       `bson:"comments" json:"comments"`
-	CreatedBy   string    `bson:"createdBy" json:"createdBy"`
-	Choice      string    `bson:"choice,omitempty" json:"choice,omitempty"`
-	Reaction    string    `bson:"reaction,omitempty" json:"reaction,omitempty"`
-	IsFollowing bool      `bson:"isFollowing" json:"isFollowing"`
+	ID                    string    `bson:"_id" json:"id"`
+	Text                  string    `bson:"text" json:"text"`
+	Category              string    `bson:"category" json:"category"`
+	CreatedAt             time.Time `bson:"createdAt" json:"createdAt"`
+	Choices               []Choice  `bson:"choices" json:"choices"`
+	Votes                 int       `bson:"votes" json:"votes"`
+	Likes                 int       `bson:"likes" json:"likes"`
+	Dislikes              int       `bson:"dislikes" json:"dislikes"`
+	Skips                 int       `bson:"skips" json:"skips"`
+	Comments              int       `bson:"comments" json:"comments"`
+	CreatedBy             string    `bson:"createdBy" json:"createdBy"`
+	CreatedByName         string    `bson:"createdByName,omitempty" json:"createdByName,omitempty"`
+	CreatedByProfileImage string    `bson:"createdByProfileImage,omitempty" json:"createdByProfileImage,omitempty"`
+	Choice                string    `bson:"choice,omitempty" json:"choice,omitempty"`
+	Reaction              string    `bson:"reaction,omitempty" json:"reaction,omitempty"`
+	IsFollowing           bool      `bson:"isFollowing" json:"isFollowing"`
 }
