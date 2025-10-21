@@ -33,7 +33,7 @@ struct PeopleView: View {
             }
         }
         .onAppear(perform: load)
-        .navigationTitle("People")
+        .navigationTitle(LocalizedStrings.Common.people)
     }
 
     private func load() {

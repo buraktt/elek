@@ -11,7 +11,7 @@ struct LocalizedStrings {
     }
 
     struct Home {
-        static let homeTab = "akış"
+        static let homeTab = "olaylar"
         static let chatTab = "fiskos"
         static let questionTab = "soru"
         static let welcomeUser = "hoşgeldin, %@"
@@ -102,7 +102,7 @@ struct LocalizedStrings {
 
     struct Feed {
         static let earnedNewBadge = "fiş"
-        static let feedTitle = "akış"
+        static let feedTitle = "olaylar"
     }
 
     struct Warnings {
@@ -129,13 +129,13 @@ struct LocalizedStrings {
         static let submitting = "çabalıyor"
         static let account = "ben"
         static let logout = "çıkış"
-        static let categories = "soru kümeleri"
+        static let categories = "soru kategorileri"
         static let comment = "yorum"
         static let answer = "yanıt"
         static let unfollow = "bırak"
         static let stalk = "dikiz"
         static let noItemsYet = "buralar şu anda dutluk"
-        static let people = "insanlar"
+        static let people = "onlar"
         static let retry = "yeniden dene"
     }
 

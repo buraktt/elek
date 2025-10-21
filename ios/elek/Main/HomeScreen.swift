@@ -24,13 +24,7 @@ struct HomeScreen: View {
                     }
                     .tag(1)
                     .environmentObject(categoryStore)
-                Color.clear
-                    .tabItem {
-                        // Empty label for spacing
-                        Label("", systemImage: "")
-                    }
-                    .tag(2)
-                    .disabled(true)
+                // Removed hidden/blank tab (was tag 2)
                 ChatScreen()
                     .environmentObject(navigationState)
                     .tabItem {
@@ -49,11 +43,11 @@ struct HomeScreen: View {
                     }
                     .tag(5)
             }
-            .onChange(of: navigationState.selectedTab) { _, newValue in
-                if newValue == 2 {
-                    navigationState.selectedTab = 1 // or 3, whichever you prefer as fallback
-                }
-            }
+            // .onChange(of: navigationState.selectedTab) { _, newValue in
+            //     if newValue == 2 {
+            //         navigationState.selectedTab = 1 // or 3, whichever you prefer as fallback
+            //     }
+            // }
             .onChange(of: navigationState.navigateToChat) { _, newValue in
                 if newValue {
                     print("HomeScreen: Switching to chat tab, current tab: \(navigationState.selectedTab)")
@@ -70,20 +64,25 @@ struct HomeScreen: View {
                 }
             }
 
+            // Floating vote button positioned at bottom-right above the tab bar
             VStack {
                 Spacer()
-                Button(action: {
-                    self.showVoteScreen = true
-                }) {
-                    Image(systemName: "checkmark.rectangle.stack")
-                        .font(.largeTitle)
-                        .foregroundColor(.white)
-                        .padding()
-                        .background(Color.blue)
-                        .clipShape(Circle())
-                        .shadow(radius: 10)
+                HStack {
+                    Spacer()
+                    Button(action: {
+                        self.showVoteScreen = true
+                    }) {
+                        Image(systemName: "checkmark.rectangle.stack")
+                            .font(.system(size: 24))
+                            .foregroundColor(.white)
+                            .padding(16)
+                            .background(Color.blue)
+                            .clipShape(Circle())
+                            .shadow(radius: 6)
+                    }
+                    .padding(.trailing, 16)
+                    .padding(.bottom, 64)
                 }
-                .padding(.bottom, 0)
             }
         }
         .sheet(isPresented: $showVoteScreen) {
