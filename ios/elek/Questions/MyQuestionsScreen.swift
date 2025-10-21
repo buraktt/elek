@@ -31,9 +31,9 @@ struct MyQuestionsScreen: View {
                 presentationMode.wrappedValue.dismiss()
             }) {
                 ZStack {
-                    Circle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(width: 30, height: 30)
+                    // Circle()
+                    //     .fill(Color.gray.opacity(0.2))
+                    //     .frame(width: 30, height: 30)
                     Image(systemName: "xmark")
                         .font(.system(size: 12))
                         .foregroundColor(.gray)
