@@ -135,6 +135,8 @@ struct LocalizedStrings {
         static let unfollow = "bırak"
         static let stalk = "dikiz"
         static let noItemsYet = "buralar şu anda dutluk"
+        static let people = "insanlar"
+        static let retry = "yeniden dene"
     }
 
     struct Communication {

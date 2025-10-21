@@ -36,6 +36,13 @@ struct CreateChatResponse: Decodable {
     let id: String
 }
 
+// Similar user returned by /user/similar
+struct SimilarUser: Decodable, Identifiable {
+    let id: String
+    let name: String
+    let age: Int
+}
+
 class ApiService {
     static let shared = ApiService()
     private var isRefreshing = false
@@ -303,6 +310,11 @@ class ApiService {
             endpoint += "?before=\(before)"
         }
         request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+    }
+
+    // Fetch similar users
+    func getSimilarUsers(completion: @escaping (Result<[SimilarUser], Error>) -> Void) {
+        request(endpoint: "/user/similar", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
     func createMessage(chatId: String, content: String, replyTo: String?, completion: @escaping (Result<Message, Error>) -> Void) {

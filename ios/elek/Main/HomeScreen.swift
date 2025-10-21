@@ -43,6 +43,11 @@ struct HomeScreen: View {
                         Label(LocalizedStrings.Common.account, systemImage: "person.crop.circle")
                     }
                     .tag(4)
+                PeopleView()
+                    .tabItem {
+                        Label(LocalizedStrings.Common.people, systemImage: "person.3")
+                    }
+                    .tag(5)
             }
             .onChange(of: navigationState.selectedTab) { _, newValue in
                 if newValue == 2 {
