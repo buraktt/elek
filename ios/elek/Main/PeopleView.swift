@@ -4,6 +4,7 @@ struct PeopleView: View {
     @State private var users: [SimilarUser] = []
     @State private var isLoading = false
     @State private var errorMessage: String? = nil
+    @State private var hasLoaded = false
 
     var body: some View {
         NavigationView {
@@ -34,11 +35,22 @@ struct PeopleView: View {
                 }
             }
             .navigationTitle(LocalizedStrings.Common.people)
-            .onAppear(perform: load)
+            .onAppear(perform: loadIfNeeded)
+            .refreshable {
+                await refreshUsers()
+            }
+        }
+    }
+
+    private func loadIfNeeded() {
+        // Only load data once; don't reload when navigating back to this tab
+        if !hasLoaded {
+            load()
         }
     }
 
     private func load() {
+        hasLoaded = true
         isLoading = true
         errorMessage = nil
         ApiService.shared.getSimilarUsers { result in
@@ -48,6 +60,21 @@ struct PeopleView: View {
                 self.users = list
             case .failure(let err):
                 self.errorMessage = err.localizedDescription
+            }
+        }
+    }
+
+    private func refreshUsers() async {
+        return await withCheckedContinuation { continuation in
+            ApiService.shared.getSimilarUsers { result in
+                switch result {
+                case .success(let list):
+                    self.users = list
+                    self.errorMessage = nil
+                case .failure(let err):
+                    self.errorMessage = err.localizedDescription
+                }
+                continuation.resume()
             }
         }
     }
