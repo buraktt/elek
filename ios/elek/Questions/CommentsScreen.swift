@@ -417,7 +417,10 @@ struct PreviewCommentsScreen: View {
         choice: "001u7COv2dKreK1K2jpK",
         reaction: "like",
         comments: 32,
-        isFollowing: false
+        isFollowing: false,
+        createdBy: "user123",
+        createdByName: "Test User",
+        createdByProfileImage: nil
     )
     @StateObject private var userStore = UserStore()
 

@@ -13,6 +13,9 @@ struct Question: Codable, Identifiable, Equatable {
     var reaction: String?
     let comments: Int?
     var isFollowing: Bool?
+    let createdBy: String?
+    let createdByName: String?
+    let createdByProfileImage: String?
 }
 
 struct Choice: Codable, Identifiable, Equatable {

@@ -20,6 +20,60 @@ struct QuestionScreen: View {
     private var mainContent: some View {
         VStack(spacing: 20) {
             if let question = question {
+                // Creator info section
+                if let creatorId = question.createdBy, let creatorName = question.createdByName {
+                    HStack(spacing: 12) {
+                        NavigationLink(destination: ProfileView(userId: creatorId)) {
+                            HStack(spacing: 12) {
+                                // Profile image
+                                if let imageUrl = question.createdByProfileImage, !imageUrl.isEmpty {
+                                    AsyncImage(url: URL(string: imageUrl)) { image in
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                    } placeholder: {
+                                        Color(.systemGray4)
+                                    }
+                                    .frame(width: 40, height: 40)
+                                    .clipShape(Circle())
+                                } else {
+                                    Circle()
+                                        .fill(Color(.systemGray4))
+                                        .frame(width: 40, height: 40)
+                                        .overlay(
+                                            Image(systemName: "person.fill")
+                                                .font(.system(size: 18))
+                                                .foregroundColor(.gray)
+                                        )
+                                }
+                                
+                                // Name
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Sorulayan")
+                                        .font(.system(size: 11, weight: .medium))
+                                        .foregroundColor(.secondary)
+                                    Text(creatorName)
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundColor(.primary)
+                                        .lineLimit(1)
+                                }
+                                
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundColor(.secondary)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color(.secondarySystemBackground))
+                            )
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+                
                 // Question text with better spacing
                 Text(question.text)
                     .font(.system(size: 24, weight: .bold))
