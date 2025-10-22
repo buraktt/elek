@@ -105,6 +105,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
                 completionHandler([.banner, .list, .badge, .sound])
                 return
             }
+            
+            // User is on a different tab, still post the update so when they return to ChatScreen
+            // the observer will know to refresh
+            NotificationCenter.default.post(name: .updateChatList, object: nil, userInfo: notificationUserInfo)
         }
         
         completionHandler([.banner, .list, .badge, .sound])
