@@ -72,31 +72,35 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         if let type = userInfo["type"] as? String, type == "chat_message",
            let chatId = userInfo["chatId"] as? String {
             
+            // Prepare chat list update data
+            var notificationUserInfo: [AnyHashable: Any] = ["chatId": chatId]
+            
+            // Extract message content from APS alert
+            if let aps = userInfo["aps"] as? [String: Any],
+               let alert = aps["alert"] as? [String: Any],
+               let body = alert["body"] as? String {
+                notificationUserInfo["messageContent"] = body
+            }
+            
+            // Extract or generate timestamp
+            let updatedAt = (userInfo["updatedAt"] as? String)
+                ?? (userInfo["timestamp"] as? String)
+                ?? (userInfo["createdAt"] as? String)
+                ?? ISO8601DateFormatter().string(from: Date())
+            notificationUserInfo["updatedAt"] = updatedAt
+            
             // Check if user is currently viewing this chat
             if NavigationState.shared.currentChatId == chatId {
+                // Suppress notification and refresh messages in ChatDetailScreen
                 completionHandler([])
                 NotificationCenter.default.post(name: .refreshChatMessages, object: nil, userInfo: ["chatId": chatId])
+                // Also update the chat list so it has latest info when user goes back
+                NotificationCenter.default.post(name: .updateChatList, object: nil, userInfo: notificationUserInfo)
                 return
             }
             
             // If user is on ChatScreen but not viewing this specific chat, update the chat list
             if NavigationState.shared.selectedTab == 3 {
-                var notificationUserInfo: [AnyHashable: Any] = ["chatId": chatId]
-                
-                // Extract message content from APS alert
-                if let aps = userInfo["aps"] as? [String: Any],
-                   let alert = aps["alert"] as? [String: Any],
-                   let body = alert["body"] as? String {
-                    notificationUserInfo["messageContent"] = body
-                }
-                
-                // Extract or generate timestamp
-                let updatedAt = (userInfo["updatedAt"] as? String)
-                    ?? (userInfo["timestamp"] as? String)
-                    ?? (userInfo["createdAt"] as? String)
-                    ?? ISO8601DateFormatter().string(from: Date())
-                notificationUserInfo["updatedAt"] = updatedAt
-                
                 NotificationCenter.default.post(name: .updateChatList, object: nil, userInfo: notificationUserInfo)
                 completionHandler([.banner, .list, .badge, .sound])
                 return
