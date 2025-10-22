@@ -244,6 +244,23 @@ class ChatViewModel: ObservableObject {
                 )
             }
             
+            // Update lastViewedAt if provided (from viewChat call)
+            if let lastViewedAt = notification.userInfo?["lastViewedAt"] as? String,
+               let currentUserId = notification.userInfo?["currentUserId"] as? String {
+                var updatedParticipants = updatedChat.participants
+                if let currentUserIndex = updatedParticipants.firstIndex(where: { $0.userId == currentUserId }) {
+                    updatedParticipants[currentUserIndex].lastViewedAt = lastViewedAt
+                    updatedChat = Chat(
+                        id: updatedChat.id,
+                        participants: updatedParticipants,
+                        createdAt: updatedChat.createdAt,
+                        updatedAt: lastViewedAt, // Set updatedAt to the same as lastViewedAt so chat is marked as read
+                        lastMessageId: updatedChat.lastMessageId,
+                        lastMessageContent: updatedChat.lastMessageContent
+                    )
+                }
+            }
+            
             // Move chat to top of the list
             self.chats.remove(at: index)
             self.chats.insert(updatedChat, at: 0)

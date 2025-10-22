@@ -387,9 +387,20 @@ class ChatDetailViewModel: ObservableObject {
             ApiService.shared.viewChat(chatId: chatId) { result in
                 switch result {
                 case .success:
+                    let newLastViewedAt = Date().iso8601withFractionalSeconds
                     if let index = self.chat?.participants.firstIndex(where: { $0.userId == currentUser.id }) {
-                        self.chat?.participants[index].lastViewedAt = Date().iso8601withFractionalSeconds
+                        self.chat?.participants[index].lastViewedAt = newLastViewedAt
                     }
+                    // Notify ChatScreen to update the lastViewedAt timestamp
+                    NotificationCenter.default.post(
+                        name: .updateChatList,
+                        object: nil,
+                        userInfo: [
+                            "chatId": self.chatId,
+                            "lastViewedAt": newLastViewedAt,
+                            "currentUserId": currentUser.id
+                        ]
+                    )
                 case .failure(let error):
                     print("Error marking chat as viewed: \(error)")
                 }
