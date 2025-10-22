@@ -7,52 +7,62 @@ struct ChatScreen: View {
 
     var body: some View {
         NavigationView {
-            List {
-                ForEach(viewModel.chats) { chat in
-                    Button(action: {
-                        navigationState.navigationPath.append(chat.id)
-                    }) {
-                        VStack(alignment: .leading) {
-                            HStack {
-                                if let participant = chat.participants.first(where: { $0.userId != userStore.user?.id }) {
-                                    ProfileImageView(imageUrl: participant.profileImage, size: 40, useThumbnail: true)
-                                    Text(participant.name)
-                                        .font(.headline)
-                                } else {
-                                    ProfileImageView(imageUrl: nil, size: 40, useThumbnail: true)
-                                    Text(LocalizedStrings.Chat.unknownUser)
-                                        .font(.headline)
+            VStack(spacing: 0) {
+                // Header
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(LocalizedStrings.Chat.chatsTitle)
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundColor(.primary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 16)
+
+                // Chat List
+                if viewModel.chats.isEmpty && !viewModel.isLoading {
+                    VStack(spacing: 12) {
+                        Image(systemName: "message.circle")
+                            .font(.system(size: 48))
+                            .foregroundColor(.gray)
+                        Text("No conversations yet")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(.primary)
+                        Text("Start a conversation with someone")
+                            .font(.system(size: 14))
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                } else {
+                    ScrollView {
+                        VStack(spacing: 12) {
+                            ForEach(viewModel.chats) { chat in
+                                ChatListItemView(
+                                    chat: chat,
+                                    isUnread: isUnread(chat: chat),
+                                    currentUserId: userStore.user?.id
+                                ) {
+                                    navigationState.navigationPath.append(chat.id)
                                 }
-
-
-                                Spacer()
-                                Text(formatDate(chat.updatedAt))
-                                    .font(.caption)
-                                    .foregroundColor(.gray)
+                                .onAppear {
+                                    viewModel.loadMoreContentIfNeeded(currentItem: chat)
+                                }
                             }
-                            HStack {
-                                Text(chat.lastMessageContent ?? "")
-                                    .font(.subheadline)
-                                    .foregroundColor(.gray)
-                                    .lineLimit(1)
-                                Spacer()
-                                if isUnread(chat: chat) {
-                                    Circle()
-                                        .foregroundColor(.blue)
-                                        .frame(width: 10, height: 10)
+
+                            if viewModel.isLoading {
+                                HStack {
+                                    Spacer()
+                                    ProgressView()
+                                    Spacer()
                                 }
+                                .padding(.vertical, 20)
                             }
                         }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
                     }
-                    .onAppear {
-                        viewModel.loadMoreContentIfNeeded(currentItem: chat)
-                    }
-                }
-                if viewModel.isLoading {
-                    ProgressView()
                 }
             }
-            .navigationTitle(LocalizedStrings.Chat.chatsTitle)
+            .background(Color(.systemBackground))
             .onAppear {
                 viewModel.fetchChats()
             }
@@ -77,10 +87,118 @@ struct ChatScreen: View {
 
     private func formatDate(_ dateString: String) -> String {
         guard let date = Formatter.iso8601.date(from: dateString) else { return "" }
-        let formatter = DateFormatter()
-        formatter.dateStyle = .short
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
+        let calendar = Calendar.current
+        let isToday = calendar.isDateInToday(date)
+        let isYesterday = calendar.isDateInYesterday(date)
+
+        if isToday {
+            let formatter = DateFormatter()
+            formatter.timeStyle = .short
+            formatter.dateStyle = .none
+            return formatter.string(from: date)
+        } else if isYesterday {
+            return "Yesterday"
+        } else {
+            let formatter = DateFormatter()
+            formatter.dateStyle = .short
+            formatter.timeStyle = .none
+            return formatter.string(from: date)
+        }
+    }
+}
+
+// MARK: - Chat List Item View
+struct ChatListItemView: View {
+    let chat: Chat
+    let isUnread: Bool
+    let currentUserId: String?
+    let action: () -> Void
+
+    var participant: Participant? {
+        chat.participants.first(where: { $0.userId != currentUserId })
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                // Profile Image
+                ProfileImageView(
+                    imageUrl: participant?.profileImage,
+                    size: 48,
+                    useThumbnail: true
+                )
+
+                // Content
+                VStack(alignment: .leading, spacing: 6) {
+                    // Name and Date Row
+                    HStack(alignment: .center, spacing: 8) {
+                        Text(participant?.name ?? LocalizedStrings.Chat.unknownUser)
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+
+                        Spacer()
+
+                        Text(formatDate(chat.updatedAt))
+                            .font(.system(size: 13, weight: .regular))
+                            .foregroundColor(.secondary)
+                    }
+
+                    // Last Message
+                    HStack(spacing: 8) {
+                        Text(chat.lastMessageContent ?? "No messages")
+                            .font(.system(size: 14, weight: .regular))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+
+                        Spacer()
+
+                        // Unread Indicator
+                        if isUnread {
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [.blue, .cyan]),
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .frame(width: 8, height: 8)
+                        }
+                    }
+                }
+
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isUnread ? Color.blue.opacity(0.08) : Color(.secondarySystemBackground))
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+
+    private func formatDate(_ dateString: String) -> String {
+        guard let date = Formatter.iso8601.date(from: dateString) else { return "" }
+        let calendar = Calendar.current
+        let isToday = calendar.isDateInToday(date)
+        let isYesterday = calendar.isDateInYesterday(date)
+
+        if isToday {
+            let formatter = DateFormatter()
+            formatter.timeStyle = .short
+            formatter.dateStyle = .none
+            return formatter.string(from: date)
+        } else if isYesterday {
+            return "Yesterday"
+        } else {
+            let formatter = DateFormatter()
+            formatter.dateStyle = .short
+            formatter.timeStyle = .none
+            return formatter.string(from: date)
+        }
     }
 }
 
