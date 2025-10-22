@@ -66,22 +66,39 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
     
     // Handle notification when app is in foreground
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        print("Received notification in foreground: \(notification.request.content.title)")
-        
         let userInfo = notification.request.content.userInfo
 
         // Handle chat notifications
         if let type = userInfo["type"] as? String, type == "chat_message",
            let chatId = userInfo["chatId"] as? String {
-            print("Chat notification received for chatId: \(chatId)")
             
             // Check if user is currently viewing this chat
             if NavigationState.shared.currentChatId == chatId {
-                print("User is currently viewing this chat, suppressing notification and refreshing messages")
-                // Suppress the notification
                 completionHandler([])
-                // Post notification to refresh messages
                 NotificationCenter.default.post(name: .refreshChatMessages, object: nil, userInfo: ["chatId": chatId])
+                return
+            }
+            
+            // If user is on ChatScreen but not viewing this specific chat, update the chat list
+            if NavigationState.shared.selectedTab == 3 {
+                var notificationUserInfo: [AnyHashable: Any] = ["chatId": chatId]
+                
+                // Extract message content from APS alert
+                if let aps = userInfo["aps"] as? [String: Any],
+                   let alert = aps["alert"] as? [String: Any],
+                   let body = alert["body"] as? String {
+                    notificationUserInfo["messageContent"] = body
+                }
+                
+                // Extract or generate timestamp
+                let updatedAt = (userInfo["updatedAt"] as? String)
+                    ?? (userInfo["timestamp"] as? String)
+                    ?? (userInfo["createdAt"] as? String)
+                    ?? ISO8601DateFormatter().string(from: Date())
+                notificationUserInfo["updatedAt"] = updatedAt
+                
+                NotificationCenter.default.post(name: .updateChatList, object: nil, userInfo: notificationUserInfo)
+                completionHandler([.banner, .list, .badge, .sound])
                 return
             }
         }
@@ -113,6 +130,7 @@ extension Notification.Name {
     static let fcmTokenReceived = Notification.Name("fcmTokenReceived")
     static let chatNotificationTapped = Notification.Name("chatNotificationTapped")
     static let refreshChatMessages = Notification.Name("refreshChatMessages")
+    static let updateChatList = Notification.Name("updateChatList")
 }
 
 @main

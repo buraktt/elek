@@ -206,6 +206,49 @@ class ChatViewModel: ObservableObject {
     @Published var chats = [Chat]()
     @Published var isLoading = false
     private var canLoadMore = true
+    private var notificationObserver: NSObjectProtocol?
+
+    init() {
+        setupNotificationObserver()
+    }
+
+    deinit {
+        if let observer = notificationObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+    }
+
+    private func setupNotificationObserver() {
+        notificationObserver = NotificationCenter.default.addObserver(
+            forName: .updateChatList,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let self = self,
+                  let chatId = notification.userInfo?["chatId"] as? String,
+                  let index = self.chats.firstIndex(where: { $0.id == chatId }) else {
+                return
+            }
+
+            var updatedChat = self.chats[index]
+            
+            // Update lastMessageContent if provided
+            if let messageContent = notification.userInfo?["messageContent"] as? String {
+                updatedChat = Chat(
+                    id: updatedChat.id,
+                    participants: updatedChat.participants,
+                    createdAt: updatedChat.createdAt,
+                    updatedAt: notification.userInfo?["updatedAt"] as? String ?? updatedChat.updatedAt,
+                    lastMessageId: updatedChat.lastMessageId,
+                    lastMessageContent: messageContent
+                )
+            }
+            
+            // Move chat to top of the list
+            self.chats.remove(at: index)
+            self.chats.insert(updatedChat, at: 0)
+        }
+    }
 
     func fetchChats() {
         guard !isLoading, canLoadMore else { return }
