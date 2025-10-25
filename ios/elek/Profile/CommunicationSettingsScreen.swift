@@ -84,17 +84,41 @@ struct CommunicationSettingsScreen: View {
     private func save() {
         saving = true
         errorMessage = nil
-        ApiService.shared.updateCommunicationSettings(chatThreshold: Int(chatThreshold), notifyOnPublish: notifyOnPublish, notifyOnFollow: notifyOnFollow, notifyOnReply: notifyOnReply, isOnboarding: true) { result in
-            DispatchQueue.main.async {
-                self.saving = false
-                switch result {
-                case .success(let updatedUser):
-                    self.userStore.user = updatedUser
-                    self.presentationMode.wrappedValue.dismiss()
-                case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+        // If any notification toggle is enabled, ensure we have permission first
+        let needsNotificationPermission = notifyOnPublish || notifyOnFollow || notifyOnReply
+
+        func performUpdate() {
+            ApiService.shared.updateCommunicationSettings(chatThreshold: Int(chatThreshold), notifyOnPublish: notifyOnPublish, notifyOnFollow: notifyOnFollow, notifyOnReply: notifyOnReply, isOnboarding: true) { result in
+                DispatchQueue.main.async {
+                    self.saving = false
+                    switch result {
+                    case .success(let updatedUser):
+                        self.userStore.user = updatedUser
+                        self.presentationMode.wrappedValue.dismiss()
+                    case .failure(let error):
+                        self.errorMessage = error.localizedDescription
+                    }
                 }
             }
+        }
+
+        if needsNotificationPermission {
+            NotificationManager.shared.requestPermission { granted in
+                DispatchQueue.main.async {
+                    if granted {
+                        performUpdate()
+                    } else {
+                        // Permission denied: turn off the selected notification toggles
+                        self.notifyOnPublish = false
+                        self.notifyOnFollow = false
+                        self.notifyOnReply = false
+                        self.saving = false
+                        self.errorMessage = LocalizedStrings.Communication.notificationsPermissionDeniedMessage ?? "Notifications permission is required to enable these settings."
+                    }
+                }
+            }
+        } else {
+            performUpdate()
         }
     }
 }

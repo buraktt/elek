@@ -146,6 +146,7 @@ struct LocalizedStrings {
         static let notifyOnPublish = "sorum onaylanınca bildir"
         static let notifyOnFollow = "takip edildiğimde bildir"
         static let notifyOnReply = "cevap geldiğinde bildir"
+        static let notificationsPermissionDeniedMessage = "bildirim izni reddedildi. Ayarlardan bildirimlere izin vererek etkinleştirebilirsin."
         static let save = "kaydet"
     }
 }

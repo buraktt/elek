@@ -15,52 +15,16 @@ class NotificationManager: NSObject, ObservableObject {
         #if targetEnvironment(simulator)
         print("Running on simulator - FCM tokens may not work properly")
         #endif
-        setupNotifications()
+        // Don't call setupNotifications() here to avoid requesting notification permission
+        // immediately when the app launches. Permission will be requested only when
+        // explicitly needed via `requestPermission` / `requestPermissionAndRegister`.
         listenForToken()
     }
     
     private func setupNotifications() {
-        UNUserNotificationCenter.current().getNotificationSettings { settings in
-            print("Notification authorization status: \(settings.authorizationStatus.rawValue)")
-            
-            switch settings.authorizationStatus {
-            case .authorized:
-                print("Notifications already authorized")
-                DispatchQueue.main.async {
-                    UIApplication.shared.registerForRemoteNotifications()
-                }
-            case .denied:
-                print("Notifications denied by user")
-            case .notDetermined:
-                print("Requesting notification permission")
-                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
-                    if let error = error {
-                        print("Error requesting notification permission: \(error)")
-                    }
-                    
-                    if granted {
-                        print("Notification permission granted")
-                        DispatchQueue.main.async {
-                            UIApplication.shared.registerForRemoteNotifications()
-                        }
-                    } else {
-                        print("Notification permission denied")
-                    }
-                }
-            case .provisional:
-                print("Provisional notification permission")
-                DispatchQueue.main.async {
-                    UIApplication.shared.registerForRemoteNotifications()
-                }
-            case .ephemeral:
-                print("Ephemeral notification permission")
-                DispatchQueue.main.async {
-                    UIApplication.shared.registerForRemoteNotifications()
-                }
-            @unknown default:
-                print("Unknown notification authorization status")
-            }
-        }
+        // Deprecated: logic moved to checkNotificationAuthorization(allowRequest:completion:)
+        // kept for backward compatibility but delegate to the unified handler.
+        checkNotificationAuthorization(allowRequest: true) { _ in }
     }
     
     private func listenForToken() {
@@ -77,10 +41,69 @@ class NotificationManager: NSObject, ObservableObject {
     
     func requestPermissionAndRegister() {
         print("Requesting notification permission and registering for remote notifications")
-        setupNotifications()
-        // Also try to get current token
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            self.getCurrentFCMToken()
+        checkNotificationAuthorization(allowRequest: true) { granted in
+            if granted {
+                // getCurrentFCMToken is already called on granted in the unified handler
+            } else {
+                print("User did not grant notification permission via requestPermissionAndRegister")
+            }
+        }
+    }
+
+    /// Request notification permission and call completion with the result (granted = true)
+    func requestPermission(completion: @escaping (Bool) -> Void) {
+        checkNotificationAuthorization(allowRequest: true, completion: completion)
+    }
+
+    /// Unified handler: checks current notification settings and optionally requests permission.
+    /// - Parameters:
+    ///   - allowRequest: if true, will call requestAuthorization when status is notDetermined.
+    ///   - completion: called with true when permission is available (authorized/provisional/ephemeral), false otherwise.
+    private func checkNotificationAuthorization(allowRequest: Bool, completion: @escaping (Bool) -> Void) {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            print("Notification authorization status: \(settings.authorizationStatus.rawValue)")
+
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral:
+                print("Notifications already authorized or provisional/ephemeral")
+                DispatchQueue.main.async {
+                    UIApplication.shared.registerForRemoteNotifications()
+                }
+                DispatchQueue.main.async { completion(true) }
+
+            case .denied:
+                print("Notifications denied by user")
+                DispatchQueue.main.async { completion(false) }
+
+            case .notDetermined:
+                if allowRequest {
+                    print("Requesting notification permission (unified)")
+                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
+                        if let error = error {
+                            print("Error requesting notification permission: \(error)")
+                        }
+
+                        if granted {
+                            print("Notification permission granted (unified)")
+                            DispatchQueue.main.async {
+                                UIApplication.shared.registerForRemoteNotifications()
+                                self?.getCurrentFCMToken()
+                                completion(true)
+                            }
+                        } else {
+                            print("Notification permission denied (unified)")
+                            DispatchQueue.main.async { completion(false) }
+                        }
+                    }
+                } else {
+                    print("Not requesting notification permission (notDetermined and allowRequest=false)")
+                    DispatchQueue.main.async { completion(false) }
+                }
+
+            @unknown default:
+                print("Unknown notification authorization status")
+                DispatchQueue.main.async { completion(false) }
+            }
         }
     }
     
