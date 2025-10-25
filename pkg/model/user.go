@@ -57,6 +57,7 @@ type MeResponse struct {
 	NotifyOnPublish       bool       `json:"notifyOnPublish"`
 	NotifyOnFollow        bool       `json:"notifyOnFollow"`
 	NotifyOnReply         bool       `json:"notifyOnReply"`
+	State                 string     `json:"state,omitempty"`
 }
 
 type RegisterRequest struct {
@@ -100,7 +101,8 @@ type FinalizeUploadImageResponse struct {
 }
 
 type UpdateCategoriesRequest struct {
-	Categories []string `json:"categories"`
+	Categories   []string `json:"categories"`
+	IsOnboarding bool     `json:"isOnboarding,omitempty"`
 }
 
 type UploadImageResponse struct {

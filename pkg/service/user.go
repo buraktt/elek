@@ -27,7 +27,7 @@ type UserServiceInterface interface {
 	RefreshAccessToken(ctx context.Context, refreshToken string) (string, error)
 	GetMe(ctx context.Context, id string) (*model.User, error)
 	GetUserByID(ctx context.Context, id string) (*model.User, error)
-	UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error)
+	UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.MeResponse, error)
 	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error)
 	UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
@@ -76,10 +76,13 @@ func (s *UserService) Register(ctx context.Context, email string) (string, error
 	// randomDays := rand.Intn(maxAgeDays-minAgeDays) + minAgeDays
 	// birthdate := time.Now().AddDate(0, 0, -randomDays)
 
+	// set initial onboarding state to "register"
+	state := model.UserStateRegister
 	userID, err := s.data.User().Create(ctx, &model.User{
 		IsActive:              true,
 		RegistrationCompleted: false,
 		SetupCompleted:        false,
+		State:                 &state,
 	})
 	if err != nil {
 		return "", err
@@ -174,8 +177,8 @@ func (s *UserService) GetUserByID(ctx context.Context, id string) (*model.User, 
 	return s.data.User().FindByID(ctx, id)
 }
 
-func (s *UserService) UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error) {
-	updatedUser, err := s.data.User().UpdateCategories(ctx, userId, categories)
+func (s *UserService) UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.MeResponse, error) {
+	updatedUser, err := s.data.User().UpdateCategories(ctx, userId, categories, isOnboarding)
 	if err != nil {
 		return model.MeResponse{}, err
 	}

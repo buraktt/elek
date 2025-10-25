@@ -23,6 +23,11 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 		profileImage = os.Getenv("S3_PUBLIC_URL") + "/" + user.ProfileImage
 	}
 
+	state := ""
+	if user.State != nil {
+		state = string(*user.State)
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	json.MarshalWrite(w, model.MeResponse{
 		ID:                    user.ID,
@@ -37,5 +42,6 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 		NotifyOnPublish:       user.NotifyOnPublish,
 		NotifyOnFollow:        user.NotifyOnFollow,
 		NotifyOnReply:         user.NotifyOnReply,
+		State:                 state,
 	})
 }

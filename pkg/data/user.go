@@ -16,7 +16,7 @@ import (
 type UserRepositoryInterface interface {
 	Create(ctx context.Context, user *model.User) (string, error)
 	FindByID(ctx context.Context, id string) (*model.User, error)
-	UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error)
+	UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.User, error)
 	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error)
 	UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.User, error)
 	FindAndUpdate(ctx context.Context, userId string, updates bson.M) (*model.User, error)
@@ -83,11 +83,14 @@ func (r *UserRepository) FindByID(ctx context.Context, id string) (*model.User, 
 	return &user, nil
 }
 
-func (r *UserRepository) UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error) {
+func (r *UserRepository) UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.User, error) {
 	updates := bson.M{
 		"categories":     categories,
 		"updatedAt":      time.Now(),
 		"setupCompleted": true,
+	}
+	if isOnboarding {
+		updates["state"] = "communicationPreferences"
 	}
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)
 	if err != nil {

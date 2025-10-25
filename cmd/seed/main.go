@@ -52,7 +52,7 @@ func main() {
 		userCategoryIDs = append(userCategoryIDs, c.ID)
 	}
 
-	if _, err = svc.User().UpdateCategories(context.Background(), userId, userCategoryIDs); err != nil {
+	if _, err = svc.User().UpdateCategories(context.Background(), userId, userCategoryIDs, false); err != nil {
 		log.Fatalf("Error updating categories: %v", err)
 	}
 

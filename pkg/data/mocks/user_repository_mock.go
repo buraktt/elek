@@ -26,8 +26,8 @@ func (m *MockUserRepository) FindByID(ctx context.Context, id string) (*model.Us
 	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserRepository) UpdateCategories(ctx context.Context, userId string, categories []string) (model.User, error) {
-	args := m.Called(ctx, userId, categories)
+func (m *MockUserRepository) UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.User, error) {
+	args := m.Called(ctx, userId, categories, isOnboarding)
 	return args.Get(0).(model.User), args.Error(1)
 }
 

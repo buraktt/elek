@@ -58,8 +58,8 @@ func (m *MockUserService) GetUserByID(ctx context.Context, id string) (*model.Us
 	return args.Get(0).(*model.User), args.Error(1)
 }
 
-func (m *MockUserService) UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error) {
-	args := m.Called(ctx, userId, categories)
+func (m *MockUserService) UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, categories, isOnboarding)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 

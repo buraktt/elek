@@ -200,8 +200,8 @@ func (m *MockUserServiceInterface) GetUserByID(ctx context.Context, id string) (
 	args := m.Called(ctx, id)
 	return args.Get(0).(*model.User), args.Error(1)
 }
-func (m *MockUserServiceInterface) UpdateCategories(ctx context.Context, userId string, categories []string) (model.MeResponse, error) {
-	args := m.Called(ctx, userId, categories)
+func (m *MockUserServiceInterface) UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, categories, isOnboarding)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 func (m *MockUserServiceInterface) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error) {
