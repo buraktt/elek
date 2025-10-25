@@ -85,9 +85,8 @@ func (r *UserRepository) FindByID(ctx context.Context, id string) (*model.User, 
 
 func (r *UserRepository) UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.User, error) {
 	updates := bson.M{
-		"categories":     categories,
-		"updatedAt":      time.Now(),
-		"setupCompleted": true,
+		"categories": categories,
+		"updatedAt":  time.Now(),
 	}
 	if isOnboarding {
 		updates["state"] = "communicationPreferences"
@@ -269,11 +268,10 @@ func (r *UserRepository) DecrementDislikes(ctx context.Context, id string) (*mod
 
 func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error) {
 	updates := bson.M{
-		"name":                  name,
-		"birthdate":             birthdate,
-		"registrationCompleted": true,
-		"updatedAt":             time.Now(),
-		"state":                 model.UserStateCategories,
+		"name":      name,
+		"birthdate": birthdate,
+		"updatedAt": time.Now(),
+		"state":     model.UserStateCategories,
 	}
 
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)

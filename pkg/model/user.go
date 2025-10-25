@@ -18,8 +18,6 @@ type User struct {
 	Birthdate             *time.Time `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
 	Categories            []string   `bson:"categories" json:"categories"`
 	Labels                []string   `bson:"labels,omitempty" json:"-"`
-	RegistrationCompleted bool       `bson:"registrationCompleted" json:"registrationCompleted"`
-	SetupCompleted        bool       `bson:"setupCompleted" json:"setupCompleted"`
 	Likes                 int        `bson:"likes" json:"likes"`
 	Dislikes              int        `bson:"dislikes" json:"dislikes"`
 	Comments              int        `bson:"comments" json:"comments"`
@@ -49,8 +47,7 @@ type MeResponse struct {
 	Name                  string     `json:"name"`
 	Birthdate             *time.Time `json:"birthday,omitempty"`
 	Categories            []string   `json:"categories"`
-	RegistrationCompleted bool       `json:"registrationCompleted"`
-	SetupCompleted        bool       `json:"setupCompleted"`
+	// registration/setup flags removed; client should rely on `state` and other fields
 	ProfileImage          string     `json:"profileImage,omitempty"`
 	IsProfileImageSafe    bool       `json:"isProfileImageSafe"`
 	ChatThreshold         int        `json:"chatThreshold"`

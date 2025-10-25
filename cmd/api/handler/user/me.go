@@ -30,18 +30,16 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.MarshalWrite(w, model.MeResponse{
-		ID:                    user.ID,
-		Name:                  user.Name,
-		Birthdate:             user.Birthdate,
-		Categories:            user.Categories,
-		RegistrationCompleted: user.RegistrationCompleted,
-		SetupCompleted:        user.SetupCompleted,
-		ProfileImage:          profileImage,
-		IsProfileImageSafe:    user.IsProfileImageSafe,
-		ChatThreshold:         user.ChatThreshold,
-		NotifyOnPublish:       user.NotifyOnPublish,
-		NotifyOnFollow:        user.NotifyOnFollow,
-		NotifyOnReply:         user.NotifyOnReply,
-		State:                 state,
+		ID:                 user.ID,
+		Name:               user.Name,
+		Birthdate:          user.Birthdate,
+		Categories:         user.Categories,
+		ProfileImage:       profileImage,
+		IsProfileImageSafe: user.IsProfileImageSafe,
+		ChatThreshold:      user.ChatThreshold,
+		NotifyOnPublish:    user.NotifyOnPublish,
+		NotifyOnFollow:     user.NotifyOnFollow,
+		NotifyOnReply:      user.NotifyOnReply,
+		State:              state,
 	})
 }

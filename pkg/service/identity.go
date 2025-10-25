@@ -128,10 +128,8 @@ func (s *IdentityService) LoginWithGoogle(ctx context.Context, idToken string) (
 
 	// If not found, create new user and identity
 	userID, err := s.data.User().Create(ctx, &model.User{
-		IsActive:              true,
-		RegistrationCompleted: false,
-		SetupCompleted:        false,
-		Name:                  name,
+		IsActive: true,
+		Name:     name,
 	})
 	if err != nil {
 		return nil, err
@@ -232,10 +230,8 @@ func (s *IdentityService) LoginWithApple(ctx context.Context, idToken, authoriza
 
 	// If not found, create new user and identity
 	userID, err := s.data.User().Create(ctx, &model.User{
-		IsActive:              true,
-		RegistrationCompleted: false,
-		SetupCompleted:        false,
-		Name:                  name,
+		IsActive: true,
+		Name:     name,
 	})
 	if err != nil {
 		return nil, err

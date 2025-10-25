@@ -79,10 +79,8 @@ func (s *UserService) Register(ctx context.Context, email string) (string, error
 	// set initial onboarding state to "register"
 	state := model.UserStateRegister
 	userID, err := s.data.User().Create(ctx, &model.User{
-		IsActive:              true,
-		RegistrationCompleted: false,
-		SetupCompleted:        false,
-		State:                 &state,
+		IsActive: true,
+		State:    &state,
 	})
 	if err != nil {
 		return "", err
@@ -193,12 +191,10 @@ func (s *UserService) UpdateCategories(ctx context.Context, userId string, categ
 	}()
 
 	return model.MeResponse{
-		ID:                    updatedUser.ID,
-		Name:                  updatedUser.Name,
-		Birthdate:             updatedUser.Birthdate,
-		Categories:            updatedUser.Categories,
-		RegistrationCompleted: updatedUser.RegistrationCompleted,
-		SetupCompleted:        updatedUser.SetupCompleted,
+		ID:         updatedUser.ID,
+		Name:       updatedUser.Name,
+		Birthdate:  updatedUser.Birthdate,
+		Categories: updatedUser.Categories,
 	}, nil
 }
 
@@ -224,13 +220,11 @@ func (s *UserService) UpdateInfo(ctx context.Context, userId, name string, birth
 	}
 
 	return model.MeResponse{
-		ID:                    updatedUser.ID,
-		Name:                  updatedUser.Name,
-		Birthdate:             updatedUser.Birthdate,
-		Categories:            updatedUser.Categories,
-		RegistrationCompleted: updatedUser.RegistrationCompleted,
-		SetupCompleted:        updatedUser.SetupCompleted,
-		State:                 state,
+		ID:         updatedUser.ID,
+		Name:       updatedUser.Name,
+		Birthdate:  updatedUser.Birthdate,
+		Categories: updatedUser.Categories,
+		State:      state,
 	}, nil
 }
 
@@ -268,19 +262,17 @@ func (s *UserService) UpdateCommunicationSettings(ctx context.Context, userId st
 	}
 
 	return model.MeResponse{
-		ID:                    updatedUser.ID,
-		Name:                  updatedUser.Name,
-		Birthdate:             updatedUser.Birthdate,
-		Categories:            updatedUser.Categories,
-		RegistrationCompleted: updatedUser.RegistrationCompleted,
-		SetupCompleted:        updatedUser.SetupCompleted,
-		ProfileImage:          updatedUser.ProfileImage,
-		IsProfileImageSafe:    updatedUser.IsProfileImageSafe,
-		ChatThreshold:         updatedUser.ChatThreshold,
-		NotifyOnPublish:       updatedUser.NotifyOnPublish,
-		NotifyOnFollow:        updatedUser.NotifyOnFollow,
-		NotifyOnReply:         updatedUser.NotifyOnReply,
-		State:                 state,
+		ID:                 updatedUser.ID,
+		Name:               updatedUser.Name,
+		Birthdate:          updatedUser.Birthdate,
+		Categories:         updatedUser.Categories,
+		ProfileImage:       updatedUser.ProfileImage,
+		IsProfileImageSafe: updatedUser.IsProfileImageSafe,
+		ChatThreshold:      updatedUser.ChatThreshold,
+		NotifyOnPublish:    updatedUser.NotifyOnPublish,
+		NotifyOnFollow:     updatedUser.NotifyOnFollow,
+		NotifyOnReply:      updatedUser.NotifyOnReply,
+		State:              state,
 	}, nil
 }
 
