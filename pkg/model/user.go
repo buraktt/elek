@@ -140,4 +140,5 @@ type UpdateCommunicationSettingsRequest struct {
 	NotifyOnPublish bool `json:"notifyOnPublish"`
 	NotifyOnFollow  bool `json:"notifyOnFollow"`
 	NotifyOnReply   bool `json:"notifyOnReply"`
+	IsOnboarding    bool `json:"isOnboarding,omitempty"`
 }

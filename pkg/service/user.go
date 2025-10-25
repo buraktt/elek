@@ -29,7 +29,7 @@ type UserServiceInterface interface {
 	GetUserByID(ctx context.Context, id string) (*model.User, error)
 	UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.MeResponse, error)
 	UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.MeResponse, error)
-	UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error)
+	UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool, isOnboarding bool) (model.MeResponse, error)
 	IncrementLikes(ctx context.Context, id string) (*model.User, error)
 	DecrementLikes(ctx context.Context, id string) (*model.User, error)
 	IncrementDislikes(ctx context.Context, id string) (*model.User, error)
@@ -218,6 +218,11 @@ func (s *UserService) UpdateInfo(ctx context.Context, userId, name string, birth
 		return model.MeResponse{}, err
 	}
 
+	state := ""
+	if updatedUser.State != nil {
+		state = string(*updatedUser.State)
+	}
+
 	return model.MeResponse{
 		ID:                    updatedUser.ID,
 		Name:                  updatedUser.Name,
@@ -225,10 +230,11 @@ func (s *UserService) UpdateInfo(ctx context.Context, userId, name string, birth
 		Categories:            updatedUser.Categories,
 		RegistrationCompleted: updatedUser.RegistrationCompleted,
 		SetupCompleted:        updatedUser.SetupCompleted,
+		State:                 state,
 	}, nil
 }
 
-func (s *UserService) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error) {
+func (s *UserService) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool, isOnboarding bool) (model.MeResponse, error) {
 	if chatThreshold < 0 || chatThreshold > 100 {
 		return model.MeResponse{}, model.ErrInvalidChatThreshold
 	}
@@ -236,6 +242,29 @@ func (s *UserService) UpdateCommunicationSettings(ctx context.Context, userId st
 	updatedUser, err := s.data.User().UpdateCommunicationSettings(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply)
 	if err != nil {
 		return model.MeResponse{}, err
+	}
+
+	// If this call was part of onboarding flow and isOnboarding is true,
+	// unset the user state (clear it) to move past onboarding.
+	if isOnboarding {
+		// clear state field
+		updates := bson.M{"state": nil, "updatedAt": time.Now()}
+		if _, err := s.data.User().FindAndUpdate(ctx, userId, updates); err != nil {
+			return model.MeResponse{}, err
+		}
+		// refresh the updatedUser with latest values
+		latest, err := s.data.User().FindByID(ctx, userId)
+		if err != nil {
+			return model.MeResponse{}, err
+		}
+		if latest != nil {
+			updatedUser = *latest
+		}
+	}
+
+	state := ""
+	if updatedUser.State != nil {
+		state = string(*updatedUser.State)
 	}
 
 	return model.MeResponse{
@@ -251,6 +280,7 @@ func (s *UserService) UpdateCommunicationSettings(ctx context.Context, userId st
 		NotifyOnPublish:       updatedUser.NotifyOnPublish,
 		NotifyOnFollow:        updatedUser.NotifyOnFollow,
 		NotifyOnReply:         updatedUser.NotifyOnReply,
+		State:                 state,
 	}, nil
 }
 

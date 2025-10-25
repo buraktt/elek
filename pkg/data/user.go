@@ -273,6 +273,7 @@ func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, bi
 		"birthdate":             birthdate,
 		"registrationCompleted": true,
 		"updatedAt":             time.Now(),
+		"state":                 model.UserStateCategories,
 	}
 
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)

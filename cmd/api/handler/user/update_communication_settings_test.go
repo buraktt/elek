@@ -31,7 +31,7 @@ func (suite *UpdateCommunicationSettingsHandlerTestSuite) SetupTest() {
 
 func (suite *UpdateCommunicationSettingsHandlerTestSuite) TestUpdateCommunicationSettings_Success() {
 	expectedResponse := model.MeResponse{ID: "user-1", ChatThreshold: 50, NotifyOnPublish: true, NotifyOnFollow: false, NotifyOnReply: true}
-	suite.mockUserSvc.On("UpdateCommunicationSettings", mock.Anything, "user-1", 50, true, false, true).Return(expectedResponse, nil)
+	suite.mockUserSvc.On("UpdateCommunicationSettings", mock.Anything, "user-1", 50, true, false, true, false).Return(expectedResponse, nil)
 
 	reqBody := model.UpdateCommunicationSettingsRequest{ChatThreshold: 50, NotifyOnPublish: true, NotifyOnFollow: false, NotifyOnReply: true}
 	body, _ := json.Marshal(reqBody)
@@ -67,7 +67,7 @@ func (suite *UpdateCommunicationSettingsHandlerTestSuite) TestUpdateCommunicatio
 }
 
 func (suite *UpdateCommunicationSettingsHandlerTestSuite) TestUpdateCommunicationSettings_InvalidChatThreshold() {
-	suite.mockUserSvc.On("UpdateCommunicationSettings", mock.Anything, "user-1", 150, true, false, true).Return(model.MeResponse{}, model.ErrInvalidChatThreshold)
+	suite.mockUserSvc.On("UpdateCommunicationSettings", mock.Anything, "user-1", 150, true, false, true, false).Return(model.MeResponse{}, model.ErrInvalidChatThreshold)
 
 	reqBody := model.UpdateCommunicationSettingsRequest{ChatThreshold: 150, NotifyOnPublish: true, NotifyOnFollow: false, NotifyOnReply: true}
 	body, _ := json.Marshal(reqBody)
@@ -83,7 +83,7 @@ func (suite *UpdateCommunicationSettingsHandlerTestSuite) TestUpdateCommunicatio
 }
 
 func (suite *UpdateCommunicationSettingsHandlerTestSuite) TestUpdateCommunicationSettings_ServiceError() {
-	suite.mockUserSvc.On("UpdateCommunicationSettings", mock.Anything, "user-1", 50, true, false, true).Return(model.MeResponse{}, errors.New("service error"))
+	suite.mockUserSvc.On("UpdateCommunicationSettings", mock.Anything, "user-1", 50, true, false, true, false).Return(model.MeResponse{}, errors.New("service error"))
 
 	reqBody := model.UpdateCommunicationSettingsRequest{ChatThreshold: 50, NotifyOnPublish: true, NotifyOnFollow: false, NotifyOnReply: true}
 	body, _ := json.Marshal(reqBody)

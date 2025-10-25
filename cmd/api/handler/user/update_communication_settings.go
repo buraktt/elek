@@ -17,7 +17,7 @@ func (h *UserHandler) UpdateCommunicationSettings(w http.ResponseWriter, r *http
 		return
 	}
 
-	resp, err := h.svc.User().UpdateCommunicationSettings(r.Context(), userId, req.ChatThreshold, req.NotifyOnPublish, req.NotifyOnFollow, req.NotifyOnReply)
+	resp, err := h.svc.User().UpdateCommunicationSettings(r.Context(), userId, req.ChatThreshold, req.NotifyOnPublish, req.NotifyOnFollow, req.NotifyOnReply, req.IsOnboarding)
 	if err != nil {
 		switch err {
 		case model.ErrInvalidChatThreshold:

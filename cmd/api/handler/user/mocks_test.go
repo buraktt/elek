@@ -68,8 +68,8 @@ func (m *MockUserService) UpdateInfo(ctx context.Context, userId, name string, b
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 
-func (m *MockUserService) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error) {
-	args := m.Called(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply)
+func (m *MockUserService) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool, isOnboarding bool) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply, isOnboarding)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 

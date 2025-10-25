@@ -208,8 +208,8 @@ func (m *MockUserServiceInterface) UpdateInfo(ctx context.Context, userId, name 
 	args := m.Called(ctx, userId, name, birthdate)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
-func (m *MockUserServiceInterface) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.MeResponse, error) {
-	args := m.Called(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply)
+func (m *MockUserServiceInterface) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool, isOnboarding bool) (model.MeResponse, error) {
+	args := m.Called(ctx, userId, chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply, isOnboarding)
 	return args.Get(0).(model.MeResponse), args.Error(1)
 }
 func (m *MockUserServiceInterface) IncrementLikes(ctx context.Context, id string) (*model.User, error) {
