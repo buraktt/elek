@@ -11,25 +11,25 @@ const (
 )
 
 type User struct {
-	ID                    string     `bson:"_id,omitempty" json:"id"`
-	IsActive              bool       `bson:"isActive" json:"isActive"`
-	State                 *UserState `bson:"state,omitempty" json:"state,omitempty"`
-	Name                  string     `bson:"name,omitempty" json:"name"`
-	Birthdate             *time.Time `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
-	Categories            []string   `bson:"categories" json:"categories"`
-	Labels                []string   `bson:"labels,omitempty" json:"-"`
-	Likes                 int        `bson:"likes" json:"likes"`
-	Dislikes              int        `bson:"dislikes" json:"dislikes"`
-	Comments              int        `bson:"comments" json:"comments"`
-	Chats                 []string   `bson:"chats" json:"chats"`
-	CreatedAt             time.Time  `bson:"createdAt" json:"-"`
-	UpdatedAt             time.Time  `bson:"updatedAt" json:"-"`
-	ProfileImage          string     `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
-	IsProfileImageSafe    bool       `bson:"isProfileImageSafe" json:"isProfileImageSafe"`
-	ChatThreshold         int        `bson:"chatThreshold" json:"chatThreshold"`
-	NotifyOnPublish       bool       `bson:"notifyOnPublish" json:"notifyOnPublish"`
-	NotifyOnFollow        bool       `bson:"notifyOnFollow" json:"notifyOnFollow"`
-	NotifyOnReply         bool       `bson:"notifyOnReply" json:"notifyOnReply"`
+	ID                 string     `bson:"_id,omitempty" json:"id"`
+	IsActive           bool       `bson:"isActive" json:"isActive"`
+	State              *UserState `bson:"state,omitempty" json:"state,omitempty"`
+	Name               string     `bson:"name,omitempty" json:"name"`
+	Birthdate          *time.Time `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
+	Categories         []string   `bson:"categories" json:"categories"`
+	Labels             []string   `bson:"labels,omitempty" json:"-"`
+	Likes              int        `bson:"likes" json:"likes"`
+	Dislikes           int        `bson:"dislikes" json:"dislikes"`
+	Comments           int        `bson:"comments" json:"comments"`
+	Chats              []string   `bson:"chats" json:"chats"`
+	CreatedAt          time.Time  `bson:"createdAt" json:"-"`
+	UpdatedAt          time.Time  `bson:"updatedAt" json:"-"`
+	ProfileImage       string     `bson:"profileImage,omitempty" json:"profileImage,omitempty"`
+	IsProfileImageSafe bool       `bson:"isProfileImageSafe" json:"isProfileImageSafe"`
+	ChatThreshold      int        `bson:"chatThreshold" json:"chatThreshold"`
+	NotifyOnPublish    bool       `bson:"notifyOnPublish" json:"notifyOnPublish"`
+	NotifyOnFollow     bool       `bson:"notifyOnFollow" json:"notifyOnFollow"`
+	NotifyOnReply      bool       `bson:"notifyOnReply" json:"notifyOnReply"`
 }
 
 type UpdateInfoRequest struct {
@@ -43,18 +43,18 @@ type UpdateInfoResponse struct {
 }
 
 type MeResponse struct {
-	ID                    string     `json:"id"`
-	Name                  string     `json:"name"`
-	Birthdate             *time.Time `json:"birthday,omitempty"`
-	Categories            []string   `json:"categories"`
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	Birthdate  *time.Time `json:"birthday,omitempty"`
+	Categories []string   `json:"categories"`
 	// registration/setup flags removed; client should rely on `state` and other fields
-	ProfileImage          string     `json:"profileImage,omitempty"`
-	IsProfileImageSafe    bool       `json:"isProfileImageSafe"`
-	ChatThreshold         int        `json:"chatThreshold"`
-	NotifyOnPublish       bool       `json:"notifyOnPublish"`
-	NotifyOnFollow        bool       `json:"notifyOnFollow"`
-	NotifyOnReply         bool       `json:"notifyOnReply"`
-	State                 string     `json:"state,omitempty"`
+	ProfileImage       string `json:"profileImage,omitempty"`
+	IsProfileImageSafe bool   `json:"isProfileImageSafe"`
+	ChatThreshold      int    `json:"chatThreshold"`
+	NotifyOnPublish    bool   `json:"notifyOnPublish"`
+	NotifyOnFollow     bool   `json:"notifyOnFollow"`
+	NotifyOnReply      bool   `json:"notifyOnReply"`
+	State              string `json:"state,omitempty"`
 }
 
 type RegisterRequest struct {
