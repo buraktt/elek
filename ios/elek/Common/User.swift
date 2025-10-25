@@ -7,8 +7,6 @@ struct User: Codable, Equatable {
     let id: String
     let name: String
     let birthday: String?
-    let registrationCompleted: Bool
-    let setupCompleted: Bool
     var categories: [String]?
     // Onboarding/user flow state coming from server (e.g. "register", "categories", "communicationPreferences")
     var state: String?
@@ -24,9 +22,7 @@ struct User: Codable, Equatable {
     static func == (lhs: User, rhs: User) -> Bool {
         lhs.id == rhs.id &&
         lhs.name == rhs.name &&
-        lhs.birthday == rhs.birthday &&
-        lhs.registrationCompleted == rhs.registrationCompleted &&
-        lhs.setupCompleted == rhs.setupCompleted &&
+    lhs.birthday == rhs.birthday &&
         lhs.profileImageUrl == rhs.profileImageUrl &&
         lhs.profileImage == rhs.profileImage &&
         lhs.isProfileImageSafe == rhs.isProfileImageSafe &&

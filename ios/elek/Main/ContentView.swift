@@ -69,9 +69,7 @@ struct ContentView: View {
                     isShowingSplash = false
                 }
             }
-            .onChange(of: userStore.registrationCompleted) { _, _ in
-                // no-op: routing is driven by user.state now
-            }
+            // routing driven entirely by server-provided user.state; no local registration flag
             .onChange(of: isLoggedIn) { oldValue, newValue in
                 if !newValue {
                     TokenStorage.shared.clearTokens()

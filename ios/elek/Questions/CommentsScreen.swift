@@ -473,8 +473,6 @@ struct PreviewCommentsScreen: View {
             userStore.user = User(id: previewUserId,
                                   name: "Preview User",
                                   birthday: nil,
-                                  registrationCompleted: true,
-                                  setupCompleted: true,
                                   categories: nil,
                                   profileImageUrl: nil,
                                   profileImage: nil,

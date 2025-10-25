@@ -107,7 +107,7 @@ struct CategorySelectionScreen: View {
                     updatedUser.categories = updatedCategories
                     userStore.user = updatedUser
                 }
-                // Fetch the updated user to get setupCompleted
+                // Refresh user state from server (routing uses server-provided `state`)
                 Task {
                     await userStore.fetchUser()
                 }

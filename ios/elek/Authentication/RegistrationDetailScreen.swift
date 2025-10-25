@@ -132,7 +132,7 @@ struct RegistrationDetailScreen: View {
                 switch result {
                 case .success(let user):
                     userStore.user = user
-                    userStore.registrationCompleted = true
+                    // registrationCompleted flag removed; routing uses server-provided `state`
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
                 }

@@ -97,7 +97,7 @@ Edge cases:
 ### UserStore (elek/Common/UserStore.swift)
 
 - Purpose: observable app state for the currently logged in user. Used by SwiftUI views and flows that need up-to-date user info.
-- Type: singleton (`UserStore.shared`), `ObservableObject` with `@Published var user: User?` and `@Published var registrationCompleted`.
+- Type: singleton (`UserStore.shared`), `ObservableObject` with `@Published var user: User?`. Routing is handled by server-provided `state`.
 - Key methods:
   - `fetchUser()` (async wrapper around `ApiService.shared.fetchUser`)
   - `logout(completion:)` — unregisters device, clears Keychain tokens, signs out of Google (`GIDSignIn`), clears user state.

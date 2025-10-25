@@ -5,7 +5,7 @@ class UserStore: ObservableObject {
     static let shared = UserStore()
 
     @Published var user: User?
-    @Published var registrationCompleted = false
+    // registrationCompleted flag removed; routing relies on server-provided `state`
     
     func fetchUser() async {
         await withCheckedContinuation { continuation in
@@ -42,7 +42,6 @@ class UserStore: ObservableObject {
             
             // Clear user data
             self?.user = nil
-            self?.registrationCompleted = false
             
             completion?()
         }
