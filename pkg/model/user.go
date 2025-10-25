@@ -2,9 +2,18 @@ package model
 
 import "time"
 
+type UserState string
+
+const (
+	UserStateRegister                 UserState = "register"
+	UserStateCategories               UserState = "categories"
+	UserStateCommunicationPreferences UserState = "communicationPreferences"
+)
+
 type User struct {
 	ID                    string     `bson:"_id,omitempty" json:"id"`
 	IsActive              bool       `bson:"isActive" json:"isActive"`
+	State                 *UserState `bson:"state,omitempty" json:"state,omitempty"`
 	Name                  string     `bson:"name,omitempty" json:"name"`
 	Birthdate             *time.Time `bson:"birthdate,omitempty" json:"birthdate,omitempty"`
 	Categories            []string   `bson:"categories" json:"categories"`
