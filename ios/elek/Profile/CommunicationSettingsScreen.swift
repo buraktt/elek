@@ -84,7 +84,7 @@ struct CommunicationSettingsScreen: View {
     private func save() {
         saving = true
         errorMessage = nil
-        ApiService.shared.updateCommunicationSettings(chatThreshold: Int(chatThreshold), notifyOnPublish: notifyOnPublish, notifyOnFollow: notifyOnFollow, notifyOnReply: notifyOnReply) { result in
+        ApiService.shared.updateCommunicationSettings(chatThreshold: Int(chatThreshold), notifyOnPublish: notifyOnPublish, notifyOnFollow: notifyOnFollow, notifyOnReply: notifyOnReply, isOnboarding: true) { result in
             DispatchQueue.main.async {
                 self.saving = false
                 switch result {

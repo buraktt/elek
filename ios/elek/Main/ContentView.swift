@@ -28,6 +28,13 @@ struct ContentView: View {
                             CategorySelectionScreen(isOnboarding: true)
                                 .environmentObject(userStore)
                                 .environmentObject(categoryStore)
+                        } else if state == "communicationPreferences" {
+                            CommunicationSettingsScreen()
+                                .environmentObject(userStore)
+                                .environmentObject(categoryStore)
+                                .onAppear {
+                                    // pass the onboarding flag when saving from the screen
+                                }
                         } else if state == "" {
                             // No state means normal flow -> show home
                             HomeScreen(isLoggedIn: $isLoggedIn)
