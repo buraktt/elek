@@ -10,6 +10,8 @@ struct User: Codable, Equatable {
     let registrationCompleted: Bool
     let setupCompleted: Bool
     var categories: [String]?
+    // Onboarding/user flow state coming from server (e.g. "register", "categories", "communicationPreferences")
+    var state: String?
     let profileImageUrl: String?
     var profileImage: String?
     var isProfileImageSafe: Bool?
@@ -33,5 +35,6 @@ struct User: Codable, Equatable {
         && lhs.notifyOnPublish == rhs.notifyOnPublish
         && lhs.notifyOnFollow == rhs.notifyOnFollow
         && lhs.notifyOnReply == rhs.notifyOnReply
+        && lhs.state == rhs.state
     }
 }

@@ -23,7 +23,7 @@ class LoginScreenTests: XCTestCase {
 
     override func setUpWithError() throws {
         mockSession = MockNetworkSession()
-        sut = LoginScreen(networkSession: mockSession)
+    sut = LoginScreen(onLoginSuccess: {}, networkSession: mockSession)
     }
 
     override func tearDownWithError() throws {

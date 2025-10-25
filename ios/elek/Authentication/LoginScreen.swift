@@ -13,13 +13,11 @@ struct LoginScreen: View {
     @State private var showPasswordModal = false
     @State private var errorMessage: String?
     var onLoginSuccess: () -> Void
-    @Binding var showRegistrationDetail: Bool
     @EnvironmentObject var userStore: UserStore
 
     let networkSession: NetworkSession
 
-    init(showRegistrationDetail: Binding<Bool>, onLoginSuccess: @escaping () -> Void, networkSession: NetworkSession = URLSession.shared) {
-        self._showRegistrationDetail = showRegistrationDetail
+    init(onLoginSuccess: @escaping () -> Void, networkSession: NetworkSession = URLSession.shared) {
         self.onLoginSuccess = onLoginSuccess
         self.networkSession = networkSession
     }
@@ -60,7 +58,7 @@ struct LoginScreen: View {
                     .padding(.horizontal)
             }
             .sheet(isPresented: $showPasswordModal) {
-                PasswordModal(isPresented: $showPasswordModal, showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: onLoginSuccess, email: email)
+                PasswordModal(isPresented: $showPasswordModal, onLoginSuccess: onLoginSuccess, email: email)
                     .environmentObject(userStore)
             }
 
@@ -241,7 +239,7 @@ struct LoginScreen_Previews: PreviewProvider {
 
 struct Landing_Previews: PreviewProvider {
     static var previews: some View {
-        LoginScreen(showRegistrationDetail: .constant(false), onLoginSuccess: {})
+        LoginScreen(onLoginSuccess: {})
             .environmentObject(UserStore.shared)
     }
 }

@@ -3,6 +3,8 @@ import SwiftUI
 struct CategorySelectionScreen: View {
     @EnvironmentObject var userStore: UserStore
     @EnvironmentObject var categoryStore: CategoryStore
+    // When true the screen is shown as part of onboarding flow
+    var isOnboarding: Bool = false
     @State private var selectedCategories = Set<String>()
     @State private var errorMessage: String?
     @State private var isLoading = false
@@ -96,7 +98,7 @@ struct CategorySelectionScreen: View {
         isLoading = true
         let selectedCategoryIds = Array(selectedCategories)
 
-        ApiService.shared.updateCategories(categories: selectedCategoryIds) { result in
+        ApiService.shared.updateCategories(categories: selectedCategoryIds, isOnboarding: isOnboarding) { result in
             isLoading = false
             switch result {
             case .success(let updatedCategories):

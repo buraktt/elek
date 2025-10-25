@@ -2,7 +2,6 @@ import SwiftUI
 
 struct PasswordModal: View {
     @Binding var isPresented: Bool
-    @Binding var showRegistrationDetail: Bool
     var onLoginSuccess: () -> Void
     @State private var password = ""
     @State private var errorMessage: String?

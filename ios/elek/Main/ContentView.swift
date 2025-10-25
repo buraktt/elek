@@ -5,7 +5,7 @@ struct ContentView: View {
     @StateObject private var navigationState = NavigationState.shared
     @StateObject private var notificationManager = NotificationManager.shared
     @StateObject private var categoryStore = CategoryStore.shared
-    @State private var showRegistrationDetail = false
+    // routing is driven by server-provided user.state
     @State private var isLoggedIn = false
     @State private var isShowingSplash = true
     @State private var showApiDownScreen = false
@@ -18,27 +18,31 @@ struct ContentView: View {
                 } else if showApiDownScreen {
                     ApiDownScreen(retryAction: fetchUser)
                 } else if isLoggedIn {
-                    if showRegistrationDetail {
-                        RegistrationDetailScreen()
-                            .environmentObject(userStore)
-                    } else if let user = userStore.user {
-                        if user.registrationCompleted && !user.setupCompleted {
-                            CategorySelectionScreen()
+                    if let user = userStore.user {
+                        // Route by server-provided user.state
+                        let state = user.state ?? ""
+                        if state == "register" {
+                            RegistrationDetailScreen()
+                                .environmentObject(userStore)
+                        } else if state == "categories" {
+                            CategorySelectionScreen(isOnboarding: true)
                                 .environmentObject(userStore)
                                 .environmentObject(categoryStore)
-                        } else if user.registrationCompleted && user.setupCompleted {
+                        } else if state == "" {
+                            // No state means normal flow -> show home
                             HomeScreen(isLoggedIn: $isLoggedIn)
                                 .environmentObject(userStore)
                                 .environmentObject(navigationState)
                                 .environmentObject(categoryStore)
                         } else {
+                            // Unknown state: show a progress view while resolving
                             ProgressView()
                         }
                     } else {
                         ProgressView()
                     }
                 } else {
-                    LoginScreen(showRegistrationDetail: $showRegistrationDetail, onLoginSuccess: {
+                    LoginScreen(onLoginSuccess: {
                         isLoggedIn = true
                         fetchUser()
                     })
@@ -58,10 +62,8 @@ struct ContentView: View {
                     isShowingSplash = false
                 }
             }
-            .onChange(of: userStore.registrationCompleted) { oldValue, newValue in
-                if newValue {
-                    showRegistrationDetail = false
-                }
+            .onChange(of: userStore.registrationCompleted) { _, _ in
+                // no-op: routing is driven by user.state now
             }
             .onChange(of: isLoggedIn) { oldValue, newValue in
                 if !newValue {
@@ -93,9 +95,7 @@ struct ContentView: View {
             switch result {
             case .success(let user):
                 userStore.user = user
-                if !user.registrationCompleted {
-                    showRegistrationDetail = true
-                }
+                // Routing is handled by server-provided state (no local boolean guard needed)
 
                 // If there's a pending notification navigation, trigger it now
                 if let chatId = navigationState.chatIdToNavigate {

@@ -128,8 +128,9 @@ class ApiService {
         request(endpoint: "/category/listCategories", method: "GET", body: Optional<Data>.none, completion: completion)
     }
 
-    func updateCategories(categories: [String], completion: @escaping (Result<[String], Error>) -> Void) {
-        let requestBody = ["categories": categories]
+    func updateCategories(categories: [String], isOnboarding: Bool, completion: @escaping (Result<[String], Error>) -> Void) {
+        var requestBody: [String: Any] = ["categories": categories]
+        requestBody["isOnboarding"] = isOnboarding
         guard let body = try? JSONSerialization.data(withJSONObject: requestBody) else {
             completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
             return
