@@ -87,13 +87,13 @@ func (suite *BlockedUserRepositoryTestSuite) TestGetBlockedUsers() {
 		user2 := model.BlockedUserWithUser{ID: "2", BlockedUserID: "user-3", Name: "User Three"}
 
 		first := mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{
-			{Key: "_id", Value: user1.ID},
-			{Key: "blockedUserId", Value: user1.BlockedUserID},
+			{Key: model.ID_FIELD_NAME, Value: user1.ID},
+			{Key: BLOCKED_USER_FIELD_BLOCKED_ID, Value: user1.BlockedUserID},
 			{Key: "name", Value: user1.Name},
 		})
 		second := mtest.CreateCursorResponse(1, "foo.bar", mtest.NextBatch, bson.D{
-			{Key: "_id", Value: user2.ID},
-			{Key: "blockedUserId", Value: user2.BlockedUserID},
+			{Key: model.ID_FIELD_NAME, Value: user2.ID},
+			{Key: BLOCKED_USER_FIELD_BLOCKED_ID, Value: user2.BlockedUserID},
 			{Key: "name", Value: user2.Name},
 		})
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
