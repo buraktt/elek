@@ -37,6 +37,23 @@ type UserRepository struct {
 
 const (
 	USER_COLLECTION_NAME = "users"
+
+	USER_CATEGORIES_FIELD_NAME       = "categories"
+	USER_LIKES_FIELD_NAME            = "likes"
+	USER_FIELD_UPDATED_AT            = "updatedAt"
+	USER_FIELD_STATE                 = "state"
+	USER_FIELD_NAME                  = "name"
+	USER_FIELD_BIRTHDATE             = "birthdate"
+	USER_FIELD_PROFILE_IMAGE         = "profileImage"
+	USER_FIELD_IS_PROFILE_IMAGE_SAFE = "isProfileImageSafe"
+	USER_FIELD_CHAT_THRESHOLD        = "chatThreshold"
+	USER_FIELD_NOTIFY_ON_PUBLISH     = "notifyOnPublish"
+	USER_FIELD_NOTIFY_ON_FOLLOW      = "notifyOnFollow"
+	USER_FIELD_NOTIFY_ON_REPLY       = "notifyOnReply"
+	USER_FIELD_DISLIKES              = "dislikes"
+	USER_FIELD_IS_FOLLOWING          = "isFollowing"
+	USER_FIELD_AGE                   = "age"
+	USER_FIELD_IS_ACTIVE             = "isActive"
 )
 
 var (
@@ -85,11 +102,11 @@ func (r *UserRepository) FindByID(ctx context.Context, id string) (*model.User, 
 
 func (r *UserRepository) UpdateCategories(ctx context.Context, userId string, categories []string, isOnboarding bool) (model.User, error) {
 	updates := bson.M{
-		"categories": categories,
-		"updatedAt":  time.Now(),
+		USER_CATEGORIES_FIELD_NAME: categories,
+		USER_FIELD_UPDATED_AT:      time.Now(),
 	}
 	if isOnboarding {
-		updates["state"] = "communicationPreferences"
+		updates[USER_FIELD_STATE] = "communicationPreferences"
 	}
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)
 	if err != nil {
@@ -122,8 +139,8 @@ func (r *UserRepository) GetUserProfile(ctx context.Context, id string, currentU
 		}}},
 		bson.D{{Key: "$addFields", Value: bson.D{
 			{Key: "isFollowing", Value: bson.D{{Key: "$gt", Value: []any{bson.D{{Key: "$size", Value: "$following"}}, 0}}}},
-			{Key: "age", Value: database.Age("$birthdate")},
-			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
+			{Key: "age", Value: database.Age("$" + USER_FIELD_BIRTHDATE)},
+			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$"+USER_FIELD_PROFILE_IMAGE, "$"+USER_FIELD_IS_PROFILE_IMAGE_SAFE)},
 		}}},
 	}
 
@@ -161,8 +178,8 @@ func (r *UserRepository) ListSimilarUsers(ctx context.Context, ids []string, cur
 		addOrderField,
 		sort,
 		bson.D{{Key: "$addFields", Value: bson.D{
-			{Key: "age", Value: database.Age("$birthdate")},
-			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$profileImage", "$isProfileImageSafe")},
+			{Key: "age", Value: database.Age("$" + USER_FIELD_BIRTHDATE)},
+			{Key: "profileImage", Value: database.ProfileImage(currentUserId, "$_id", "$"+USER_FIELD_PROFILE_IMAGE, "$"+USER_FIELD_IS_PROFILE_IMAGE_SAFE)},
 		}}},
 	}
 
@@ -181,8 +198,8 @@ func (r *UserRepository) ListSimilarUsers(ctx context.Context, ids []string, cur
 
 func (r *UserRepository) RemoveProfileImage(ctx context.Context, userId string) error {
 	_, err := r.FindAndUpdate(ctx, userId, bson.M{
-		"profileImage":       nil,
-		"isProfileImageSafe": false,
+		USER_FIELD_PROFILE_IMAGE:         nil,
+		USER_FIELD_IS_PROFILE_IMAGE_SAFE: false,
 	})
 	return err
 }
@@ -190,7 +207,7 @@ func (r *UserRepository) RemoveProfileImage(ctx context.Context, userId string) 
 func (r *UserRepository) FindAndUpdate(ctx context.Context, userId string, updates bson.M) (*model.User, error) {
 	var user model.User
 	err := r.collection.FindOneAndUpdate(ctx,
-		bson.M{"_id": userId},
+		bson.M{model.ID_FIELD_NAME: userId},
 		bson.M{"$set": updates},
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
@@ -208,8 +225,8 @@ func (r *UserRepository) IncrementLikes(ctx context.Context, id string) (*model.
 
 	var user model.User
 	err := r.collection.FindOneAndUpdate(ctx,
-		bson.M{"_id": id},
-		bson.M{"$inc": bson.M{"likes": 1}},
+		bson.M{model.ID_FIELD_NAME: id},
+		bson.M{"$inc": bson.M{USER_LIKES_FIELD_NAME: 1}},
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
@@ -224,8 +241,8 @@ func (r *UserRepository) DecrementLikes(ctx context.Context, id string) (*model.
 
 	var user model.User
 	err := r.collection.FindOneAndUpdate(ctx,
-		bson.M{"_id": id},
-		bson.M{"$inc": bson.M{"likes": -1}},
+		bson.M{model.ID_FIELD_NAME: id},
+		bson.M{"$inc": bson.M{USER_LIKES_FIELD_NAME: -1}},
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
@@ -241,7 +258,7 @@ func (r *UserRepository) IncrementDislikes(ctx context.Context, id string) (*mod
 	var user model.User
 	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"_id": id},
-		bson.M{"$inc": bson.M{"dislikes": 1}},
+		bson.M{"$inc": bson.M{USER_FIELD_DISLIKES: 1}},
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
@@ -257,7 +274,7 @@ func (r *UserRepository) DecrementDislikes(ctx context.Context, id string) (*mod
 	var user model.User
 	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"_id": id},
-		bson.M{"$inc": bson.M{"dislikes": -1}},
+		bson.M{"$inc": bson.M{USER_FIELD_DISLIKES: -1}},
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&user)
 	if err != nil {
@@ -268,10 +285,10 @@ func (r *UserRepository) DecrementDislikes(ctx context.Context, id string) (*mod
 
 func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, birthdate time.Time) (model.User, error) {
 	updates := bson.M{
-		"name":      name,
-		"birthdate": birthdate,
-		"updatedAt": time.Now(),
-		"state":     model.UserStateCategories,
+		USER_FIELD_NAME:       name,
+		USER_FIELD_BIRTHDATE:  birthdate,
+		USER_FIELD_UPDATED_AT: time.Now(),
+		USER_FIELD_STATE:      model.UserStateCategories,
 	}
 
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)
@@ -286,11 +303,11 @@ func (r *UserRepository) UpdateInfo(ctx context.Context, userId, name string, bi
 
 func (r *UserRepository) UpdateCommunicationSettings(ctx context.Context, userId string, chatThreshold int, notifyOnPublish, notifyOnFollow, notifyOnReply bool) (model.User, error) {
 	updates := bson.M{
-		"chatThreshold":   chatThreshold,
-		"notifyOnPublish": notifyOnPublish,
-		"notifyOnFollow":  notifyOnFollow,
-		"notifyOnReply":   notifyOnReply,
-		"updatedAt":       time.Now(),
+		USER_FIELD_CHAT_THRESHOLD:    chatThreshold,
+		USER_FIELD_NOTIFY_ON_PUBLISH: notifyOnPublish,
+		USER_FIELD_NOTIFY_ON_FOLLOW:  notifyOnFollow,
+		USER_FIELD_NOTIFY_ON_REPLY:   notifyOnReply,
+		USER_FIELD_UPDATED_AT:        time.Now(),
 	}
 
 	updatedUser, err := r.FindAndUpdate(ctx, userId, updates)

@@ -23,3 +23,9 @@ const (
 const (
 	DailyVoteLimit = 100
 )
+
+const (
+	ID_FIELD_NAME         = "_id"
+	CREATED_AT_FIELD_NAME = "createdAt"
+	UPDATED_AT_FIELD_NAME = "updatedAt"
+)

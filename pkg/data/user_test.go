@@ -59,9 +59,9 @@ func (suite *UserRepositoryTestSuite) TestFindByID() {
 
 		// Mock FindOne response
 		mt.AddMockResponses(mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{
-			{Key: "_id", Value: user.ID},
-			{Key: "name", Value: user.Name},
-			{Key: "isActive", Value: user.IsActive},
+			{Key: model.ID_FIELD_NAME, Value: user.ID},
+			{Key: USER_FIELD_NAME, Value: user.Name},
+			{Key: USER_FIELD_IS_ACTIVE, Value: user.IsActive},
 		}))
 
 		result, err := repo.FindByID(context.Background(), "1")
@@ -102,8 +102,8 @@ func (suite *UserRepositoryTestSuite) TestIncrementLikes() {
 			bson.D{
 				{Key: "ok", Value: 1},
 				{Key: "value", Value: bson.D{
-					{Key: "_id", Value: user.ID},
-					{Key: "likes", Value: 6},
+					{Key: model.ID_FIELD_NAME, Value: user.ID},
+					{Key: USER_LIKES_FIELD_NAME, Value: 6},
 				}},
 			},
 		)
@@ -131,8 +131,8 @@ func (suite *UserRepositoryTestSuite) TestDecrementLikes() {
 			bson.D{
 				{Key: "ok", Value: 1},
 				{Key: "value", Value: bson.D{
-					{Key: "_id", Value: user.ID},
-					{Key: "likes", Value: 4},
+					{Key: model.ID_FIELD_NAME, Value: user.ID},
+					{Key: USER_LIKES_FIELD_NAME, Value: 4},
 				}},
 			},
 		)
@@ -160,8 +160,8 @@ func (suite *UserRepositoryTestSuite) TestIncrementDislikes() {
 			bson.D{
 				{Key: "ok", Value: 1},
 				{Key: "value", Value: bson.D{
-					{Key: "_id", Value: user.ID},
-					{Key: "dislikes", Value: 4},
+					{Key: model.ID_FIELD_NAME, Value: user.ID},
+					{Key: USER_FIELD_DISLIKES, Value: 4},
 				}},
 			},
 		)
@@ -190,8 +190,8 @@ func (suite *UserRepositoryTestSuite) TestDecrementDislikes() {
 			bson.D{ // for FindOneAndUpdate
 				{Key: "ok", Value: 1},
 				{Key: "value", Value: bson.D{
-					{Key: "_id", Value: user.ID},
-					{Key: "dislikes", Value: 2},
+					{Key: model.ID_FIELD_NAME, Value: user.ID},
+					{Key: USER_FIELD_DISLIKES, Value: 2},
 				}},
 			},
 		)
