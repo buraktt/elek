@@ -24,6 +24,8 @@ type CategoryRepository struct {
 
 const (
 	CATEGORY_COLLECTION_NAME = "categories"
+	CATEGORY_FIELD_IS_ACTIVE = "isActive"
+	CATEGORY_FIELD_LABEL     = "label"
 )
 
 var (
@@ -36,7 +38,7 @@ func NewCategoryRepository(db mongo.Database) CategoryRepositoryInterface {
 		collection := db.Collection(CATEGORY_COLLECTION_NAME)
 		index := mongo.IndexModel{
 			Keys: bson.D{
-				{Key: "isActive", Value: 1},
+				{Key: CATEGORY_FIELD_IS_ACTIVE, Value: 1},
 			},
 		}
 		_, err := collection.Indexes().CreateOne(context.Background(), index)
@@ -64,8 +66,8 @@ func (r *CategoryRepository) Create(ctx context.Context, category *model.Categor
 }
 
 func (r *CategoryRepository) ListAllActive(ctx context.Context) ([]model.ListCategory, error) {
-	filter := bson.M{"isActive": true}
-	projection := bson.M{"_id": 1, "label": 1}
+	filter := bson.M{CATEGORY_FIELD_IS_ACTIVE: true}
+	projection := bson.M{model.ID_FIELD_NAME: 1, CATEGORY_FIELD_LABEL: 1}
 	findOptions := options.Find().SetProjection(projection)
 
 	cursor, err := r.collection.Find(ctx, filter, findOptions)

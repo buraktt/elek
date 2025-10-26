@@ -53,12 +53,12 @@ func (suite *CategoryRepositoryTestSuite) TestListAllActive() {
 		cat2 := model.ListCategory{ID: "2", Label: "Active Category 2"}
 
 		first := mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{
-			{Key: "_id", Value: cat1.ID},
-			{Key: "label", Value: cat1.Label},
+			{Key: model.ID_FIELD_NAME, Value: cat1.ID},
+			{Key: CATEGORY_FIELD_LABEL, Value: cat1.Label},
 		})
 		second := mtest.CreateCursorResponse(1, "foo.bar", mtest.NextBatch, bson.D{
-			{Key: "_id", Value: cat2.ID},
-			{Key: "label", Value: cat2.Label},
+			{Key: model.ID_FIELD_NAME, Value: cat2.ID},
+			{Key: CATEGORY_FIELD_LABEL, Value: cat2.Label},
 		})
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)
 		mt.AddMockResponses(first, second, killCursors)
