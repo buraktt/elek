@@ -24,6 +24,7 @@ type BadgeRepository struct {
 
 const (
 	BADGE_COLLECTION_NAME = "badges"
+	BADGE_FIELD_EXPIRESAT = "expiresAt"
 )
 
 var (
@@ -37,7 +38,7 @@ func NewBadgeRepository(db mongo.Database) BadgeRepositoryInterface {
 
 		userIndex := mongo.IndexModel{
 			Keys: bson.D{
-				{Key: "user", Value: 1},
+				{Key: model.USER_FIELD_NAME, Value: 1},
 			},
 		}
 
@@ -48,7 +49,7 @@ func NewBadgeRepository(db mongo.Database) BadgeRepositoryInterface {
 
 		ttlIndex := mongo.IndexModel{
 			Keys: bson.D{
-				{Key: "expiresAt", Value: 1},
+				{Key: BADGE_FIELD_EXPIRESAT, Value: 1},
 			},
 			Options: options.Index().SetExpireAfterSeconds(0).SetSparse(true),
 		}
@@ -77,7 +78,7 @@ func (r *BadgeRepository) Create(ctx context.Context, badge *model.Badge) error 
 
 func (r *BadgeRepository) GetByUser(ctx context.Context, userID string) ([]*model.UserBadgeResponse, error) {
 	var badges []*model.UserBadgeResponse
-	cursor, err := r.collection.Find(ctx, bson.M{"user": userID})
+	cursor, err := r.collection.Find(ctx, bson.M{model.USER_FIELD_NAME: userID})
 	if err != nil {
 		return nil, err
 	}

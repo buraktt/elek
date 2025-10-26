@@ -53,13 +53,13 @@ func (suite *BadgeRepositoryTestSuite) TestGetByUser() {
 		badge2 := model.Badge{ID: "2", User: "user-123", Badge: "badge2"}
 
 		first := mtest.CreateCursorResponse(1, "foo.bar", mtest.FirstBatch, bson.D{
-			{Key: "_id", Value: badge1.ID},
-			{Key: "user", Value: badge1.User},
+			{Key: model.ID_FIELD_NAME, Value: badge1.ID},
+			{Key: model.USER_FIELD_NAME, Value: badge1.User},
 			{Key: "badge", Value: badge1.Badge},
 		})
 		second := mtest.CreateCursorResponse(1, "foo.bar", mtest.NextBatch, bson.D{
-			{Key: "_id", Value: badge2.ID},
-			{Key: "user", Value: badge2.User},
+			{Key: model.ID_FIELD_NAME, Value: badge2.ID},
+			{Key: model.USER_FIELD_NAME, Value: badge2.User},
 			{Key: "badge", Value: badge2.Badge},
 		})
 		killCursors := mtest.CreateCursorResponse(0, "foo.bar", mtest.NextBatch)

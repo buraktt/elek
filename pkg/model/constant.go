@@ -28,4 +28,5 @@ const (
 	ID_FIELD_NAME         = "_id"
 	CREATED_AT_FIELD_NAME = "createdAt"
 	UPDATED_AT_FIELD_NAME = "updatedAt"
+	USER_FIELD_NAME       = "user"
 )
