@@ -51,6 +51,24 @@ function UserEditContent({ userId }: { userId: string }) {
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<Partial<User>>({});
 
+  // Helper function to generate profile image URL
+  const getProfileImageUrl = (
+    profileImage: string | undefined,
+    isThumbnail: boolean = false
+  ) => {
+    if (!profileImage) return "";
+    let filename = profileImage;
+    if (isThumbnail) {
+      const lastDotIndex = profileImage.lastIndexOf(".");
+      if (lastDotIndex !== -1) {
+        const name = profileImage.substring(0, lastDotIndex);
+        const ext = profileImage.substring(lastDotIndex);
+        filename = `${name}_t${ext}`;
+      }
+    }
+    return `${import.meta.env.VITE_S3_PUBLIC_URL || ""}/${filename}`;
+  };
+
   // Fetch user on mount
   useEffect(() => {
     const fetchUserData = async () => {
@@ -250,13 +268,13 @@ function UserEditContent({ userId }: { userId: string }) {
           </div>
           {user.profileImage && (
             <a
-              href={`${import.meta.env.VITE_S3_PUBLIC_URL || ""}/${user.profileImage}`}
+              href={getProfileImageUrl(user.profileImage)}
               target="_blank"
               rel="noopener noreferrer"
               className="block"
             >
               <img
-                src={`${import.meta.env.VITE_S3_PUBLIC_URL || ""}/${user.profileImage}`}
+                src={getProfileImageUrl(user.profileImage, true)}
                 alt="Profile"
                 className="w-16 h-16 rounded-full object-cover hover:opacity-80 transition-opacity"
               />
