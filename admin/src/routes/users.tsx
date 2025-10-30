@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Loader, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -51,6 +51,7 @@ interface UserListItem {
 }
 
 function UsersContent() {
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [pageSize] = useState(20);
   const [search, setSearch] = useState("");
@@ -128,9 +129,7 @@ function UsersContent() {
           <Users className="w-8 h-8 text-cyan-600" />
           <h1 className="text-3xl font-bold text-slate-50">Users Management</h1>
         </div>
-        <p className="text-gray-400">
-          Manage and view all users in the system
-        </p>
+        <p className="text-gray-400">Manage and view all users in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -170,9 +169,7 @@ function UsersContent() {
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">
-                  Loading users...
-                </span>
+                <span className="text-gray-400">Loading users...</span>
               </div>
             </div>
           ) : users.length === 0 ? (
@@ -195,6 +192,9 @@ function UsersContent() {
                       </th>
                       <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
                         Status
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Actions
                       </th>
                       {/* <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
                         Created
@@ -240,6 +240,29 @@ function UsersContent() {
                               Inactive
                             </span>
                           )}
+                        </td>
+                        <td className="py-3 px-4">
+                          <button
+                            onClick={() =>
+                              navigate({ to: `/user/${user._id}` })
+                            }
+                            className="inline-flex items-center gap-2 px-3 py-1 rounded text-xs font-medium bg-cyan-100 dark:bg-cyan-900 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-200 dark:hover:bg-cyan-800 transition-colors cursor-pointer"
+                          >
+                            <svg
+                              className="w-3 h-3"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                              />
+                            </svg>
+                            Edit
+                          </button>
                         </td>
                         {/* <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
                           {user.createdAt

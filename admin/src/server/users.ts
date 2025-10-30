@@ -113,3 +113,104 @@ export async function getAvailableRoles(): Promise<string[]> {
     return [];
   }
 }
+
+export async function getUser(userId: string): Promise<any> {
+  const { db } = await connectToDatabase();
+
+  try {
+    const user = await db.collection("users").findOne({
+      _id: userId,
+    } as any);
+
+    if (!user) {
+      return null;
+    }
+
+    // Format the response
+    return {
+      _id: user._id?.toString?.() || user._id,
+      name: user.name || "",
+      birthdate: user.birthdate
+        ? new Date(user.birthdate).toISOString()
+        : undefined,
+      isActive: user.isActive ?? true,
+      isProfileImageSafe: user.isProfileImageSafe ?? true,
+      profileImage: user.profileImage || undefined,
+      votes: user.votes || 0,
+      skips: user.skips || 0,
+      likes: user.likes || 0,
+      dislikes: user.dislikes || 0,
+      categories: user.categories || [],
+      createdAt: user.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: user.updatedAt?.toISOString?.() || new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw new Error("Failed to fetch user");
+  }
+}
+
+export async function updateUser(
+  userId: string,
+  data: Partial<any>
+): Promise<any> {
+  const { db } = await connectToDatabase();
+
+  try {
+    // Only allow updating specific fields
+    const updateData: Record<string, any> = {};
+
+    if (data.name !== undefined) {
+      updateData.name = data.name;
+    }
+
+    if (data.birthdate !== undefined) {
+      updateData.birthdate = data.birthdate ? new Date(data.birthdate) : null;
+    }
+
+    if (data.isActive !== undefined) {
+      updateData.isActive = data.isActive;
+    }
+
+    if (data.isProfileImageSafe !== undefined) {
+      updateData.isProfileImageSafe = data.isProfileImageSafe;
+    }
+
+    updateData.updatedAt = new Date();
+
+    const result = await db
+      .collection("users")
+      .findOneAndUpdate(
+        { _id: userId } as any,
+        { $set: updateData },
+        { returnDocument: "after" }
+      );
+
+    if (!result || !result.value) {
+      return null;
+    }
+
+    // Format the response
+    const user = result.value;
+    return {
+      _id: user._id?.toString?.() || user._id,
+      name: user.name || "",
+      birthdate: user.birthdate
+        ? new Date(user.birthdate).toISOString()
+        : undefined,
+      isActive: user.isActive ?? true,
+      isProfileImageSafe: user.isProfileImageSafe ?? true,
+      profileImage: user.profileImage || undefined,
+      votes: user.votes || 0,
+      skips: user.skips || 0,
+      likes: user.likes || 0,
+      dislikes: user.dislikes || 0,
+      categories: user.categories || [],
+      createdAt: user.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: user.updatedAt?.toISOString?.() || new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("Error updating user:", error);
+    throw new Error("Failed to update user");
+  }
+}
