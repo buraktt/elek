@@ -14,7 +14,6 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
 import { Route as ApiUsersRouteImport } from './routes/api/users'
-import { Route as UsersEditUserIdRouteImport } from './routes/users.edit.$userId'
 import { Route as DemoStartServerFuncsRouteImport } from './routes/demo/start.server-funcs'
 import { Route as DemoStartApiRequestRouteImport } from './routes/demo/start.api-request'
 import { Route as DemoApiNamesRouteImport } from './routes/demo/api.names'
@@ -49,11 +48,6 @@ const ApiUsersRoute = ApiUsersRouteImport.update({
   id: '/api/users',
   path: '/api/users',
   getParentRoute: () => rootRouteImport,
-} as any)
-const UsersEditUserIdRoute = UsersEditUserIdRouteImport.update({
-  id: '/edit/$userId',
-  path: '/edit/$userId',
-  getParentRoute: () => UsersRoute,
 } as any)
 const DemoStartServerFuncsRoute = DemoStartServerFuncsRouteImport.update({
   id: '/demo/start/server-funcs',
@@ -104,7 +98,7 @@ const DemoStartSsrDataOnlyRoute = DemoStartSsrDataOnlyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/users': typeof UsersRouteWithChildren
+  '/users': typeof UsersRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/user/$userId': typeof UserUserIdRoute
   '/api/user/$userId': typeof ApiUserUserIdRoute
@@ -112,7 +106,6 @@ export interface FileRoutesByFullPath {
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
-  '/users/edit/$userId': typeof UsersEditUserIdRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
@@ -121,7 +114,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/users': typeof UsersRouteWithChildren
+  '/users': typeof UsersRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/user/$userId': typeof UserUserIdRoute
   '/api/user/$userId': typeof ApiUserUserIdRoute
@@ -129,7 +122,6 @@ export interface FileRoutesByTo {
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
-  '/users/edit/$userId': typeof UsersEditUserIdRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
@@ -139,7 +131,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/users': typeof UsersRouteWithChildren
+  '/users': typeof UsersRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/user/$userId': typeof UserUserIdRoute
   '/api/user/$userId': typeof ApiUserUserIdRoute
@@ -147,7 +139,6 @@ export interface FileRoutesById {
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
-  '/users/edit/$userId': typeof UsersEditUserIdRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
@@ -166,7 +157,6 @@ export interface FileRouteTypes {
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
-    | '/users/edit/$userId'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
@@ -183,7 +173,6 @@ export interface FileRouteTypes {
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
-    | '/users/edit/$userId'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
@@ -200,7 +189,6 @@ export interface FileRouteTypes {
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
-    | '/users/edit/$userId'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
@@ -210,7 +198,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
-  UsersRoute: typeof UsersRouteWithChildren
+  UsersRoute: typeof UsersRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
   UserUserIdRoute: typeof UserUserIdRoute
   ApiUserUserIdRoute: typeof ApiUserUserIdRoute
@@ -259,13 +247,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/users'
       preLoaderRoute: typeof ApiUsersRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/users/edit/$userId': {
-      id: '/users/edit/$userId'
-      path: '/edit/$userId'
-      fullPath: '/users/edit/$userId'
-      preLoaderRoute: typeof UsersEditUserIdRouteImport
-      parentRoute: typeof UsersRoute
     }
     '/demo/start/server-funcs': {
       id: '/demo/start/server-funcs'
@@ -333,16 +314,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface UsersRouteChildren {
-  UsersEditUserIdRoute: typeof UsersEditUserIdRoute
-}
-
-const UsersRouteChildren: UsersRouteChildren = {
-  UsersEditUserIdRoute: UsersEditUserIdRoute,
-}
-
-const UsersRouteWithChildren = UsersRoute._addFileChildren(UsersRouteChildren)
-
 interface ApiUsersRouteChildren {
   ApiUsersRolesRoute: typeof ApiUsersRolesRoute
 }
@@ -358,7 +329,7 @@ const ApiUsersRouteWithChildren = ApiUsersRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
-  UsersRoute: UsersRouteWithChildren,
+  UsersRoute: UsersRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,
   UserUserIdRoute: UserUserIdRoute,
   ApiUserUserIdRoute: ApiUserUserIdRoute,
