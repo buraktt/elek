@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { fetchEditableUser, updateEditableUser } from "@/lib/api/users";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertCircle,
@@ -39,29 +40,7 @@ export const Route = createFileRoute("/users/edit/$userId")({
   component: UserEditPage,
 });
 
-async function fetchUser(userId: string): Promise<User> {
-  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
-  const response = await fetchWithAuth(`/api/users/edit/${userId}`);
-  if (!response.ok) throw new Error("Failed to fetch user");
-  return response.json();
-}
-
-async function updateUser(
-  userId: string,
-  userData: Partial<User>
-): Promise<User> {
-  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
-  const response = await fetchWithAuth(`/api/users/edit/${userId}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(userData),
-  });
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || "Failed to update user");
-  }
-  return response.json();
-}
+// Using shared API helpers: fetchEditableUser, updateEditableUser
 
 function UserEditContent({ userId }: { userId: string }) {
   const navigate = useNavigate();
@@ -78,7 +57,7 @@ function UserEditContent({ userId }: { userId: string }) {
       setLoading(true);
       setError(null);
       try {
-        const userData = await fetchUser(userId);
+        const userData = await fetchEditableUser(userId);
         setUser(userData);
         setFormData({
           name: userData.name,
@@ -125,7 +104,7 @@ function UserEditContent({ userId }: { userId: string }) {
         isProfileImageSafe: formData.isProfileImageSafe,
       };
 
-      const updatedUser = await updateUser(userId, dataToUpdate);
+      const updatedUser = await updateEditableUser(userId, dataToUpdate);
       setUser(updatedUser);
       setSuccess("User updated successfully!");
 

@@ -12,27 +12,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Loader, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
-// Import server functions - will be called on server
-async function fetchUsersList(page: number, pageSize: number, filters: any) {
-  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
-  const response = await fetchWithAuth("/api/users", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ page, pageSize, filters }),
-  });
-  if (!response.ok) throw new Error("Failed to fetch users");
-  return response.json();
-}
-
-async function fetchAvailableRoles() {
-  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
-  const response = await fetchWithAuth("/api/users/roles", {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!response.ok) throw new Error("Failed to fetch roles");
-  return response.json();
-}
+import { fetchAvailableRoles, fetchUsersList } from "@/lib/api/users";
 
 interface UserListFilters {
   search?: string;
