@@ -277,7 +277,7 @@ function UserEditContent({ userId }: { userId: string }) {
                 <img
                   src={getProfileImageUrl(user.profileImage, true)}
                   alt="Profile"
-                  className="w-16 h-16 rounded-full object-cover hover:opacity-80 transition-opacity"
+                  className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition-opacity"
                 />
               </a>
             )}
