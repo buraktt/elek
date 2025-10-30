@@ -126,9 +126,9 @@ function UsersContent() {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <Users className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold">Users Management</h1>
+          <h1 className="text-3xl font-bold text-slate-50">Users Management</h1>
         </div>
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-gray-400">
           Manage and view all users in the system
         </p>
       </div>
@@ -170,14 +170,14 @@ function UsersContent() {
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-600 dark:text-gray-400">
+                <span className="text-gray-400">
                   Loading users...
                 </span>
               </div>
             </div>
           ) : users.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-gray-400">
                 No users found matching your criteria
               </p>
             </div>
@@ -273,7 +273,7 @@ function UsersContent() {
 function UsersPage() {
   return (
     <ProtectedRoute>
-      <div className="p-6">
+      <div className="min-h-screen bg-slate-950 text-slate-50 p-6">
         <UsersContent />
       </div>
     </ProtectedRoute>
