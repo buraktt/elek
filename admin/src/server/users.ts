@@ -218,3 +218,28 @@ export async function getUserIdentities(userId: string): Promise<any[]> {
     throw new Error("Failed to fetch user identities");
   }
 }
+
+export async function getActiveUsersCount(): Promise<number> {
+  try {
+    const { db } = await connectToDatabase();
+    return await db.collection("users").countDocuments({ isActive: true });
+  } catch (error) {
+    console.error("Error fetching active users count:", error);
+    return 0;
+  }
+}
+
+export async function getUsersCreatedLastWeekCount(): Promise<number> {
+  try {
+    const { db } = await connectToDatabase();
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+    return await db.collection("users").countDocuments({
+      createdAt: { $gte: oneWeekAgo },
+    });
+  } catch (error) {
+    console.error("Error fetching users created last week count:", error);
+    return 0;
+  }
+}

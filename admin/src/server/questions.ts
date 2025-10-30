@@ -299,3 +299,13 @@ export async function deleteQuestion(questionId: string): Promise<boolean> {
     throw new Error("Failed to delete question");
   }
 }
+
+export async function getActiveQuestionsCount(): Promise<number> {
+  try {
+    const { db } = await connectToDatabase();
+    return await db.collection("questions").countDocuments({ isActive: true });
+  } catch (error) {
+    console.error("Error fetching active questions count:", error);
+    return 0;
+  }
+}
