@@ -259,27 +259,29 @@ function UserEditContent({ userId }: { userId: string }) {
 
       {/* Edit Form */}
       <Card>
-        <CardHeader className="flex justify-between items-start">
-          <div className="flex flex-col">
-            <CardTitle>User Information</CardTitle>
-            <CardDescription>
-              Edit basic user information. Some fields are read-only.
-            </CardDescription>
+        <CardHeader>
+          <div className="flex justify-between items-start">
+            <div className="flex flex-col">
+              <CardTitle>User Information</CardTitle>
+              <CardDescription>
+                Edit basic user information. Some fields are read-only.
+              </CardDescription>
+            </div>
+            {user.profileImage && (
+              <a
+                href={getProfileImageUrl(user.profileImage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block"
+              >
+                <img
+                  src={getProfileImageUrl(user.profileImage, true)}
+                  alt="Profile"
+                  className="w-16 h-16 rounded-full object-cover hover:opacity-80 transition-opacity"
+                />
+              </a>
+            )}
           </div>
-          {user.profileImage && (
-            <a
-              href={getProfileImageUrl(user.profileImage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block"
-            >
-              <img
-                src={getProfileImageUrl(user.profileImage, true)}
-                alt="Profile"
-                className="w-16 h-16 rounded-full object-cover hover:opacity-80 transition-opacity"
-              />
-            </a>
-          )}
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
