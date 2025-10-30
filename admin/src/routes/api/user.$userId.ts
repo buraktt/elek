@@ -1,4 +1,4 @@
-import { requireAuth } from "@/server/requireAuth";
+import { withAuth } from "@/server/requireAuthMiddleware";
 import { getUser, updateUser } from "@/server/users";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
@@ -6,14 +6,8 @@ import { json } from "@tanstack/react-start";
 export const Route = createFileRoute("/api/user/$userId")({
   server: {
     handlers: {
-      GET: async ({ request, params }) => {
+      GET: withAuth(async ({ params }) => {
         try {
-          // Require authentication
-          const authUser = await requireAuth(request as Request);
-          if (!authUser) {
-            return json({ error: "Unauthorized" }, { status: 401 });
-          }
-
           const { userId } = params;
           const user = await getUser(userId);
 
@@ -34,15 +28,9 @@ export const Route = createFileRoute("/api/user/$userId")({
             { status: 500 }
           );
         }
-      },
-      PUT: async ({ request, params }) => {
+      }),
+      PUT: withAuth(async ({ request, params }) => {
         try {
-          // Require authentication
-          const authUser = await requireAuth(request as Request);
-          if (!authUser) {
-            return json({ error: "Unauthorized" }, { status: 401 });
-          }
-
           const { userId } = params;
           const data = await request.json();
 
@@ -65,7 +53,7 @@ export const Route = createFileRoute("/api/user/$userId")({
             { status: 500 }
           );
         }
-      },
+      }),
     },
   },
 });
