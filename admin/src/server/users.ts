@@ -177,8 +177,9 @@ export async function updateUser(
     }
 
     updateData.updatedAt = new Date();
+    console.log("Updating user with data:", updateData, userId);
 
-    const result = await db
+    const user = await db
       .collection("users")
       .findOneAndUpdate(
         { _id: userId } as any,
@@ -186,29 +187,12 @@ export async function updateUser(
         { returnDocument: "after" }
       );
 
-    if (!result || !result.value) {
+    if (!user) {
       return null;
     }
 
     // Format the response
-    const user = result.value;
-    return {
-      _id: user._id?.toString?.() || user._id,
-      name: user.name || "",
-      birthdate: user.birthdate
-        ? new Date(user.birthdate).toISOString()
-        : undefined,
-      isActive: user.isActive ?? true,
-      isProfileImageSafe: user.isProfileImageSafe ?? true,
-      profileImage: user.profileImage || undefined,
-      votes: user.votes || 0,
-      skips: user.skips || 0,
-      likes: user.likes || 0,
-      dislikes: user.dislikes || 0,
-      categories: user.categories || [],
-      createdAt: user.createdAt?.toISOString?.() || new Date().toISOString(),
-      updatedAt: user.updatedAt?.toISOString?.() || new Date().toISOString(),
-    };
+    return user;
   } catch (error) {
     console.error("Error updating user:", error);
     throw new Error("Failed to update user");
