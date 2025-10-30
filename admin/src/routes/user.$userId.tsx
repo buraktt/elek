@@ -249,6 +249,72 @@ function UserEditContent({ userId }: { userId: string }) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Timestamps */}
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">
+                    Created At
+                  </p>
+                  <p className="text-gray-900 dark:text-gray-100 mt-1">
+                    {new Date(user.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">
+                    Last Updated
+                  </p>
+                  <p className="text-gray-900 dark:text-gray-100 mt-1">
+                    {new Date(user.updatedAt).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+            {/* Form Divider */}
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
+                Read-Only Statistics
+              </h3>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                    Votes
+                  </p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    {user.votes}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                    Skips
+                  </p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    {user.skips}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                    Likes
+                  </p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    {user.likes}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                    Dislikes
+                  </p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    {user.dislikes}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Editable Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Name */}
@@ -313,91 +379,6 @@ function UserEditContent({ userId }: { userId: string }) {
                     <option value="true">Safe</option>
                     <option value="false">Not Safe</option>
                   </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Form Divider */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-                Read-Only Statistics
-              </h3>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                    Votes
-                  </p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {user.votes}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                    Skips
-                  </p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {user.skips}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                    Likes
-                  </p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {user.likes}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                    Dislikes
-                  </p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {user.dislikes}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Categories Overview */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-                Categories ({user.categories.length})
-              </h3>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                {user.categories.map((category) => (
-                  <div
-                    key={category}
-                    className="p-3 rounded-lg text-sm font-medium transition-colors bg-cyan-100 dark:bg-cyan-900 text-cyan-900 dark:text-cyan-100"
-                  >
-                    <div className="font-semibold">{category}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Timestamps */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Created At
-                  </p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
-                    {new Date(user.createdAt).toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Last Updated
-                  </p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
-                    {new Date(user.updatedAt).toLocaleString()}
-                  </p>
                 </div>
               </div>
             </div>
