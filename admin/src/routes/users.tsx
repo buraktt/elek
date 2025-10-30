@@ -8,7 +8,11 @@ import {
 } from "@/components/ui/card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useNavigate,
+  useSearch,
+} from "@tanstack/react-router";
 import { AlertCircle, Loader, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -20,7 +24,23 @@ interface UserListFilters {
   role?: string;
 }
 
+interface UsersSearch {
+  page?: number;
+  search?: string;
+  role?: string;
+  isActive?: boolean | "all";
+}
+
 export const Route = createFileRoute("/users")({
+  validateSearch: (search: Record<string, unknown>): UsersSearch => ({
+    page: typeof search.page === "number" && search.page > 0 ? search.page : 1,
+    search: typeof search.search === "string" ? search.search : "",
+    role: typeof search.role === "string" ? search.role : "",
+    isActive:
+      search.isActive === "all" || typeof search.isActive === "boolean"
+        ? search.isActive
+        : "all",
+  }),
   component: UsersPage,
 });
 
@@ -34,11 +54,14 @@ interface UserListItem {
 
 function UsersContent() {
   const navigate = useNavigate();
-  const [page, setPage] = useState(1);
+  const searchParams = useSearch({ from: "/users" });
+
+  const page = searchParams.page || 1;
+  const search = searchParams.search || "";
+  const isActive = searchParams.isActive ?? "all";
+  const role = searchParams.role || "";
+
   const [pageSize] = useState(20);
-  const [search, setSearch] = useState("");
-  const [isActive, setIsActive] = useState<boolean | "all">("all");
-  const [role, setRole] = useState("");
   const [users, setUsers] = useState<UserListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -92,15 +115,64 @@ function UsersContent() {
   }, [page, pageSize, search, isActive, role]);
 
   const handleClearFilters = () => {
-    setSearch("");
-    setIsActive("all");
-    setRole("");
-    setPage(1);
+    navigate({
+      to: "/users",
+      search: {
+        page: 1,
+        search: "",
+        isActive: "all",
+        role: "",
+      },
+      replace: true,
+    });
   };
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
+    navigate({
+      to: "/users",
+      search: {
+        ...searchParams,
+        page: newPage,
+      },
+      replace: true,
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSearchChange = (newSearch: string) => {
+    navigate({
+      to: "/users",
+      search: {
+        ...searchParams,
+        search: newSearch,
+        page: 1, // Reset to first page when searching
+      },
+      replace: true,
+    });
+  };
+
+  const handleIsActiveChange = (newIsActive: boolean | "all") => {
+    navigate({
+      to: "/users",
+      search: {
+        ...searchParams,
+        isActive: newIsActive,
+        page: 1, // Reset to first page when filtering
+      },
+      replace: true,
+    });
+  };
+
+  const handleRoleChange = (newRole: string) => {
+    navigate({
+      to: "/users",
+      search: {
+        ...searchParams,
+        role: newRole,
+        page: 1, // Reset to first page when filtering
+      },
+      replace: true,
+    });
   };
 
   return (
@@ -117,11 +189,11 @@ function UsersContent() {
       {/* Filter Bar */}
       <FilterBar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         isActive={isActive}
-        onIsActiveChange={setIsActive}
+        onIsActiveChange={handleIsActiveChange}
         role={role}
-        onRoleChange={setRole}
+        onRoleChange={handleRoleChange}
         availableRoles={availableRoles}
         onClearFilters={handleClearFilters}
       />

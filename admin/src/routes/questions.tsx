@@ -8,7 +8,11 @@ import {
 } from "@/components/ui/card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useNavigate,
+  useSearch,
+} from "@tanstack/react-router";
 import { AlertCircle, HelpCircle, Loader } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -23,7 +27,23 @@ interface QuestionListFilters {
   isActive?: boolean | "all";
 }
 
+interface QuestionsSearch {
+  page?: number;
+  search?: string;
+  category?: string;
+  isActive?: boolean | "all";
+}
+
 export const Route = createFileRoute("/questions")({
+  validateSearch: (search: Record<string, unknown>): QuestionsSearch => ({
+    page: typeof search.page === "number" && search.page > 0 ? search.page : 1,
+    search: typeof search.search === "string" ? search.search : "",
+    category: typeof search.category === "string" ? search.category : "",
+    isActive:
+      search.isActive === "all" || typeof search.isActive === "boolean"
+        ? search.isActive
+        : "all",
+  }),
   component: QuestionsPage,
 });
 
@@ -39,11 +59,14 @@ interface QuestionListItem {
 
 function QuestionsContent() {
   const navigate = useNavigate();
-  const [page, setPage] = useState(1);
+  const searchParams = useSearch({ from: "/questions" });
+
+  const page = searchParams.page || 1;
+  const search = searchParams.search || "";
+  const isActive = searchParams.isActive ?? "all";
+  const category = searchParams.category || "";
+
   const [pageSize] = useState(20);
-  const [search, setSearch] = useState("");
-  const [isActive, setIsActive] = useState<boolean | "all">("all");
-  const [category, setCategory] = useState("");
   const [questions, setQuestions] = useState<QuestionListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -97,15 +120,64 @@ function QuestionsContent() {
   }, [page, pageSize, search, isActive, category]);
 
   const handleClearFilters = () => {
-    setSearch("");
-    setIsActive("all");
-    setCategory("");
-    setPage(1);
+    navigate({
+      to: "/questions",
+      search: {
+        page: 1,
+        search: "",
+        isActive: "all",
+        category: "",
+      },
+      replace: true,
+    });
   };
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
+    navigate({
+      to: "/questions",
+      search: {
+        ...searchParams,
+        page: newPage,
+      },
+      replace: true,
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSearchChange = (newSearch: string) => {
+    navigate({
+      to: "/questions",
+      search: {
+        ...searchParams,
+        search: newSearch,
+        page: 1, // Reset to first page when searching
+      },
+      replace: true,
+    });
+  };
+
+  const handleIsActiveChange = (newIsActive: boolean | "all") => {
+    navigate({
+      to: "/questions",
+      search: {
+        ...searchParams,
+        isActive: newIsActive,
+        page: 1, // Reset to first page when filtering
+      },
+      replace: true,
+    });
+  };
+
+  const handleCategoryChange = (newCategory: string) => {
+    navigate({
+      to: "/questions",
+      search: {
+        ...searchParams,
+        category: newCategory,
+        page: 1, // Reset to first page when filtering
+      },
+      replace: true,
+    });
   };
 
   return (
@@ -126,11 +198,11 @@ function QuestionsContent() {
       {/* Filter Bar */}
       <FilterBar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         isActive={isActive}
-        onIsActiveChange={setIsActive}
+        onIsActiveChange={handleIsActiveChange}
         category={category}
-        onCategoryChange={setCategory}
+        onCategoryChange={handleCategoryChange}
         availableCategories={availableCategories}
         onClearFilters={handleClearFilters}
       />
