@@ -1,14 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  HelpCircle,
-  Home,
-  LogOut,
-  Menu,
-  Users,
-  X,
-} from "lucide-react";
+import { HelpCircle, Home, LogOut, Menu, Users, X } from "lucide-react";
 import { useState } from "react";
 
 export default function Header() {
