@@ -14,7 +14,7 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { AlertCircle, HelpCircle, Loader } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   fetchAvailableCategories,
@@ -66,6 +66,9 @@ function QuestionsContent() {
   const isActive = searchParams.isActive ?? "all";
   const category = searchParams.category || "";
 
+  // Local state for immediate input responsiveness
+  const [searchInput, setSearchInput] = useState(search);
+
   const [pageSize] = useState(20);
   const [questions, setQuestions] = useState<QuestionListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -73,6 +76,11 @@ function QuestionsContent() {
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Sync local search input with URL params
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
 
   // Fetch available categories on mount
   useEffect(() => {
@@ -144,17 +152,42 @@ function QuestionsContent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleSearchChange = (newSearch: string) => {
-    navigate({
-      to: "/questions",
-      search: {
-        ...searchParams,
-        search: newSearch,
-        page: 1, // Reset to first page when searching
-      },
-      replace: true,
-    });
+  // Debounced search handler
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const debouncedSearchChange = useCallback(
+    (newSearch: string) => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = setTimeout(() => {
+        navigate({
+          to: "/questions",
+          search: {
+            ...searchParams,
+            search: newSearch,
+            page: 1, // Reset to first page when searching
+          },
+          replace: true,
+        });
+      }, 1000);
+    },
+    [navigate, searchParams]
+  );
+
+  // Immediate input change handler
+  const handleSearchInputChange = (newSearch: string) => {
+    setSearchInput(newSearch);
+    debouncedSearchChange(newSearch);
   };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+    };
+  }, []);
 
   const handleIsActiveChange = (newIsActive: boolean | "all") => {
     navigate({
@@ -197,8 +230,8 @@ function QuestionsContent() {
 
       {/* Filter Bar */}
       <FilterBar
-        search={search}
-        onSearchChange={handleSearchChange}
+        search={searchInput}
+        onSearchChange={handleSearchInputChange}
         isActive={isActive}
         onIsActiveChange={handleIsActiveChange}
         category={category}

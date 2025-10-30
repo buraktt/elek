@@ -14,7 +14,7 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { AlertCircle, Loader, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailableRoles, fetchUsersList } from "@/lib/api/users";
 
@@ -61,6 +61,9 @@ function UsersContent() {
   const isActive = searchParams.isActive ?? "all";
   const role = searchParams.role || "";
 
+  // Local state for immediate input responsiveness
+  const [searchInput, setSearchInput] = useState(search);
+
   const [pageSize] = useState(20);
   const [users, setUsers] = useState<UserListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -68,6 +71,11 @@ function UsersContent() {
   const [availableRoles, setAvailableRoles] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Sync local search input with URL params
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
 
   // Fetch available roles on mount
   useEffect(() => {
@@ -139,17 +147,42 @@ function UsersContent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleSearchChange = (newSearch: string) => {
-    navigate({
-      to: "/users",
-      search: {
-        ...searchParams,
-        search: newSearch,
-        page: 1, // Reset to first page when searching
-      },
-      replace: true,
-    });
+  // Debounced search handler
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const debouncedSearchChange = useCallback(
+    (newSearch: string) => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = setTimeout(() => {
+        navigate({
+          to: "/users",
+          search: {
+            ...searchParams,
+            search: newSearch,
+            page: 1, // Reset to first page when searching
+          },
+          replace: true,
+        });
+      }, 1000);
+    },
+    [navigate, searchParams]
+  );
+
+  // Immediate input change handler
+  const handleSearchInputChange = (newSearch: string) => {
+    setSearchInput(newSearch);
+    debouncedSearchChange(newSearch);
   };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+    };
+  }, []);
 
   const handleIsActiveChange = (newIsActive: boolean | "all") => {
     navigate({
@@ -188,8 +221,8 @@ function UsersContent() {
 
       {/* Filter Bar */}
       <FilterBar
-        search={search}
-        onSearchChange={handleSearchChange}
+        search={searchInput}
+        onSearchChange={handleSearchInputChange}
         isActive={isActive}
         onIsActiveChange={handleIsActiveChange}
         role={role}
