@@ -19,12 +19,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-interface Category {
-  _id: string;
-  isActive: boolean;
-  lastQuestionId?: string;
-}
-
 interface User {
   _id: string;
   name: string;
@@ -36,7 +30,7 @@ interface User {
   skips: number;
   likes: number;
   dislikes: number;
-  categories: Category[];
+  categories: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -396,19 +390,10 @@ function UserEditContent({ userId }: { userId: string }) {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {user.categories.map((category) => (
                   <div
-                    key={category._id}
-                    className={`p-3 rounded-lg text-sm font-medium transition-colors ${
-                      category.isActive
-                        ? "bg-cyan-100 dark:bg-cyan-900 text-cyan-900 dark:text-cyan-100"
-                        : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-                    }`}
+                    key={category}
+                    className="p-3 rounded-lg text-sm font-medium transition-colors bg-cyan-100 dark:bg-cyan-900 text-cyan-900 dark:text-cyan-100"
                   >
-                    <div className="font-semibold">{category._id}</div>
-                    {category.lastQuestionId && (
-                      <div className="text-xs opacity-75 mt-1">
-                        Q: {category.lastQuestionId}
-                      </div>
-                    )}
+                    <div className="font-semibold">{category}</div>
                   </div>
                 ))}
               </div>
