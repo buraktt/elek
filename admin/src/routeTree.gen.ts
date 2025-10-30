@@ -10,15 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
+import { Route as QuestionQuestionIdRouteImport } from './routes/question.$questionId'
 import { Route as ApiUsersRouteImport } from './routes/api/users'
+import { Route as ApiQuestionsRouteImport } from './routes/api/questions'
 import { Route as DemoStartServerFuncsRouteImport } from './routes/demo/start.server-funcs'
 import { Route as DemoStartApiRequestRouteImport } from './routes/demo/start.api-request'
 import { Route as DemoApiNamesRouteImport } from './routes/demo/api.names'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
+import { Route as ApiQuestionsCategoriesRouteImport } from './routes/api/questions/categories'
+import { Route as ApiQuestionQuestionIdRouteImport } from './routes/api/question.$questionId'
 import { Route as DemoStartSsrIndexRouteImport } from './routes/demo/start.ssr.index'
 import { Route as DemoStartSsrSpaModeRouteImport } from './routes/demo/start.ssr.spa-mode'
 import { Route as DemoStartSsrFullSsrRouteImport } from './routes/demo/start.ssr.full-ssr'
@@ -28,6 +33,11 @@ import { Route as ApiUserUserIdIdentitiesRouteImport } from './routes/api/user.$
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestionsRoute = QuestionsRouteImport.update({
+  id: '/questions',
+  path: '/questions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -45,9 +55,19 @@ const UserUserIdRoute = UserUserIdRouteImport.update({
   path: '/user/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuestionQuestionIdRoute = QuestionQuestionIdRouteImport.update({
+  id: '/question/$questionId',
+  path: '/question/$questionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiUsersRoute = ApiUsersRouteImport.update({
   id: '/api/users',
   path: '/api/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiQuestionsRoute = ApiQuestionsRouteImport.update({
+  id: '/api/questions',
+  path: '/api/questions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoStartServerFuncsRoute = DemoStartServerFuncsRouteImport.update({
@@ -73,6 +93,16 @@ const ApiUsersRolesRoute = ApiUsersRolesRouteImport.update({
 const ApiUserUserIdRoute = ApiUserUserIdRouteImport.update({
   id: '/api/user/$userId',
   path: '/api/user/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiQuestionsCategoriesRoute = ApiQuestionsCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => ApiQuestionsRoute,
+} as any)
+const ApiQuestionQuestionIdRoute = ApiQuestionQuestionIdRouteImport.update({
+  id: '/api/question/$questionId',
+  path: '/api/question/$questionId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoStartSsrIndexRoute = DemoStartSsrIndexRouteImport.update({
@@ -104,9 +134,14 @@ const ApiUserUserIdIdentitiesRoute = ApiUserUserIdIdentitiesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
+  '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
+  '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
+  '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/demo/api/names': typeof DemoApiNamesRoute
@@ -121,9 +156,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
+  '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
+  '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
+  '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/demo/api/names': typeof DemoApiNamesRoute
@@ -139,9 +179,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
+  '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
+  '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
+  '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/demo/api/names': typeof DemoApiNamesRoute
@@ -158,9 +203,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/questions'
     | '/users'
+    | '/api/questions'
     | '/api/users'
+    | '/question/$questionId'
     | '/user/$userId'
+    | '/api/question/$questionId'
+    | '/api/questions/categories'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/demo/api/names'
@@ -175,9 +225,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/questions'
     | '/users'
+    | '/api/questions'
     | '/api/users'
+    | '/question/$questionId'
     | '/user/$userId'
+    | '/api/question/$questionId'
+    | '/api/questions/categories'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/demo/api/names'
@@ -192,9 +247,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/login'
+    | '/questions'
     | '/users'
+    | '/api/questions'
     | '/api/users'
+    | '/question/$questionId'
     | '/user/$userId'
+    | '/api/question/$questionId'
+    | '/api/questions/categories'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/demo/api/names'
@@ -210,9 +270,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  QuestionsRoute: typeof QuestionsRoute
   UsersRoute: typeof UsersRoute
+  ApiQuestionsRoute: typeof ApiQuestionsRouteWithChildren
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
+  QuestionQuestionIdRoute: typeof QuestionQuestionIdRoute
   UserUserIdRoute: typeof UserUserIdRoute
+  ApiQuestionQuestionIdRoute: typeof ApiQuestionQuestionIdRoute
   ApiUserUserIdRoute: typeof ApiUserUserIdRouteWithChildren
   DemoApiNamesRoute: typeof DemoApiNamesRoute
   DemoStartApiRequestRoute: typeof DemoStartApiRequestRoute
@@ -230,6 +294,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questions': {
+      id: '/questions'
+      path: '/questions'
+      fullPath: '/questions'
+      preLoaderRoute: typeof QuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -253,11 +324,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/question/$questionId': {
+      id: '/question/$questionId'
+      path: '/question/$questionId'
+      fullPath: '/question/$questionId'
+      preLoaderRoute: typeof QuestionQuestionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/users': {
       id: '/api/users'
       path: '/api/users'
       fullPath: '/api/users'
       preLoaderRoute: typeof ApiUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/questions': {
+      id: '/api/questions'
+      path: '/api/questions'
+      fullPath: '/api/questions'
+      preLoaderRoute: typeof ApiQuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/start/server-funcs': {
@@ -293,6 +378,20 @@ declare module '@tanstack/react-router' {
       path: '/api/user/$userId'
       fullPath: '/api/user/$userId'
       preLoaderRoute: typeof ApiUserUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/questions/categories': {
+      id: '/api/questions/categories'
+      path: '/categories'
+      fullPath: '/api/questions/categories'
+      preLoaderRoute: typeof ApiQuestionsCategoriesRouteImport
+      parentRoute: typeof ApiQuestionsRoute
+    }
+    '/api/question/$questionId': {
+      id: '/api/question/$questionId'
+      path: '/api/question/$questionId'
+      fullPath: '/api/question/$questionId'
+      preLoaderRoute: typeof ApiQuestionQuestionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/start/ssr/': {
@@ -333,6 +432,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ApiQuestionsRouteChildren {
+  ApiQuestionsCategoriesRoute: typeof ApiQuestionsCategoriesRoute
+}
+
+const ApiQuestionsRouteChildren: ApiQuestionsRouteChildren = {
+  ApiQuestionsCategoriesRoute: ApiQuestionsCategoriesRoute,
+}
+
+const ApiQuestionsRouteWithChildren = ApiQuestionsRoute._addFileChildren(
+  ApiQuestionsRouteChildren,
+)
+
 interface ApiUsersRouteChildren {
   ApiUsersRolesRoute: typeof ApiUsersRolesRoute
 }
@@ -360,9 +471,13 @@ const ApiUserUserIdRouteWithChildren = ApiUserUserIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  QuestionsRoute: QuestionsRoute,
   UsersRoute: UsersRoute,
+  ApiQuestionsRoute: ApiQuestionsRouteWithChildren,
   ApiUsersRoute: ApiUsersRouteWithChildren,
+  QuestionQuestionIdRoute: QuestionQuestionIdRoute,
   UserUserIdRoute: UserUserIdRoute,
+  ApiQuestionQuestionIdRoute: ApiQuestionQuestionIdRoute,
   ApiUserUserIdRoute: ApiUserUserIdRouteWithChildren,
   DemoApiNamesRoute: DemoApiNamesRoute,
   DemoStartApiRequestRoute: DemoStartApiRequestRoute,

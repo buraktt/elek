@@ -1,0 +1,125 @@
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
+
+export interface QuestionListFilters {
+  search?: string;
+  category?: string;
+  isActive?: boolean | "all";
+  createdBy?: string;
+}
+
+export interface QuestionListItem {
+  _id: string;
+  text: string;
+  category: string;
+  isActive: boolean;
+  votes: number;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface QuestionListResponse {
+  questions: QuestionListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface Choice {
+  _id: string;
+  text: string;
+  votes: number;
+  label?: string;
+}
+
+export interface Question {
+  _id: string;
+  text: string;
+  choices: Choice[];
+  category: string;
+  isActive: boolean;
+  votes: number;
+  skips: number;
+  likes: number;
+  dislikes: number;
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+}
+
+export async function fetchQuestionsList(
+  page = 1,
+  pageSize = 20,
+  filters?: QuestionListFilters
+): Promise<QuestionListResponse> {
+  const res = await fetchWithAuth("/api/questions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ page, pageSize, filters }),
+  });
+
+  if (!res.ok) throw new Error("Failed to fetch questions");
+  return res.json();
+}
+
+export async function fetchAvailableCategories(): Promise<string[]> {
+  const res = await fetchWithAuth("/api/questions/categories", {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  if (!res.ok) throw new Error("Failed to fetch categories");
+  return res.json();
+}
+
+export async function fetchQuestion(questionId: string): Promise<Question> {
+  const res = await fetchWithAuth(`/api/question/${questionId}`);
+  if (!res.ok) throw new Error("Failed to fetch question");
+  return res.json();
+}
+
+export async function updateQuestion(
+  questionId: string,
+  payload: any
+): Promise<Question> {
+  const res = await fetchWithAuth(`/api/question/${questionId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Failed to update question");
+  }
+
+  return res.json();
+}
+
+export async function deleteQuestion(questionId: string): Promise<void> {
+  const res = await fetchWithAuth(`/api/question/${questionId}`, {
+    method: "DELETE",
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Failed to delete question");
+  }
+}
+
+export async function createQuestion(
+  payload: Partial<Question>
+): Promise<Question> {
+  const res = await fetchWithAuth("/api/questions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Failed to create question");
+  }
+
+  return res.json();
+}
