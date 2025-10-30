@@ -198,3 +198,31 @@ export async function updateUser(
     throw new Error("Failed to update user");
   }
 }
+
+export async function getUserIdentities(userId: string): Promise<any[]> {
+  const { db } = await connectToDatabase();
+
+  try {
+    const identities = await db
+      .collection("identities")
+      .find({ user: userId })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    // Format the response
+    return identities.map((identity) => ({
+      _id: identity._id?.toString?.() || identity._id,
+      provider: identity.provider,
+      identity: identity.identity,
+      user: identity.user,
+      data: identity.data || undefined,
+      createdAt:
+        identity.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt:
+        identity.updatedAt?.toISOString?.() || new Date().toISOString(),
+    }));
+  } catch (error) {
+    console.error("Error fetching user identities:", error);
+    throw new Error("Failed to fetch user identities");
+  }
+}

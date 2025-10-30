@@ -88,3 +88,19 @@ export async function updateEditableUser(userId: string, payload: any) {
 
   return res.json();
 }
+
+export interface Identity {
+  _id: string;
+  provider: string;
+  identity: string;
+  user: string;
+  data?: any;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function fetchUserIdentities(userId: string): Promise<Identity[]> {
+  const res = await fetchWithAuth(`/api/user/${userId}/identities`);
+  if (!res.ok) throw new Error("Failed to fetch user identities");
+  return res.json();
+}

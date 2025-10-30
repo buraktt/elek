@@ -8,7 +8,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { fetchUser, updateUser } from "@/lib/api/users";
+import {
+  fetchUser,
+  fetchUserIdentities,
+  Identity,
+  updateUser,
+} from "@/lib/api/users";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertCircle,
@@ -50,6 +55,8 @@ function UserEditContent({ userId }: { userId: string }) {
   const [success, setSuccess] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<Partial<User>>({});
+  const [identities, setIdentities] = useState<Identity[]>([]);
+  const [identitiesLoading, setIdentitiesLoading] = useState(false);
 
   // Helper function to generate profile image URL
   const getProfileImageUrl = (
@@ -93,7 +100,21 @@ function UserEditContent({ userId }: { userId: string }) {
       }
     };
 
+    const fetchIdentitiesData = async () => {
+      setIdentitiesLoading(true);
+      try {
+        const identitiesData = await fetchUserIdentities(userId);
+        setIdentities(identitiesData);
+      } catch (err) {
+        console.error("Error fetching identities:", err);
+        // Don't set error state for identities, just log it
+      } finally {
+        setIdentitiesLoading(false);
+      }
+    };
+
     fetchUserData();
+    fetchIdentitiesData();
   }, [userId]);
 
   const handleInputChange = (
@@ -449,6 +470,75 @@ function UserEditContent({ userId }: { userId: string }) {
               </Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      {/* Identities Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle>User Identities</CardTitle>
+          <CardDescription>
+            Authentication identities linked to this user account.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {identitiesLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="flex items-center gap-3">
+                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
+                <span className="text-gray-400">Loading identities...</span>
+              </div>
+            </div>
+          ) : identities.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-gray-400">
+                No identities found for this user.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {identities.map((identity) => (
+                <div
+                  key={identity._id}
+                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-4"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Provider:
+                        </span>
+                        <span className="px-2 py-1 bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200 rounded text-xs font-medium">
+                          {identity.provider}
+                        </span>
+                      </div>
+                      <div className="mb-2">
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Identity:
+                        </span>
+                        <span className="ml-2 text-gray-900 dark:text-gray-100">
+                          {identity.identity}
+                        </span>
+                      </div>
+                      {identity.data && (
+                        <div className="mb-2">
+                          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Additional Data:
+                          </span>
+                          <pre className="mt-1 text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-slate-900 p-2 rounded overflow-x-auto">
+                            {JSON.stringify(identity.data, null, 2)}
+                          </pre>
+                        </div>
+                      )}
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        Created: {new Date(identity.createdAt).toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

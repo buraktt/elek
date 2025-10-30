@@ -23,6 +23,7 @@ import { Route as DemoStartSsrIndexRouteImport } from './routes/demo/start.ssr.i
 import { Route as DemoStartSsrSpaModeRouteImport } from './routes/demo/start.ssr.spa-mode'
 import { Route as DemoStartSsrFullSsrRouteImport } from './routes/demo/start.ssr.full-ssr'
 import { Route as DemoStartSsrDataOnlyRouteImport } from './routes/demo/start.ssr.data-only'
+import { Route as ApiUserUserIdIdentitiesRouteImport } from './routes/api/user.$userId.identities'
 
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
@@ -94,6 +95,11 @@ const DemoStartSsrDataOnlyRoute = DemoStartSsrDataOnlyRouteImport.update({
   path: '/demo/start/ssr/data-only',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUserUserIdIdentitiesRoute = ApiUserUserIdIdentitiesRouteImport.update({
+  id: '/identities',
+  path: '/identities',
+  getParentRoute: () => ApiUserUserIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,11 +107,12 @@ export interface FileRoutesByFullPath {
   '/users': typeof UsersRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/user/$userId': typeof UserUserIdRoute
-  '/api/user/$userId': typeof ApiUserUserIdRoute
+  '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
+  '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
@@ -117,11 +124,12 @@ export interface FileRoutesByTo {
   '/users': typeof UsersRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/user/$userId': typeof UserUserIdRoute
-  '/api/user/$userId': typeof ApiUserUserIdRoute
+  '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
+  '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
@@ -134,11 +142,12 @@ export interface FileRoutesById {
   '/users': typeof UsersRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/user/$userId': typeof UserUserIdRoute
-  '/api/user/$userId': typeof ApiUserUserIdRoute
+  '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
+  '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
+    | '/api/user/$userId/identities'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
+    | '/api/user/$userId/identities'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
+    | '/api/user/$userId/identities'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
@@ -201,7 +213,7 @@ export interface RootRouteChildren {
   UsersRoute: typeof UsersRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
   UserUserIdRoute: typeof UserUserIdRoute
-  ApiUserUserIdRoute: typeof ApiUserUserIdRoute
+  ApiUserUserIdRoute: typeof ApiUserUserIdRouteWithChildren
   DemoApiNamesRoute: typeof DemoApiNamesRoute
   DemoStartApiRequestRoute: typeof DemoStartApiRequestRoute
   DemoStartServerFuncsRoute: typeof DemoStartServerFuncsRoute
@@ -311,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoStartSsrDataOnlyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/user/$userId/identities': {
+      id: '/api/user/$userId/identities'
+      path: '/identities'
+      fullPath: '/api/user/$userId/identities'
+      preLoaderRoute: typeof ApiUserUserIdIdentitiesRouteImport
+      parentRoute: typeof ApiUserUserIdRoute
+    }
   }
 }
 
@@ -326,13 +345,25 @@ const ApiUsersRouteWithChildren = ApiUsersRoute._addFileChildren(
   ApiUsersRouteChildren,
 )
 
+interface ApiUserUserIdRouteChildren {
+  ApiUserUserIdIdentitiesRoute: typeof ApiUserUserIdIdentitiesRoute
+}
+
+const ApiUserUserIdRouteChildren: ApiUserUserIdRouteChildren = {
+  ApiUserUserIdIdentitiesRoute: ApiUserUserIdIdentitiesRoute,
+}
+
+const ApiUserUserIdRouteWithChildren = ApiUserUserIdRoute._addFileChildren(
+  ApiUserUserIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   UsersRoute: UsersRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,
   UserUserIdRoute: UserUserIdRoute,
-  ApiUserUserIdRoute: ApiUserUserIdRoute,
+  ApiUserUserIdRoute: ApiUserUserIdRouteWithChildren,
   DemoApiNamesRoute: DemoApiNamesRoute,
   DemoStartApiRequestRoute: DemoStartApiRequestRoute,
   DemoStartServerFuncsRoute: DemoStartServerFuncsRoute,
