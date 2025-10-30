@@ -1,0 +1,112 @@
+# TanStack Start with shadcn/ui - Project Setup
+
+This is a full-stack web application starter built with TanStack Start and shadcn/ui components.
+
+## Project Overview
+
+- **Framework**: TanStack Start (React, TypeScript)
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **Routing**: TanStack Router with file-based routing
+- **Build Tool**: Vite
+- **Testing**: Vitest
+- **Server**: Nitro
+
+## Key Features
+
+- ✅ Server Functions with TanStack Start
+- ✅ Full-stack TypeScript support
+- ✅ Tailwind CSS pre-configured
+- ✅ shadcn/ui component library (Button, Card, Input)
+- ✅ SSR-ready with streaming support
+- ✅ File-based routing
+
+## Getting Started
+
+### Install Dependencies
+```bash
+npm install
+```
+
+### Run Development Server
+```bash
+npm run dev
+```
+
+The app will open at `http://localhost:3000`
+
+### Build for Production
+```bash
+npm run build
+```
+
+### Run Tests
+```bash
+npm run test
+```
+
+## Project Structure
+
+```
+src/
+├── components/
+│   ├── ui/              # shadcn/ui components
+│   │   ├── button.tsx
+│   │   ├── card.tsx
+│   │   └── input.tsx
+│   └── Header.tsx
+├── routes/              # TanStack Router file-based routes
+│   ├── __root.tsx       # Root layout
+│   └── index.tsx        # Home page
+├── lib/
+│   └── utils.ts         # Utility functions (cn for className merging)
+├── styles.css           # Tailwind CSS configuration
+└── router.tsx           # Router configuration
+```
+
+## Adding New Components
+
+To add a new shadcn/ui component or create a custom component:
+
+1. Create a new file in `src/components/ui/` for shadcn/ui components
+2. Use the `cn()` utility from `@/lib/utils` to merge Tailwind classes
+3. Import and use in your routes
+
+## Dependencies
+
+### Core
+- `react` - UI library
+- `@tanstack/react-start` - Full-stack framework
+- `@tanstack/react-router` - Routing
+- `tailwindcss` - Styling
+
+### UI Components
+- `class-variance-authority` - Component variant management
+- `clsx` - Conditional classname utility
+- `tailwind-merge` - Tailwind class merging
+- `@radix-ui/react-slot` - Slot pattern for components
+
+### Development
+- `typescript` - Type safety
+- `vite` - Build tool
+- `vitest` - Testing framework
+
+## Next Steps
+
+1. Explore the home page at `/src/routes/index.tsx` to see shadcn/ui components in action
+2. Add new routes by creating files in `/src/routes`
+3. Create more UI components by copying existing ones from `/src/components/ui/`
+4. Deploy to your preferred platform (Vercel, Netlify, etc.)
+
+## Resources
+
+- [TanStack Start Documentation](https://tanstack.com/start)
+- [shadcn/ui Documentation](https://ui.shadcn.com/)
+- [Tailwind CSS Documentation](https://tailwindcss.com/)
+- [TanStack Router Documentation](https://tanstack.com/router)
+
+## Configuration Files
+
+- `vite.config.ts` - Vite configuration
+- `tsconfig.json` - TypeScript configuration
+- `tailwind.config.js` - Tailwind CSS configuration (auto-generated)
+- `package.json` - Project dependencies and scripts

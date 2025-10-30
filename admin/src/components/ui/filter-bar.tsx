@@ -1,0 +1,101 @@
+import { Search, X } from "lucide-react";
+import { Button } from "./button";
+import { Input } from "./input";
+
+interface FilterBarProps {
+  search: string;
+  onSearchChange: (value: string) => void;
+  isActive: boolean | "all";
+  onIsActiveChange: (value: boolean | "all") => void;
+  role: string;
+  onRoleChange: (value: string) => void;
+  availableRoles: string[];
+  onClearFilters: () => void;
+}
+
+export function FilterBar({
+  search,
+  onSearchChange,
+  isActive,
+  onIsActiveChange,
+  role,
+  onRoleChange,
+  availableRoles,
+  onClearFilters,
+}: FilterBarProps) {
+  const hasActiveFilters = search || isActive !== "all" || role;
+
+  return (
+    <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
+      <div className="flex items-center gap-3">
+        <div className="flex-1">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input
+              placeholder="Search by name..."
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
+        {hasActiveFilters && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onClearFilters}
+            title="Clear filters"
+            className="gap-2"
+          >
+            <X className="w-4 h-4" />
+            Clear
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <div className="flex-1 min-w-[200px]">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Status
+          </label>
+          <select
+            value={String(isActive)}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === "all") {
+                onIsActiveChange("all");
+              } else {
+                onIsActiveChange(val === "true");
+              }
+            }}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+          >
+            <option value="all">All</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </div>
+
+        {availableRoles.length > 0 && (
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Role
+            </label>
+            <select
+              value={role}
+              onChange={(e) => onRoleChange(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+            >
+              <option value="">All Roles</option>
+              {availableRoles.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
