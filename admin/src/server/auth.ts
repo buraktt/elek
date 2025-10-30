@@ -107,6 +107,14 @@ export async function authenticateUser(
       };
     }
 
+    // Check if user has admin role
+    if (!user.roles.includes("admin")) {
+      return {
+        success: false,
+        error: "Only users with admin role can login",
+      };
+    }
+
     const isPasswordValid = await verifyPassword(password, identity.password);
 
     if (!isPasswordValid) {
