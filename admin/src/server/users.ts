@@ -1,5 +1,7 @@
 import { connectToDatabase } from "./db";
 
+const { db } = await connectToDatabase();
+
 export interface UserListFilters {
   search?: string;
   isActive?: boolean | "all";
@@ -27,8 +29,6 @@ export async function getUsersList(
   pageSize: number = 20,
   filters?: UserListFilters
 ): Promise<UserListResponse> {
-  const { db } = await connectToDatabase();
-
   try {
     // Build filter query
     const filterQuery: Record<string, any> = {};
@@ -87,8 +87,6 @@ export async function getUsersList(
 }
 
 export async function getAvailableRoles(): Promise<string[]> {
-  const { db } = await connectToDatabase();
-
   try {
     const roles = await db
       .collection("users")
@@ -115,8 +113,6 @@ export async function getAvailableRoles(): Promise<string[]> {
 }
 
 export async function getUser(userId: string): Promise<any> {
-  const { db } = await connectToDatabase();
-
   try {
     const user = await db.collection("users").findOne({
       _id: userId,
@@ -154,8 +150,6 @@ export async function updateUser(
   userId: string,
   data: Partial<any>
 ): Promise<any> {
-  const { db } = await connectToDatabase();
-
   try {
     // Only allow updating specific fields
     const updateData: Record<string, any> = {};
@@ -200,8 +194,6 @@ export async function updateUser(
 }
 
 export async function getUserIdentities(userId: string): Promise<any[]> {
-  const { db } = await connectToDatabase();
-
   try {
     const identities = await db
       .collection("identities")
