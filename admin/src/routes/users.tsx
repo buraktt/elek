@@ -14,7 +14,8 @@ import { useEffect, useState } from "react";
 
 // Import server functions - will be called on server
 async function fetchUsersList(page: number, pageSize: number, filters: any) {
-  const response = await fetch("/api/users", {
+  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
+  const response = await fetchWithAuth("/api/users", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ page, pageSize, filters }),
@@ -24,7 +25,8 @@ async function fetchUsersList(page: number, pageSize: number, filters: any) {
 }
 
 async function fetchAvailableRoles() {
-  const response = await fetch("/api/users/roles", {
+  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
+  const response = await fetchWithAuth("/api/users/roles", {
     method: "GET",
     headers: { "Content-Type": "application/json" },
   });

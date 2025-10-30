@@ -40,7 +40,8 @@ export const Route = createFileRoute("/users/edit/$userId")({
 });
 
 async function fetchUser(userId: string): Promise<User> {
-  const response = await fetch(`/api/users/edit/${userId}`);
+  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
+  const response = await fetchWithAuth(`/api/users/edit/${userId}`);
   if (!response.ok) throw new Error("Failed to fetch user");
   return response.json();
 }
@@ -49,7 +50,8 @@ async function updateUser(
   userId: string,
   userData: Partial<User>
 ): Promise<User> {
-  const response = await fetch(`/api/users/edit/${userId}`, {
+  const { fetchWithAuth } = await import("@/lib/fetchWithAuth");
+  const response = await fetchWithAuth(`/api/users/edit/${userId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(userData),
