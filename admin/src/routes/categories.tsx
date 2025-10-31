@@ -16,7 +16,7 @@ import {
 import { FolderOpen, Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { CreateButton } from "@/components/ui/create-button";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { fetchCategoriesList } from "@/lib/api/categories";
 
@@ -194,25 +194,7 @@ function CategoriesContent() {
               Categories Management
             </h1>
           </div>
-          <Button
-            onClick={() => navigate({ to: "/category-create" })}
-            className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-              />
-            </svg>
-            Create Category
-          </Button>
+          <CreateButton text="Create Category" to="/category-create" />
         </div>
         <p className="text-gray-400">
           Manage and view all categories in the system
