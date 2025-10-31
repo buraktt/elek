@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { CategoryListItem, fetchCategoriesList } from "@/lib/api/categories";
 import { Choice, fetchQuestion, updateQuestion } from "@/lib/api/questions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
@@ -47,8 +48,9 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
   const [success, setSuccess] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<Partial<Question>>({});
+  const [categories, setCategories] = useState<CategoryListItem[]>([]);
 
-  // Fetch question on mount
+  // Fetch question and categories on mount
   useEffect(() => {
     const fetchQuestionData = async () => {
       setLoading(true);
@@ -74,6 +76,23 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
 
     fetchQuestionData();
   }, [questionId]);
+
+  // Fetch categories on mount
+  useEffect(() => {
+    const fetchCategoriesData = async () => {
+      try {
+        const categoriesResponse = await fetchCategoriesList(1, 1000, {
+          isActive: "all",
+        });
+        setCategories(categoriesResponse.categories);
+      } catch (err) {
+        console.error("Error fetching categories:", err);
+        // Don't set error state for categories, just log it
+      }
+    };
+
+    fetchCategoriesData();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -288,13 +307,22 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Category
                 </label>
-                <Input
-                  value={formData.category || ""}
-                  onChange={(e) =>
-                    handleInputChange("category", e.target.value)
-                  }
-                  placeholder="Enter category..."
-                />
+                <div className="relative">
+                  <select
+                    value={formData.category || ""}
+                    onChange={(e) =>
+                      handleInputChange("category", e.target.value)
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+                  >
+                    <option value="">Select a category...</option>
+                    {categories.map((category) => (
+                      <option key={category._id} value={category._id}>
+                        {category.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* Active Status */}
