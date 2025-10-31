@@ -20,6 +20,7 @@ export interface Question {
   createdAt: string;
   createdBy: string;
   updatedAt: string;
+  moderationLabels?: string[];
 }
 
 export interface QuestionListFilters {
@@ -281,5 +282,91 @@ export async function getActiveQuestionsCount(): Promise<number> {
   } catch (error) {
     console.error("Error fetching active questions count:", error);
     return 0;
+  }
+}
+
+export async function getUnmoderatedQuestion(): Promise<Question | null> {
+  try {
+    // Find one question where isTransferModerated does not exist, sorted by _id ascending
+    const question = await db
+      .collection("questions")
+      .findOne(
+        { isTransferModerated: { $exists: false } },
+        { sort: { _id: 1 } }
+      );
+
+    if (!question) {
+      return null;
+    }
+
+    // Format the response
+    return {
+      _id: question._id?.toString() || "",
+      text: question.text || "",
+      choices: question.choices || [],
+      category: question.category || "",
+      isActive: question.isActive ?? true,
+      votes: question.votes || 0,
+      skips: question.skips || 0,
+      likes: question.likes || 0,
+      dislikes: question.dislikes || 0,
+      createdAt:
+        question.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdBy: question.createdBy || "",
+      updatedAt:
+        question.updatedAt?.toISOString?.() || new Date().toISOString(),
+      moderationLabels: question.moderationLabels || [],
+    };
+  } catch (error) {
+    console.error("Error fetching unmoderated question:", error);
+    throw new Error("Failed to fetch unmoderated question");
+  }
+}
+
+export async function updateQuestionModeration(
+  questionId: string,
+  moderationData: {
+    isTransferModerated: boolean;
+    moderationLabels: string[];
+    transferModeratedAt: string;
+    transferModeratedBy: string;
+  }
+): Promise<Question | null> {
+  try {
+    const updateData = {
+      ...moderationData,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const result = await db
+      .collection("questions")
+      .findOneAndUpdate(
+        { _id: questionId } as any,
+        { $set: updateData },
+        { returnDocument: "after" }
+      );
+
+    if (!result) {
+      return null;
+    }
+
+    // Format the response
+    return {
+      _id: result._id?.toString() || "",
+      text: result.text || "",
+      choices: result.choices || [],
+      category: result.category || "",
+      isActive: result.isActive ?? true,
+      votes: result.votes || 0,
+      skips: result.skips || 0,
+      likes: result.likes || 0,
+      dislikes: result.dislikes || 0,
+      createdAt: result.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdBy: result.createdBy || "",
+      updatedAt: result.updatedAt?.toISOString?.() || new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("Error updating question moderation:", error);
+    throw new Error("Failed to update question moderation");
   }
 }

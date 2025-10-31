@@ -1,4 +1,5 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -15,7 +16,7 @@ import {
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
-import { HelpCircle, Loader } from "lucide-react";
+import { HelpCircle, Loader, Shield } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CategoryListItem } from "@/lib/api/categories";
@@ -230,11 +231,20 @@ function QuestionsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <HelpCircle className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-50">
-            Questions Management
-          </h1>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <HelpCircle className="w-8 h-8 text-cyan-600" />
+            <h1 className="text-3xl font-bold text-slate-50">
+              Questions Management
+            </h1>
+          </div>
+          <Button
+            onClick={() => navigate({ to: "/moderate-transfer" })}
+            className="bg-orange-600 hover:bg-orange-700 text-white flex items-center gap-2"
+          >
+            <Shield className="w-4 h-4" />
+            Moderate
+          </Button>
         </div>
         <p className="text-gray-400">
           Manage and view all questions in the system

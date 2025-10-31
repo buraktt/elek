@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as QuestionsRouteImport } from './routes/questions'
+import { Route as ModerateTransferRouteImport } from './routes/moderate-transfer'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CategoryCreateRouteImport } from './routes/category-create'
 import { Route as CategoriesRouteImport } from './routes/categories'
@@ -26,10 +27,12 @@ import { Route as ApiLoginRouteImport } from './routes/api/login'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
+import { Route as ApiQuestionsUnmoderatedRouteImport } from './routes/api/questions/unmoderated'
 import { Route as ApiQuestionsCategoriesRouteImport } from './routes/api/questions/categories'
 import { Route as ApiQuestionQuestionIdRouteImport } from './routes/api/question.$questionId'
 import { Route as ApiCategoryCategoryIdRouteImport } from './routes/api/category.$categoryId'
 import { Route as ApiUserUserIdIdentitiesRouteImport } from './routes/api/user.$userId.identities'
+import { Route as ApiQuestionQuestionIdModerateRouteImport } from './routes/api/question.$questionId.moderate'
 
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
@@ -39,6 +42,11 @@ const UsersRoute = UsersRouteImport.update({
 const QuestionsRoute = QuestionsRouteImport.update({
   id: '/questions',
   path: '/questions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModerateTransferRoute = ModerateTransferRouteImport.update({
+  id: '/moderate-transfer',
+  path: '/moderate-transfer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -116,6 +124,11 @@ const ApiUserUserIdRoute = ApiUserUserIdRouteImport.update({
   path: '/api/user/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiQuestionsUnmoderatedRoute = ApiQuestionsUnmoderatedRouteImport.update({
+  id: '/unmoderated',
+  path: '/unmoderated',
+  getParentRoute: () => ApiQuestionsRoute,
+} as any)
 const ApiQuestionsCategoriesRoute = ApiQuestionsCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
@@ -136,12 +149,19 @@ const ApiUserUserIdIdentitiesRoute = ApiUserUserIdIdentitiesRouteImport.update({
   path: '/identities',
   getParentRoute: () => ApiUserUserIdRoute,
 } as any)
+const ApiQuestionQuestionIdModerateRoute =
+  ApiQuestionQuestionIdModerateRouteImport.update({
+    id: '/moderate',
+    path: '/moderate',
+    getParentRoute: () => ApiQuestionQuestionIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
   '/login': typeof LoginRoute
+  '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
@@ -154,10 +174,12 @@ export interface FileRoutesByFullPath {
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
-  '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
+  '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
+  '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
+  '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
 export interface FileRoutesByTo {
@@ -165,6 +187,7 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
   '/login': typeof LoginRoute
+  '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
@@ -177,10 +200,12 @@ export interface FileRoutesByTo {
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
-  '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
+  '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
+  '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
+  '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
 export interface FileRoutesById {
@@ -189,6 +214,7 @@ export interface FileRoutesById {
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
   '/login': typeof LoginRoute
+  '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
@@ -201,10 +227,12 @@ export interface FileRoutesById {
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
-  '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
+  '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
+  '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
+  '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
 export interface FileRouteTypes {
@@ -214,6 +242,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/category-create'
     | '/login'
+    | '/moderate-transfer'
     | '/questions'
     | '/users'
     | '/api/categories'
@@ -228,8 +257,10 @@ export interface FileRouteTypes {
     | '/api/category/$categoryId'
     | '/api/question/$questionId'
     | '/api/questions/categories'
+    | '/api/questions/unmoderated'
     | '/api/user/$userId'
     | '/api/users/roles'
+    | '/api/question/$questionId/moderate'
     | '/api/user/$userId/identities'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -237,6 +268,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/category-create'
     | '/login'
+    | '/moderate-transfer'
     | '/questions'
     | '/users'
     | '/api/categories'
@@ -251,8 +283,10 @@ export interface FileRouteTypes {
     | '/api/category/$categoryId'
     | '/api/question/$questionId'
     | '/api/questions/categories'
+    | '/api/questions/unmoderated'
     | '/api/user/$userId'
     | '/api/users/roles'
+    | '/api/question/$questionId/moderate'
     | '/api/user/$userId/identities'
   id:
     | '__root__'
@@ -260,6 +294,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/category-create'
     | '/login'
+    | '/moderate-transfer'
     | '/questions'
     | '/users'
     | '/api/categories'
@@ -274,8 +309,10 @@ export interface FileRouteTypes {
     | '/api/category/$categoryId'
     | '/api/question/$questionId'
     | '/api/questions/categories'
+    | '/api/questions/unmoderated'
     | '/api/user/$userId'
     | '/api/users/roles'
+    | '/api/question/$questionId/moderate'
     | '/api/user/$userId/identities'
   fileRoutesById: FileRoutesById
 }
@@ -284,6 +321,7 @@ export interface RootRouteChildren {
   CategoriesRoute: typeof CategoriesRoute
   CategoryCreateRoute: typeof CategoryCreateRoute
   LoginRoute: typeof LoginRoute
+  ModerateTransferRoute: typeof ModerateTransferRoute
   QuestionsRoute: typeof QuestionsRoute
   UsersRoute: typeof UsersRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
@@ -296,7 +334,7 @@ export interface RootRouteChildren {
   QuestionQuestionIdRoute: typeof QuestionQuestionIdRoute
   UserUserIdRoute: typeof UserUserIdRoute
   ApiCategoryCategoryIdRoute: typeof ApiCategoryCategoryIdRoute
-  ApiQuestionQuestionIdRoute: typeof ApiQuestionQuestionIdRoute
+  ApiQuestionQuestionIdRoute: typeof ApiQuestionQuestionIdRouteWithChildren
   ApiUserUserIdRoute: typeof ApiUserUserIdRouteWithChildren
 }
 
@@ -314,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/questions'
       fullPath: '/questions'
       preLoaderRoute: typeof QuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/moderate-transfer': {
+      id: '/moderate-transfer'
+      path: '/moderate-transfer'
+      fullPath: '/moderate-transfer'
+      preLoaderRoute: typeof ModerateTransferRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -421,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUserUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/questions/unmoderated': {
+      id: '/api/questions/unmoderated'
+      path: '/unmoderated'
+      fullPath: '/api/questions/unmoderated'
+      preLoaderRoute: typeof ApiQuestionsUnmoderatedRouteImport
+      parentRoute: typeof ApiQuestionsRoute
+    }
     '/api/questions/categories': {
       id: '/api/questions/categories'
       path: '/categories'
@@ -449,15 +501,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUserUserIdIdentitiesRouteImport
       parentRoute: typeof ApiUserUserIdRoute
     }
+    '/api/question/$questionId/moderate': {
+      id: '/api/question/$questionId/moderate'
+      path: '/moderate'
+      fullPath: '/api/question/$questionId/moderate'
+      preLoaderRoute: typeof ApiQuestionQuestionIdModerateRouteImport
+      parentRoute: typeof ApiQuestionQuestionIdRoute
+    }
   }
 }
 
 interface ApiQuestionsRouteChildren {
   ApiQuestionsCategoriesRoute: typeof ApiQuestionsCategoriesRoute
+  ApiQuestionsUnmoderatedRoute: typeof ApiQuestionsUnmoderatedRoute
 }
 
 const ApiQuestionsRouteChildren: ApiQuestionsRouteChildren = {
   ApiQuestionsCategoriesRoute: ApiQuestionsCategoriesRoute,
+  ApiQuestionsUnmoderatedRoute: ApiQuestionsUnmoderatedRoute,
 }
 
 const ApiQuestionsRouteWithChildren = ApiQuestionsRoute._addFileChildren(
@@ -476,6 +537,19 @@ const ApiUsersRouteWithChildren = ApiUsersRoute._addFileChildren(
   ApiUsersRouteChildren,
 )
 
+interface ApiQuestionQuestionIdRouteChildren {
+  ApiQuestionQuestionIdModerateRoute: typeof ApiQuestionQuestionIdModerateRoute
+}
+
+const ApiQuestionQuestionIdRouteChildren: ApiQuestionQuestionIdRouteChildren = {
+  ApiQuestionQuestionIdModerateRoute: ApiQuestionQuestionIdModerateRoute,
+}
+
+const ApiQuestionQuestionIdRouteWithChildren =
+  ApiQuestionQuestionIdRoute._addFileChildren(
+    ApiQuestionQuestionIdRouteChildren,
+  )
+
 interface ApiUserUserIdRouteChildren {
   ApiUserUserIdIdentitiesRoute: typeof ApiUserUserIdIdentitiesRoute
 }
@@ -493,6 +567,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriesRoute: CategoriesRoute,
   CategoryCreateRoute: CategoryCreateRoute,
   LoginRoute: LoginRoute,
+  ModerateTransferRoute: ModerateTransferRoute,
   QuestionsRoute: QuestionsRoute,
   UsersRoute: UsersRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
@@ -505,7 +580,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuestionQuestionIdRoute: QuestionQuestionIdRoute,
   UserUserIdRoute: UserUserIdRoute,
   ApiCategoryCategoryIdRoute: ApiCategoryCategoryIdRoute,
-  ApiQuestionQuestionIdRoute: ApiQuestionQuestionIdRoute,
+  ApiQuestionQuestionIdRoute: ApiQuestionQuestionIdRouteWithChildren,
   ApiUserUserIdRoute: ApiUserUserIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport

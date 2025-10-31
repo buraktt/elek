@@ -46,6 +46,7 @@ export interface Question {
   createdAt: string;
   createdBy: string;
   updatedAt: string;
+  moderationLabels?: string[];
 }
 
 export async function fetchQuestionsList(
@@ -122,6 +123,38 @@ export async function createQuestion(
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.message || "Failed to create question");
+  }
+
+  return res.json();
+}
+
+export async function fetchUnmoderatedQuestion(): Promise<Question | null> {
+  const res = await fetchWithAuth("/api/questions/unmoderated");
+  if (!res.ok) {
+    if (res.status === 404) return null;
+    throw new Error("Failed to fetch unmoderated question");
+  }
+  return res.json();
+}
+
+export async function updateQuestionModeration(
+  questionId: string,
+  moderationData: {
+    isTransferModerated: boolean;
+    moderationLabels: string[];
+    transferModeratedAt: string;
+    transferModeratedBy: string;
+  }
+): Promise<Question> {
+  const res = await fetchWithAuth(`/api/question/${questionId}/moderate`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(moderationData),
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Failed to update question moderation");
   }
 
   return res.json();
