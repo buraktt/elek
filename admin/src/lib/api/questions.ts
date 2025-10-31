@@ -1,3 +1,4 @@
+import { CategoryListItem } from "@/lib/api/categories";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 export interface QuestionListFilters {
@@ -62,14 +63,16 @@ export async function fetchQuestionsList(
   return res.json();
 }
 
-export async function fetchAvailableCategories(): Promise<string[]> {
-  const res = await fetchWithAuth("/api/questions/categories", {
-    method: "GET",
+export async function fetchAvailableCategories(): Promise<CategoryListItem[]> {
+  const res = await fetchWithAuth("/api/categories", {
+    method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ page: 1, pageSize: 1000 }), // Get all categories
   });
 
   if (!res.ok) throw new Error("Failed to fetch categories");
-  return res.json();
+  const response = await res.json();
+  return response.categories;
 }
 
 export async function fetchQuestion(questionId: string): Promise<Question> {

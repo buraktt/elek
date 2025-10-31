@@ -117,29 +117,6 @@ export async function getQuestionsList(
   }
 }
 
-export async function getAvailableCategories(): Promise<string[]> {
-  try {
-    const categories = await db
-      .collection("questions")
-      .aggregate([
-        {
-          $group: {
-            _id: "$category",
-          },
-        },
-        {
-          $sort: { _id: 1 },
-        },
-      ])
-      .toArray();
-
-    return categories.map((c) => c._id).filter((c) => c);
-  } catch (error) {
-    console.error("Error fetching available categories:", error);
-    return [];
-  }
-}
-
 export async function getQuestion(
   questionId: string
 ): Promise<Question | null> {

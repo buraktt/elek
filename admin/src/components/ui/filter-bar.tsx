@@ -12,7 +12,7 @@ interface FilterBarProps {
   availableRoles?: string[];
   category?: string;
   onCategoryChange?: (value: string) => void;
-  availableCategories?: string[];
+  availableCategories?: Array<{ _id: string; label: string }>;
   onClearFilters: () => void;
 }
 
@@ -114,8 +114,8 @@ export function FilterBar({
             >
               <option value="">All Categories</option>
               {availableCategories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+                <option key={c._id} value={c._id}>
+                  {c.label}
                 </option>
               ))}
             </select>

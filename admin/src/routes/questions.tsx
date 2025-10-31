@@ -16,6 +16,7 @@ import {
 import { AlertCircle, HelpCircle, Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { CategoryListItem } from "@/lib/api/categories";
 import {
   fetchAvailableCategories,
   fetchQuestionsList,
@@ -73,7 +74,9 @@ function QuestionsContent() {
   const [questions, setQuestions] = useState<QuestionListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [availableCategories, setAvailableCategories] = useState<string[]>([]);
+  const [availableCategories, setAvailableCategories] = useState<
+    CategoryListItem[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -213,6 +216,11 @@ function QuestionsContent() {
     });
   };
 
+  const getCategoryLabel = (categoryId: string) => {
+    const category = availableCategories.find((c) => c._id === categoryId);
+    return category ? category.label : categoryId;
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -312,7 +320,7 @@ function QuestionsContent() {
                         </td>
                         <td className="py-3 px-4">
                           <span className="inline-block px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
-                            {question.category}
+                            {getCategoryLabel(question.category)}
                           </span>
                         </td>
                         <td className="py-3 px-4">
