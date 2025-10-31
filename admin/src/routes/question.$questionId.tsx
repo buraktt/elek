@@ -179,6 +179,12 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
         </div>
       </div>
 
+      {/* Title */}
+      <div>
+        <h1 className="text-3xl font-bold text-slate-50">Edit Question</h1>
+        <p className="text-gray-400 mt-2">Question ID: {questionId}</p>
+      </div>
+
       {/* Success/Error Messages */}
       {success && (
         <Card className="border-green-200 dark:border-green-800">
@@ -211,146 +217,178 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Question Text */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Question Text
-            </label>
-            <textarea
-              value={formData.text || ""}
-              onChange={(e) => handleInputChange("text", e.target.value)}
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-              placeholder="Enter the question text..."
-            />
-          </div>
-
-          {/* Category */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Category
-            </label>
-            <Input
-              value={formData.category || ""}
-              onChange={(e) => handleInputChange("category", e.target.value)}
-              placeholder="Enter category..."
-            />
-          </div>
-
-          {/* Active Status */}
-          <div className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              id="isActive"
-              checked={formData.isActive ?? true}
-              onChange={(e) => handleInputChange("isActive", e.target.checked)}
-              className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-            />
-            <label
-              htmlFor="isActive"
-              className="text-sm font-medium text-gray-700 dark:text-gray-300"
-            >
-              Active
-            </label>
-          </div>
-
-          {/* Choices */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Choices
-              </label>
-              <Button onClick={addChoice} size="sm" variant="outline">
-                Add Choice
-              </Button>
-            </div>
-            <div className="space-y-3">
-              {formData.choices?.map((choice, index) => (
-                <div
-                  key={choice._id}
-                  className="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-md"
-                >
-                  <div className="flex-1">
-                    <Input
-                      value={choice.text}
-                      onChange={(e) =>
-                        updateChoice(index, "text", e.target.value)
-                      }
-                      placeholder="Choice text..."
-                    />
-                  </div>
-                  <div className="w-20">
-                    <Input
-                      type="number"
-                      value={choice.votes}
-                      onChange={(e) =>
-                        updateChoice(
-                          index,
-                          "votes",
-                          parseInt(e.target.value) || 0
-                        )
-                      }
-                      placeholder="Votes"
-                    />
-                  </div>
-                  <div className="w-24">
-                    <Input
-                      value={choice.label || ""}
-                      onChange={(e) =>
-                        updateChoice(index, "label", e.target.value)
-                      }
-                      placeholder="Label"
-                    />
-                  </div>
-                  <Button
-                    onClick={() => removeChoice(index)}
-                    size="sm"
-                    variant="destructive"
-                  >
-                    <XCircle className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Stats (Read-only) */}
-          {question && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-md">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-cyan-600">
-                  {question.votes}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
-                  Total Votes
-                </div>
+          {/* Timestamps */}
+          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">
+                  Created At
+                </p>
+                <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  {question ? new Date(question.createdAt).toLocaleString() : ''}
+                </p>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-cyan-600">
-                  {question.skips}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
+              <div>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">
+                  Last Updated
+                </p>
+                <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  {question ? new Date(question.updatedAt).toLocaleString() : ''}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Form Divider */}
+          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
+              Read-Only Statistics
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                  Votes
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {question?.votes || 0}
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                   Skips
-                </div>
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {question?.skips || 0}
+                </p>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">
-                  {question.likes}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
+
+              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                   Likes
-                </div>
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {question?.likes || 0}
+                </p>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-red-600">
-                  {question.dislikes}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">
+
+              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                   Dislikes
-                </div>
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {question?.dislikes || 0}
+                </p>
               </div>
             </div>
-          )}
+          </div>
+
+          {/* Editable Fields */}
+          <div className="grid grid-cols-1 gap-6">
+            {/* Question Text */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Question Text
+              </label>
+              <textarea
+                value={formData.text || ""}
+                onChange={(e) => handleInputChange("text", e.target.value)}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+                placeholder="Enter the question text..."
+              />
+            </div>
+
+            {/* Category */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Category
+              </label>
+              <Input
+                value={formData.category || ""}
+                onChange={(e) => handleInputChange("category", e.target.value)}
+                placeholder="Enter category..."
+              />
+            </div>
+
+            {/* Active Status */}
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="isActive"
+                checked={formData.isActive ?? true}
+                onChange={(e) => handleInputChange("isActive", e.target.checked)}
+                className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+              />
+              <label
+                htmlFor="isActive"
+                className="text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
+                Active
+              </label>
+            </div>
+
+            {/* Choices */}
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Choices
+                </label>
+                <Button onClick={addChoice} size="sm" variant="outline">
+                  Add Choice
+                </Button>
+              </div>
+              <div className="space-y-3">
+                {formData.choices?.map((choice, index) => (
+                  <div
+                    key={choice._id}
+                    className="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-md"
+                  >
+                    <div className="flex-1">
+                      <Input
+                        value={choice.text}
+                        onChange={(e) =>
+                          updateChoice(index, "text", e.target.value)
+                        }
+                        placeholder="Choice text..."
+                      />
+                    </div>
+                    <div className="w-20">
+                      <Input
+                        type="number"
+                        value={choice.votes}
+                        onChange={(e) =>
+                          updateChoice(
+                            index,
+                            "votes",
+                            parseInt(e.target.value) || 0
+                          )
+                        }
+                        placeholder="Votes"
+                      />
+                    </div>
+                    <div className="w-24">
+                      <Input
+                        value={choice.label || ""}
+                        onChange={(e) =>
+                          updateChoice(index, "label", e.target.value)
+                        }
+                        placeholder="Label"
+                      />
+                    </div>
+                    <Button
+                      onClick={() => removeChoice(index)}
+                      size="sm"
+                      variant="destructive"
+                    >
+                      <XCircle className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
 
           {/* Save Button */}
           <div className="flex justify-end pt-6 border-t border-gray-200 dark:border-gray-700">
