@@ -226,24 +226,30 @@ function ModerateTransferContent() {
                   Moderation Labels:
                 </h3>
                 <div className="flex gap-3 flex-wrap">
-                  {(["delete", "redact", "postpone"] as ModerationLabel[]).map(
-                    (label) => (
-                      <Button
-                        key={label}
-                        onClick={() => handleLabelToggle(label)}
-                        variant={
-                          selectedLabels.includes(label) ? "default" : "outline"
-                        }
-                        className={`capitalize ${
-                          selectedLabels.includes(label)
-                            ? "bg-orange-600 hover:bg-orange-700 text-white"
-                            : ""
-                        }`}
-                      >
-                        {label}
-                      </Button>
-                    )
-                  )}
+                  {(
+                    [
+                      "later",
+                      "delete",
+                      "redact",
+                      "enrich",
+                      "rephrase",
+                    ] as ModerationLabel[]
+                  ).map((label) => (
+                    <Button
+                      key={label}
+                      onClick={() => handleLabelToggle(label)}
+                      variant={
+                        selectedLabels.includes(label) ? "default" : "outline"
+                      }
+                      className={`capitalize ${
+                        selectedLabels.includes(label)
+                          ? "bg-orange-600 hover:bg-orange-700 text-white"
+                          : ""
+                      }`}
+                    >
+                      {label}
+                    </Button>
+                  ))}
                 </div>
               </div>
 
