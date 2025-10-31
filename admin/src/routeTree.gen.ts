@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as CategoryCreateRouteImport } from './routes/category-create'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
@@ -41,6 +42,11 @@ const QuestionsRoute = QuestionsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoryCreateRoute = CategoryCreateRouteImport.update({
+  id: '/category-create',
+  path: '/category-create',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -122,6 +128,7 @@ const ApiUserUserIdIdentitiesRoute = ApiUserUserIdIdentitiesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
+  '/category-create': typeof CategoryCreateRoute
   '/login': typeof LoginRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
+  '/category-create': typeof CategoryCreateRoute
   '/login': typeof LoginRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
+  '/category-create': typeof CategoryCreateRoute
   '/login': typeof LoginRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/categories'
+    | '/category-create'
     | '/login'
     | '/questions'
     | '/users'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/categories'
+    | '/category-create'
     | '/login'
     | '/questions'
     | '/users'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/categories'
+    | '/category-create'
     | '/login'
     | '/questions'
     | '/users'
@@ -246,6 +258,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CategoriesRoute: typeof CategoriesRoute
+  CategoryCreateRoute: typeof CategoryCreateRoute
   LoginRoute: typeof LoginRoute
   QuestionsRoute: typeof QuestionsRoute
   UsersRoute: typeof UsersRoute
@@ -282,6 +295,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/category-create': {
+      id: '/category-create'
+      path: '/category-create'
+      fullPath: '/category-create'
+      preLoaderRoute: typeof CategoryCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -431,6 +451,7 @@ const ApiUserUserIdRouteWithChildren = ApiUserUserIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CategoriesRoute: CategoriesRoute,
+  CategoryCreateRoute: CategoryCreateRoute,
   LoginRoute: LoginRoute,
   QuestionsRoute: QuestionsRoute,
   UsersRoute: UsersRoute,

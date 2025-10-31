@@ -88,7 +88,7 @@ export async function deleteCategory(categoryId: string): Promise<void> {
 }
 
 export async function createCategory(
-  payload: Partial<Category>
+  payload: Partial<Category> & { _id: string }
 ): Promise<Category> {
   const res = await fetchWithAuth("/api/categories", {
     method: "POST",

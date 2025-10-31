@@ -137,11 +137,28 @@ export async function getCategory(
 }
 
 export async function createCategory(
-  data: Partial<Category>
+  data: Partial<Category> & { _id: string }
 ): Promise<Category> {
   try {
+    // Validate _id
+    if (!data._id) {
+      throw new Error("Category ID is required");
+    }
+    if (!/^[a-zA-Z]+$/.test(data._id)) {
+      throw new Error("Category ID must contain only letters");
+    }
+
+    // Check if ID already exists
+    const existingCategory = await db.collection("categories").findOne({
+      _id: data._id,
+    } as any);
+    if (existingCategory) {
+      throw new Error("Category ID already exists");
+    }
+
     const now = new Date();
     const categoryData = {
+      _id: data._id,
       label: data.label || "",
       questions: data.questions || 0,
       votes: data.votes || 0,
@@ -152,10 +169,9 @@ export async function createCategory(
       updatedAt: now,
     };
 
-    const result = await db.collection("categories").insertOne(categoryData);
+    await db.collection("categories").insertOne(categoryData as any);
 
     return {
-      _id: result.insertedId.toString(),
       ...categoryData,
       createdAt: categoryData.createdAt.toISOString(),
       updatedAt: categoryData.updatedAt.toISOString(),

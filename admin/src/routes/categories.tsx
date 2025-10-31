@@ -15,6 +15,7 @@ import {
 import { AlertCircle, FolderOpen, Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { fetchCategoriesList } from "@/lib/api/categories";
 
 interface CategoryListFilters {
@@ -181,11 +182,32 @@ function CategoriesContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <FolderOpen className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-50">
-            Categories Management
-          </h1>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <FolderOpen className="w-8 h-8 text-cyan-600" />
+            <h1 className="text-3xl font-bold text-slate-50">
+              Categories Management
+            </h1>
+          </div>
+          <Button
+            onClick={() => navigate({ to: "/category-create" })}
+            className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+              />
+            </svg>
+            Create Category
+          </Button>
         </div>
         <p className="text-gray-400">
           Manage and view all categories in the system
@@ -219,7 +241,7 @@ function CategoriesContent() {
                 Status
               </label>
               <select
-                value={isActive}
+                value={isActive.toString()}
                 onChange={(e) =>
                   handleIsActiveChange(
                     e.target.value === "all" ? "all" : e.target.value === "true"
@@ -287,6 +309,9 @@ function CategoriesContent() {
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
                       <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        ID
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
                         Label
                       </th>
                       <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
@@ -312,6 +337,13 @@ function CategoriesContent() {
                         key={category._id}
                         className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
                       >
+                        <td className="py-3 px-4">
+                          <div className="max-w-xs truncate">
+                            <span className="font-mono text-xs text-gray-600 dark:text-gray-400">
+                              {category._id}
+                            </span>
+                          </div>
+                        </td>
                         <td className="py-3 px-4">
                           <div className="max-w-xs truncate">
                             <span className="font-medium text-gray-900 dark:text-gray-100">
