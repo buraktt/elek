@@ -154,30 +154,6 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
         <p className="text-gray-400 mt-2">Category ID: {category._id}</p>
       </div>
 
-      {/* Success Message */}
-      {success && (
-        <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950">
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3 text-green-600 dark:text-green-400">
-              <CheckCircle className="w-5 h-5 flex-shrink-0" />
-              <p>{success}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Error Message */}
-      {error && (
-        <Card className="border-red-200 dark:border-red-800">
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p>{error}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Edit Form */}
       <Card>
         <CardHeader>
@@ -284,6 +260,30 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
               </div>
             </div>
           </div>
+
+          {/* Success Message */}
+          {success && (
+            <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-3 text-green-600 dark:text-green-400">
+                  <CheckCircle className="w-5 h-5 flex-shrink-0" />
+                  <p>{success}</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Error Message */}
+          {error && (
+            <Card className="border-red-200 dark:border-red-800">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
+                  <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                  <p>{error}</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Form Actions */}
           <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">

@@ -93,6 +93,7 @@ When creating edit forms (like User, Category, Question edit pages):
    - Timestamps section (read-only)
    - Read-only statistics section (if applicable)
    - Editable fields section
+   - Success/error messages (positioned above form actions)
    - Form actions (Save, Cancel buttons)
 4. **Use consistent form actions styling**:
    - Wrap form content in `<form onSubmit={handleSubmit}>` element
