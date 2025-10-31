@@ -409,15 +409,20 @@ function UserEditContent({ userId }: { userId: string }) {
                   Active Status
                 </label>
                 <div className="flex items-center gap-3">
-                  <select
+                  <input
+                    type="checkbox"
+                    id="isActive"
                     name="isActive"
-                    value={formData.isActive ? "true" : "false"}
+                    checked={formData.isActive ?? true}
                     onChange={handleInputChange}
-                    className="px-3 py-2 rounded-md border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-800 text-slate-950 dark:text-slate-50"
+                    className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                  />
+                  <label
+                    htmlFor="isActive"
+                    className="text-sm text-gray-700 dark:text-gray-300"
                   >
-                    <option value="true">Active</option>
-                    <option value="false">Inactive</option>
-                  </select>
+                    Active
+                  </label>
                 </div>
               </div>
 
@@ -427,15 +432,20 @@ function UserEditContent({ userId }: { userId: string }) {
                   Profile Image Safety
                 </label>
                 <div className="flex items-center gap-3">
-                  <select
+                  <input
+                    type="checkbox"
+                    id="isProfileImageSafe"
                     name="isProfileImageSafe"
-                    value={formData.isProfileImageSafe ? "true" : "false"}
+                    checked={formData.isProfileImageSafe ?? true}
                     onChange={handleInputChange}
-                    className="px-3 py-2 rounded-md border border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-800 text-slate-950 dark:text-slate-50"
+                    className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                  />
+                  <label
+                    htmlFor="isProfileImageSafe"
+                    className="text-sm text-gray-700 dark:text-gray-300"
                   >
-                    <option value="true">Safe</option>
-                    <option value="false">Not Safe</option>
-                  </select>
+                    Safe
+                  </label>
                 </div>
               </div>
             </div>

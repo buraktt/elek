@@ -83,6 +83,23 @@ When creating a new section (like Users, Questions, Categories):
    - Use the same styling pattern as existing links
 3. **Update documentation** to reflect the new section
 
+## Form Creation Guidelines
+
+When creating edit forms (like User, Category, Question edit pages):
+
+1. **Always put timestamps at the top** of the form (Created At, Updated At)
+2. **Use checkboxes for boolean fields** instead of select dropdowns
+3. **Structure forms consistently**:
+   - Timestamps section (read-only)
+   - Read-only statistics section (if applicable)
+   - Editable fields section
+   - Form actions (Save, Cancel buttons)
+4. **Use consistent styling**:
+   - Header with back button and title separated
+   - Success/error messages with appropriate background colors
+   - Form sections with proper spacing and borders
+5. **Follow the established patterns** from existing edit forms
+
 ## Dependencies
 
 ### Core

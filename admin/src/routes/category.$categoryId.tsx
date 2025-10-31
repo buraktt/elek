@@ -14,7 +14,6 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle,
-  FolderOpen,
   Loader,
   Save,
 } from "lucide-react";
@@ -95,10 +94,16 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
   };
 
   const handleInputChange = (
-    field: keyof Category,
-    value: string | boolean
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    const { name, value, type } = e.target;
+    const newValue =
+      type === "checkbox" ? (e.target as HTMLInputElement).checked : value;
+    setFormData((prev) => ({ ...prev, [name]: newValue }));
+  };
+
+  const handleStatusChange = (value: boolean) => {
+    setFormData((prev) => ({ ...prev, isActive: value }));
   };
 
   if (loading) {
@@ -131,28 +136,27 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate({ to: "/categories" })}
-          className="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Categories
-        </Button>
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <FolderOpen className="w-8 h-8 text-cyan-600" />
-          <div>
-            <h1 className="text-3xl font-bold text-slate-50">Edit Category</h1>
-            <p className="text-gray-400">ID: {category._id}</p>
-          </div>
+          <button
+            onClick={() => navigate({ to: "/categories" })}
+            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            Back to Categories
+          </button>
         </div>
+      </div>
+
+      {/* Title */}
+      <div>
+        <h1 className="text-3xl font-bold text-slate-50">Edit Category</h1>
+        <p className="text-gray-400 mt-2">Category ID: {category._id}</p>
       </div>
 
       {/* Success Message */}
       {success && (
-        <Card className="border-green-200 dark:border-green-800">
+        <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3 text-green-600 dark:text-green-400">
               <CheckCircle className="w-5 h-5 flex-shrink-0" />
@@ -183,123 +187,126 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Label */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Label *
-            </label>
-            <Input
-              type="text"
-              value={formData.label || ""}
-              onChange={(e) => handleInputChange("label", e.target.value)}
-              placeholder="Enter category label"
-              className="w-full"
-            />
+          {/* Timestamps */}
+          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">
+                  Created At
+                </p>
+                <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  {new Date(category.createdAt).toLocaleString()}
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">
+                  Last Updated
+                </p>
+                <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  {new Date(category.updatedAt).toLocaleString()}
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Status */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Status
-            </label>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2">
+          {/* Form Divider */}
+          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
+              Read-Only Statistics
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                  Questions
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {category.questions}
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                  Votes
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {category.votes}
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                  Skips
+                </p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {category.skips}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Editable Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Label */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Label *
+              </label>
+              <Input
+                type="text"
+                name="label"
+                value={formData.label || ""}
+                onChange={handleInputChange}
+                placeholder="Enter category label"
+                className="bg-white dark:bg-slate-900"
+              />
+            </div>
+
+            {/* Status */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Active Status
+              </label>
+              <div className="flex items-center gap-3">
                 <input
-                  type="radio"
-                  name="isActive"
-                  checked={formData.isActive === true}
-                  onChange={() => handleInputChange("isActive", true)}
-                  className="text-cyan-600 focus:ring-cyan-500"
+                  type="checkbox"
+                  id="isActive"
+                  checked={formData.isActive ?? true}
+                  onChange={(e) => handleStatusChange(e.target.checked)}
+                  className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                 />
-                <span className="text-sm text-gray-700 dark:text-gray-300">
+                <label
+                  htmlFor="isActive"
+                  className="text-sm text-gray-700 dark:text-gray-300"
+                >
                   Active
-                </span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="isActive"
-                  checked={formData.isActive === false}
-                  onChange={() => handleInputChange("isActive", false)}
-                  className="text-cyan-600 focus:ring-cyan-500"
-                />
-                <span className="text-sm text-gray-700 dark:text-gray-300">
-                  Inactive
-                </span>
-              </label>
-            </div>
-          </div>
-
-          {/* Statistics (Read-only) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <div>
-              <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
-                Questions
-              </label>
-              <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                {category.questions}
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
-                Votes
-              </label>
-              <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                {category.votes}
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
-                Skips
-              </label>
-              <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                {category.skips}
+                </label>
               </div>
             </div>
           </div>
 
-          {/* Metadata */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <div>
-              <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
-                Created At
-              </label>
-              <div className="text-sm text-gray-600 dark:text-gray-400">
-                {new Date(category.createdAt).toLocaleString()}
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">
-                Updated At
-              </label>
-              <div className="text-sm text-gray-600 dark:text-gray-400">
-                {new Date(category.updatedAt).toLocaleString()}
-              </div>
-            </div>
+          {/* Form Actions */}
+          <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
+            <Button
+              onClick={handleSave}
+              disabled={saving}
+              className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
+            >
+              {saving ? (
+                <>
+                  <Loader className="w-4 h-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  Save Changes
+                </>
+              )}
+            </Button>
           </div>
         </CardContent>
       </Card>
-
-      {/* Save Button */}
-      <div className="flex justify-end">
-        <Button
-          onClick={handleSave}
-          disabled={saving}
-          className="bg-cyan-600 hover:bg-cyan-700 text-white"
-        >
-          {saving ? (
-            <>
-              <Loader className="w-4 h-4 mr-2 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="w-4 h-4 mr-2" />
-              Save Changes
-            </>
-          )}
-        </Button>
-      </div>
     </div>
   );
 }
