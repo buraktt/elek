@@ -225,7 +225,9 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   Created At
                 </p>
                 <p className="text-gray-900 dark:text-gray-100 mt-1">
-                  {question ? new Date(question.createdAt).toLocaleString() : ''}
+                  {question
+                    ? new Date(question.createdAt).toLocaleString()
+                    : ""}
                 </p>
               </div>
               <div>
@@ -233,7 +235,9 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   Last Updated
                 </p>
                 <p className="text-gray-900 dark:text-gray-100 mt-1">
-                  {question ? new Date(question.updatedAt).toLocaleString() : ''}
+                  {question
+                    ? new Date(question.updatedAt).toLocaleString()
+                    : ""}
                 </p>
               </div>
             </div>
@@ -318,7 +322,9 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                 type="checkbox"
                 id="isActive"
                 checked={formData.isActive ?? true}
-                onChange={(e) => handleInputChange("isActive", e.target.checked)}
+                onChange={(e) =>
+                  handleInputChange("isActive", e.target.checked)
+                }
                 className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
               />
               <label
