@@ -9,7 +9,9 @@ import {
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { useAuth } from "@/contexts/AuthContext";
+import { CategoryListItem } from "@/lib/api/categories";
 import {
+  fetchAvailableCategories,
   fetchUnmoderatedQuestion,
   fetchUnmoderatedQuestionsCount,
   updateQuestionModeration,
@@ -37,7 +39,13 @@ interface Choice {
   label?: string;
 }
 
-type ModerationLabel = "delete" | "redact" | "postpone";
+type ModerationLabel =
+  | "later"
+  | "delete"
+  | "redact"
+  | "enrich"
+  | "rephrase"
+  | "label";
 
 function ModerateTransferContent() {
   const navigate = useNavigate();
@@ -49,6 +57,7 @@ function ModerateTransferContent() {
   const [error, setError] = useState<string | null>(null);
   const [selectedLabels, setSelectedLabels] = useState<ModerationLabel[]>([]);
   const [unmoderatedCount, setUnmoderatedCount] = useState<number | null>(null);
+  const [categories, setCategories] = useState<CategoryListItem[]>([]);
 
   // Fetch next unmoderated question
   const fetchNextQuestion = async () => {
@@ -85,10 +94,21 @@ function ModerateTransferContent() {
     }
   };
 
+  // Fetch available categories
+  const fetchCategories = async () => {
+    try {
+      const categories = await fetchAvailableCategories();
+      setCategories(categories);
+    } catch (err) {
+      console.error("Error fetching categories:", err);
+    }
+  };
+
   // Initial load
   useEffect(() => {
     fetchNextQuestion();
     fetchCount();
+    fetchCategories();
   }, []);
 
   const handleLabelToggle = (label: ModerationLabel) => {
@@ -126,6 +146,11 @@ function ModerateTransferContent() {
 
   const handleBack = () => {
     navigate({ to: "/questions" });
+  };
+
+  const getCategoryLabel = (categoryId: string) => {
+    const category = categories.find((c) => c._id === categoryId);
+    return category ? category.label : categoryId;
   };
 
   return (
@@ -216,7 +241,7 @@ function ModerateTransferContent() {
                   Category:
                 </h3>
                 <span className="text-gray-700 dark:text-gray-300">
-                  {question.category}
+                  {getCategoryLabel(question.category)}
                 </span>
               </div>
 
@@ -233,6 +258,7 @@ function ModerateTransferContent() {
                       "redact",
                       "enrich",
                       "rephrase",
+                      "label",
                     ] as ModerationLabel[]
                   ).map((label) => (
                     <Button
