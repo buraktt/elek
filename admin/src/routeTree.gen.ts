@@ -21,6 +21,8 @@ import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categ
 import { Route as ApiUsersRouteImport } from './routes/api/users'
 import { Route as ApiStatisticsRouteImport } from './routes/api/statistics'
 import { Route as ApiQuestionsRouteImport } from './routes/api/questions'
+import { Route as ApiLogoutRouteImport } from './routes/api/logout'
+import { Route as ApiLoginRouteImport } from './routes/api/login'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
@@ -89,6 +91,16 @@ const ApiQuestionsRoute = ApiQuestionsRouteImport.update({
   path: '/api/questions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLogoutRoute = ApiLogoutRouteImport.update({
+  id: '/api/logout',
+  path: '/api/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLoginRoute = ApiLoginRouteImport.update({
+  id: '/api/login',
+  path: '/api/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
   id: '/api/categories',
   path: '/api/categories',
@@ -133,6 +145,8 @@ export interface FileRoutesByFullPath {
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/login': typeof ApiLoginRoute
+  '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
@@ -154,6 +168,8 @@ export interface FileRoutesByTo {
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/login': typeof ApiLoginRoute
+  '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
@@ -176,6 +192,8 @@ export interface FileRoutesById {
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/login': typeof ApiLoginRoute
+  '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
@@ -199,6 +217,8 @@ export interface FileRouteTypes {
     | '/questions'
     | '/users'
     | '/api/categories'
+    | '/api/login'
+    | '/api/logout'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
@@ -220,6 +240,8 @@ export interface FileRouteTypes {
     | '/questions'
     | '/users'
     | '/api/categories'
+    | '/api/login'
+    | '/api/logout'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
@@ -241,6 +263,8 @@ export interface FileRouteTypes {
     | '/questions'
     | '/users'
     | '/api/categories'
+    | '/api/login'
+    | '/api/logout'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
@@ -263,6 +287,8 @@ export interface RootRouteChildren {
   QuestionsRoute: typeof QuestionsRoute
   UsersRoute: typeof UsersRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
+  ApiLoginRoute: typeof ApiLoginRoute
+  ApiLogoutRoute: typeof ApiLogoutRoute
   ApiQuestionsRoute: typeof ApiQuestionsRouteWithChildren
   ApiStatisticsRoute: typeof ApiStatisticsRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
@@ -358,6 +384,20 @@ declare module '@tanstack/react-router' {
       path: '/api/questions'
       fullPath: '/api/questions'
       preLoaderRoute: typeof ApiQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/logout': {
+      id: '/api/logout'
+      path: '/api/logout'
+      fullPath: '/api/logout'
+      preLoaderRoute: typeof ApiLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/login': {
+      id: '/api/login'
+      path: '/api/login'
+      fullPath: '/api/login'
+      preLoaderRoute: typeof ApiLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/categories': {
@@ -456,6 +496,8 @@ const rootRouteChildren: RootRouteChildren = {
   QuestionsRoute: QuestionsRoute,
   UsersRoute: UsersRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
+  ApiLoginRoute: ApiLoginRoute,
+  ApiLogoutRoute: ApiLogoutRoute,
   ApiQuestionsRoute: ApiQuestionsRouteWithChildren,
   ApiStatisticsRoute: ApiStatisticsRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,

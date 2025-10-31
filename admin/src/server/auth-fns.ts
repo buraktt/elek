@@ -33,9 +33,3 @@ export const logoutServerFn = createServerFn({ method: "POST" }).handler(
     return { success: true };
   }
 );
-
-export const getCurrentUserServerFn = createServerFn({ method: "GET" }).handler(
-  async () => {
-    return null;
-  }
-);

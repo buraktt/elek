@@ -1,33 +1,45 @@
+import { validateSession } from "./session";
 import { getUser } from "./users";
 
 /**
- * Minimal server-side auth requirement helper for development.
+ * Server-side auth requirement helper for secure cookie-based authentication.
  *
- * This checks for an Authorization: Bearer <userId> header or
- * an x-user-id header and verifies the user exists. In production you
- * should replace this with secure, HTTP-only cookies or JWTs.
+ * This checks for an HTTP-only session cookie and validates the session exists
+ * and hasn't expired. Returns the authenticated user if valid.
  */
 export async function requireAuth(request: Request) {
-  const authHeader = request.headers.get("authorization") || "";
-  const userIdHeader = request.headers.get("x-user-id") || "";
+  const cookieHeader = request.headers.get("cookie") || "";
+  const cookies = parseCookies(cookieHeader);
+  const sessionId = cookies.session;
 
-  let userId: string | null = null;
-
-  if (authHeader.toLowerCase().startsWith("bearer ")) {
-    userId = authHeader.slice(7).trim();
-  } else if (userIdHeader) {
-    userId = userIdHeader.trim();
-  }
-
-  if (!userId) {
+  if (!sessionId) {
     return null;
   }
 
   try {
+    const userId = await validateSession(sessionId);
+    if (!userId) {
+      return null;
+    }
+
     const user = await getUser(userId);
     return user ?? null;
   } catch (e) {
     console.error("Error in requireAuth:", e);
     return null;
   }
+}
+
+function parseCookies(cookieHeader: string): Record<string, string> {
+  const cookies: Record<string, string> = {};
+  if (!cookieHeader) return cookies;
+
+  cookieHeader.split(";").forEach((cookie) => {
+    const [name, ...rest] = cookie.trim().split("=");
+    if (name) {
+      cookies[name] = rest.join("=");
+    }
+  });
+
+  return cookies;
 }

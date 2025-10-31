@@ -1,7 +1,13 @@
 "use client";
 
 import { User } from "@/server/auth";
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 interface AuthContextType {
   user: User | null;
@@ -16,30 +22,57 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
-    // Try to load user from localStorage on mount
+    // Initialize user state synchronously from localStorage
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("auth_user");
-      return stored ? JSON.parse(stored) : null;
+      try {
+        const storedUser = localStorage.getItem("current_user");
+        return storedUser ? JSON.parse(storedUser) : null;
+      } catch (error) {
+        console.error("Error parsing stored user:", error);
+        localStorage.removeItem("current_user");
+        return null;
+      }
     }
     return null;
   });
-
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Listen for session expiry events
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+    };
+
+    window.addEventListener("auth:session-expired", handleSessionExpired);
+    return () =>
+      window.removeEventListener("auth:session-expired", handleSessionExpired);
+  }, []);
 
   const login = useCallback(async (email: string, password: string) => {
     setIsLoading(true);
     setError(null);
 
     try {
-      const { loginServerFn } = await import("@/server/auth-fns");
-      const userData = await loginServerFn({ data: { email, password } });
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
-      if (userData) {
-        setUser(userData);
-        if (typeof window !== "undefined") {
-          localStorage.setItem("auth_user", JSON.stringify(userData));
-        }
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Login failed");
+      }
+
+      const data = await response.json();
+      setUser(data.user);
+
+      // Store user data in localStorage for auth checking
+      if (typeof window !== "undefined") {
+        localStorage.setItem("current_user", JSON.stringify(data.user));
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Login failed";
@@ -50,11 +83,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const logout = useCallback(() => {
-    setUser(null);
+  const logout = useCallback(async () => {
+    setIsLoading(true);
     setError(null);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("auth_user");
+
+    try {
+      await fetch("/api/logout", {
+        method: "POST",
+      });
+
+      setUser(null);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("current_user");
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Logout failed";
+      setError(message);
+      console.error("Logout error:", err);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 

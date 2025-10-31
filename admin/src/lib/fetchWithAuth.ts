@@ -14,23 +14,23 @@ export async function fetchWithAuth(input: RequestInfo, init?: RequestInit) {
     }
   }
 
-  // Attach auth_user id if present in localStorage (dev helper)
-  if (typeof window !== "undefined") {
-    try {
-      const stored = localStorage.getItem("auth_user");
-      const auth = stored ? JSON.parse(stored) : null;
-      if (auth && auth._id) {
-        headers["Authorization"] = `Bearer ${auth._id}`;
-      }
-    } catch (e) {
-      // ignore JSON errors
-    }
-  }
+  // Cookies are automatically sent by the browser, no need to manually add auth headers
 
   const mergedInit: RequestInit = {
     ...init,
     headers,
   };
 
-  return fetch(input, mergedInit);
+  const response = await fetch(input, mergedInit);
+
+  // If we get a 401, clear stored auth data
+  if (response.status === 401) {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("current_user");
+      // Dispatch custom event to notify AuthContext of session expiry
+      window.dispatchEvent(new CustomEvent("auth:session-expired"));
+    }
+  }
+
+  return response;
 }
