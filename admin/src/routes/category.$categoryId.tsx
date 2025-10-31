@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { fetchCategory, updateCategory } from "@/lib/api/categories";
+import { fetchCategory, updateCategory, deleteCategory } from "@/lib/api/categories";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertCircle,
@@ -16,6 +16,7 @@ import {
   CheckCircle,
   Loader,
   Save,
+  Trash,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -93,6 +94,32 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     }
   };
 
+  const handleDelete = async () => {
+    if (!category) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the category "${category.label}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setSaving(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      await deleteCategory(categoryId);
+      navigate({ to: "/categories" });
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to delete category";
+      setError(errorMessage);
+      console.error("Error deleting category:", err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -146,6 +173,26 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
             Back to Categories
           </button>
         </div>
+
+        <Button
+          onClick={handleDelete}
+          disabled={saving}
+          variant="destructive"
+          size="sm"
+          className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white border-red-600"
+        >
+          {saving ? (
+            <>
+              <Loader className="w-4 h-4 animate-spin" />
+              Deleting...
+            </>
+          ) : (
+            <>
+              <Trash className="w-4 h-4" />
+              Delete
+            </>
+          )}
+        </Button>
       </div>
 
       {/* Title */}
