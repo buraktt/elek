@@ -159,3 +159,10 @@ export async function updateQuestionModeration(
 
   return res.json();
 }
+
+export async function fetchUnmoderatedQuestionsCount(): Promise<number> {
+  const res = await fetchWithAuth("/api/questions/unmoderated-count");
+  if (!res.ok) throw new Error("Failed to fetch unmoderated questions count");
+  const data = await res.json();
+  return data.count;
+}

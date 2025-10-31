@@ -27,6 +27,7 @@ import { Route as ApiLoginRouteImport } from './routes/api/login'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
+import { Route as ApiQuestionsUnmoderatedCountRouteImport } from './routes/api/questions/unmoderated-count'
 import { Route as ApiQuestionsUnmoderatedRouteImport } from './routes/api/questions/unmoderated'
 import { Route as ApiQuestionsCategoriesRouteImport } from './routes/api/questions/categories'
 import { Route as ApiQuestionQuestionIdRouteImport } from './routes/api/question.$questionId'
@@ -124,6 +125,12 @@ const ApiUserUserIdRoute = ApiUserUserIdRouteImport.update({
   path: '/api/user/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiQuestionsUnmoderatedCountRoute =
+  ApiQuestionsUnmoderatedCountRouteImport.update({
+    id: '/unmoderated-count',
+    path: '/unmoderated-count',
+    getParentRoute: () => ApiQuestionsRoute,
+  } as any)
 const ApiQuestionsUnmoderatedRoute = ApiQuestionsUnmoderatedRouteImport.update({
   id: '/unmoderated',
   path: '/unmoderated',
@@ -177,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
+  '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
@@ -203,6 +211,7 @@ export interface FileRoutesByTo {
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
+  '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
@@ -230,6 +239,7 @@ export interface FileRoutesById {
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
+  '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
+    | '/api/questions/unmoderated-count'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/api/question/$questionId/moderate'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
+    | '/api/questions/unmoderated-count'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/api/question/$questionId/moderate'
@@ -310,6 +322,7 @@ export interface FileRouteTypes {
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
+    | '/api/questions/unmoderated-count'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/api/question/$questionId/moderate'
@@ -466,6 +479,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUserUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/questions/unmoderated-count': {
+      id: '/api/questions/unmoderated-count'
+      path: '/unmoderated-count'
+      fullPath: '/api/questions/unmoderated-count'
+      preLoaderRoute: typeof ApiQuestionsUnmoderatedCountRouteImport
+      parentRoute: typeof ApiQuestionsRoute
+    }
     '/api/questions/unmoderated': {
       id: '/api/questions/unmoderated'
       path: '/unmoderated'
@@ -514,11 +534,13 @@ declare module '@tanstack/react-router' {
 interface ApiQuestionsRouteChildren {
   ApiQuestionsCategoriesRoute: typeof ApiQuestionsCategoriesRoute
   ApiQuestionsUnmoderatedRoute: typeof ApiQuestionsUnmoderatedRoute
+  ApiQuestionsUnmoderatedCountRoute: typeof ApiQuestionsUnmoderatedCountRoute
 }
 
 const ApiQuestionsRouteChildren: ApiQuestionsRouteChildren = {
   ApiQuestionsCategoriesRoute: ApiQuestionsCategoriesRoute,
   ApiQuestionsUnmoderatedRoute: ApiQuestionsUnmoderatedRoute,
+  ApiQuestionsUnmoderatedCountRoute: ApiQuestionsUnmoderatedCountRoute,
 }
 
 const ApiQuestionsRouteWithChildren = ApiQuestionsRoute._addFileChildren(

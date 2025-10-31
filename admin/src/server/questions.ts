@@ -370,3 +370,16 @@ export async function updateQuestionModeration(
     throw new Error("Failed to update question moderation");
   }
 }
+
+export async function getUnmoderatedQuestionsCount(): Promise<number> {
+  try {
+    const count = await db
+      .collection("questions")
+      .countDocuments({ isTransferModerated: { $exists: false } });
+
+    return count;
+  } catch (error) {
+    console.error("Error counting unmoderated questions:", error);
+    throw new Error("Failed to count unmoderated questions");
+  }
+}

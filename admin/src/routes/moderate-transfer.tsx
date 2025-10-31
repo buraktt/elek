@@ -11,10 +11,11 @@ import { ErrorCard } from "@/components/ui/error-card";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   fetchUnmoderatedQuestion,
+  fetchUnmoderatedQuestionsCount,
   updateQuestionModeration,
 } from "@/lib/api/questions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader, Shield } from "lucide-react";
+import { ArrowLeft, HelpCircle, Loader, Shield } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/moderate-transfer")({
@@ -47,6 +48,7 @@ function ModerateTransferContent() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedLabels, setSelectedLabels] = useState<ModerationLabel[]>([]);
+  const [unmoderatedCount, setUnmoderatedCount] = useState<number | null>(null);
 
   // Fetch next unmoderated question
   const fetchNextQuestion = async () => {
@@ -72,9 +74,21 @@ function ModerateTransferContent() {
     }
   };
 
+  // Fetch unmoderated questions count
+  const fetchCount = async () => {
+    try {
+      const count = await fetchUnmoderatedQuestionsCount();
+      setUnmoderatedCount(count);
+    } catch (err) {
+      console.error("Error fetching unmoderated questions count:", err);
+      setUnmoderatedCount(0);
+    }
+  };
+
   // Initial load
   useEffect(() => {
     fetchNextQuestion();
+    fetchCount();
   }, []);
 
   const handleLabelToggle = (label: ModerationLabel) => {
@@ -97,8 +111,9 @@ function ModerateTransferContent() {
         transferModeratedBy: user._id,
       });
 
-      // Immediately fetch next question
+      // Immediately fetch next question and refresh count
       fetchNextQuestion();
+      fetchCount();
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to save moderation";
@@ -117,18 +132,26 @@ function ModerateTransferContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <Button
-            onClick={handleBack}
-            variant="ghost"
-            className="p-2 hover:bg-gray-700"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <Shield className="w-8 h-8 text-orange-600" />
-          <h1 className="text-3xl font-bold text-slate-50">
-            Moderate Transfer
-          </h1>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={handleBack}
+              variant="ghost"
+              className="p-2 hover:bg-gray-700"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <Shield className="w-8 h-8 text-orange-600" />
+            <h1 className="text-3xl font-bold text-slate-50">
+              Moderate Transfer
+            </h1>
+          </div>
+          {unmoderatedCount !== null && (
+            <div className="flex items-center gap-2 px-3 py-1 bg-orange-600 rounded-full text-sm font-medium">
+              <HelpCircle size={16} />
+              <span>{unmoderatedCount} remaining</span>
+            </div>
+          )}
         </div>
         <p className="text-gray-400">
           Review and moderate questions for transfer
