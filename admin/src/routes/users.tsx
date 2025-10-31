@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
 import {
@@ -13,7 +14,7 @@ import {
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
-import { AlertCircle, Loader, Users } from "lucide-react";
+import { Loader, Users } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailableRoles, fetchUsersList } from "@/lib/api/users";
@@ -235,16 +236,7 @@ function UsersContent() {
       />
 
       {/* Error State */}
-      {error && (
-        <Card className="border-red-200 dark:border-red-800">
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p>{error}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {error && <ErrorCard error={error} />}
 
       {/* Users Table */}
       <Card>

@@ -6,13 +6,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ErrorCard } from "@/components/ui/error-card";
 import { Pagination } from "@/components/ui/pagination";
 import {
   createFileRoute,
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
-import { AlertCircle, FolderOpen, Loader } from "lucide-react";
+import { FolderOpen, Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -228,16 +229,7 @@ function CategoriesContent() {
       />
 
       {/* Error State */}
-      {error && (
-        <Card className="border-red-200 dark:border-red-800">
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p>{error}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {error && <ErrorCard error={error} />}
 
       {/* Categories Table */}
       <Card>

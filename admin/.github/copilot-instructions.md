@@ -52,7 +52,9 @@ src/
 │   ├── ui/              # shadcn/ui components
 │   │   ├── button.tsx
 │   │   ├── card.tsx
-│   │   └── input.tsx
+│   │   ├── error-card.tsx  # Reusable error display component
+│   │   ├── input.tsx
+│   │   └── pagination.tsx
 │   └── Header.tsx
 ├── routes/              # TanStack Router file-based routes
 │   ├── __root.tsx       # Root layout
@@ -70,6 +72,15 @@ To add a new shadcn/ui component or create a custom component:
 1. Create a new file in `src/components/ui/` for shadcn/ui components
 2. Use the `cn()` utility from `@/lib/utils` to merge Tailwind classes
 3. Import and use in your routes
+
+### Error Display Component
+
+When displaying errors in your application:
+
+- **Use the `ErrorCard` component** from `@/components/ui/error-card` for consistent error styling
+- Pass the error message as the `error` prop: `<ErrorCard error={errorMessage} />`
+- The component automatically includes the AlertCircle icon and proper red styling for both light and dark themes
+- Only render the component when there's an error: `{error && <ErrorCard error={error} />}`
 
 ## Adding New Sections
 

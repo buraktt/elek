@@ -7,16 +7,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { createCategory } from "@/lib/api/categories";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle,
-  Loader,
-  Save,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle, Loader, Save } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/category-create")({
@@ -183,16 +178,7 @@ function CategoryCreateContent() {
           )}
 
           {/* Error Message */}
-          {error && (
-            <Card className="border-red-200 dark:border-red-800">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
-                  <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                  <p>{error}</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          {error && <ErrorCard error={error} />}
 
           {/* Form Actions */}
           <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
