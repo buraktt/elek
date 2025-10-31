@@ -12,16 +12,20 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
 import { Route as QuestionQuestionIdRouteImport } from './routes/question.$questionId'
+import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
 import { Route as ApiUsersRouteImport } from './routes/api/users'
 import { Route as ApiStatisticsRouteImport } from './routes/api/statistics'
 import { Route as ApiQuestionsRouteImport } from './routes/api/questions'
+import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
 import { Route as ApiQuestionsCategoriesRouteImport } from './routes/api/questions/categories'
 import { Route as ApiQuestionQuestionIdRouteImport } from './routes/api/question.$questionId'
+import { Route as ApiCategoryCategoryIdRouteImport } from './routes/api/category.$categoryId'
 import { Route as ApiUserUserIdIdentitiesRouteImport } from './routes/api/user.$userId.identities'
 
 const UsersRoute = UsersRouteImport.update({
@@ -39,6 +43,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategoriesRoute = CategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -54,6 +63,11 @@ const QuestionQuestionIdRoute = QuestionQuestionIdRouteImport.update({
   path: '/question/$questionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategoryCategoryIdRoute = CategoryCategoryIdRouteImport.update({
+  id: '/category/$categoryId',
+  path: '/category/$categoryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiUsersRoute = ApiUsersRouteImport.update({
   id: '/api/users',
   path: '/api/users',
@@ -67,6 +81,11 @@ const ApiStatisticsRoute = ApiStatisticsRouteImport.update({
 const ApiQuestionsRoute = ApiQuestionsRouteImport.update({
   id: '/api/questions',
   path: '/api/questions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
+  id: '/api/categories',
+  path: '/api/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiUsersRolesRoute = ApiUsersRolesRouteImport.update({
@@ -89,6 +108,11 @@ const ApiQuestionQuestionIdRoute = ApiQuestionQuestionIdRouteImport.update({
   path: '/api/question/$questionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCategoryCategoryIdRoute = ApiCategoryCategoryIdRouteImport.update({
+  id: '/api/category/$categoryId',
+  path: '/api/category/$categoryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiUserUserIdIdentitiesRoute = ApiUserUserIdIdentitiesRouteImport.update({
   id: '/identities',
   path: '/identities',
@@ -97,14 +121,18 @@ const ApiUserUserIdIdentitiesRoute = ApiUserUserIdIdentitiesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/categories': typeof CategoriesRoute
   '/login': typeof LoginRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
+  '/api/categories': typeof ApiCategoriesRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
+  '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
@@ -113,14 +141,18 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/categories': typeof CategoriesRoute
   '/login': typeof LoginRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
+  '/api/categories': typeof ApiCategoriesRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
+  '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
@@ -130,14 +162,18 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/categories': typeof CategoriesRoute
   '/login': typeof LoginRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
+  '/api/categories': typeof ApiCategoriesRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
+  '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRoute
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
@@ -148,14 +184,18 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/categories'
     | '/login'
     | '/questions'
     | '/users'
+    | '/api/categories'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
+    | '/category/$categoryId'
     | '/question/$questionId'
     | '/user/$userId'
+    | '/api/category/$categoryId'
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/user/$userId'
@@ -164,14 +204,18 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/categories'
     | '/login'
     | '/questions'
     | '/users'
+    | '/api/categories'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
+    | '/category/$categoryId'
     | '/question/$questionId'
     | '/user/$userId'
+    | '/api/category/$categoryId'
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/user/$userId'
@@ -180,14 +224,18 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/categories'
     | '/login'
     | '/questions'
     | '/users'
+    | '/api/categories'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
+    | '/category/$categoryId'
     | '/question/$questionId'
     | '/user/$userId'
+    | '/api/category/$categoryId'
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/user/$userId'
@@ -197,14 +245,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CategoriesRoute: typeof CategoriesRoute
   LoginRoute: typeof LoginRoute
   QuestionsRoute: typeof QuestionsRoute
   UsersRoute: typeof UsersRoute
+  ApiCategoriesRoute: typeof ApiCategoriesRoute
   ApiQuestionsRoute: typeof ApiQuestionsRouteWithChildren
   ApiStatisticsRoute: typeof ApiStatisticsRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
+  CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
   QuestionQuestionIdRoute: typeof QuestionQuestionIdRoute
   UserUserIdRoute: typeof UserUserIdRoute
+  ApiCategoryCategoryIdRoute: typeof ApiCategoryCategoryIdRoute
   ApiQuestionQuestionIdRoute: typeof ApiQuestionQuestionIdRoute
   ApiUserUserIdRoute: typeof ApiUserUserIdRouteWithChildren
 }
@@ -232,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/categories': {
+      id: '/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -253,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuestionQuestionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/category/$categoryId': {
+      id: '/category/$categoryId'
+      path: '/category/$categoryId'
+      fullPath: '/category/$categoryId'
+      preLoaderRoute: typeof CategoryCategoryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/users': {
       id: '/api/users'
       path: '/api/users'
@@ -272,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/api/questions'
       fullPath: '/api/questions'
       preLoaderRoute: typeof ApiQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/categories': {
+      id: '/api/categories'
+      path: '/api/categories'
+      fullPath: '/api/categories'
+      preLoaderRoute: typeof ApiCategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/users/roles': {
@@ -300,6 +373,13 @@ declare module '@tanstack/react-router' {
       path: '/api/question/$questionId'
       fullPath: '/api/question/$questionId'
       preLoaderRoute: typeof ApiQuestionQuestionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/category/$categoryId': {
+      id: '/api/category/$categoryId'
+      path: '/api/category/$categoryId'
+      fullPath: '/api/category/$categoryId'
+      preLoaderRoute: typeof ApiCategoryCategoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/user/$userId/identities': {
@@ -350,14 +430,18 @@ const ApiUserUserIdRouteWithChildren = ApiUserUserIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CategoriesRoute: CategoriesRoute,
   LoginRoute: LoginRoute,
   QuestionsRoute: QuestionsRoute,
   UsersRoute: UsersRoute,
+  ApiCategoriesRoute: ApiCategoriesRoute,
   ApiQuestionsRoute: ApiQuestionsRouteWithChildren,
   ApiStatisticsRoute: ApiStatisticsRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,
+  CategoryCategoryIdRoute: CategoryCategoryIdRoute,
   QuestionQuestionIdRoute: QuestionQuestionIdRoute,
   UserUserIdRoute: UserUserIdRoute,
+  ApiCategoryCategoryIdRoute: ApiCategoryCategoryIdRoute,
   ApiQuestionQuestionIdRoute: ApiQuestionQuestionIdRoute,
   ApiUserUserIdRoute: ApiUserUserIdRouteWithChildren,
 }

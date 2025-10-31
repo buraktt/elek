@@ -71,6 +71,18 @@ To add a new shadcn/ui component or create a custom component:
 2. Use the `cn()` utility from `@/lib/utils` to merge Tailwind classes
 3. Import and use in your routes
 
+## Adding New Sections
+
+When creating a new section (like Users, Questions, Categories):
+
+1. **Create the routes and API functions** as needed
+2. **Always add to sidebar navigation** in `src/components/Header.tsx`:
+   - Import an appropriate icon from `lucide-react`
+   - Add a new `Link` component in the sidebar navigation
+   - Place it in logical order (e.g., Users → Categories → Questions)
+   - Use the same styling pattern as existing links
+3. **Update documentation** to reflect the new section
+
 ## Dependencies
 
 ### Core

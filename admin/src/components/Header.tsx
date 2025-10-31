@@ -1,7 +1,15 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { HelpCircle, Home, LogOut, Menu, Users, X } from "lucide-react";
+import {
+  FolderOpen,
+  HelpCircle,
+  Home,
+  LogOut,
+  Menu,
+  Users,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 
 export default function Header() {
@@ -86,6 +94,19 @@ export default function Header() {
           >
             <Users size={20} />
             <span className="font-medium">Users</span>
+          </Link>
+
+          <Link
+            to="/categories"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+            activeProps={{
+              className:
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+            }}
+          >
+            <FolderOpen size={20} />
+            <span className="font-medium">Categories</span>
           </Link>
 
           <Link
