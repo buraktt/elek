@@ -94,11 +94,17 @@ When creating edit forms (like User, Category, Question edit pages):
    - Read-only statistics section (if applicable)
    - Editable fields section
    - Form actions (Save, Cancel buttons)
-4. **Use consistent styling**:
+4. **Use consistent form actions styling**:
+   - Wrap form content in `<form onSubmit={handleSubmit}>` element
+   - Use `handleSubmit` function that accepts `React.FormEvent` and calls `e.preventDefault()`
+   - Form actions section with `border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3`
+   - Save button: `type="submit"`, `bg-cyan-600 hover:bg-cyan-700 text-white`, with loading state
+   - Cancel button: `type="button"`, `variant="outline"`, navigates back to list page
+5. **Use consistent styling**:
    - Header with back button and title separated
    - Success/error messages with appropriate background colors
    - Form sections with proper spacing and borders
-5. **Follow the established patterns** from existing edit forms
+6. **Follow the established patterns** from existing edit forms
 
 ## Dependencies
 
