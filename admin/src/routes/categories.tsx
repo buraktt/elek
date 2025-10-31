@@ -16,6 +16,7 @@ import { AlertCircle, FolderOpen, Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { fetchCategoriesList } from "@/lib/api/categories";
 
 interface CategoryListFilters {
@@ -217,59 +218,14 @@ function CategoriesContent() {
         </p>
       </div>
 
-      {/* Simple Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Filters</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Search */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Search
-              </label>
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => handleSearchInputChange(e.target.value)}
-                placeholder="Search categories..."
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-cyan-500 focus:border-cyan-500 dark:bg-gray-700 dark:text-white"
-              />
-            </div>
-
-            {/* Status Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Status
-              </label>
-              <select
-                value={isActive.toString()}
-                onChange={(e) =>
-                  handleIsActiveChange(
-                    e.target.value === "all" ? "all" : e.target.value === "true"
-                  )
-                }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-cyan-500 focus:border-cyan-500 dark:bg-gray-700 dark:text-white"
-              >
-                <option value="all">All Status</option>
-                <option value="true">Active</option>
-                <option value="false">Inactive</option>
-              </select>
-            </div>
-
-            {/* Clear Filters */}
-            <div className="flex items-end">
-              <button
-                onClick={handleClearFilters}
-                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-              >
-                Clear Filters
-              </button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Filter Bar */}
+      <FilterBar
+        search={searchInput}
+        onSearchChange={handleSearchInputChange}
+        isActive={isActive}
+        onIsActiveChange={handleIsActiveChange}
+        onClearFilters={handleClearFilters}
+      />
 
       {/* Error State */}
       {error && (
