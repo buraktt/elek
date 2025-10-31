@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
-import { SuccessCard } from "@/components/ui/success-card";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   fetchUnmoderatedQuestion,
@@ -47,14 +46,12 @@ function ModerateTransferContent() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const [selectedLabels, setSelectedLabels] = useState<ModerationLabel[]>([]);
 
   // Fetch next unmoderated question
   const fetchNextQuestion = async () => {
     setLoading(true);
     setError(null);
-    setSuccess(null);
     setSelectedLabels([]);
 
     try {
@@ -100,12 +97,8 @@ function ModerateTransferContent() {
         transferModeratedBy: user._id,
       });
 
-      setSuccess("Question moderated successfully");
-
-      // Fetch next question after a short delay
-      setTimeout(() => {
-        fetchNextQuestion();
-      }, 1500);
+      // Immediately fetch next question
+      fetchNextQuestion();
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to save moderation";
@@ -142,8 +135,7 @@ function ModerateTransferContent() {
         </p>
       </div>
 
-      {/* Success/Error Messages */}
-      {success && <SuccessCard success={success} />}
+      {/* Error Messages */}
       {error && <ErrorCard error={error} />}
 
       {/* Question Card */}
