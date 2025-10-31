@@ -1,4 +1,5 @@
 import { getActiveQuestionsCount } from "@/server/questions";
+import { withAuth } from "@/server/requireAuthMiddleware";
 import {
   getActiveUsersCount,
   getUsersCreatedLastWeekCount,
@@ -9,7 +10,7 @@ import { json } from "@tanstack/react-start";
 export const Route = createFileRoute("/api/statistics")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
+      GET: withAuth(async () => {
         try {
           // Get all statistics in parallel
           const [activeUsers, activeQuestions, usersLastWeek] =
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/api/statistics")({
             usersCreatedLastWeek: 0,
           });
         }
-      },
+      }),
     },
   },
 });

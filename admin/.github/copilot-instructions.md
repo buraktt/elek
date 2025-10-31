@@ -107,6 +107,22 @@ When creating edit forms (like User, Category, Question edit pages):
    - Form sections with proper spacing and borders
 6. **Follow the established patterns** from existing edit forms
 
+## API Authorization
+
+All API endpoints must be protected with authentication. When creating new API routes in `src/routes/api/`:
+
+1. **Always require authentication** for all endpoints (GET, POST, PUT, DELETE)
+2. **Always use the `withAuth` middleware** from `@/server/requireAuthMiddleware`:
+   - Import: `import { withAuth } from "@/server/requireAuthMiddleware";`
+   - Wrap ALL handlers: `METHOD: withAuth(async ({ request, authUser, params }) => { ... })`
+   - The `authUser` object will be available in the handler arguments
+3. **Return 401 Unauthorized** if authentication fails (handled automatically by `withAuth`)
+4. **Existing patterns**:
+   - For simple GET endpoints: `GET: withAuth(async () => { ... })`
+   - For endpoints needing user info: `GET: withAuth(async ({ authUser }) => { ... })`
+   - For POST/PUT with request body: `POST: withAuth(async ({ request, authUser }) => { ... })`
+   - For endpoints with URL params: `GET: withAuth(async ({ params, authUser }) => { ... })`
+
 ## Dependencies
 
 ### Core

@@ -3,21 +3,15 @@ import {
   createCategory,
   getCategoriesList,
 } from "@/server/categories";
-import { requireAuth } from "@/server/requireAuth";
+import { withAuth } from "@/server/requireAuthMiddleware";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/api/categories")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: withAuth(async ({ request, authUser }) => {
         try {
-          // Require authentication
-          const authUser = await requireAuth(request as Request);
-          if (!authUser) {
-            return json({ error: "Unauthorized" }, { status: 401 });
-          }
-
           const requestBody = await request.json();
 
           // Check if this is a list request (has page/pageSize) or create request
@@ -55,7 +49,7 @@ export const Route = createFileRoute("/api/categories")({
             { status: 500 }
           );
         }
-      },
+      }),
     },
   },
 });

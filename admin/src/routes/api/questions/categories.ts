@@ -1,11 +1,12 @@
 import { getAvailableCategories } from "@/server/questions";
+import { withAuth } from "@/server/requireAuthMiddleware";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/api/questions/categories")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: withAuth(async () => {
         try {
           const categories = await getAvailableCategories();
           return json(categories);
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/api/questions/categories")({
             { status: 500 }
           );
         }
-      },
+      }),
     },
   },
 });

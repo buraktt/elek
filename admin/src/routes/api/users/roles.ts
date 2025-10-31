@@ -1,3 +1,4 @@
+import { withAuth } from "@/server/requireAuthMiddleware";
 import { getAvailableRoles } from "@/server/users";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
@@ -5,7 +6,7 @@ import { json } from "@tanstack/react-start";
 export const Route = createFileRoute("/api/users/roles")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: withAuth(async () => {
         try {
           const roles = await getAvailableRoles();
           return json(roles);
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/api/users/roles")({
             { status: 500 }
           );
         }
-      },
+      }),
     },
   },
 });

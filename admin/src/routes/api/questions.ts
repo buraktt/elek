@@ -1,19 +1,13 @@
 import { getQuestionsList, QuestionListFilters } from "@/server/questions";
-import { requireAuth } from "@/server/requireAuth";
+import { withAuth } from "@/server/requireAuthMiddleware";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/api/questions")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: withAuth(async ({ request }) => {
         try {
-          // Require authentication
-          const authUser = await requireAuth(request as Request);
-          if (!authUser) {
-            return json({ error: "Unauthorized" }, { status: 401 });
-          }
-
           const { page = 1, pageSize = 20, filters } = await request.json();
 
           const result = await getQuestionsList(
@@ -35,7 +29,7 @@ export const Route = createFileRoute("/api/questions")({
             { status: 500 }
           );
         }
-      },
+      }),
     },
   },
 });
