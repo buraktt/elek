@@ -14,7 +14,6 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle,
-  HelpCircle,
   Loader,
   Save,
   XCircle,
@@ -170,20 +169,13 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
             onClick={() => navigate({ to: "/questions" })}
-            className="gap-2"
+            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-5 h-5" />
             Back to Questions
-          </Button>
-          <HelpCircle className="w-8 h-8 text-cyan-600" />
-          <div>
-            <h1 className="text-3xl font-bold text-slate-50">Edit Question</h1>
-            <p className="text-gray-400">Manage question details and choices</p>
-          </div>
+          </button>
         </div>
       </div>
 
