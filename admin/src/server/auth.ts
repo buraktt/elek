@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { ObjectId } from "mongodb";
-import { connectToDatabase } from "./db";
+import { db } from "./db";
 
 export interface User {
   _id: string;
@@ -37,8 +37,6 @@ export async function hashPassword(password: string): Promise<string> {
 export async function findUserByEmail(
   email: string
 ): Promise<{ user: User; identity: Identity } | null> {
-  const { db } = await connectToDatabase();
-
   try {
     // Query identities collection for the email
     const identity = (await db.collection("identities").findOne({

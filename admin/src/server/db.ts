@@ -28,6 +28,9 @@ export async function connectToDatabase(): Promise<{
   return { db, client };
 }
 
+// Export the database instance directly for convenience
+export const { db } = await connectToDatabase();
+
 export async function closeDatabase(): Promise<void> {
   if (cachedClient) {
     await cachedClient.close();

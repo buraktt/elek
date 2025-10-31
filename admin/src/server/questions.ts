@@ -1,6 +1,4 @@
-import { connectToDatabase } from "./db";
-
-const { db } = await connectToDatabase();
+import { db } from "./db";
 
 export interface Choice {
   _id: string;
@@ -302,7 +300,6 @@ export async function deleteQuestion(questionId: string): Promise<boolean> {
 
 export async function getActiveQuestionsCount(): Promise<number> {
   try {
-    const { db } = await connectToDatabase();
     return await db.collection("questions").countDocuments({ isActive: true });
   } catch (error) {
     console.error("Error fetching active questions count:", error);

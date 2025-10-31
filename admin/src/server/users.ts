@@ -1,6 +1,4 @@
-import { connectToDatabase } from "./db";
-
-const { db } = await connectToDatabase();
+import { db } from "./db";
 
 export interface UserListFilters {
   search?: string;
@@ -221,7 +219,6 @@ export async function getUserIdentities(userId: string): Promise<any[]> {
 
 export async function getActiveUsersCount(): Promise<number> {
   try {
-    const { db } = await connectToDatabase();
     return await db.collection("users").countDocuments({ isActive: true });
   } catch (error) {
     console.error("Error fetching active users count:", error);
@@ -231,7 +228,6 @@ export async function getActiveUsersCount(): Promise<number> {
 
 export async function getUsersCreatedLastWeekCount(): Promise<number> {
   try {
-    const { db } = await connectToDatabase();
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
