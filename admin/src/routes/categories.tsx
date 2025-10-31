@@ -33,10 +33,13 @@ export const Route = createFileRoute("/categories")({
   validateSearch: (search: Record<string, unknown>): CategoriesSearch => ({
     page: typeof search.page === "number" && search.page > 0 ? search.page : 1,
     search: typeof search.search === "string" ? search.search : "",
-    isActive:
-      search.isActive === "all" || typeof search.isActive === "boolean"
-        ? search.isActive
-        : "all",
+    isActive: (() => {
+      if (search.isActive === "all") return "all";
+      if (search.isActive === "true") return true;
+      if (search.isActive === "false") return false;
+      if (typeof search.isActive === "boolean") return search.isActive;
+      return "all";
+    })(),
   }),
   component: CategoriesPage,
 });

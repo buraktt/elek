@@ -53,8 +53,8 @@ export async function getCategoriesList(
       };
     }
 
-    if (filters?.isActive && filters.isActive !== "all") {
-      filterQuery.isActive = filters.isActive === true;
+    if (filters?.isActive !== undefined) {
+      filterQuery.isActive = filters.isActive;
     }
 
     if (filters?.createdBy) {

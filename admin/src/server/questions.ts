@@ -63,8 +63,8 @@ export async function getQuestionsList(
       };
     }
 
-    if (filters?.isActive && filters.isActive !== "all") {
-      filterQuery.isActive = filters.isActive === true;
+    if (filters?.isActive !== undefined) {
+      filterQuery.isActive = filters.isActive;
     }
 
     if (filters?.category && filters.category !== "all") {

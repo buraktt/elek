@@ -38,8 +38,8 @@ export async function getUsersList(
       };
     }
 
-    if (filters?.isActive && filters.isActive !== "all") {
-      filterQuery.isActive = filters.isActive === true;
+    if (filters?.isActive !== undefined) {
+      filterQuery.isActive = filters.isActive;
     }
 
     if (filters?.role && filters.role !== "all") {
