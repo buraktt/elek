@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { createFileRoute } from "@tanstack/react-router";
 import { HelpCircle, Loader2, UserPlus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -26,7 +27,7 @@ function App() {
   useEffect(() => {
     const fetchStatistics = async () => {
       try {
-        const response = await fetch("/api/statistics");
+        const response = await fetchWithAuth("/api/statistics");
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.error || "Failed to fetch statistics");
