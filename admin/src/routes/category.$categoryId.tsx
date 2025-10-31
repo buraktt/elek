@@ -8,7 +8,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { fetchCategory, updateCategory, deleteCategory } from "@/lib/api/categories";
+import {
+  deleteCategory,
+  fetchCategory,
+  updateCategory,
+} from "@/lib/api/categories";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertCircle,
