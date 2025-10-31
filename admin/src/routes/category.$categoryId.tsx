@@ -9,13 +9,14 @@ import {
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
+import { SuccessCard } from "@/components/ui/success-card";
 import {
   deleteCategory,
   fetchCategory,
   updateCategory,
 } from "@/lib/api/categories";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle, Loader, Save, Trash } from "lucide-react";
+import { ArrowLeft, Loader, Save, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Category {
@@ -306,16 +307,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           </div>
 
           {/* Success Message */}
-          {success && (
-            <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3 text-green-600 dark:text-green-400">
-                  <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                  <p>{success}</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          {success && <SuccessCard success={success} />}
 
           {/* Error Message */}
           {error && <ErrorCard error={error} />}

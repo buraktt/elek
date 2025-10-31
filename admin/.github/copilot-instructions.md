@@ -54,7 +54,8 @@ src/
 │   │   ├── card.tsx
 │   │   ├── error-card.tsx  # Reusable error display component
 │   │   ├── input.tsx
-│   │   └── pagination.tsx
+│   │   ├── pagination.tsx
+│   │   └── success-card.tsx  # Reusable success display component
 │   └── Header.tsx
 ├── routes/              # TanStack Router file-based routes
 │   ├── __root.tsx       # Root layout
@@ -81,6 +82,15 @@ When displaying errors in your application:
 - Pass the error message as the `error` prop: `<ErrorCard error={errorMessage} />`
 - The component automatically includes the AlertCircle icon and proper red styling for both light and dark themes
 - Only render the component when there's an error: `{error && <ErrorCard error={error} />}`
+
+### Success Display Component
+
+When displaying success messages in your application:
+
+- **Use the `SuccessCard` component** from `@/components/ui/success-card` for consistent success styling
+- Pass the success message as the `success` prop: `<SuccessCard success={successMessage} />`
+- The component automatically includes the CheckCircle icon and proper green styling for both light and dark themes
+- Only render the component when there's a success: `{success && <SuccessCard success={success} />}`
 
 ## Adding New Sections
 

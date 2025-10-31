@@ -9,10 +9,11 @@ import {
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
+import { SuccessCard } from "@/components/ui/success-card";
 import { CategoryListItem, fetchCategoriesList } from "@/lib/api/categories";
 import { Choice, fetchQuestion, updateQuestion } from "@/lib/api/questions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle, Loader, Save, XCircle } from "lucide-react";
+import { ArrowLeft, Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Question {
@@ -393,16 +394,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
             </div>
 
             {/* Success/Error Messages */}
-            {success && (
-              <Card className="border-green-200 dark:border-green-800">
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-3 text-green-600 dark:text-green-400">
-                    <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                    <p>{success}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+            {success && <SuccessCard success={success} />}
 
             {error && <ErrorCard error={error} />}
 
