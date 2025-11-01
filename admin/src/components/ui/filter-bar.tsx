@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react";
 import { Button } from "./button";
 import { Input } from "./input";
+import { TagsInput } from "./tags-input";
 
 interface FilterBarProps {
   search: string;
@@ -21,6 +22,9 @@ interface FilterBarProps {
   availableProviders?: string[];
   user?: string;
   onUserChange?: (value: string) => void;
+  participants?: string[];
+  onParticipantsChange?: (value: string[]) => void;
+  onParticipantsSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
   searchPlaceholder?: string;
   onClearFilters: () => void;
 }
@@ -44,10 +48,13 @@ export function FilterBar({
   availableProviders,
   user,
   onUserChange,
+  participants,
+  onParticipantsChange,
+  onParticipantsSearch,
   searchPlaceholder = "Search...",
   onClearFilters,
 }: FilterBarProps) {
-  const hasActiveFilters = search || (isActive !== undefined && isActive !== "all") || role || category || platform || provider || user;
+  const hasActiveFilters = search || (isActive !== undefined && isActive !== "all") || role || category || platform || provider || user || (participants && participants.length > 0);
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
@@ -193,6 +200,20 @@ export function FilterBar({
               onChange={(e) => onUserChange(e.target.value)}
               placeholder="Enter user ID..."
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+            />
+          </div>
+        )}
+
+        {participants !== undefined && onParticipantsChange && (
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Participants
+            </label>
+            <TagsInput
+              value={participants}
+              onChange={onParticipantsChange}
+              onSearch={onParticipantsSearch}
+              placeholder="Search and add participants..."
             />
           </div>
         )}

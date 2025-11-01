@@ -3,6 +3,7 @@ import { db } from "./db";
 
 export interface ChatListFilters {
   search?: string;
+  participants?: string[];
 }
 
 export interface ChatListItem {
@@ -41,6 +42,11 @@ export async function getChatsList(
         $regex: filters.search,
         $options: "i", // case-insensitive
       };
+    }
+
+    if (filters?.participants && filters.participants.length > 0) {
+      // Filter chats that contain ALL specified participants
+      filterQuery["participants.userId"] = { $all: filters.participants };
     }
 
     // Calculate pagination

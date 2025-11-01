@@ -453,3 +453,35 @@ export async function getAvailableProviders(): Promise<string[]> {
     return [];
   }
 }
+
+export interface UserSearchResult {
+  _id: string;
+  name: string;
+}
+
+export async function searchUsers(query: string, limit = 10): Promise<UserSearchResult[]> {
+  try {
+    const filterQuery: Record<string, any> = {};
+
+    if (query) {
+      filterQuery.$or = [
+        { name: { $regex: query, $options: "i" } },
+        { _id: { $regex: query, $options: "i" } }
+      ];
+    }
+
+    const users = await db.collection("users")
+      .find(filterQuery)
+      .project({ _id: 1, name: 1 })
+      .limit(limit)
+      .toArray();
+
+    return users.map(user => ({
+      _id: user._id.toString(),
+      name: user.name || user._id.toString()
+    }));
+  } catch (error) {
+    console.error("Error searching users:", error);
+    return [];
+  }
+}

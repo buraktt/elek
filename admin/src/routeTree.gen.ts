@@ -34,6 +34,7 @@ import { Route as ApiIdentitiesRouteImport } from './routes/api/identities'
 import { Route as ApiDeviceTokensRouteImport } from './routes/api/device-tokens'
 import { Route as ApiChatsRouteImport } from './routes/api/chats'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
+import { Route as ApiUsersSearchRouteImport } from './routes/api/users/search'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
 import { Route as ApiQuestionsUnmoderatedCountRouteImport } from './routes/api/questions/unmoderated-count'
@@ -176,6 +177,11 @@ const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
   path: '/api/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUsersSearchRoute = ApiUsersSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => ApiUsersRoute,
+} as any)
 const ApiUsersRolesRoute = ApiUsersRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
@@ -295,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
+  '/api/users/search': typeof ApiUsersSearchRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
@@ -337,6 +344,7 @@ export interface FileRoutesByTo {
   '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
+  '/api/users/search': typeof ApiUsersSearchRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
@@ -380,6 +388,7 @@ export interface FileRoutesById {
   '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
+  '/api/users/search': typeof ApiUsersSearchRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
@@ -424,6 +433,7 @@ export interface FileRouteTypes {
     | '/api/questions/unmoderated-count'
     | '/api/user/$userId'
     | '/api/users/roles'
+    | '/api/users/search'
     | '/api/question/$questionId/moderate'
     | '/api/user/$userId/identities'
   fileRoutesByTo: FileRoutesByTo
@@ -466,6 +476,7 @@ export interface FileRouteTypes {
     | '/api/questions/unmoderated-count'
     | '/api/user/$userId'
     | '/api/users/roles'
+    | '/api/users/search'
     | '/api/question/$questionId/moderate'
     | '/api/user/$userId/identities'
   id:
@@ -508,6 +519,7 @@ export interface FileRouteTypes {
     | '/api/questions/unmoderated-count'
     | '/api/user/$userId'
     | '/api/users/roles'
+    | '/api/users/search'
     | '/api/question/$questionId/moderate'
     | '/api/user/$userId/identities'
   fileRoutesById: FileRoutesById
@@ -723,6 +735,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/users/search': {
+      id: '/api/users/search'
+      path: '/search'
+      fullPath: '/api/users/search'
+      preLoaderRoute: typeof ApiUsersSearchRouteImport
+      parentRoute: typeof ApiUsersRoute
+    }
     '/api/users/roles': {
       id: '/api/users/roles'
       path: '/roles'
@@ -875,10 +894,12 @@ const ApiQuestionsRouteWithChildren = ApiQuestionsRoute._addFileChildren(
 
 interface ApiUsersRouteChildren {
   ApiUsersRolesRoute: typeof ApiUsersRolesRoute
+  ApiUsersSearchRoute: typeof ApiUsersSearchRoute
 }
 
 const ApiUsersRouteChildren: ApiUsersRouteChildren = {
   ApiUsersRolesRoute: ApiUsersRolesRoute,
+  ApiUsersSearchRoute: ApiUsersSearchRoute,
 }
 
 const ApiUsersRouteWithChildren = ApiUsersRoute._addFileChildren(

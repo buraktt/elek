@@ -49,6 +49,24 @@ export async function fetchAvailableRoles(): Promise<string[]> {
   return res.json();
 }
 
+export interface UserSearchResult {
+  _id: string;
+  name: string;
+}
+
+export async function searchUsers(query: string, limit = 10): Promise<UserSearchResult[]> {
+  const res = await fetchWithAuth(
+    `/api/users/search?q=${encodeURIComponent(query)}&limit=${limit}`,
+    {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+
+  if (!res.ok) throw new Error("Failed to search users");
+  return res.json();
+}
+
 export async function fetchUser(userId: string) {
   const res = await fetchWithAuth(`/api/user/${userId}`);
   if (!res.ok) throw new Error("Failed to fetch user");

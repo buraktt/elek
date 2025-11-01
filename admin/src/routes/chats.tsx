@@ -12,23 +12,27 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, MessageCircle } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchChatsList } from "@/lib/api/chats";
+import { searchUsers } from "@/lib/api/users";
 
 interface ChatListFilters {
   search?: string;
+  participants?: string[];
 }
 
 interface ChatsSearch {
   page?: number;
   search?: string;
+  participants?: string; // URL parameter as comma-separated string
 }
 
 export const Route = createFileRoute("/chats")({
   validateSearch: (search: Record<string, unknown>): ChatsSearch => ({
     page: typeof search.page === "number" && search.page > 0 ? search.page : 1,
     search: typeof search.search === "string" ? search.search : "",
+    participants: typeof search.participants === "string" ? search.participants : "",
   }),
   component: ChatsPage,
 });
@@ -51,9 +55,15 @@ function ChatsContent() {
 
   const page = searchParams.page || 1;
   const search = searchParams.search || "";
+  const participants = useMemo(() => 
+    searchParams.participants ? searchParams.participants.split(",").map(id => id.trim()).filter(id => id.length > 0) : [],
+    [searchParams.participants]
+  );
 
   // Local state for immediate input responsiveness
   const [searchInput, setSearchInput] = useState(search);
+  const [participantsInput, setParticipantsInput] = useState<string[]>(participants);
+  const isInternalUpdateRef = useRef(false);
 
   const [pageSize] = useState(20);
   const [chats, setChats] = useState<ChatListItem[]>([]);
@@ -67,6 +77,13 @@ function ChatsContent() {
     setSearchInput(search);
   }, [search]);
 
+  // Sync local participants input with URL params
+  useEffect(() => {
+    if (!isInternalUpdateRef.current) {
+      setParticipantsInput(participants);
+    }
+  }, [participants]);
+
   // Fetch chats when filters or page changes
   useEffect(() => {
     const fetchChats = async () => {
@@ -76,6 +93,7 @@ function ChatsContent() {
       try {
         const filters: ChatListFilters = {
           search: search || undefined,
+          participants: participants.length > 0 ? participants : undefined,
         };
 
         const response = await fetchChatsList(page, pageSize, filters);
@@ -94,17 +112,23 @@ function ChatsContent() {
     };
 
     fetchChats();
-  }, [page, pageSize, search]);
+  }, [page, pageSize, search, participants]);
 
   const handleClearFilters = () => {
+    isInternalUpdateRef.current = true;
     navigate({
       to: "/chats",
       search: {
         page: 1,
         search: "",
+        participants: undefined,
       },
       replace: true,
     });
+    // Reset the flag after navigation
+    setTimeout(() => {
+      isInternalUpdateRef.current = false;
+    }, 0);
   };
 
   const handlePageChange = (newPage: number) => {
@@ -127,18 +151,24 @@ function ChatsContent() {
         clearTimeout(debounceRef.current);
       }
       debounceRef.current = setTimeout(() => {
+        isInternalUpdateRef.current = true;
+        const currentParticipants = searchParams.participants || "";
         navigate({
           to: "/chats",
           search: {
-            ...searchParams,
             search: newSearch,
+            participants: currentParticipants || undefined,
             page: 1, // Reset to first page when searching
           },
           replace: true,
         });
+        // Reset the flag after navigation
+        setTimeout(() => {
+          isInternalUpdateRef.current = false;
+        }, 0);
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams.participants]
   );
 
   // Immediate input change handler
@@ -146,6 +176,53 @@ function ChatsContent() {
     setSearchInput(newSearch);
     debouncedSearchChange(newSearch);
   };
+
+  // Debounced participants handler
+  const debouncedParticipantsChange = useCallback(
+    (newParticipants: string[]) => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = setTimeout(() => {
+        isInternalUpdateRef.current = true;
+        const currentSearch = searchParams.search || "";
+        navigate({
+          to: "/chats",
+          search: {
+            search: currentSearch,
+            participants: newParticipants.length > 0 ? newParticipants.join(",") : undefined,
+            page: 1, // Reset to first page when filtering
+          },
+          replace: true,
+        });
+        // Reset the flag after navigation
+        setTimeout(() => {
+          isInternalUpdateRef.current = false;
+        }, 0);
+      }, 1000);
+    },
+    [navigate, searchParams.search]
+  );
+
+  // Immediate participants input change handler
+  const handleParticipantsInputChange = (newParticipants: string[]) => {
+    setParticipantsInput(newParticipants);
+    debouncedParticipantsChange(newParticipants);
+  };
+
+  // Participants search handler
+  const handleParticipantsSearch = useCallback(async (query: string) => {
+    try {
+      const users = await searchUsers(query);
+      return users.map(user => ({
+        id: user._id,
+        label: user.name || user._id
+      }));
+    } catch (error) {
+      console.error("Error searching users:", error);
+      return [];
+    }
+  }, []);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -172,6 +249,9 @@ function ChatsContent() {
         search={searchInput}
         onSearchChange={handleSearchInputChange}
         searchPlaceholder="Search by chat ID..."
+        participants={participantsInput}
+        onParticipantsChange={handleParticipantsInputChange}
+        onParticipantsSearch={handleParticipantsSearch}
         onClearFilters={handleClearFilters}
       />
 
