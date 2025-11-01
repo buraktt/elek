@@ -189,7 +189,7 @@ export async function getChat(chatId: string): Promise<Chat | null> {
   }
 }
 
-export async function getChatMessages(chatId: string): Promise<Message[]> {
+export async function getChatMessages(chatId: string, limit?: number, offset?: number): Promise<Message[]> {
   try {
     const messages = await db
       .collection("messages")
@@ -221,7 +221,12 @@ export async function getChatMessages(chatId: string): Promise<Message[]> {
         },
         // Remove the temporary sender lookup array
         { $project: { sender: 0 } },
-        // Sort by createdAt ascending (oldest first)
+        // Sort by createdAt descending (newest first) for pagination
+        { $sort: { createdAt: -1 } },
+        // Apply pagination if provided
+        ...(offset ? [{ $skip: offset }] : []),
+        ...(limit ? [{ $limit: limit }] : []),
+        // Re-sort by createdAt ascending (oldest first) for display
         { $sort: { createdAt: 1 } }
       ])
       .toArray();

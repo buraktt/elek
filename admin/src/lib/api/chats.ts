@@ -45,8 +45,31 @@ export interface ChatWithMessages extends Chat {
   messages: Message[];
 }
 
-export async function fetchChat(chatId: string): Promise<ChatWithMessages> {
-  const res = await fetchWithAuth(`/api/chat/${chatId}`);
+export async function fetchChat(
+  chatId: string,
+  limit = 20,
+  offset = 0
+): Promise<ChatWithMessages> {
+  const params = new URLSearchParams();
+  params.append("limit", limit.toString());
+  params.append("offset", offset.toString());
+
+  const res = await fetchWithAuth(`/api/chat/${chatId}?${params.toString()}`);
   if (!res.ok) throw new Error("Failed to fetch chat");
   return res.json();
+}
+
+export async function fetchChatMessages(
+  chatId: string,
+  limit = 20,
+  offset = 0
+): Promise<Message[]> {
+  const params = new URLSearchParams();
+  params.append("limit", limit.toString());
+  params.append("offset", offset.toString());
+
+  const res = await fetchWithAuth(`/api/chat/${chatId}?${params.toString()}`);
+  if (!res.ok) throw new Error("Failed to fetch chat messages");
+  const data = await res.json();
+  return data.messages || [];
 }

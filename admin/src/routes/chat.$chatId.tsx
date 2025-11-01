@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
-import { fetchChat } from "@/lib/api/chats";
+import { fetchChat, fetchChatMessages } from "@/lib/api/chats";
 import { Chat, Message } from "@/lib/types";
 import { getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -42,24 +42,25 @@ export const Route = createFileRoute("/chat/$chatId")({
   component: ChatDetailPage,
 });
 
-interface ChatWithMessages extends Chat {
-  messages: Message[];
-}
-
 function ChatDetailContent({ chatId }: { chatId: string }) {
-  const [chat, setChat] = useState<ChatWithMessages | null>(null);
+  const [chat, setChat] = useState<Chat | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMoreMessages, setHasMoreMessages] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  // Fetch chat on mount
+  // Fetch chat and initial messages on mount
   useEffect(() => {
     const fetchChatData = async () => {
       setLoading(true);
       setError(null);
       try {
-        const chatData = await fetchChat(chatId);
+        const chatData = await fetchChat(chatId, 20, 0);
         setChat(chatData);
+        setMessages(chatData.messages);
+        setHasMoreMessages(chatData.messages.length === 20);
       } catch (err) {
         const errorMessage =
           err instanceof Error ? err.message : "Failed to load chat";
@@ -72,6 +73,30 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
 
     fetchChatData();
   }, [chatId]);
+
+  // Load more messages
+  const loadMoreMessages = async () => {
+    if (loadingMore || !hasMoreMessages) return;
+
+    setLoadingMore(true);
+    
+
+
+    try {
+      const moreMessages = await fetchChatMessages(chatId, 20, messages.length);
+      
+      if (moreMessages.length === 0) {
+        setHasMoreMessages(false);
+      } else {
+        setMessages((prev) => [...moreMessages, ...prev]);
+        setHasMoreMessages(moreMessages.length === 20);
+      }
+    } catch (err) {
+      setError("Failed to load more messages");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -193,17 +218,35 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
       {/* Messages */}
       <Card>
         <CardHeader>
-          <CardTitle>Messages ({chat.messages.length})</CardTitle>
+          <CardTitle>Messages ({messages.length}{hasMoreMessages ? '+' : ''})</CardTitle>
           <CardDescription>All messages in this chat</CardDescription>
         </CardHeader>
         <CardContent>
-          {chat.messages.length === 0 ? (
+          {messages.length === 0 ? (
             <div className="py-12 text-center">
               <p className="text-gray-400">No messages in this chat</p>
             </div>
           ) : (
             <div className="space-y-4">
-              {chat.messages.map((message) => (
+              {hasMoreMessages && (
+                <div className="text-center pb-4">
+                  <button
+                    onClick={loadMoreMessages}
+                    disabled={loadingMore}
+                    className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-400 text-white rounded-md transition-colors flex items-center gap-2 mx-auto"
+                  >
+                    {loadingMore ? (
+                      <>
+                        <Loader className="w-4 h-4 animate-spin" />
+                        Loading...
+                      </>
+                    ) : (
+                      'Load Previous Messages'
+                    )}
+                  </button>
+                </div>
+              )}
+              {messages.map((message) => (
                 <div
                   key={message._id}
                   className={`p-4 rounded-lg ${getParticipantColor(message.senderId)}`}
@@ -254,6 +297,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
               ))}
             </div>
           )}
+
         </CardContent>
       </Card>
     </div>
