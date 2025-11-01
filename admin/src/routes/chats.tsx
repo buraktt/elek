@@ -10,11 +10,7 @@ import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
-import {
-  createFileRoute,
-  useNavigate,
-  useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -242,13 +238,14 @@ function ChatsContent() {
                           <div className="flex flex-wrap gap-2">
                             {chat.participants.length > 0 ? (
                               chat.participants.map((p, index) => (
-                                <span
+                                <button
                                   key={index}
-                                  className="inline-block px-2 py-1 text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded"
+                                  onClick={() => navigate({ to: `/user/${p.userId}` })}
+                                  className="inline-block px-2 py-1 text-xs bg-cyan-100 dark:bg-cyan-900 text-cyan-700 dark:text-cyan-300 rounded hover:bg-cyan-200 dark:hover:bg-cyan-800 transition-colors cursor-pointer"
                                   title={p.userId}
                                 >
                                   {p.userName || p.userId}
-                                </span>
+                                </button>
                               ))
                             ) : (
                               <span className="text-gray-500 dark:text-gray-400 text-xs">
