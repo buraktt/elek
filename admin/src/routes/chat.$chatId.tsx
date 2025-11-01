@@ -10,7 +10,7 @@ import {
 import { ErrorCard } from "@/components/ui/error-card";
 import { fetchChat } from "@/lib/api/chats";
 import { Chat, Message } from "@/lib/types";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, MessageCircle, User } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -26,6 +26,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
   const [chat, setChat] = useState<ChatWithMessages | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   // Fetch chat on mount
   useEffect(() => {
@@ -71,7 +72,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <BackButton to="/chats" />
+        <BackButton to="/chats" label="Back to Chats" />
         <div className="flex items-center gap-3">
           <MessageCircle className="w-8 h-8 text-cyan-600" />
           <div>
@@ -129,12 +130,19 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                 >
                   <User className="w-4 h-4 text-gray-500" />
                   <div className="flex-1">
-                    <p className="font-mono text-sm text-gray-900 dark:text-gray-100">
-                      {participant.userId}
-                    </p>
+                    <button
+                      onClick={() =>
+                        navigate({ to: `/user/${participant.userId}` })
+                      }
+                      className="text-sm text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors font-medium"
+                      title={participant.userId}
+                    >
+                      {participant.userName || participant.userId}
+                    </button>
                     {participant.lastViewedAt && (
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Last viewed: {new Date(participant.lastViewedAt).toLocaleString()}
+                        Last viewed:{" "}
+                        {new Date(participant.lastViewedAt).toLocaleString()}
                       </p>
                     )}
                   </div>

@@ -120,13 +120,53 @@ export async function getChatsList(
 
 export async function getChat(chatId: string): Promise<Chat | null> {
   try {
-    const chat = await db.collection("chats").findOne({
-      _id: chatId,
-    } as any);
+    const chats = await db
+      .collection("chats")
+      .aggregate([
+        // Match the specific chat
+        { $match: { _id: chatId } },
+        // Unwind participants to lookup each one
+        { $unwind: { path: "$participants", preserveNullAndEmptyArrays: true } },
+        // Lookup user name for each participant
+        {
+          $lookup: {
+            from: "users",
+            localField: "participants.userId",
+            foreignField: "_id",
+            as: "user"
+          }
+        },
+        // Add userName field
+        {
+          $addFields: {
+            "participants.userName": {
+              $ifNull: [
+                { $arrayElemAt: ["$user.name", 0] },
+                "Unknown User"
+              ]
+            }
+          }
+        },
+        // Remove the temporary user lookup array
+        { $project: { user: 0 } },
+        // Group back to reconstruct the chat with participants array
+        {
+          $group: {
+            _id: "$_id",
+            participants: { $push: "$participants" },
+            createdAt: { $first: "$createdAt" },
+            updatedAt: { $first: "$updatedAt" },
+            lastMessageId: { $first: "$lastMessageId" }
+          }
+        }
+      ])
+      .toArray();
 
-    if (!chat) {
+    if (!chats || chats.length === 0) {
       return null;
     }
+
+    const chat = chats[0];
 
     // Format the response
     return {
