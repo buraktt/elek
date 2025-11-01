@@ -1,4 +1,5 @@
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
+import { Identity } from "@/lib/types";
 
 export interface UserListFilters {
   search?: string;
@@ -87,16 +88,6 @@ export async function updateEditableUser(userId: string, payload: any) {
   }
 
   return res.json();
-}
-
-export interface Identity {
-  _id: string;
-  provider: string;
-  identity: string;
-  user: string;
-  data?: any;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export async function fetchUserIdentities(userId: string): Promise<Identity[]> {

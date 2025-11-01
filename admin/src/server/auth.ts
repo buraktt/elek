@@ -1,5 +1,4 @@
 import bcrypt from "bcryptjs";
-import { ObjectId } from "mongodb";
 import { db } from "./db";
 
 export interface User {
@@ -55,19 +54,6 @@ export async function findUserByEmail(
     let user = (await db.collection("users").findOne({
       _id: identity.user as any,
     })) as User | null;
-
-    // If not found, try with ObjectId
-    if (!user && typeof identity.user === "string") {
-      try {
-        user = (await db.collection("users").findOne({
-          _id: new ObjectId(identity.user),
-        })) as User | null;
-      } catch (e) {
-        console.log(
-          "ObjectId conversion failed, user might be stored as string"
-        );
-      }
-    }
 
     if (!user) {
       console.log("User not found with ID:", identity.user);

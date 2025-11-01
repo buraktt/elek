@@ -1,14 +1,5 @@
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
-
-export interface Identity {
-  _id: string;
-  provider: string;
-  identity: string;
-  user: string;
-  data?: any;
-  createdAt: string;
-  updatedAt: string;
-}
+import { Identity } from "@/lib/types";
 
 export interface IdentityListResponse {
   identities: Identity[];
