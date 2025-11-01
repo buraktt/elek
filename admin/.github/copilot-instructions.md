@@ -180,6 +180,10 @@ All API endpoints must be protected with authentication. When creating new API r
    - For POST/PUT with request body: `POST: withAuth(async ({ request, authUser }) => { ... })`
    - For endpoints with URL params: `GET: withAuth(async ({ params, authUser }) => { ... })`
 
+## Coding Standards
+
+- **ID Variables**: Always assume `_id` variables are strings unless otherwise stated. Do not use `ObjectId` by default.
+
 ## Dependencies
 
 ### Core
