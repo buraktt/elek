@@ -13,9 +13,9 @@ import { SuccessCard } from "@/components/ui/success-card";
 import {
   fetchUser,
   fetchUserIdentities,
-  Identity,
   updateUser,
 } from "@/lib/api/users";
+import { Identity } from "@/lib/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
