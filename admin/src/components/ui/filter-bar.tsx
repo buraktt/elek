@@ -16,6 +16,11 @@ interface FilterBarProps {
   platform?: string;
   onPlatformChange?: (value: string) => void;
   availablePlatforms?: string[];
+  provider?: string;
+  onProviderChange?: (value: string) => void;
+  availableProviders?: string[];
+  user?: string;
+  onUserChange?: (value: string) => void;
   searchPlaceholder?: string;
   onClearFilters: () => void;
 }
@@ -34,10 +39,15 @@ export function FilterBar({
   platform,
   onPlatformChange,
   availablePlatforms,
+  provider,
+  onProviderChange,
+  availableProviders,
+  user,
+  onUserChange,
   searchPlaceholder = "Search...",
   onClearFilters,
 }: FilterBarProps) {
-  const hasActiveFilters = search || (isActive !== undefined && isActive !== "all") || role || category || platform;
+  const hasActiveFilters = search || (isActive !== undefined && isActive !== "all") || role || category || platform || provider || user;
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
@@ -149,6 +159,41 @@ export function FilterBar({
                 </option>
               ))}
             </select>
+          </div>
+        )}
+
+        {availableProviders && availableProviders.length > 0 && (
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Provider
+            </label>
+            <select
+              value={provider || ""}
+              onChange={(e) => onProviderChange?.(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+            >
+              <option value="">All Providers</option>
+              {availableProviders.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {user !== undefined && onUserChange && (
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              User ID
+            </label>
+            <input
+              type="text"
+              value={user || ""}
+              onChange={(e) => onUserChange(e.target.value)}
+              placeholder="Enter user ID..."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+            />
           </div>
         )}
       </div>

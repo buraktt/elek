@@ -239,3 +239,215 @@ export async function getUsersCreatedLastWeekCount(): Promise<number> {
     return 0;
   }
 }
+
+export async function getIdentities(
+  page: number = 1,
+  pageSize: number = 20,
+  filters: {
+    search?: string;
+    provider?: string;
+    user?: string;
+  } = {}
+): Promise<{
+  identities: any[];
+  total: number;
+  totalPages: number;
+  page: number;
+  pageSize: number;
+}> {
+  try {
+    const query: any = {};
+
+    if (filters.search) {
+      query.$or = [
+        { identity: { $regex: filters.search, $options: "i" } },
+        { provider: { $regex: filters.search, $options: "i" } },
+      ];
+    }
+
+    if (filters.provider) {
+      query.provider = filters.provider;
+    }
+
+    if (filters.user) {
+      query.user = filters.user;
+    }
+
+    const total = await db.collection("identities").countDocuments(query);
+    const totalPages = Math.ceil(total / pageSize);
+    const skip = (page - 1) * pageSize;
+
+    const identities = await db
+      .collection("identities")
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(pageSize)
+      .toArray();
+
+    return {
+      identities: identities.map((identity) => ({
+        _id: identity._id?.toString?.() || identity._id,
+        provider: identity.provider,
+        identity: identity.identity,
+        user: identity.user,
+        data: identity.data || undefined,
+        createdAt:
+          identity.createdAt?.toISOString?.() || new Date().toISOString(),
+        updatedAt:
+          identity.updatedAt?.toISOString?.() || new Date().toISOString(),
+      })),
+      total,
+      totalPages,
+      page,
+      pageSize,
+    };
+  } catch (error) {
+    console.error("Error fetching identities:", error);
+    throw new Error("Failed to fetch identities");
+  }
+}
+
+export async function getIdentity(identityId: string): Promise<any> {
+  try {
+    if (!identityId) {
+      throw new Error("Invalid identity ID");
+    }
+
+    const identity = await db.collection("identities").findOne({
+      _id: identityId,
+    } as any);
+
+    if (!identity) {
+      throw new Error("Identity not found");
+    }
+
+    return {
+      _id: identity._id?.toString?.() || identity._id,
+      provider: identity.provider,
+      identity: identity.identity,
+      user: identity.user,
+      data: identity.data || undefined,
+      createdAt:
+        identity.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt:
+        identity.updatedAt?.toISOString?.() || new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("Error fetching identity:", error);
+    throw new Error("Failed to fetch identity");
+  }
+}
+
+export async function createIdentity(identityData: {
+  provider: string;
+  identity: string;
+  user: string;
+  data?: any;
+}): Promise<any> {
+  try {
+    // Check if identity already exists
+    const existingIdentity = await db.collection("identities").findOne({
+      provider: identityData.provider,
+      identity: identityData.identity,
+    });
+
+    if (existingIdentity) {
+      throw new Error("Identity already exists");
+    }
+
+    const now = new Date();
+    const result = await db.collection("identities").insertOne({
+      ...identityData,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return {
+      _id: result.insertedId.toString(),
+      ...identityData,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+    };
+  } catch (error) {
+    console.error("Error creating identity:", error);
+    throw new Error("Failed to create identity");
+  }
+}
+
+export async function updateIdentity(
+  identityId: string,
+  updateData: {
+    provider?: string;
+    identity?: string;
+    user?: string;
+    data?: any;
+  }
+): Promise<any> {
+  try {
+    if (!identityId) {
+      throw new Error("Invalid identity ID");
+    }
+
+    const result = await db.collection("identities").findOneAndUpdate(
+      { _id: identityId } as any,
+      {
+        $set: {
+          ...updateData,
+          updatedAt: new Date(),
+        },
+      },
+      { returnDocument: "after" }
+    );
+
+    if (!result) {
+      throw new Error("Identity not found");
+    }
+
+    return {
+      _id: result._id?.toString?.() || result._id,
+      provider: result.provider,
+      identity: result.identity,
+      user: result.user,
+      data: result.data || undefined,
+      createdAt:
+        result.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt:
+        result.updatedAt?.toISOString?.() || new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("Error updating identity:", error);
+    throw new Error("Failed to update identity");
+  }
+}
+
+export async function deleteIdentity(identityId: string): Promise<void> {
+  try {
+    if (!identityId) {
+      throw new Error("Invalid identity ID");
+    }
+
+    const result = await db.collection("identities").deleteOne({
+      _id: identityId,
+    } as any);
+
+    if (result.deletedCount === 0) {
+      throw new Error("Identity not found");
+    }
+  } catch (error) {
+    console.error("Error deleting identity:", error);
+    throw new Error("Failed to delete identity");
+  }
+}
+
+export async function getAvailableProviders(): Promise<string[]> {
+  try {
+    const providers = await db
+      .collection("identities")
+      .distinct("provider");
+    return providers.sort();
+  } catch (error) {
+    console.error("Error fetching available providers:", error);
+    return [];
+  }
+}
