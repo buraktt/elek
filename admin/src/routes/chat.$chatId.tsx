@@ -15,6 +15,29 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, MessageCircle, User } from "lucide-react";
 import { useEffect, useState } from "react";
 
+// Color palette for participant backgrounds
+const PARTICIPANT_COLORS = [
+  "bg-blue-50 dark:bg-blue-950/30",
+  "bg-green-50 dark:bg-green-950/30",
+  "bg-purple-50 dark:bg-purple-950/30",
+  "bg-orange-50 dark:bg-orange-950/30",
+  "bg-pink-50 dark:bg-pink-950/30",
+  "bg-indigo-50 dark:bg-indigo-950/30",
+  "bg-teal-50 dark:bg-teal-950/30",
+  "bg-yellow-50 dark:bg-yellow-950/30",
+];
+
+// Function to get consistent color for a participant
+function getParticipantColor(senderId: string): string {
+  // Use a simple hash of the senderId to get consistent colors
+  let hash = 0;
+  for (let i = 0; i < senderId.length; i++) {
+    hash = ((hash << 5) - hash) + senderId.charCodeAt(i);
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  return PARTICIPANT_COLORS[Math.abs(hash) % PARTICIPANT_COLORS.length];
+}
+
 export const Route = createFileRoute("/chat/$chatId")({
   component: ChatDetailPage,
 });
@@ -127,7 +150,9 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
               {chat.participants.map((participant, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                  className={`flex items-center gap-3 p-3 rounded-lg ${getParticipantColor(
+                    participant.userId
+                  )}`}
                 >
                   <User className="w-4 h-4 text-gray-500" />
                   <div className="flex-1">
@@ -170,7 +195,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
               {chat.messages.map((message) => (
                 <div
                   key={message._id}
-                  className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                  className={`p-4 rounded-lg ${getParticipantColor(message.senderId)}`}
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-shrink-0">
