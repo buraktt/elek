@@ -103,22 +103,22 @@ export function Pagination({
           {/* Page numbers */}
           <div className="flex gap-1">
             {getPageNumbers().map((page, idx) => (
-              <button
+              <Button
                 key={idx}
+                variant={page === currentPage ? "default" : "outline"}
+                size="sm"
                 onClick={() =>
                   typeof page === "number" && handlePageChange(page)
                 }
                 disabled={page === "..."}
-                className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                className={
                   page === currentPage
-                    ? "bg-cyan-600 text-white"
-                    : page === "..."
-                      ? "cursor-default"
-                      : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100"
-                }`}
+                    ? "bg-cyan-600 hover:bg-cyan-700"
+                    : ""
+                }
               >
                 {page}
-              </button>
+              </Button>
             ))}
           </div>
 
