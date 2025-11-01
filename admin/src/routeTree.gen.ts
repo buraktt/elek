@@ -13,17 +13,20 @@ import { Route as UsersRouteImport } from './routes/users'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ModerateTransferRouteImport } from './routes/moderate-transfer'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as DeviceTokensRouteImport } from './routes/device-tokens'
 import { Route as CategoryCreateRouteImport } from './routes/category-create'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
 import { Route as QuestionQuestionIdRouteImport } from './routes/question.$questionId'
+import { Route as DeviceTokenDeviceTokenIdRouteImport } from './routes/device-token.$deviceTokenId'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
 import { Route as ApiUsersRouteImport } from './routes/api/users'
 import { Route as ApiStatisticsRouteImport } from './routes/api/statistics'
 import { Route as ApiQuestionsRouteImport } from './routes/api/questions'
 import { Route as ApiLogoutRouteImport } from './routes/api/logout'
 import { Route as ApiLoginRouteImport } from './routes/api/login'
+import { Route as ApiDeviceTokensRouteImport } from './routes/api/device-tokens'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
@@ -31,6 +34,8 @@ import { Route as ApiQuestionsUnmoderatedCountRouteImport } from './routes/api/q
 import { Route as ApiQuestionsUnmoderatedRouteImport } from './routes/api/questions/unmoderated'
 import { Route as ApiQuestionsCategoriesRouteImport } from './routes/api/questions/categories'
 import { Route as ApiQuestionQuestionIdRouteImport } from './routes/api/question.$questionId'
+import { Route as ApiDeviceTokensPlatformsRouteImport } from './routes/api/device-tokens/platforms'
+import { Route as ApiDeviceTokenDeviceTokenIdRouteImport } from './routes/api/device-token.$deviceTokenId'
 import { Route as ApiCategoryCategoryIdRouteImport } from './routes/api/category.$categoryId'
 import { Route as ApiUserUserIdIdentitiesRouteImport } from './routes/api/user.$userId.identities'
 import { Route as ApiQuestionQuestionIdModerateRouteImport } from './routes/api/question.$questionId.moderate'
@@ -53,6 +58,11 @@ const ModerateTransferRoute = ModerateTransferRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeviceTokensRoute = DeviceTokensRouteImport.update({
+  id: '/device-tokens',
+  path: '/device-tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoryCreateRoute = CategoryCreateRouteImport.update({
@@ -80,6 +90,12 @@ const QuestionQuestionIdRoute = QuestionQuestionIdRouteImport.update({
   path: '/question/$questionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeviceTokenDeviceTokenIdRoute =
+  DeviceTokenDeviceTokenIdRouteImport.update({
+    id: '/device-token/$deviceTokenId',
+    path: '/device-token/$deviceTokenId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CategoryCategoryIdRoute = CategoryCategoryIdRouteImport.update({
   id: '/category/$categoryId',
   path: '/category/$categoryId',
@@ -108,6 +124,11 @@ const ApiLogoutRoute = ApiLogoutRouteImport.update({
 const ApiLoginRoute = ApiLoginRouteImport.update({
   id: '/api/login',
   path: '/api/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDeviceTokensRoute = ApiDeviceTokensRouteImport.update({
+  id: '/api/device-tokens',
+  path: '/api/device-tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
@@ -146,6 +167,18 @@ const ApiQuestionQuestionIdRoute = ApiQuestionQuestionIdRouteImport.update({
   path: '/api/question/$questionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDeviceTokensPlatformsRoute =
+  ApiDeviceTokensPlatformsRouteImport.update({
+    id: '/platforms',
+    path: '/platforms',
+    getParentRoute: () => ApiDeviceTokensRoute,
+  } as any)
+const ApiDeviceTokenDeviceTokenIdRoute =
+  ApiDeviceTokenDeviceTokenIdRouteImport.update({
+    id: '/api/device-token/$deviceTokenId',
+    path: '/api/device-token/$deviceTokenId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiCategoryCategoryIdRoute = ApiCategoryCategoryIdRouteImport.update({
   id: '/api/category/$categoryId',
   path: '/api/category/$categoryId',
@@ -167,20 +200,25 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
+  '/device-tokens': typeof DeviceTokensRoute
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
+  '/api/device-token/$deviceTokenId': typeof ApiDeviceTokenDeviceTokenIdRoute
+  '/api/device-tokens/platforms': typeof ApiDeviceTokensPlatformsRoute
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
@@ -194,20 +232,25 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
+  '/device-tokens': typeof DeviceTokensRoute
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
+  '/api/device-token/$deviceTokenId': typeof ApiDeviceTokenDeviceTokenIdRoute
+  '/api/device-tokens/platforms': typeof ApiDeviceTokensPlatformsRoute
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
@@ -222,20 +265,25 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
+  '/device-tokens': typeof DeviceTokensRoute
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/category/$categoryId': typeof CategoryCategoryIdRoute
+  '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
+  '/api/device-token/$deviceTokenId': typeof ApiDeviceTokenDeviceTokenIdRoute
+  '/api/device-tokens/platforms': typeof ApiDeviceTokensPlatformsRoute
   '/api/question/$questionId': typeof ApiQuestionQuestionIdRouteWithChildren
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
@@ -251,20 +299,25 @@ export interface FileRouteTypes {
     | '/'
     | '/categories'
     | '/category-create'
+    | '/device-tokens'
     | '/login'
     | '/moderate-transfer'
     | '/questions'
     | '/users'
     | '/api/categories'
+    | '/api/device-tokens'
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
     | '/category/$categoryId'
+    | '/device-token/$deviceTokenId'
     | '/question/$questionId'
     | '/user/$userId'
     | '/api/category/$categoryId'
+    | '/api/device-token/$deviceTokenId'
+    | '/api/device-tokens/platforms'
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
@@ -278,20 +331,25 @@ export interface FileRouteTypes {
     | '/'
     | '/categories'
     | '/category-create'
+    | '/device-tokens'
     | '/login'
     | '/moderate-transfer'
     | '/questions'
     | '/users'
     | '/api/categories'
+    | '/api/device-tokens'
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
     | '/category/$categoryId'
+    | '/device-token/$deviceTokenId'
     | '/question/$questionId'
     | '/user/$userId'
     | '/api/category/$categoryId'
+    | '/api/device-token/$deviceTokenId'
+    | '/api/device-tokens/platforms'
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
@@ -305,20 +363,25 @@ export interface FileRouteTypes {
     | '/'
     | '/categories'
     | '/category-create'
+    | '/device-tokens'
     | '/login'
     | '/moderate-transfer'
     | '/questions'
     | '/users'
     | '/api/categories'
+    | '/api/device-tokens'
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
     | '/api/statistics'
     | '/api/users'
     | '/category/$categoryId'
+    | '/device-token/$deviceTokenId'
     | '/question/$questionId'
     | '/user/$userId'
     | '/api/category/$categoryId'
+    | '/api/device-token/$deviceTokenId'
+    | '/api/device-tokens/platforms'
     | '/api/question/$questionId'
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
@@ -333,20 +396,24 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CategoriesRoute: typeof CategoriesRoute
   CategoryCreateRoute: typeof CategoryCreateRoute
+  DeviceTokensRoute: typeof DeviceTokensRoute
   LoginRoute: typeof LoginRoute
   ModerateTransferRoute: typeof ModerateTransferRoute
   QuestionsRoute: typeof QuestionsRoute
   UsersRoute: typeof UsersRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
+  ApiDeviceTokensRoute: typeof ApiDeviceTokensRouteWithChildren
   ApiLoginRoute: typeof ApiLoginRoute
   ApiLogoutRoute: typeof ApiLogoutRoute
   ApiQuestionsRoute: typeof ApiQuestionsRouteWithChildren
   ApiStatisticsRoute: typeof ApiStatisticsRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
+  DeviceTokenDeviceTokenIdRoute: typeof DeviceTokenDeviceTokenIdRoute
   QuestionQuestionIdRoute: typeof QuestionQuestionIdRoute
   UserUserIdRoute: typeof UserUserIdRoute
   ApiCategoryCategoryIdRoute: typeof ApiCategoryCategoryIdRoute
+  ApiDeviceTokenDeviceTokenIdRoute: typeof ApiDeviceTokenDeviceTokenIdRoute
   ApiQuestionQuestionIdRoute: typeof ApiQuestionQuestionIdRouteWithChildren
   ApiUserUserIdRoute: typeof ApiUserUserIdRouteWithChildren
 }
@@ -379,6 +446,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/device-tokens': {
+      id: '/device-tokens'
+      path: '/device-tokens'
+      fullPath: '/device-tokens'
+      preLoaderRoute: typeof DeviceTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/category-create': {
@@ -414,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/question/$questionId'
       fullPath: '/question/$questionId'
       preLoaderRoute: typeof QuestionQuestionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/device-token/$deviceTokenId': {
+      id: '/device-token/$deviceTokenId'
+      path: '/device-token/$deviceTokenId'
+      fullPath: '/device-token/$deviceTokenId'
+      preLoaderRoute: typeof DeviceTokenDeviceTokenIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/category/$categoryId': {
@@ -456,6 +537,13 @@ declare module '@tanstack/react-router' {
       path: '/api/login'
       fullPath: '/api/login'
       preLoaderRoute: typeof ApiLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/device-tokens': {
+      id: '/api/device-tokens'
+      path: '/api/device-tokens'
+      fullPath: '/api/device-tokens'
+      preLoaderRoute: typeof ApiDeviceTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/categories': {
@@ -507,6 +595,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiQuestionQuestionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/device-tokens/platforms': {
+      id: '/api/device-tokens/platforms'
+      path: '/platforms'
+      fullPath: '/api/device-tokens/platforms'
+      preLoaderRoute: typeof ApiDeviceTokensPlatformsRouteImport
+      parentRoute: typeof ApiDeviceTokensRoute
+    }
+    '/api/device-token/$deviceTokenId': {
+      id: '/api/device-token/$deviceTokenId'
+      path: '/api/device-token/$deviceTokenId'
+      fullPath: '/api/device-token/$deviceTokenId'
+      preLoaderRoute: typeof ApiDeviceTokenDeviceTokenIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/category/$categoryId': {
       id: '/api/category/$categoryId'
       path: '/api/category/$categoryId'
@@ -530,6 +632,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiDeviceTokensRouteChildren {
+  ApiDeviceTokensPlatformsRoute: typeof ApiDeviceTokensPlatformsRoute
+}
+
+const ApiDeviceTokensRouteChildren: ApiDeviceTokensRouteChildren = {
+  ApiDeviceTokensPlatformsRoute: ApiDeviceTokensPlatformsRoute,
+}
+
+const ApiDeviceTokensRouteWithChildren = ApiDeviceTokensRoute._addFileChildren(
+  ApiDeviceTokensRouteChildren,
+)
 
 interface ApiQuestionsRouteChildren {
   ApiQuestionsCategoriesRoute: typeof ApiQuestionsCategoriesRoute
@@ -588,20 +702,24 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CategoriesRoute: CategoriesRoute,
   CategoryCreateRoute: CategoryCreateRoute,
+  DeviceTokensRoute: DeviceTokensRoute,
   LoginRoute: LoginRoute,
   ModerateTransferRoute: ModerateTransferRoute,
   QuestionsRoute: QuestionsRoute,
   UsersRoute: UsersRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
+  ApiDeviceTokensRoute: ApiDeviceTokensRouteWithChildren,
   ApiLoginRoute: ApiLoginRoute,
   ApiLogoutRoute: ApiLogoutRoute,
   ApiQuestionsRoute: ApiQuestionsRouteWithChildren,
   ApiStatisticsRoute: ApiStatisticsRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
+  DeviceTokenDeviceTokenIdRoute: DeviceTokenDeviceTokenIdRoute,
   QuestionQuestionIdRoute: QuestionQuestionIdRoute,
   UserUserIdRoute: UserUserIdRoute,
   ApiCategoryCategoryIdRoute: ApiCategoryCategoryIdRoute,
+  ApiDeviceTokenDeviceTokenIdRoute: ApiDeviceTokenDeviceTokenIdRoute,
   ApiQuestionQuestionIdRoute: ApiQuestionQuestionIdRouteWithChildren,
   ApiUserUserIdRoute: ApiUserUserIdRouteWithChildren,
 }

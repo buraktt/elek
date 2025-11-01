@@ -7,6 +7,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Smartphone,
   Users,
   X,
 } from "lucide-react";
@@ -120,6 +121,19 @@ export default function Header() {
           >
             <HelpCircle size={20} />
             <span className="font-medium">Questions</span>
+          </Link>
+
+          <Link
+            to="/device-tokens"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+            activeProps={{
+              className:
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+            }}
+          >
+            <Smartphone size={20} />
+            <span className="font-medium">Device Tokens</span>
           </Link>
         </nav>
       </aside>

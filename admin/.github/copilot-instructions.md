@@ -59,7 +59,17 @@ src/
 │   └── Header.tsx
 ├── routes/              # TanStack Router file-based routes
 │   ├── __root.tsx       # Root layout
-│   └── index.tsx        # Home page
+│   ├── index.tsx        # Home page
+│   ├── users.tsx        # Users management
+│   ├── user.$userId.tsx # User details/edit
+│   ├── categories.tsx   # Categories management
+│   ├── category-create.tsx # Create category
+│   ├── category.$categoryId.tsx # Category details/edit
+│   ├── questions.tsx    # Questions management
+│   ├── question.$questionId.tsx # Question details/edit
+│   ├── device-tokens.tsx # Device tokens management
+│   ├── device-token.$deviceTokenId.tsx # Device token details/edit
+│   └── login.tsx        # Authentication
 ├── lib/
 │   └── utils.ts         # Utility functions (cn for className merging)
 ├── styles.css           # Tailwind CSS configuration
@@ -100,7 +110,7 @@ When creating a new section (like Users, Questions, Categories):
 2. **Always add to sidebar navigation** in `src/components/Header.tsx`:
    - Import an appropriate icon from `lucide-react`
    - Add a new `Link` component in the sidebar navigation
-   - Place it in logical order (e.g., Users → Categories → Questions)
+   - Place it in logical order (e.g., Users → Categories → Questions → Device Tokens)
    - Use the same styling pattern as existing links
 3. **Update documentation** to reflect the new section
 
