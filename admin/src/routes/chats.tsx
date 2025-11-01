@@ -20,12 +20,14 @@ import { searchUsers } from "@/lib/api/users";
 interface ChatListFilters {
   search?: string;
   participants?: string[];
+  messageSearch?: string;
 }
 
 interface ChatsSearch {
   page?: number;
   search?: string;
   participants?: string; // URL parameter as comma-separated string
+  messageSearch?: string;
 }
 
 export const Route = createFileRoute("/chats")({
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/chats")({
     page: typeof search.page === "number" && search.page > 0 ? search.page : 1,
     search: typeof search.search === "string" ? search.search : "",
     participants: typeof search.participants === "string" ? search.participants : "",
+    messageSearch: typeof search.messageSearch === "string" ? search.messageSearch : "",
   }),
   component: ChatsPage,
 });
@@ -55,6 +58,7 @@ function ChatsContent() {
 
   const page = searchParams.page || 1;
   const search = searchParams.search || "";
+  const messageSearch = searchParams.messageSearch || "";
   const participants = useMemo(() => 
     searchParams.participants ? searchParams.participants.split(",").map(id => id.trim()).filter(id => id.length > 0) : [],
     [searchParams.participants]
@@ -62,6 +66,7 @@ function ChatsContent() {
 
   // Local state for immediate input responsiveness
   const [searchInput, setSearchInput] = useState(search);
+  const [messageSearchInput, setMessageSearchInput] = useState(messageSearch);
   const [participantsInput, setParticipantsInput] = useState<string[]>(participants);
   const [userNamesMap, setUserNamesMap] = useState<Record<string, string>>({});
   const isInternalUpdateRef = useRef(false);
@@ -77,6 +82,11 @@ function ChatsContent() {
   useEffect(() => {
     setSearchInput(search);
   }, [search]);
+
+  // Sync local message search input with URL params
+  useEffect(() => {
+    setMessageSearchInput(messageSearch);
+  }, [messageSearch]);
 
   // Sync local participants input with URL params
   useEffect(() => {
@@ -118,6 +128,7 @@ function ChatsContent() {
       try {
         const filters: ChatListFilters = {
           search: search || undefined,
+          messageSearch: messageSearch || undefined,
           participants: participants.length > 0 ? participants : undefined,
         };
 
@@ -137,7 +148,7 @@ function ChatsContent() {
     };
 
     fetchChats();
-  }, [page, pageSize, search, participants]);
+  }, [page, pageSize, search, messageSearch, participants]);
 
   const handleClearFilters = () => {
     isInternalUpdateRef.current = true;
@@ -146,6 +157,7 @@ function ChatsContent() {
       search: {
         page: 1,
         search: "",
+        messageSearch: "",
         participants: undefined,
       },
       replace: true,
@@ -200,6 +212,41 @@ function ChatsContent() {
   const handleSearchInputChange = (newSearch: string) => {
     setSearchInput(newSearch);
     debouncedSearchChange(newSearch);
+  };
+
+  // Debounced message search handler
+  const debouncedMessageSearchChange = useCallback(
+    (newMessageSearch: string) => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = setTimeout(() => {
+        isInternalUpdateRef.current = true;
+        const currentSearch = searchParams.search || "";
+        const currentParticipants = searchParams.participants || "";
+        navigate({
+          to: "/chats",
+          search: {
+            search: currentSearch,
+            messageSearch: newMessageSearch,
+            participants: currentParticipants || undefined,
+            page: 1, // Reset to first page when searching
+          },
+          replace: true,
+        });
+        // Reset the flag after navigation
+        setTimeout(() => {
+          isInternalUpdateRef.current = false;
+        }, 0);
+      }, 1000);
+    },
+    [navigate, searchParams.search, searchParams.participants]
+  );
+
+  // Immediate message search input change handler
+  const handleMessageSearchInputChange = (newMessageSearch: string) => {
+    setMessageSearchInput(newMessageSearch);
+    debouncedMessageSearchChange(newMessageSearch);
   };
 
   // Debounced participants handler
@@ -286,6 +333,8 @@ function ChatsContent() {
         search={searchInput}
         onSearchChange={handleSearchInputChange}
         searchPlaceholder="Search by chat ID..."
+        messageSearch={messageSearchInput}
+        onMessageSearchChange={handleMessageSearchInputChange}
         participants={participantsInput}
         onParticipantsChange={handleParticipantsInputChange}
         onParticipantsSearch={handleParticipantsSearch}

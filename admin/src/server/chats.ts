@@ -4,6 +4,7 @@ import { db } from "./db";
 export interface ChatListFilters {
   search?: string;
   participants?: string[];
+  messageSearch?: string;
 }
 
 export interface ChatListItem {
@@ -49,62 +50,132 @@ export async function getChatsList(
       filterQuery["participants.userId"] = { $all: filters.participants };
     }
 
+    // For message search, we'll handle it in the aggregation pipeline
+    const hasMessageSearch = filters?.messageSearch && filters.messageSearch.trim().length > 0;
+
     // Calculate pagination
     const skip = (page - 1) * pageSize;
 
-    // Get total count
-    const total = await db.collection("chats").countDocuments(filterQuery);
-    const totalPages = Math.ceil(total / pageSize);
-
-    // Get chats with participant names using aggregation
-    const chats = await db
-      .collection("chats")
-      .aggregate([
-        // Match filter query
+    // Get total count - need to account for message search filtering
+    let total: number;
+    if (hasMessageSearch) {
+      // For message search, we need to count chats that have matching messages
+      const countPipeline = [
         { $match: filterQuery },
-        // Unwind participants to lookup each one
-        { $unwind: { path: "$participants", preserveNullAndEmptyArrays: true } },
-        // Lookup user name and profile image for each participant
         {
           $lookup: {
-            from: "users",
-            localField: "participants.userId",
-            foreignField: "_id",
-            as: "user"
+            from: "messages",
+            localField: "_id",
+            foreignField: "chatId",
+            as: "messages"
           }
         },
-        // Add userName and profileImage fields
         {
-          $addFields: {
-            "participants.userName": {
-              $ifNull: [
-                { $arrayElemAt: ["$user.name", 0] },
-                "Unknown User"
-              ]
-            },
-            "participants.profileImage": {
-              $arrayElemAt: ["$user.profileImage", 0]
+          $match: {
+            messages: {
+              $elemMatch: {
+                content: {
+                  $regex: filters!.messageSearch!,
+                  $options: "i"
+                }
+              }
             }
           }
         },
-        // Remove the temporary user lookup array
-        { $project: { user: 0 } },
-        // Group back by chat _id to reconstruct participants array
+        { $count: "total" }
+      ];
+      const countResult = await db.collection("chats").aggregate(countPipeline).toArray();
+      total = countResult.length > 0 ? countResult[0].total : 0;
+    } else {
+      total = await db.collection("chats").countDocuments(filterQuery);
+    }
+    const totalPages = Math.ceil(total / pageSize);
+
+    // Get chats with participant names using aggregation
+    const aggregationPipeline: any[] = [
+      // Match filter query
+      { $match: filterQuery },
+    ];
+
+    // If message search is specified, add message filtering
+    if (hasMessageSearch) {
+      aggregationPipeline.push(
+        // Lookup messages for this chat
         {
-          $group: {
-            _id: "$_id",
-            participants: { $push: "$participants" },
-            createdAt: { $first: "$createdAt" },
-            updatedAt: { $first: "$updatedAt" },
-            lastMessageId: { $first: "$lastMessageId" }
+          $lookup: {
+            from: "messages",
+            localField: "_id",
+            foreignField: "chatId",
+            as: "messages"
           }
         },
-        // Sort by updatedAt descending
-        { $sort: { updatedAt: -1 } },
-        // Pagination
-        { $skip: skip },
-        { $limit: pageSize }
-      ])
+        // Filter chats that have at least one message matching the search
+        {
+          $match: {
+            messages: {
+              $elemMatch: {
+                content: {
+                  $regex: filters!.messageSearch!,
+                  $options: "i"
+                }
+              }
+            }
+          }
+        },
+        // Remove messages array to avoid including it in final result
+        { $project: { messages: 0 } }
+      );
+    }
+
+    // Continue with participant processing
+    aggregationPipeline.push(
+      // Unwind participants to lookup each one
+      { $unwind: { path: "$participants", preserveNullAndEmptyArrays: true } },
+      // Lookup user name and profile image for each participant
+      {
+        $lookup: {
+          from: "users",
+          localField: "participants.userId",
+          foreignField: "_id",
+          as: "user"
+        }
+      },
+      // Add userName and profileImage fields
+      {
+        $addFields: {
+          "participants.userName": {
+            $ifNull: [
+              { $arrayElemAt: ["$user.name", 0] },
+              "Unknown User"
+            ]
+          },
+          "participants.profileImage": {
+            $arrayElemAt: ["$user.profileImage", 0]
+          }
+        }
+      },
+      // Remove the temporary user lookup array
+      { $project: { user: 0 } },
+      // Group back by chat _id to reconstruct participants array
+      {
+        $group: {
+          _id: "$_id",
+          participants: { $push: "$participants" },
+          createdAt: { $first: "$createdAt" },
+          updatedAt: { $first: "$updatedAt" },
+          lastMessageId: { $first: "$lastMessageId" }
+        }
+      },
+      // Sort by updatedAt descending
+      { $sort: { updatedAt: -1 } },
+      // Pagination
+      { $skip: skip },
+      { $limit: pageSize }
+    );
+
+    const chats = await db
+      .collection("chats")
+      .aggregate(aggregationPipeline)
       .toArray();
 
     const formattedChats: ChatListItem[] = chats.map((chat: any) => ({

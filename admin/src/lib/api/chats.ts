@@ -4,6 +4,7 @@ import { Chat, Message } from "@/lib/types";
 export interface ChatListFilters {
   search?: string;
   participants?: string[];
+  messageSearch?: string;
 }
 
 export interface ChatListItem {

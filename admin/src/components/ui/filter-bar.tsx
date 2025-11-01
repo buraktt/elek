@@ -6,6 +6,8 @@ import { TagsInput } from "./tags-input";
 interface FilterBarProps {
   search: string;
   onSearchChange: (value: string) => void;
+  messageSearch?: string;
+  onMessageSearchChange?: (value: string) => void;
   isActive?: boolean | "all";
   onIsActiveChange?: (value: boolean | "all") => void;
   role?: string;
@@ -33,6 +35,8 @@ interface FilterBarProps {
 export function FilterBar({
   search,
   onSearchChange,
+  messageSearch,
+  onMessageSearchChange,
   isActive,
   onIsActiveChange,
   role,
@@ -56,7 +60,7 @@ export function FilterBar({
   searchPlaceholder = "Search...",
   onClearFilters,
 }: FilterBarProps) {
-  const hasActiveFilters = search || (isActive !== undefined && isActive !== "all") || role || category || platform || provider || user || (participants && participants.length > 0);
+  const hasActiveFilters = search || messageSearch || (isActive !== undefined && isActive !== "all") || role || category || platform || provider || user || (participants && participants.length > 0);
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
@@ -201,6 +205,21 @@ export function FilterBar({
               value={user || ""}
               onChange={(e) => onUserChange(e.target.value)}
               placeholder="Enter user ID..."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+            />
+          </div>
+        )}
+
+        {messageSearch !== undefined && onMessageSearchChange && (
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Message Content
+            </label>
+            <input
+              type="text"
+              value={messageSearch || ""}
+              onChange={(e) => onMessageSearchChange(e.target.value)}
+              placeholder="Search in message content..."
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
             />
           </div>
