@@ -9,15 +9,14 @@ import {
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Pagination } from "@/components/ui/pagination";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FilterBar } from "@/components/ui/filter-bar";
 import {
   createFileRoute,
   Link,
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
-import { Loader, Smartphone, Search, X } from "lucide-react";
+import { Loader, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailablePlatforms, fetchDeviceTokensList } from "@/lib/api/device-tokens";
@@ -199,8 +198,6 @@ function DeviceTokensContent() {
     });
   };
 
-  const hasActiveFilters = search || platform;
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -213,55 +210,15 @@ function DeviceTokensContent() {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <Input
-                placeholder="Search by device or token..."
-                value={searchInput}
-                onChange={(e) => handleSearchInputChange(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-          {hasActiveFilters && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleClearFilters}
-              title="Clear filters"
-              className="gap-2"
-            >
-              <X className="w-4 h-4" />
-              Clear
-            </Button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          {availablePlatforms && availablePlatforms.length > 0 && (
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Platform
-              </label>
-              <select
-                value={platform || ""}
-                onChange={(e) => handlePlatformChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-              >
-                <option value="">All Platforms</option>
-                {availablePlatforms.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-      </div>
+      <FilterBar
+        search={searchInput}
+        onSearchChange={handleSearchInputChange}
+        platform={platform}
+        onPlatformChange={handlePlatformChange}
+        availablePlatforms={availablePlatforms}
+        searchPlaceholder="Search by device or token..."
+        onClearFilters={handleClearFilters}
+      />
 
       {/* Error State */}
       {error && <ErrorCard error={error} />}

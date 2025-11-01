@@ -102,6 +102,32 @@ When displaying success messages in your application:
 - The component automatically includes the CheckCircle icon and proper green styling for both light and dark themes
 - Only render the component when there's a success: `{success && <SuccessCard success={success} />}`
 
+### Filter Bar Component
+
+When adding filtering functionality to list pages:
+
+- **Use the shared `FilterBar` component** from `@/components/ui/filter-bar` for consistent filtering UI
+- The FilterBar supports multiple filter types:
+  - **Search**: `search` and `onSearchChange` props for text search
+  - **Status**: `isActive` and `onIsActiveChange` for active/inactive filtering (users)
+  - **Role**: `role`, `onRoleChange`, and `availableRoles` for role filtering (users)
+  - **Category**: `category`, `onCategoryChange`, and `availableCategories` for category filtering
+  - **Platform**: `platform`, `onPlatformChange`, and `availablePlatforms` for platform filtering (device tokens)
+- Customize the search placeholder with `searchPlaceholder` prop
+- Always include `onClearFilters` to reset all filters
+- Example usage:
+  ```tsx
+  <FilterBar
+    search={searchInput}
+    onSearchChange={handleSearchInputChange}
+    platform={platform}
+    onPlatformChange={handlePlatformChange}
+    availablePlatforms={availablePlatforms}
+    searchPlaceholder="Search by device or token..."
+    onClearFilters={handleClearFilters}
+  />
+  ```
+
 ## Adding New Sections
 
 When creating a new section (like Users, Questions, Categories):
