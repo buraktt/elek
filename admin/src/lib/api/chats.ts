@@ -10,6 +10,7 @@ export interface ChatListItem {
   participants: Array<{
     userId: string;
     userName?: string;
+    profileImage?: string;
     lastViewedAt?: string;
   }>;
   createdAt: string;

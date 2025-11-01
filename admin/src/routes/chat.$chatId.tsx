@@ -12,7 +12,7 @@ import { fetchChat } from "@/lib/api/chats";
 import { Chat, Message } from "@/lib/types";
 import { getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader, MessageCircle, User } from "lucide-react";
+import { Loader, User } from "lucide-react";
 import { useEffect, useState } from "react";
 
 // Color palette for participant backgrounds
@@ -95,15 +95,14 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex items-center justify-between">
         <BackButton to="/chats" label="Back to Chats" />
-        <div className="flex items-center gap-3">
-          <MessageCircle className="w-8 h-8 text-cyan-600" />
-          <div>
-            <h1 className="text-3xl font-bold text-slate-50">Chat Details</h1>
-            <p className="text-gray-400 font-mono text-sm">{chat._id}</p>
-          </div>
-        </div>
+      </div>
+
+      {/* Title */}
+      <div>
+        <h1 className="text-3xl font-bold text-slate-50">Chat Details</h1>
+        <p className="text-gray-400 mt-2">Chat ID: {chat._id}</p>
       </div>
 
       {/* Chat Info */}
@@ -154,7 +153,19 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                     participant.userId
                   )}`}
                 >
-                  <User className="w-4 h-4 text-gray-500" />
+                  <div className="flex-shrink-0">
+                    {participant.profileImage ? (
+                      <img
+                        src={getProfileImageUrl(participant.profileImage, true)}
+                        alt={`${participant.userName || 'User'}'s profile`}
+                        className="w-8 h-8 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-white" />
+                      </div>
+                    )}
+                  </div>
                   <div className="flex-1">
                     <button
                       onClick={() =>

@@ -10,6 +10,7 @@ export interface ChatListItem {
   participants: Array<{
     userId: string;
     userName?: string;
+    profileImage?: string;
     lastViewedAt?: string;
   }>;
   createdAt: string;
@@ -57,7 +58,7 @@ export async function getChatsList(
         { $match: filterQuery },
         // Unwind participants to lookup each one
         { $unwind: { path: "$participants", preserveNullAndEmptyArrays: true } },
-        // Lookup user name for each participant
+        // Lookup user name and profile image for each participant
         {
           $lookup: {
             from: "users",
@@ -66,7 +67,7 @@ export async function getChatsList(
             as: "user"
           }
         },
-        // Add userName field
+        // Add userName and profileImage fields
         {
           $addFields: {
             "participants.userName": {
@@ -74,6 +75,9 @@ export async function getChatsList(
                 { $arrayElemAt: ["$user.name", 0] },
                 "Unknown User"
               ]
+            },
+            "participants.profileImage": {
+              $arrayElemAt: ["$user.profileImage", 0]
             }
           }
         },
@@ -127,7 +131,7 @@ export async function getChat(chatId: string): Promise<Chat | null> {
         { $match: { _id: chatId } },
         // Unwind participants to lookup each one
         { $unwind: { path: "$participants", preserveNullAndEmptyArrays: true } },
-        // Lookup user name for each participant
+        // Lookup user name and profile image for each participant
         {
           $lookup: {
             from: "users",
@@ -136,7 +140,7 @@ export async function getChat(chatId: string): Promise<Chat | null> {
             as: "user"
           }
         },
-        // Add userName field
+        // Add userName and profileImage fields
         {
           $addFields: {
             "participants.userName": {
@@ -144,6 +148,9 @@ export async function getChat(chatId: string): Promise<Chat | null> {
                 { $arrayElemAt: ["$user.name", 0] },
                 "Unknown User"
               ]
+            },
+            "participants.profileImage": {
+              $arrayElemAt: ["$user.profileImage", 0]
             }
           }
         },

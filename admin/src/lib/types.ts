@@ -11,6 +11,7 @@ export interface Identity {
 export interface ChatParticipant {
   userId: string;
   userName?: string;
+  profileImage?: string;
   lastViewedAt?: string;
 }
 
