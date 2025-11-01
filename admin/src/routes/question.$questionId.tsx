@@ -1,4 +1,5 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,7 +14,7 @@ import { SuccessCard } from "@/components/ui/success-card";
 import { CategoryListItem, fetchCategoriesList } from "@/lib/api/categories";
 import { Choice, fetchQuestion, updateQuestion } from "@/lib/api/questions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader, Save, XCircle } from "lucide-react";
+import { Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Question {
@@ -176,15 +177,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/questions" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Questions
-          </button>
-        </div>
+        <BackButton to="/questions" label="Back to Questions" />
       </div>
 
       {/* Title */}

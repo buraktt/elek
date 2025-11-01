@@ -1,22 +1,23 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import {
-  deleteCategory,
-  fetchCategory,
-  updateCategory,
+    deleteCategory,
+    fetchCategory,
+    updateCategory,
 } from "@/lib/api/categories";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader, Save, Trash } from "lucide-react";
+import { Loader, Save, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Category {
@@ -162,15 +163,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/categories" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Categories
-          </button>
-        </div>
+        <BackButton to="/categories" label="Back to Categories" />
 
         <Button
           onClick={handleDelete}

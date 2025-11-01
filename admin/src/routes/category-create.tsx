@@ -1,18 +1,19 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { createCategory } from "@/lib/api/categories";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader, Save } from "lucide-react";
+import { Loader, Save } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/category-create")({
@@ -82,15 +83,7 @@ function CategoryCreateContent() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/categories" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Categories
-          </button>
-        </div>
+        <BackButton to="/categories" label="Back to Categories" />
       </div>
 
       {/* Title */}

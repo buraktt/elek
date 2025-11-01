@@ -1,4 +1,5 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,11 +13,11 @@ import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import {
   fetchIdentity,
-  Identity,
   updateIdentity,
 } from "@/lib/api/identities";
+import { Identity } from "@/lib/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader, Save } from "lucide-react";
+import { Loader, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/identity/$identityId")({
@@ -108,15 +109,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/identities" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Identities
-          </button>
-        </div>
+        <BackButton to="/identities" label="Back to Identities" />
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
@@ -131,15 +124,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
   if (error && !identity) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/identities" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Identities
-          </button>
-        </div>
+        <BackButton to="/identities" label="Back to Identities" />
 
         <ErrorCard error={error} />
       </div>
@@ -149,15 +134,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
   if (!identity) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/identities" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Identities
-          </button>
-        </div>
+        <BackButton to="/identities" label="Back to Identities" />
 
         <ErrorCard error="Identity not found" />
       </div>
@@ -168,15 +145,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/identities" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Identities
-          </button>
-        </div>
+        <BackButton to="/identities" label="Back to Identities" />
       </div>
 
       {/* Title */}

@@ -1,4 +1,5 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,7 +18,7 @@ import {
 } from "@/lib/api/users";
 import { Identity } from "@/lib/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader, Save, XCircle } from "lucide-react";
+import { Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface User {
@@ -158,15 +159,7 @@ function UserEditContent({ userId }: { userId: string }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/users" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Users
-          </button>
-        </div>
+        <BackButton to="/users" label="Back to Users" />
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
@@ -181,15 +174,7 @@ function UserEditContent({ userId }: { userId: string }) {
   if (error && !user) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/users" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Users
-          </button>
-        </div>
+        <BackButton to="/users" label="Back to Users" />
 
         <ErrorCard error={error} />
       </div>
@@ -199,15 +184,7 @@ function UserEditContent({ userId }: { userId: string }) {
   if (!user) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/users" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Users
-          </button>
-        </div>
+        <BackButton to="/users" label="Back to Users" />
 
         <ErrorCard error="User not found" />
       </div>
@@ -218,15 +195,7 @@ function UserEditContent({ userId }: { userId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate({ to: "/users" })}
-            className="flex items-center gap-2 text-cyan-600 hover:text-cyan-500 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Users
-          </button>
-        </div>
+        <BackButton to="/users" label="Back to Users" />
       </div>
 
       {/* Title */}
