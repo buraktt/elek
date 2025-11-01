@@ -12,6 +12,7 @@ interface TagsInputProps {
   onChange: (value: string[]) => void;
   placeholder?: string;
   onSearch?: (query: string) => Promise<Tag[]>;
+  getLabel?: (id: string) => string;
   disabled?: boolean;
 }
 
@@ -20,6 +21,7 @@ export function TagsInput({
   onChange,
   placeholder = "Add tags...",
   onSearch,
+  getLabel,
   disabled = false,
 }: TagsInputProps) {
   const [inputValue, setInputValue] = useState("");
@@ -30,7 +32,7 @@ export function TagsInput({
   const suggestionsRef = useRef<HTMLDivElement>(null);
 
   // Convert value array to tags with labels
-  const tags: Tag[] = value.map(id => ({ id, label: id }));
+  const tags: Tag[] = value.map(id => ({ id, label: getLabel ? getLabel(id) : id }));
 
   const handleInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value;

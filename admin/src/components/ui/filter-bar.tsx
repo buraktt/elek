@@ -25,6 +25,7 @@ interface FilterBarProps {
   participants?: string[];
   onParticipantsChange?: (value: string[]) => void;
   onParticipantsSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
+  getParticipantsLabel?: (id: string) => string;
   searchPlaceholder?: string;
   onClearFilters: () => void;
 }
@@ -51,6 +52,7 @@ export function FilterBar({
   participants,
   onParticipantsChange,
   onParticipantsSearch,
+  getParticipantsLabel,
   searchPlaceholder = "Search...",
   onClearFilters,
 }: FilterBarProps) {
@@ -213,6 +215,7 @@ export function FilterBar({
               value={participants}
               onChange={onParticipantsChange}
               onSearch={onParticipantsSearch}
+              getLabel={getParticipantsLabel}
               placeholder="Search and add participants..."
             />
           </div>

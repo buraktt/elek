@@ -63,6 +63,7 @@ function ChatsContent() {
   // Local state for immediate input responsiveness
   const [searchInput, setSearchInput] = useState(search);
   const [participantsInput, setParticipantsInput] = useState<string[]>(participants);
+  const [userNamesMap, setUserNamesMap] = useState<Record<string, string>>({});
   const isInternalUpdateRef = useRef(false);
 
   const [pageSize] = useState(20);
@@ -83,6 +84,30 @@ function ChatsContent() {
       setParticipantsInput(participants);
     }
   }, [participants]);
+
+  // Fetch names for existing participants
+  useEffect(() => {
+    const fetchParticipantNames = async () => {
+      if (participants.length > 0) {
+        const missingNames = participants.filter(id => !userNamesMap[id]);
+        if (missingNames.length > 0) {
+          try {
+            // For now, we'll just set them to their IDs since we don't have a batch API
+            // In a real app, you'd want a batch API to get multiple user names
+            const newNamesMap = { ...userNamesMap };
+            missingNames.forEach(id => {
+              newNamesMap[id] = id; // Fallback to ID
+            });
+            setUserNamesMap(newNamesMap);
+          } catch (error) {
+            console.error("Error fetching participant names:", error);
+          }
+        }
+      }
+    };
+    
+    fetchParticipantNames();
+  }, [participants, userNamesMap]);
 
   // Fetch chats when filters or page changes
   useEffect(() => {
@@ -214,6 +239,13 @@ function ChatsContent() {
   const handleParticipantsSearch = useCallback(async (query: string) => {
     try {
       const users = await searchUsers(query);
+      // Store user names in the map
+      const newNamesMap = { ...userNamesMap };
+      users.forEach(user => {
+        newNamesMap[user._id] = user.name || user._id;
+      });
+      setUserNamesMap(newNamesMap);
+      
       return users.map(user => ({
         id: user._id,
         label: user.name || user._id
@@ -222,7 +254,12 @@ function ChatsContent() {
       console.error("Error searching users:", error);
       return [];
     }
-  }, []);
+  }, [userNamesMap]);
+
+  // Get label for participant ID
+  const getParticipantsLabel = useCallback((id: string) => {
+    return userNamesMap[id] || id;
+  }, [userNamesMap]);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -252,6 +289,7 @@ function ChatsContent() {
         participants={participantsInput}
         onParticipantsChange={handleParticipantsInputChange}
         onParticipantsSearch={handleParticipantsSearch}
+        getParticipantsLabel={getParticipantsLabel}
         onClearFilters={handleClearFilters}
       />
 
