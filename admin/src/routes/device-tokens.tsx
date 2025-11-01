@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   createFileRoute,
+  Link,
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
@@ -317,9 +318,13 @@ function DeviceTokensContent() {
                         className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
                       >
                         <td className="py-3 px-4">
-                          <span className="font-medium text-gray-900 dark:text-gray-100">
+                          <Link
+                            to="/user/$userId"
+                            params={{ userId: token.user }}
+                            className="font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 transition-colors"
+                          >
                             {token.userName || token.user}
-                          </span>
+                          </Link>
                         </td>
                         <td className="py-3 px-4">
                           <span className="font-mono text-sm text-gray-600 dark:text-gray-400">
