@@ -2,15 +2,16 @@ import { Link, useNavigate } from "@tanstack/react-router";
 
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  FolderOpen,
-  HelpCircle,
-  Home,
-  LogOut,
-  Menu,
-  Shield,
-  Smartphone,
-  Users,
-  X,
+    FolderOpen,
+    HelpCircle,
+    Home,
+    LogOut,
+    Menu,
+    MessageCircle,
+    Shield,
+    Smartphone,
+    Users,
+    X,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -135,6 +136,19 @@ export default function Header() {
           >
             <HelpCircle size={20} />
             <span className="font-medium">Questions</span>
+          </Link>
+
+          <Link
+            to="/chats"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+            activeProps={{
+              className:
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+            }}
+          >
+            <MessageCircle size={20} />
+            <span className="font-medium">Chats</span>
           </Link>
 
           <Link

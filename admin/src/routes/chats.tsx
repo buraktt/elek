@@ -1,0 +1,299 @@
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { EditButton } from "@/components/ui/edit-button";
+import { ErrorCard } from "@/components/ui/error-card";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { Pagination } from "@/components/ui/pagination";
+import {
+  createFileRoute,
+  useNavigate,
+  useSearch,
+} from "@tanstack/react-router";
+import { Loader, MessageCircle } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { fetchChatsList } from "@/lib/api/chats";
+
+interface ChatListFilters {
+  search?: string;
+}
+
+interface ChatsSearch {
+  page?: number;
+  search?: string;
+}
+
+export const Route = createFileRoute("/chats")({
+  validateSearch: (search: Record<string, unknown>): ChatsSearch => ({
+    page: typeof search.page === "number" && search.page > 0 ? search.page : 1,
+    search: typeof search.search === "string" ? search.search : "",
+  }),
+  component: ChatsPage,
+});
+
+interface ChatListItem {
+  _id: string;
+  participants: Array<{
+    userId: string;
+    lastViewedAt?: string;
+  }>;
+  createdAt: string;
+  updatedAt: string;
+  lastMessageId?: string;
+}
+
+function ChatsContent() {
+  const navigate = useNavigate();
+  const searchParams = useSearch({ from: "/chats" });
+
+  const page = searchParams.page || 1;
+  const search = searchParams.search || "";
+
+  // Local state for immediate input responsiveness
+  const [searchInput, setSearchInput] = useState(search);
+
+  const [pageSize] = useState(20);
+  const [chats, setChats] = useState<ChatListItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Sync local search input with URL params
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
+  // Fetch chats when filters or page changes
+  useEffect(() => {
+    const fetchChats = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const filters: ChatListFilters = {
+          search: search || undefined,
+        };
+
+        const response = await fetchChatsList(page, pageSize, filters);
+
+        setChats(response.chats);
+        setTotal(response.total);
+        setTotalPages(response.totalPages);
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to load chats";
+        setError(errorMessage);
+        console.error("Error fetching chats:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchChats();
+  }, [page, pageSize, search]);
+
+  const handleClearFilters = () => {
+    navigate({
+      to: "/chats",
+      search: {
+        page: 1,
+        search: "",
+      },
+      replace: true,
+    });
+  };
+
+  const handlePageChange = (newPage: number) => {
+    navigate({
+      to: "/chats",
+      search: {
+        ...searchParams,
+        page: newPage,
+      },
+      replace: true,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Debounced search handler
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const debouncedSearchChange = useCallback(
+    (newSearch: string) => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = setTimeout(() => {
+        navigate({
+          to: "/chats",
+          search: {
+            ...searchParams,
+            search: newSearch,
+            page: 1, // Reset to first page when searching
+          },
+          replace: true,
+        });
+      }, 1000);
+    },
+    [navigate, searchParams]
+  );
+
+  // Immediate input change handler
+  const handleSearchInputChange = (newSearch: string) => {
+    setSearchInput(newSearch);
+    debouncedSearchChange(newSearch);
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <div className="flex items-center gap-3 mb-2">
+          <MessageCircle className="w-8 h-8 text-cyan-600" />
+          <h1 className="text-3xl font-bold text-slate-50">Chats Management</h1>
+        </div>
+        <p className="text-gray-400">Manage and view all chats in the system</p>
+      </div>
+
+      {/* Filter Bar */}
+      <FilterBar
+        search={searchInput}
+        onSearchChange={handleSearchInputChange}
+        searchPlaceholder="Search by chat ID..."
+        onClearFilters={handleClearFilters}
+      />
+
+      {/* Error State */}
+      {error && <ErrorCard error={error} />}
+
+      {/* Chats Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Chats List</CardTitle>
+          <CardDescription>
+            {total} chat{total !== 1 ? "s" : ""} found
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="flex items-center gap-3">
+                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
+                <span className="text-gray-400">Loading chats...</span>
+              </div>
+            </div>
+          ) : chats.length === 0 ? (
+            <div className="py-12 text-center">
+              <p className="text-gray-400">
+                No chats found matching your criteria
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-200 dark:border-gray-700">
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Chat ID
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Participants
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Created
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Updated
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {chats.map((chat) => (
+                      <tr
+                        key={chat._id}
+                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                      >
+                        <td className="py-3 px-4">
+                          <span className="font-mono text-sm text-gray-900 dark:text-gray-100">
+                            {chat._id}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex flex-wrap gap-2">
+                            {chat.participants.length > 0 ? (
+                              chat.participants.map((p, index) => (
+                                <span
+                                  key={index}
+                                  className="inline-block px-2 py-1 text-xs font-mono bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded"
+                                >
+                                  {p.userId}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-gray-500 dark:text-gray-400 text-xs">
+                                No participants
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                          {new Date(chat.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                          {new Date(chat.updatedAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 px-4">
+                          <EditButton to={`/chat/${chat._id}`} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination */}
+              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <Pagination
+                  currentPage={page}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  itemsPerPage={pageSize}
+                  totalItems={total}
+                />
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function ChatsPage() {
+  return (
+    <ProtectedRoute>
+      <div className="min-h-screen bg-slate-950 text-slate-50 p-6">
+        <ChatsContent />
+      </div>
+    </ProtectedRoute>
+  );
+}

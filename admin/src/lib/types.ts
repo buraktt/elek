@@ -7,3 +7,25 @@ export interface Identity {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ChatParticipant {
+  userId: string;
+  lastViewedAt?: string;
+}
+
+export interface Chat {
+  _id: string;
+  participants: ChatParticipant[];
+  createdAt: string;
+  updatedAt: string;
+  lastMessageId?: string;
+}
+
+export interface Message {
+  _id: string;
+  chatId: string;
+  senderId: string;
+  content: string;
+  createdAt: string;
+  replyTo?: string;
+}
