@@ -1,5 +1,5 @@
 {
-  "name": ".",
+  "name": "elek-admin",
   "private": true,
   "type": "module",
   "scripts": {
@@ -42,5 +42,8 @@
     "vite": "^7.1.7",
     "vitest": "^3.0.5",
     "web-vitals": "^5.1.0"
+  },
+  "volta": {
+    "node": "24.11.0"
   }
 }
