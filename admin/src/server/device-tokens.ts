@@ -62,12 +62,12 @@ export async function getDeviceTokensList(
     const skip = (page - 1) * pageSize;
 
     // Get total count
-    const total = await db.collection("deviceTokens").countDocuments(filterQuery);
+    const total = await db.collection("device_tokens").countDocuments(filterQuery);
     const totalPages = Math.ceil(total / pageSize);
 
     // Fetch paginated results with user lookup
     const deviceTokens = await db
-      .collection("deviceTokens")
+      .collection("device_tokens")
       .aggregate([
         { $match: filterQuery },
         {
@@ -127,7 +127,7 @@ export async function getDeviceTokensList(
 
 export async function getDeviceToken(deviceTokenId: string): Promise<DeviceToken | null> {
   try {
-    const deviceToken = await db.collection("deviceTokens").findOne({
+    const deviceToken = await db.collection("device_tokens").findOne({
       _id: deviceTokenId,
     } as any);
 
@@ -157,7 +157,7 @@ export async function updateDeviceToken(deviceTokenId: string, updates: Partial<
     if (updates.platform !== undefined) updateData.platform = updates.platform;
     if (updates.token !== undefined) updateData.token = updates.token;
 
-    const result = await db.collection("deviceTokens").findOneAndUpdate(
+    const result = await db.collection("device_tokens").findOneAndUpdate(
       { _id: deviceTokenId } as any,
       { $set: updateData },
       { returnDocument: "after" }
@@ -184,7 +184,7 @@ export async function updateDeviceToken(deviceTokenId: string, updates: Partial<
 
 export async function deleteDeviceToken(deviceTokenId: string): Promise<void> {
   try {
-    const result = await db.collection("deviceTokens").deleteOne({
+    const result = await db.collection("device_tokens").deleteOne({
       _id: deviceTokenId,
     } as any);
 
@@ -200,7 +200,7 @@ export async function deleteDeviceToken(deviceTokenId: string): Promise<void> {
 export async function getAvailablePlatforms(): Promise<string[]> {
   try {
     const platforms = await db
-      .collection("deviceTokens")
+      .collection("device_tokens")
       .aggregate([
         {
           $group: {
