@@ -10,6 +10,7 @@ import {
 import { ErrorCard } from "@/components/ui/error-card";
 import { fetchChat } from "@/lib/api/chats";
 import { Chat, Message } from "@/lib/types";
+import { getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, MessageCircle, User } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -173,15 +174,27 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-shrink-0">
-                      <div className="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center">
-                        <User className="w-4 h-4 text-white" />
-                      </div>
+                      {message.senderProfileImage ? (
+                        <img
+                          src={getProfileImageUrl(message.senderProfileImage, true)}
+                          alt={`${message.senderName || 'User'}'s profile`}
+                          className="w-8 h-8 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center">
+                          <User className="w-4 h-4 text-white" />
+                        </div>
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <p className="font-mono text-sm font-medium text-gray-900 dark:text-gray-100">
-                          {message.senderId}
-                        </p>
+                        <button
+                          onClick={() => navigate({ to: `/user/${message.senderId}` })}
+                          className="text-sm text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors font-medium"
+                          title={message.senderId}
+                        >
+                          {message.senderName || message.senderId}
+                        </button>
                         <p className="text-xs text-gray-500 dark:text-gray-400">
                           {new Date(message.createdAt).toLocaleString()}
                         </p>

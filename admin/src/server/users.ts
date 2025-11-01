@@ -20,6 +20,7 @@ export interface UserListItem {
   roles: string[];
   isActive: boolean;
   createdAt?: string;
+  profileImage?: string;
 }
 
 export async function getUsersList(
@@ -69,6 +70,7 @@ export async function getUsersList(
       roles: user.roles || [],
       isActive: user.isActive ?? true,
       createdAt: user.createdAt?.toISOString?.() || undefined,
+      profileImage: user.profileImage || undefined,
     }));
 
     return {

@@ -13,6 +13,7 @@ export interface UserListItem {
   roles: string[];
   isActive: boolean;
   createdAt?: string;
+  profileImage?: string;
 }
 
 export interface UserListResponse {

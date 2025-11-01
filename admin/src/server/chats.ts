@@ -186,14 +186,45 @@ export async function getChatMessages(chatId: string): Promise<Message[]> {
   try {
     const messages = await db
       .collection("messages")
-      .find({ chatId })
-      .sort({ createdAt: 1 }) // Oldest first
+      .aggregate([
+        // Match messages for this chat
+        { $match: { chatId } },
+        // Lookup sender name and profile image
+        {
+          $lookup: {
+            from: "users",
+            localField: "senderId",
+            foreignField: "_id",
+            as: "sender"
+          }
+        },
+        // Add senderName and senderProfileImage fields
+        {
+          $addFields: {
+            senderName: {
+              $ifNull: [
+                { $arrayElemAt: ["$sender.name", 0] },
+                "Unknown User"
+              ]
+            },
+            senderProfileImage: {
+              $arrayElemAt: ["$sender.profileImage", 0]
+            }
+          }
+        },
+        // Remove the temporary sender lookup array
+        { $project: { sender: 0 } },
+        // Sort by createdAt ascending (oldest first)
+        { $sort: { createdAt: 1 } }
+      ])
       .toArray();
 
     return messages.map((message: any) => ({
       _id: (message._id?.toString?.() || message._id) as string,
       chatId: message.chatId,
       senderId: message.senderId,
+      senderName: message.senderName,
+      senderProfileImage: message.senderProfileImage,
       content: message.content,
       createdAt: message.createdAt?.toISOString?.() || new Date().toISOString(),
       replyTo: message.replyTo,

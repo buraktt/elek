@@ -11,12 +11,9 @@ import {
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
-import {
-  fetchUser,
-  fetchUserIdentities,
-  updateUser,
-} from "@/lib/api/users";
+import { fetchUser, fetchUserIdentities, updateUser } from "@/lib/api/users";
 import { Identity } from "@/lib/types";
+import { getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -53,24 +50,6 @@ function UserEditContent({ userId }: { userId: string }) {
   const [formData, setFormData] = useState<Partial<User>>({});
   const [identities, setIdentities] = useState<Identity[]>([]);
   const [identitiesLoading, setIdentitiesLoading] = useState(false);
-
-  // Helper function to generate profile image URL
-  const getProfileImageUrl = (
-    profileImage: string | undefined,
-    isThumbnail: boolean = false
-  ) => {
-    if (!profileImage) return "";
-    let filename = profileImage;
-    if (isThumbnail) {
-      const lastDotIndex = profileImage.lastIndexOf(".");
-      if (lastDotIndex !== -1) {
-        const name = profileImage.substring(0, lastDotIndex);
-        const ext = profileImage.substring(lastDotIndex);
-        filename = `${name}_t${ext}`;
-      }
-    }
-    return `${import.meta.env.VITE_S3_PUBLIC_URL || ""}/${filename}`;
-  };
 
   // Fetch user on mount
   useEffect(() => {

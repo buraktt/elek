@@ -19,6 +19,7 @@ import { Loader, Users } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailableRoles, fetchUsersList } from "@/lib/api/users";
+import { getProfileImageUrl } from "@/lib/utils";
 
 interface UserListFilters {
   search?: string;
@@ -55,6 +56,7 @@ interface UserListItem {
   roles: string[];
   isActive: boolean;
   createdAt?: string;
+  profileImage?: string;
 }
 
 function UsersContent() {
@@ -268,6 +270,9 @@ function UsersContent() {
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
                       <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Profile Picture
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
                         Name
                       </th>
                       <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
@@ -290,6 +295,21 @@ function UsersContent() {
                         key={user._id}
                         className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
                       >
+                        <td className="py-3 px-4">
+                          {user.profileImage ? (
+                            <img
+                              src={getProfileImageUrl(user.profileImage, true)}
+                              alt={`${user.name}'s profile`}
+                              className="w-10 h-10 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center">
+                              <span className="text-gray-600 dark:text-gray-400 text-sm font-medium">
+                                {user.name.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                          )}
+                        </td>
                         <td className="py-3 px-4">
                           <span className="font-medium text-gray-900 dark:text-gray-100">
                             {user.name}

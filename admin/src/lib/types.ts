@@ -26,6 +26,8 @@ export interface Message {
   _id: string;
   chatId: string;
   senderId: string;
+  senderName?: string;
+  senderProfileImage?: string;
   content: string;
   createdAt: string;
   replyTo?: string;
