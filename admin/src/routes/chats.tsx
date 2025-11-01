@@ -41,6 +41,7 @@ interface ChatListItem {
   _id: string;
   participants: Array<{
     userId: string;
+    userName?: string; // Added userName field
     lastViewedAt?: string;
   }>;
   createdAt: string;
@@ -243,9 +244,10 @@ function ChatsContent() {
                               chat.participants.map((p, index) => (
                                 <span
                                   key={index}
-                                  className="inline-block px-2 py-1 text-xs font-mono bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded"
+                                  className="inline-block px-2 py-1 text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded"
+                                  title={p.userId}
                                 >
-                                  {p.userId}
+                                  {p.userName || p.userId}
                                 </span>
                               ))
                             ) : (

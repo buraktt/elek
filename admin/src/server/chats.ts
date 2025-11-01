@@ -9,6 +9,7 @@ export interface ChatListItem {
   _id: string;
   participants: Array<{
     userId: string;
+    userName?: string;
     lastViewedAt?: string;
   }>;
   createdAt: string;
@@ -48,13 +49,52 @@ export async function getChatsList(
     const total = await db.collection("chats").countDocuments(filterQuery);
     const totalPages = Math.ceil(total / pageSize);
 
-    // Get chats
+    // Get chats with participant names using aggregation
     const chats = await db
       .collection("chats")
-      .find(filterQuery)
-      .sort({ updatedAt: -1 })
-      .skip(skip)
-      .limit(pageSize)
+      .aggregate([
+        // Match filter query
+        { $match: filterQuery },
+        // Unwind participants to lookup each one
+        { $unwind: { path: "$participants", preserveNullAndEmptyArrays: true } },
+        // Lookup user name for each participant
+        {
+          $lookup: {
+            from: "users",
+            localField: "participants.userId",
+            foreignField: "_id",
+            as: "user"
+          }
+        },
+        // Add userName field
+        {
+          $addFields: {
+            "participants.userName": {
+              $ifNull: [
+                { $arrayElemAt: ["$user.name", 0] },
+                "Unknown User"
+              ]
+            }
+          }
+        },
+        // Remove the temporary user lookup array
+        { $project: { user: 0 } },
+        // Group back by chat _id to reconstruct participants array
+        {
+          $group: {
+            _id: "$_id",
+            participants: { $push: "$participants" },
+            createdAt: { $first: "$createdAt" },
+            updatedAt: { $first: "$updatedAt" },
+            lastMessageId: { $first: "$lastMessageId" }
+          }
+        },
+        // Sort by updatedAt descending
+        { $sort: { updatedAt: -1 } },
+        // Pagination
+        { $skip: skip },
+        { $limit: pageSize }
+      ])
       .toArray();
 
     const formattedChats: ChatListItem[] = chats.map((chat: any) => ({

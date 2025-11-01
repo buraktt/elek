@@ -9,6 +9,7 @@ export interface ChatListItem {
   _id: string;
   participants: Array<{
     userId: string;
+    userName?: string;
     lastViewedAt?: string;
   }>;
   createdAt: string;
