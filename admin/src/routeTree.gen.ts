@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as RefreshTokensRouteImport } from './routes/refresh-tokens'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ModerateTransferRouteImport } from './routes/moderate-transfer'
 import { Route as LoginRouteImport } from './routes/login'
@@ -20,6 +21,7 @@ import { Route as CategoryCreateRouteImport } from './routes/category-create'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
+import { Route as RefreshTokenRefreshTokenIdRouteImport } from './routes/refresh-token.$refreshTokenId'
 import { Route as QuestionQuestionIdRouteImport } from './routes/question.$questionId'
 import { Route as IdentityIdentityIdRouteImport } from './routes/identity.$identityId'
 import { Route as DeviceTokenDeviceTokenIdRouteImport } from './routes/device-token.$deviceTokenId'
@@ -27,6 +29,7 @@ import { Route as ChatChatIdRouteImport } from './routes/chat.$chatId'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
 import { Route as ApiUsersRouteImport } from './routes/api/users'
 import { Route as ApiStatisticsRouteImport } from './routes/api/statistics'
+import { Route as ApiRefreshTokensRouteImport } from './routes/api/refresh-tokens'
 import { Route as ApiQuestionsRouteImport } from './routes/api/questions'
 import { Route as ApiLogoutRouteImport } from './routes/api/logout'
 import { Route as ApiLoginRouteImport } from './routes/api/login'
@@ -37,6 +40,7 @@ import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiUsersSearchRouteImport } from './routes/api/users/search'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
 import { Route as ApiUserUserIdRouteImport } from './routes/api/user.$userId'
+import { Route as ApiRefreshTokenRefreshTokenIdRouteImport } from './routes/api/refresh-token.$refreshTokenId'
 import { Route as ApiQuestionsUnmoderatedCountRouteImport } from './routes/api/questions/unmoderated-count'
 import { Route as ApiQuestionsUnmoderatedRouteImport } from './routes/api/questions/unmoderated'
 import { Route as ApiQuestionsCategoriesRouteImport } from './routes/api/questions/categories'
@@ -54,6 +58,11 @@ import { Route as ApiQuestionQuestionIdModerateRouteImport } from './routes/api/
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefreshTokensRoute = RefreshTokensRouteImport.update({
+  id: '/refresh-tokens',
+  path: '/refresh-tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuestionsRoute = QuestionsRouteImport.update({
@@ -106,6 +115,12 @@ const UserUserIdRoute = UserUserIdRouteImport.update({
   path: '/user/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefreshTokenRefreshTokenIdRoute =
+  RefreshTokenRefreshTokenIdRouteImport.update({
+    id: '/refresh-token/$refreshTokenId',
+    path: '/refresh-token/$refreshTokenId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const QuestionQuestionIdRoute = QuestionQuestionIdRouteImport.update({
   id: '/question/$questionId',
   path: '/question/$questionId',
@@ -140,6 +155,11 @@ const ApiUsersRoute = ApiUsersRouteImport.update({
 const ApiStatisticsRoute = ApiStatisticsRouteImport.update({
   id: '/api/statistics',
   path: '/api/statistics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRefreshTokensRoute = ApiRefreshTokensRouteImport.update({
+  id: '/api/refresh-tokens',
+  path: '/api/refresh-tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiQuestionsRoute = ApiQuestionsRouteImport.update({
@@ -192,6 +212,12 @@ const ApiUserUserIdRoute = ApiUserUserIdRouteImport.update({
   path: '/api/user/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRefreshTokenRefreshTokenIdRoute =
+  ApiRefreshTokenRefreshTokenIdRouteImport.update({
+    id: '/api/refresh-token/$refreshTokenId',
+    path: '/api/refresh-token/$refreshTokenId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiQuestionsUnmoderatedCountRoute =
   ApiQuestionsUnmoderatedCountRouteImport.update({
     id: '/unmoderated-count',
@@ -272,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
+  '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/chats': typeof ApiChatsRoute
@@ -280,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
+  '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/category/$categoryId': typeof CategoryCategoryIdRoute
@@ -287,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
   '/identity/$identityId': typeof IdentityIdentityIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
+  '/refresh-token/$refreshTokenId': typeof RefreshTokenRefreshTokenIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
   '/api/chat/$chatId': typeof ApiChatChatIdRoute
@@ -299,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
   '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
+  '/api/refresh-token/$refreshTokenId': typeof ApiRefreshTokenRefreshTokenIdRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/users/search': typeof ApiUsersSearchRoute
@@ -315,6 +345,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
+  '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/chats': typeof ApiChatsRoute
@@ -323,6 +354,7 @@ export interface FileRoutesByTo {
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
+  '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/category/$categoryId': typeof CategoryCategoryIdRoute
@@ -330,6 +362,7 @@ export interface FileRoutesByTo {
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
   '/identity/$identityId': typeof IdentityIdentityIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
+  '/refresh-token/$refreshTokenId': typeof RefreshTokenRefreshTokenIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
   '/api/chat/$chatId': typeof ApiChatChatIdRoute
@@ -342,6 +375,7 @@ export interface FileRoutesByTo {
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
   '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
+  '/api/refresh-token/$refreshTokenId': typeof ApiRefreshTokenRefreshTokenIdRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/users/search': typeof ApiUsersSearchRoute
@@ -359,6 +393,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
+  '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/chats': typeof ApiChatsRoute
@@ -367,6 +402,7 @@ export interface FileRoutesById {
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
+  '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
   '/category/$categoryId': typeof CategoryCategoryIdRoute
@@ -374,6 +410,7 @@ export interface FileRoutesById {
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
   '/identity/$identityId': typeof IdentityIdentityIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
+  '/refresh-token/$refreshTokenId': typeof RefreshTokenRefreshTokenIdRoute
   '/user/$userId': typeof UserUserIdRoute
   '/api/category/$categoryId': typeof ApiCategoryCategoryIdRoute
   '/api/chat/$chatId': typeof ApiChatChatIdRoute
@@ -386,6 +423,7 @@ export interface FileRoutesById {
   '/api/questions/categories': typeof ApiQuestionsCategoriesRoute
   '/api/questions/unmoderated': typeof ApiQuestionsUnmoderatedRoute
   '/api/questions/unmoderated-count': typeof ApiQuestionsUnmoderatedCountRoute
+  '/api/refresh-token/$refreshTokenId': typeof ApiRefreshTokenRefreshTokenIdRoute
   '/api/user/$userId': typeof ApiUserUserIdRouteWithChildren
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/users/search': typeof ApiUsersSearchRoute
@@ -404,6 +442,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/moderate-transfer'
     | '/questions'
+    | '/refresh-tokens'
     | '/users'
     | '/api/categories'
     | '/api/chats'
@@ -412,6 +451,7 @@ export interface FileRouteTypes {
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
+    | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
     | '/category/$categoryId'
@@ -419,6 +459,7 @@ export interface FileRouteTypes {
     | '/device-token/$deviceTokenId'
     | '/identity/$identityId'
     | '/question/$questionId'
+    | '/refresh-token/$refreshTokenId'
     | '/user/$userId'
     | '/api/category/$categoryId'
     | '/api/chat/$chatId'
@@ -431,6 +472,7 @@ export interface FileRouteTypes {
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
     | '/api/questions/unmoderated-count'
+    | '/api/refresh-token/$refreshTokenId'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/api/users/search'
@@ -447,6 +489,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/moderate-transfer'
     | '/questions'
+    | '/refresh-tokens'
     | '/users'
     | '/api/categories'
     | '/api/chats'
@@ -455,6 +498,7 @@ export interface FileRouteTypes {
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
+    | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
     | '/category/$categoryId'
@@ -462,6 +506,7 @@ export interface FileRouteTypes {
     | '/device-token/$deviceTokenId'
     | '/identity/$identityId'
     | '/question/$questionId'
+    | '/refresh-token/$refreshTokenId'
     | '/user/$userId'
     | '/api/category/$categoryId'
     | '/api/chat/$chatId'
@@ -474,6 +519,7 @@ export interface FileRouteTypes {
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
     | '/api/questions/unmoderated-count'
+    | '/api/refresh-token/$refreshTokenId'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/api/users/search'
@@ -490,6 +536,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/moderate-transfer'
     | '/questions'
+    | '/refresh-tokens'
     | '/users'
     | '/api/categories'
     | '/api/chats'
@@ -498,6 +545,7 @@ export interface FileRouteTypes {
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
+    | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
     | '/category/$categoryId'
@@ -505,6 +553,7 @@ export interface FileRouteTypes {
     | '/device-token/$deviceTokenId'
     | '/identity/$identityId'
     | '/question/$questionId'
+    | '/refresh-token/$refreshTokenId'
     | '/user/$userId'
     | '/api/category/$categoryId'
     | '/api/chat/$chatId'
@@ -517,6 +566,7 @@ export interface FileRouteTypes {
     | '/api/questions/categories'
     | '/api/questions/unmoderated'
     | '/api/questions/unmoderated-count'
+    | '/api/refresh-token/$refreshTokenId'
     | '/api/user/$userId'
     | '/api/users/roles'
     | '/api/users/search'
@@ -534,6 +584,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ModerateTransferRoute: typeof ModerateTransferRoute
   QuestionsRoute: typeof QuestionsRoute
+  RefreshTokensRoute: typeof RefreshTokensRoute
   UsersRoute: typeof UsersRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
   ApiChatsRoute: typeof ApiChatsRoute
@@ -542,6 +593,7 @@ export interface RootRouteChildren {
   ApiLoginRoute: typeof ApiLoginRoute
   ApiLogoutRoute: typeof ApiLogoutRoute
   ApiQuestionsRoute: typeof ApiQuestionsRouteWithChildren
+  ApiRefreshTokensRoute: typeof ApiRefreshTokensRoute
   ApiStatisticsRoute: typeof ApiStatisticsRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
@@ -549,12 +601,14 @@ export interface RootRouteChildren {
   DeviceTokenDeviceTokenIdRoute: typeof DeviceTokenDeviceTokenIdRoute
   IdentityIdentityIdRoute: typeof IdentityIdentityIdRoute
   QuestionQuestionIdRoute: typeof QuestionQuestionIdRoute
+  RefreshTokenRefreshTokenIdRoute: typeof RefreshTokenRefreshTokenIdRoute
   UserUserIdRoute: typeof UserUserIdRoute
   ApiCategoryCategoryIdRoute: typeof ApiCategoryCategoryIdRoute
   ApiChatChatIdRoute: typeof ApiChatChatIdRoute
   ApiDeviceTokenDeviceTokenIdRoute: typeof ApiDeviceTokenDeviceTokenIdRoute
   ApiIdentityIdentityIdRoute: typeof ApiIdentityIdentityIdRoute
   ApiQuestionQuestionIdRoute: typeof ApiQuestionQuestionIdRouteWithChildren
+  ApiRefreshTokenRefreshTokenIdRoute: typeof ApiRefreshTokenRefreshTokenIdRoute
   ApiUserUserIdRoute: typeof ApiUserUserIdRouteWithChildren
 }
 
@@ -565,6 +619,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refresh-tokens': {
+      id: '/refresh-tokens'
+      path: '/refresh-tokens'
+      fullPath: '/refresh-tokens'
+      preLoaderRoute: typeof RefreshTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/questions': {
@@ -637,6 +698,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refresh-token/$refreshTokenId': {
+      id: '/refresh-token/$refreshTokenId'
+      path: '/refresh-token/$refreshTokenId'
+      fullPath: '/refresh-token/$refreshTokenId'
+      preLoaderRoute: typeof RefreshTokenRefreshTokenIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/question/$questionId': {
       id: '/question/$questionId'
       path: '/question/$questionId'
@@ -684,6 +752,13 @@ declare module '@tanstack/react-router' {
       path: '/api/statistics'
       fullPath: '/api/statistics'
       preLoaderRoute: typeof ApiStatisticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/refresh-tokens': {
+      id: '/api/refresh-tokens'
+      path: '/api/refresh-tokens'
+      fullPath: '/api/refresh-tokens'
+      preLoaderRoute: typeof ApiRefreshTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/questions': {
@@ -754,6 +829,13 @@ declare module '@tanstack/react-router' {
       path: '/api/user/$userId'
       fullPath: '/api/user/$userId'
       preLoaderRoute: typeof ApiUserUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/refresh-token/$refreshTokenId': {
+      id: '/api/refresh-token/$refreshTokenId'
+      path: '/api/refresh-token/$refreshTokenId'
+      fullPath: '/api/refresh-token/$refreshTokenId'
+      preLoaderRoute: typeof ApiRefreshTokenRefreshTokenIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/questions/unmoderated-count': {
@@ -941,6 +1023,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ModerateTransferRoute: ModerateTransferRoute,
   QuestionsRoute: QuestionsRoute,
+  RefreshTokensRoute: RefreshTokensRoute,
   UsersRoute: UsersRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
   ApiChatsRoute: ApiChatsRoute,
@@ -949,6 +1032,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLoginRoute: ApiLoginRoute,
   ApiLogoutRoute: ApiLogoutRoute,
   ApiQuestionsRoute: ApiQuestionsRouteWithChildren,
+  ApiRefreshTokensRoute: ApiRefreshTokensRoute,
   ApiStatisticsRoute: ApiStatisticsRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
@@ -956,12 +1040,14 @@ const rootRouteChildren: RootRouteChildren = {
   DeviceTokenDeviceTokenIdRoute: DeviceTokenDeviceTokenIdRoute,
   IdentityIdentityIdRoute: IdentityIdentityIdRoute,
   QuestionQuestionIdRoute: QuestionQuestionIdRoute,
+  RefreshTokenRefreshTokenIdRoute: RefreshTokenRefreshTokenIdRoute,
   UserUserIdRoute: UserUserIdRoute,
   ApiCategoryCategoryIdRoute: ApiCategoryCategoryIdRoute,
   ApiChatChatIdRoute: ApiChatChatIdRoute,
   ApiDeviceTokenDeviceTokenIdRoute: ApiDeviceTokenDeviceTokenIdRoute,
   ApiIdentityIdentityIdRoute: ApiIdentityIdentityIdRoute,
   ApiQuestionQuestionIdRoute: ApiQuestionQuestionIdRouteWithChildren,
+  ApiRefreshTokenRefreshTokenIdRoute: ApiRefreshTokenRefreshTokenIdRoute,
   ApiUserUserIdRoute: ApiUserUserIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport

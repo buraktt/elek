@@ -13,6 +13,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { Key } from "lucide-react";
 import { useState } from "react";
 
 export default function Header() {
@@ -143,6 +144,19 @@ export default function Header() {
           >
             <Smartphone size={20} />
             <span className="font-medium">Device Tokens</span>
+          </Link>
+
+          <Link
+            to="/refresh-tokens"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+            activeProps={{
+              className:
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+            }}
+          >
+            <Key size={20} />
+            <span className="font-medium">Refresh Tokens</span>
           </Link>
         </nav>
 
