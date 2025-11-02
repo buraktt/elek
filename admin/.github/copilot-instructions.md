@@ -128,6 +128,22 @@ When adding filtering functionality to list pages:
   />
   ```
 
+### Button Component
+
+When adding buttons in your application:
+
+- **Use the `Button` component** from `@/components/ui/button` for consistent button styling
+- The Button component supports different sizes, variants, and colors
+- Example usage:
+  ```tsx
+  <Button onClick={handleSave} variant="solid" colorScheme="cyan">
+    Save Changes
+  </Button>
+  <Button onClick={handleCancel} variant="outline">
+    Cancel
+  </Button>
+  ```
+
 ## Adding New Sections
 
 When creating a new section (like Users, Questions, Categories):

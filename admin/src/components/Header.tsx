@@ -1,10 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   FolderOpen,
   HelpCircle,
   Home,
+  Key,
   LogOut,
   Menu,
   MessageCircle,
@@ -13,7 +15,6 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Key } from "lucide-react";
 import { useState } from "react";
 
 export default function Header() {
@@ -84,7 +85,6 @@ export default function Header() {
 
             {/* Grouped links under Users */}
             <div className="ml-8 mt-1">
-
               <Link
                 to="/identities"
                 onClick={() => setIsOpen(false)}
@@ -164,8 +164,6 @@ export default function Header() {
             <MessageCircle size={20} />
             <span className="font-medium">Chats</span>
           </Link>
-
-          
         </nav>
 
         {/* User info & logout at bottom of sidebar */}
@@ -183,14 +181,15 @@ export default function Header() {
               >
                 {user.name}
               </button>
-              <button
+              <Button
                 onClick={handleLogout}
-                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                variant="ghost"
+                size="icon"
                 title="Logout"
                 aria-label="Logout"
               >
                 <LogOut size={20} />
-              </button>
+              </Button>
             </div>
           </div>
         )}
