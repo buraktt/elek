@@ -16,9 +16,10 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { Loader, Shield } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { fetchAvailableProviders, fetchIdentities } from "@/lib/api/identities";
+import { searchUsers } from "@/lib/api/users";
 
 interface IdentityListFilters {
   search?: string;
@@ -62,6 +63,8 @@ function IdentitiesContent() {
 
   // Local state for immediate input responsiveness
   const [searchInput, setSearchInput] = useState(search);
+  const [userInput, setUserInput] = useState(user || "");
+  const [userNamesMap, setUserNamesMap] = useState<Record<string, string>>({});
 
   const [pageSize] = useState(20);
   const [identities, setIdentities] = useState<IdentityListItem[]>([]);
@@ -75,6 +78,11 @@ function IdentitiesContent() {
   useEffect(() => {
     setSearchInput(search);
   }, [search]);
+
+  // Sync local user input with URL params
+  useEffect(() => {
+    setUserInput(user || "");
+  }, [user]);
 
   // Fetch available providers on mount
   useEffect(() => {
@@ -181,16 +189,49 @@ function IdentitiesContent() {
   };
 
   const handleUserChange = (newUser: string) => {
-    navigate({
-      to: "/identities",
-      search: {
-        ...searchParams,
-        user: newUser,
-        page: 1, // Reset to first page when filtering
-      },
-      replace: true,
-    });
+    setUserInput(newUser);
+
+    // Debounce navigation to avoid too many URL updates
+    const timeoutId = setTimeout(() => {
+      navigate({
+        to: "/identities",
+        search: {
+          ...searchParams,
+          user: newUser,
+          page: 1, // Reset to first page when filtering
+        },
+        replace: true,
+      });
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
   };
+
+  // User search handler
+  const handleUserSearch = useCallback(async (query: string) => {
+    try {
+      const users = await searchUsers(query);
+      // Store user names in the map
+      const newNamesMap = { ...userNamesMap };
+      users.forEach(u => {
+        newNamesMap[u._id] = u.name || u._id;
+      });
+      setUserNamesMap(newNamesMap);
+      
+      return users.map(u => ({
+        id: u._id,
+        label: u.name || u._id
+      }));
+    } catch (error) {
+      console.error("Error searching users:", error);
+      return [];
+    }
+  }, [userNamesMap]);
+
+  // Get label for user ID
+  const getUserLabel = useCallback((id: string) => {
+    return userNamesMap[id] || id;
+  }, [userNamesMap]);
 
   return (
     <div className="space-y-6">
@@ -214,8 +255,10 @@ function IdentitiesContent() {
         provider={provider}
         onProviderChange={handleProviderChange}
         availableProviders={availableProviders}
-        user={user}
+        user={userInput}
         onUserChange={handleUserChange}
+        onUserSearch={handleUserSearch}
+        getUserLabel={getUserLabel}
         searchPlaceholder="Search by identity or provider..."
         onClearFilters={handleClearFilters}
       />
