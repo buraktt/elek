@@ -16,6 +16,7 @@ import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ModerateTransferRouteImport } from './routes/moderate-transfer'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IdentitiesRouteImport } from './routes/identities'
+import { Route as FollowingsRouteImport } from './routes/followings'
 import { Route as DeviceTokensRouteImport } from './routes/device-tokens'
 import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
@@ -26,6 +27,7 @@ import { Route as UserUserIdRouteImport } from './routes/user.$userId'
 import { Route as RefreshTokenRefreshTokenIdRouteImport } from './routes/refresh-token.$refreshTokenId'
 import { Route as QuestionQuestionIdRouteImport } from './routes/question.$questionId'
 import { Route as IdentityIdentityIdRouteImport } from './routes/identity.$identityId'
+import { Route as FollowingFollowingIdRouteImport } from './routes/following.$followingId'
 import { Route as DeviceTokenDeviceTokenIdRouteImport } from './routes/device-token.$deviceTokenId'
 import { Route as ChatChatIdRouteImport } from './routes/chat.$chatId'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
@@ -37,6 +39,7 @@ import { Route as ApiQuestionsRouteImport } from './routes/api/questions'
 import { Route as ApiLogoutRouteImport } from './routes/api/logout'
 import { Route as ApiLoginRouteImport } from './routes/api/login'
 import { Route as ApiIdentitiesRouteImport } from './routes/api/identities'
+import { Route as ApiFollowingsRouteImport } from './routes/api/followings'
 import { Route as ApiDeviceTokensRouteImport } from './routes/api/device-tokens'
 import { Route as ApiChatsRouteImport } from './routes/api/chats'
 import { Route as ApiChangePasswordRouteImport } from './routes/api/change-password'
@@ -52,6 +55,7 @@ import { Route as ApiQuestionQuestionIdRouteImport } from './routes/api/question
 import { Route as ApiIdentityIdentityIdRouteImport } from './routes/api/identity.$identityId'
 import { Route as ApiIdentitiesProvidersRouteImport } from './routes/api/identities/providers'
 import { Route as ApiIdentitiesCreateRouteImport } from './routes/api/identities/create'
+import { Route as ApiFollowingFollowingIdRouteImport } from './routes/api/following.$followingId'
 import { Route as ApiDeviceTokensPlatformsRouteImport } from './routes/api/device-tokens/platforms'
 import { Route as ApiDeviceTokenDeviceTokenIdRouteImport } from './routes/api/device-token.$deviceTokenId'
 import { Route as ApiChatChatIdRouteImport } from './routes/api/chat.$chatId'
@@ -92,6 +96,11 @@ const LoginRoute = LoginRouteImport.update({
 const IdentitiesRoute = IdentitiesRouteImport.update({
   id: '/identities',
   path: '/identities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FollowingsRoute = FollowingsRouteImport.update({
+  id: '/followings',
+  path: '/followings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeviceTokensRoute = DeviceTokensRouteImport.update({
@@ -143,6 +152,11 @@ const QuestionQuestionIdRoute = QuestionQuestionIdRouteImport.update({
 const IdentityIdentityIdRoute = IdentityIdentityIdRouteImport.update({
   id: '/identity/$identityId',
   path: '/identity/$identityId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FollowingFollowingIdRoute = FollowingFollowingIdRouteImport.update({
+  id: '/following/$followingId',
+  path: '/following/$followingId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeviceTokenDeviceTokenIdRoute =
@@ -199,6 +213,11 @@ const ApiLoginRoute = ApiLoginRouteImport.update({
 const ApiIdentitiesRoute = ApiIdentitiesRouteImport.update({
   id: '/api/identities',
   path: '/api/identities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFollowingsRoute = ApiFollowingsRouteImport.update({
+  id: '/api/followings',
+  path: '/api/followings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDeviceTokensRoute = ApiDeviceTokensRouteImport.update({
@@ -278,6 +297,11 @@ const ApiIdentitiesCreateRoute = ApiIdentitiesCreateRouteImport.update({
   path: '/create',
   getParentRoute: () => ApiIdentitiesRoute,
 } as any)
+const ApiFollowingFollowingIdRoute = ApiFollowingFollowingIdRouteImport.update({
+  id: '/api/following/$followingId',
+  path: '/api/following/$followingId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDeviceTokensPlatformsRoute =
   ApiDeviceTokensPlatformsRouteImport.update({
     id: '/platforms',
@@ -319,6 +343,7 @@ export interface FileRoutesByFullPath {
   '/change-password': typeof ChangePasswordRoute
   '/chats': typeof ChatsRoute
   '/device-tokens': typeof DeviceTokensRoute
+  '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
@@ -330,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
   '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
+  '/api/followings': typeof ApiFollowingsRoute
   '/api/identities': typeof ApiIdentitiesRouteWithChildren
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
@@ -341,6 +367,7 @@ export interface FileRoutesByFullPath {
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
+  '/following/$followingId': typeof FollowingFollowingIdRoute
   '/identity/$identityId': typeof IdentityIdentityIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/refresh-token/$refreshTokenId': typeof RefreshTokenRefreshTokenIdRoute
@@ -349,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/api/chat/$chatId': typeof ApiChatChatIdRoute
   '/api/device-token/$deviceTokenId': typeof ApiDeviceTokenDeviceTokenIdRoute
   '/api/device-tokens/platforms': typeof ApiDeviceTokensPlatformsRoute
+  '/api/following/$followingId': typeof ApiFollowingFollowingIdRoute
   '/api/identities/create': typeof ApiIdentitiesCreateRoute
   '/api/identities/providers': typeof ApiIdentitiesProvidersRoute
   '/api/identity/$identityId': typeof ApiIdentityIdentityIdRoute
@@ -370,6 +398,7 @@ export interface FileRoutesByTo {
   '/change-password': typeof ChangePasswordRoute
   '/chats': typeof ChatsRoute
   '/device-tokens': typeof DeviceTokensRoute
+  '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
@@ -381,6 +410,7 @@ export interface FileRoutesByTo {
   '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
   '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
+  '/api/followings': typeof ApiFollowingsRoute
   '/api/identities': typeof ApiIdentitiesRouteWithChildren
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
@@ -392,6 +422,7 @@ export interface FileRoutesByTo {
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
+  '/following/$followingId': typeof FollowingFollowingIdRoute
   '/identity/$identityId': typeof IdentityIdentityIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/refresh-token/$refreshTokenId': typeof RefreshTokenRefreshTokenIdRoute
@@ -400,6 +431,7 @@ export interface FileRoutesByTo {
   '/api/chat/$chatId': typeof ApiChatChatIdRoute
   '/api/device-token/$deviceTokenId': typeof ApiDeviceTokenDeviceTokenIdRoute
   '/api/device-tokens/platforms': typeof ApiDeviceTokensPlatformsRoute
+  '/api/following/$followingId': typeof ApiFollowingFollowingIdRoute
   '/api/identities/create': typeof ApiIdentitiesCreateRoute
   '/api/identities/providers': typeof ApiIdentitiesProvidersRoute
   '/api/identity/$identityId': typeof ApiIdentityIdentityIdRoute
@@ -422,6 +454,7 @@ export interface FileRoutesById {
   '/change-password': typeof ChangePasswordRoute
   '/chats': typeof ChatsRoute
   '/device-tokens': typeof DeviceTokensRoute
+  '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
   '/moderate-transfer': typeof ModerateTransferRoute
@@ -433,6 +466,7 @@ export interface FileRoutesById {
   '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
   '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
+  '/api/followings': typeof ApiFollowingsRoute
   '/api/identities': typeof ApiIdentitiesRouteWithChildren
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
@@ -444,6 +478,7 @@ export interface FileRoutesById {
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
+  '/following/$followingId': typeof FollowingFollowingIdRoute
   '/identity/$identityId': typeof IdentityIdentityIdRoute
   '/question/$questionId': typeof QuestionQuestionIdRoute
   '/refresh-token/$refreshTokenId': typeof RefreshTokenRefreshTokenIdRoute
@@ -452,6 +487,7 @@ export interface FileRoutesById {
   '/api/chat/$chatId': typeof ApiChatChatIdRoute
   '/api/device-token/$deviceTokenId': typeof ApiDeviceTokenDeviceTokenIdRoute
   '/api/device-tokens/platforms': typeof ApiDeviceTokensPlatformsRoute
+  '/api/following/$followingId': typeof ApiFollowingFollowingIdRoute
   '/api/identities/create': typeof ApiIdentitiesCreateRoute
   '/api/identities/providers': typeof ApiIdentitiesProvidersRoute
   '/api/identity/$identityId': typeof ApiIdentityIdentityIdRoute
@@ -475,6 +511,7 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/chats'
     | '/device-tokens'
+    | '/followings'
     | '/identities'
     | '/login'
     | '/moderate-transfer'
@@ -486,6 +523,7 @@ export interface FileRouteTypes {
     | '/api/change-password'
     | '/api/chats'
     | '/api/device-tokens'
+    | '/api/followings'
     | '/api/identities'
     | '/api/login'
     | '/api/logout'
@@ -497,6 +535,7 @@ export interface FileRouteTypes {
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
+    | '/following/$followingId'
     | '/identity/$identityId'
     | '/question/$questionId'
     | '/refresh-token/$refreshTokenId'
@@ -505,6 +544,7 @@ export interface FileRouteTypes {
     | '/api/chat/$chatId'
     | '/api/device-token/$deviceTokenId'
     | '/api/device-tokens/platforms'
+    | '/api/following/$followingId'
     | '/api/identities/create'
     | '/api/identities/providers'
     | '/api/identity/$identityId'
@@ -526,6 +566,7 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/chats'
     | '/device-tokens'
+    | '/followings'
     | '/identities'
     | '/login'
     | '/moderate-transfer'
@@ -537,6 +578,7 @@ export interface FileRouteTypes {
     | '/api/change-password'
     | '/api/chats'
     | '/api/device-tokens'
+    | '/api/followings'
     | '/api/identities'
     | '/api/login'
     | '/api/logout'
@@ -548,6 +590,7 @@ export interface FileRouteTypes {
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
+    | '/following/$followingId'
     | '/identity/$identityId'
     | '/question/$questionId'
     | '/refresh-token/$refreshTokenId'
@@ -556,6 +599,7 @@ export interface FileRouteTypes {
     | '/api/chat/$chatId'
     | '/api/device-token/$deviceTokenId'
     | '/api/device-tokens/platforms'
+    | '/api/following/$followingId'
     | '/api/identities/create'
     | '/api/identities/providers'
     | '/api/identity/$identityId'
@@ -577,6 +621,7 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/chats'
     | '/device-tokens'
+    | '/followings'
     | '/identities'
     | '/login'
     | '/moderate-transfer'
@@ -588,6 +633,7 @@ export interface FileRouteTypes {
     | '/api/change-password'
     | '/api/chats'
     | '/api/device-tokens'
+    | '/api/followings'
     | '/api/identities'
     | '/api/login'
     | '/api/logout'
@@ -599,6 +645,7 @@ export interface FileRouteTypes {
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
+    | '/following/$followingId'
     | '/identity/$identityId'
     | '/question/$questionId'
     | '/refresh-token/$refreshTokenId'
@@ -607,6 +654,7 @@ export interface FileRouteTypes {
     | '/api/chat/$chatId'
     | '/api/device-token/$deviceTokenId'
     | '/api/device-tokens/platforms'
+    | '/api/following/$followingId'
     | '/api/identities/create'
     | '/api/identities/providers'
     | '/api/identity/$identityId'
@@ -629,6 +677,7 @@ export interface RootRouteChildren {
   ChangePasswordRoute: typeof ChangePasswordRoute
   ChatsRoute: typeof ChatsRoute
   DeviceTokensRoute: typeof DeviceTokensRoute
+  FollowingsRoute: typeof FollowingsRoute
   IdentitiesRoute: typeof IdentitiesRoute
   LoginRoute: typeof LoginRoute
   ModerateTransferRoute: typeof ModerateTransferRoute
@@ -640,6 +689,7 @@ export interface RootRouteChildren {
   ApiChangePasswordRoute: typeof ApiChangePasswordRoute
   ApiChatsRoute: typeof ApiChatsRoute
   ApiDeviceTokensRoute: typeof ApiDeviceTokensRouteWithChildren
+  ApiFollowingsRoute: typeof ApiFollowingsRoute
   ApiIdentitiesRoute: typeof ApiIdentitiesRouteWithChildren
   ApiLoginRoute: typeof ApiLoginRoute
   ApiLogoutRoute: typeof ApiLogoutRoute
@@ -651,6 +701,7 @@ export interface RootRouteChildren {
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
   ChatChatIdRoute: typeof ChatChatIdRoute
   DeviceTokenDeviceTokenIdRoute: typeof DeviceTokenDeviceTokenIdRoute
+  FollowingFollowingIdRoute: typeof FollowingFollowingIdRoute
   IdentityIdentityIdRoute: typeof IdentityIdentityIdRoute
   QuestionQuestionIdRoute: typeof QuestionQuestionIdRoute
   RefreshTokenRefreshTokenIdRoute: typeof RefreshTokenRefreshTokenIdRoute
@@ -658,6 +709,7 @@ export interface RootRouteChildren {
   ApiCategoryCategoryIdRoute: typeof ApiCategoryCategoryIdRoute
   ApiChatChatIdRoute: typeof ApiChatChatIdRoute
   ApiDeviceTokenDeviceTokenIdRoute: typeof ApiDeviceTokenDeviceTokenIdRoute
+  ApiFollowingFollowingIdRoute: typeof ApiFollowingFollowingIdRoute
   ApiIdentityIdentityIdRoute: typeof ApiIdentityIdentityIdRoute
   ApiQuestionQuestionIdRoute: typeof ApiQuestionQuestionIdRouteWithChildren
   ApiRefreshTokenRefreshTokenIdRoute: typeof ApiRefreshTokenRefreshTokenIdRoute
@@ -713,6 +765,13 @@ declare module '@tanstack/react-router' {
       path: '/identities'
       fullPath: '/identities'
       preLoaderRoute: typeof IdentitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/followings': {
+      id: '/followings'
+      path: '/followings'
+      fullPath: '/followings'
+      preLoaderRoute: typeof FollowingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/device-tokens': {
@@ -783,6 +842,13 @@ declare module '@tanstack/react-router' {
       path: '/identity/$identityId'
       fullPath: '/identity/$identityId'
       preLoaderRoute: typeof IdentityIdentityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/following/$followingId': {
+      id: '/following/$followingId'
+      path: '/following/$followingId'
+      fullPath: '/following/$followingId'
+      preLoaderRoute: typeof FollowingFollowingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/device-token/$deviceTokenId': {
@@ -860,6 +926,13 @@ declare module '@tanstack/react-router' {
       path: '/api/identities'
       fullPath: '/api/identities'
       preLoaderRoute: typeof ApiIdentitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/followings': {
+      id: '/api/followings'
+      path: '/api/followings'
+      fullPath: '/api/followings'
+      preLoaderRoute: typeof ApiFollowingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/device-tokens': {
@@ -966,6 +1039,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/identities/create'
       preLoaderRoute: typeof ApiIdentitiesCreateRouteImport
       parentRoute: typeof ApiIdentitiesRoute
+    }
+    '/api/following/$followingId': {
+      id: '/api/following/$followingId'
+      path: '/api/following/$followingId'
+      fullPath: '/api/following/$followingId'
+      preLoaderRoute: typeof ApiFollowingFollowingIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/device-tokens/platforms': {
       id: '/api/device-tokens/platforms'
@@ -1100,6 +1180,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChangePasswordRoute: ChangePasswordRoute,
   ChatsRoute: ChatsRoute,
   DeviceTokensRoute: DeviceTokensRoute,
+  FollowingsRoute: FollowingsRoute,
   IdentitiesRoute: IdentitiesRoute,
   LoginRoute: LoginRoute,
   ModerateTransferRoute: ModerateTransferRoute,
@@ -1111,6 +1192,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChangePasswordRoute: ApiChangePasswordRoute,
   ApiChatsRoute: ApiChatsRoute,
   ApiDeviceTokensRoute: ApiDeviceTokensRouteWithChildren,
+  ApiFollowingsRoute: ApiFollowingsRoute,
   ApiIdentitiesRoute: ApiIdentitiesRouteWithChildren,
   ApiLoginRoute: ApiLoginRoute,
   ApiLogoutRoute: ApiLogoutRoute,
@@ -1122,6 +1204,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
   ChatChatIdRoute: ChatChatIdRoute,
   DeviceTokenDeviceTokenIdRoute: DeviceTokenDeviceTokenIdRoute,
+  FollowingFollowingIdRoute: FollowingFollowingIdRoute,
   IdentityIdentityIdRoute: IdentityIdentityIdRoute,
   QuestionQuestionIdRoute: QuestionQuestionIdRoute,
   RefreshTokenRefreshTokenIdRoute: RefreshTokenRefreshTokenIdRoute,
@@ -1129,6 +1212,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCategoryCategoryIdRoute: ApiCategoryCategoryIdRoute,
   ApiChatChatIdRoute: ApiChatChatIdRoute,
   ApiDeviceTokenDeviceTokenIdRoute: ApiDeviceTokenDeviceTokenIdRoute,
+  ApiFollowingFollowingIdRoute: ApiFollowingFollowingIdRoute,
   ApiIdentityIdentityIdRoute: ApiIdentityIdentityIdRoute,
   ApiQuestionQuestionIdRoute: ApiQuestionQuestionIdRouteWithChildren,
   ApiRefreshTokenRefreshTokenIdRoute: ApiRefreshTokenRefreshTokenIdRoute,

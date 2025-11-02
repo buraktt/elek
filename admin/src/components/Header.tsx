@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   FolderOpen,
+  Heart,
   HelpCircle,
   Home,
   Key,
@@ -136,6 +137,19 @@ export default function Header() {
               >
                 <Vote size={18} />
                 <span className="text-sm">Votes</span>
+              </Link>
+
+              <Link
+                to="/followings"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                activeProps={{
+                  className:
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                }}
+              >
+                <Heart size={18} />
+                <span className="text-sm">Followings</span>
               </Link>
             </div>
           </div>

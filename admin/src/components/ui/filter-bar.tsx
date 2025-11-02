@@ -22,6 +22,9 @@ interface FilterBarProps {
   provider?: string;
   onProviderChange?: (value: string) => void;
   availableProviders?: string[];
+  type?: string;
+  onTypeChange?: (value: string) => void;
+  availableTypes?: string[];
   user?: string;
   onUserChange?: (value: string) => void;
   onUserSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
@@ -57,6 +60,9 @@ export function FilterBar({
   provider,
   onProviderChange,
   availableProviders,
+  type,
+  onTypeChange,
+  availableTypes,
   user,
   onUserChange,
   onUserSearch,
@@ -80,6 +86,7 @@ export function FilterBar({
     category ||
     platform ||
     provider ||
+    type ||
     user ||
     question ||
     (participants && participants.length > 0);
@@ -211,6 +218,26 @@ export function FilterBar({
               {availableProviders.map((p) => (
                 <option key={p} value={p}>
                   {p}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {type !== undefined && onTypeChange && (
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Type
+            </label>
+            <select
+              value={type || ""}
+              onChange={(e) => onTypeChange?.(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+            >
+              <option value="">All Types</option>
+              {availableTypes?.map((t) => (
+                <option key={t} value={t}>
+                  {t}
                 </option>
               ))}
             </select>
