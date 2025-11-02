@@ -20,6 +20,7 @@ import { Loader, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailablePlatforms, fetchDeviceTokensList } from "@/lib/api/device-tokens";
+import { searchUsers } from "@/lib/api/users";
 
 interface DeviceTokenListFilters {
   search?: string;
@@ -65,7 +66,8 @@ function DeviceTokensContent() {
 
   // Local state for immediate input responsiveness
   const [searchInput, setSearchInput] = useState(search);
-
+  const [userInput, setUserInput] = useState(user || "");
+  const [userNamesMap, setUserNamesMap] = useState<Record<string, string>>({});
   const [pageSize] = useState(20);
   const [deviceTokens, setDeviceTokens] = useState<DeviceTokenListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -78,6 +80,11 @@ function DeviceTokensContent() {
   useEffect(() => {
     setSearchInput(search);
   }, [search]);
+
+  // Sync local user input with URL params
+  useEffect(() => {
+    setUserInput(user || "");
+  }, [user]);
 
   // Fetch available platforms on mount
   useEffect(() => {
@@ -131,7 +138,7 @@ function DeviceTokensContent() {
         page: 1,
         search: "",
         platform: "",
-        user: "",
+        user: undefined,
       },
       replace: true,
     });
@@ -186,6 +193,32 @@ function DeviceTokensContent() {
     };
   }, []);
 
+  // User search handler
+  const handleUserSearch = useCallback(async (query: string) => {
+    try {
+      const users = await searchUsers(query);
+      // Store user names in the map
+      const newNamesMap = { ...userNamesMap };
+      users.forEach(u => {
+        newNamesMap[u._id] = u.name || u._id;
+      });
+      setUserNamesMap(newNamesMap);
+      
+      return users.map(u => ({
+        id: u._id,
+        label: u.name || u._id
+      }));
+    } catch (error) {
+      console.error("Error searching users:", error);
+      return [];
+    }
+  }, [userNamesMap]);
+
+  // Get label for user ID
+  const getUserLabel = useCallback((id: string) => {
+    return userNamesMap[id] || id;
+  }, [userNamesMap]);
+
   const handlePlatformChange = (newPlatform: string) => {
     navigate({
       to: "/device-tokens",
@@ -196,6 +229,33 @@ function DeviceTokensContent() {
       },
       replace: true,
     });
+  };
+
+  // Debounced user handler
+  const debouncedUserChange = useCallback(
+    (newUser: string) => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = setTimeout(() => {
+        navigate({
+          to: "/device-tokens",
+          search: {
+            ...searchParams,
+            user: newUser || undefined,
+            page: 1, // Reset to first page when filtering
+          },
+          replace: true,
+        });
+      }, 1000);
+    },
+    [navigate, searchParams]
+  );
+
+  // Immediate user input change handler
+  const handleUserInputChange = (newUser: string) => {
+    setUserInput(newUser);
+    debouncedUserChange(newUser);
   };
 
   return (
@@ -216,6 +276,10 @@ function DeviceTokensContent() {
         platform={platform}
         onPlatformChange={handlePlatformChange}
         availablePlatforms={availablePlatforms}
+        user={userInput}
+        onUserChange={handleUserInputChange}
+        onUserSearch={handleUserSearch}
+        getUserLabel={getUserLabel}
         searchPlaceholder="Search by device or token..."
         onClearFilters={handleClearFilters}
       />

@@ -24,6 +24,8 @@ interface FilterBarProps {
   availableProviders?: string[];
   user?: string;
   onUserChange?: (value: string) => void;
+  onUserSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
+  getUserLabel?: (id: string) => string;
   participants?: string[];
   onParticipantsChange?: (value: string[]) => void;
   onParticipantsSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
@@ -53,6 +55,8 @@ export function FilterBar({
   availableProviders,
   user,
   onUserChange,
+  onUserSearch,
+  getUserLabel,
   participants,
   onParticipantsChange,
   onParticipantsSearch,
@@ -198,15 +202,25 @@ export function FilterBar({
         {user !== undefined && onUserChange && (
           <div className="flex-1 min-w-[200px]">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              User ID
+              User
             </label>
-            <input
-              type="text"
-              value={user || ""}
-              onChange={(e) => onUserChange(e.target.value)}
-              placeholder="Enter user ID..."
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-            />
+            {onUserSearch ? (
+              <TagsInput
+                value={user ? [user] : []}
+                onChange={(users) => onUserChange(users.length > 0 ? users[0] : "")}
+                onSearch={onUserSearch}
+                getLabel={getUserLabel}
+                placeholder="Search and select user..."
+              />
+            ) : (
+              <input
+                type="text"
+                value={user || ""}
+                onChange={(e) => onUserChange(e.target.value)}
+                placeholder="Enter user ID..."
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+              />
+            )}
           </div>
         )}
 
