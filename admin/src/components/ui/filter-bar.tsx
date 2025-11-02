@@ -26,6 +26,10 @@ interface FilterBarProps {
   onUserChange?: (value: string) => void;
   onUserSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
   getUserLabel?: (id: string) => string;
+  question?: string;
+  onQuestionChange?: (value: string) => void;
+  onQuestionSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
+  getQuestionLabel?: (id: string) => string;
   participants?: string[];
   onParticipantsChange?: (value: string[]) => void;
   onParticipantsSearch?: (query: string) => Promise<Array<{ id: string; label: string }>>;
@@ -57,6 +61,10 @@ export function FilterBar({
   onUserChange,
   onUserSearch,
   getUserLabel,
+  question,
+  onQuestionChange,
+  onQuestionSearch,
+  getQuestionLabel,
   participants,
   onParticipantsChange,
   onParticipantsSearch,
@@ -64,7 +72,17 @@ export function FilterBar({
   searchPlaceholder = "Search...",
   onClearFilters,
 }: FilterBarProps) {
-  const hasActiveFilters = search || messageSearch || (isActive !== undefined && isActive !== "all") || role || category || platform || provider || user || (participants && participants.length > 0);
+  const hasActiveFilters =
+    search ||
+    messageSearch ||
+    (isActive !== undefined && isActive !== "all") ||
+    role ||
+    category ||
+    platform ||
+    provider ||
+    user ||
+    question ||
+    (participants && participants.length > 0);
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
@@ -218,6 +236,31 @@ export function FilterBar({
                 value={user || ""}
                 onChange={(e) => onUserChange(e.target.value)}
                 placeholder="Enter user ID..."
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
+              />
+            )}
+          </div>
+        )}
+
+        {question !== undefined && onQuestionChange && (
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Question
+            </label>
+            {onQuestionSearch ? (
+              <TagsInput
+                value={question ? [question] : []}
+                onChange={(qs) => onQuestionChange(qs.length > 0 ? qs[0] : "")}
+                onSearch={onQuestionSearch}
+                getLabel={getQuestionLabel}
+                placeholder="Search and select question..."
+              />
+            ) : (
+              <input
+                type="text"
+                value={question || ""}
+                onChange={(e) => onQuestionChange(e.target.value)}
+                placeholder="Enter question ID..."
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
               />
             )}

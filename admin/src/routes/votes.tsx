@@ -13,6 +13,7 @@ import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router"
 import { Loader, Vote } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { fetchQuestionsList } from "@/lib/api/questions";
 import { searchUsers } from "@/lib/api/users";
 import { fetchVotesList } from "@/lib/api/votes";
 
@@ -55,6 +56,8 @@ function VotesContent() {
   const [searchInput, setSearchInput] = useState(search);
   const [userInput, setUserInput] = useState(user || "");
   const [userNamesMap, setUserNamesMap] = useState<Record<string, string>>({});
+  const [questionInput, setQuestionInput] = useState(question || "");
+  const [questionNamesMap, setQuestionNamesMap] = useState<Record<string, string>>({});
 
   const [pageSize] = useState(20);
   const [votes, setVotes] = useState<any[]>([]);
@@ -95,6 +98,43 @@ function VotesContent() {
   const getUserLabel = useCallback((id: string) => {
     return userNamesMap[id] || id;
   }, [userNamesMap]);
+
+  // Question search handler: uses fetchQuestionsList and caches labels
+  const handleQuestionSearch = useCallback(async (query: string) => {
+    try {
+      // Use questions list endpoint to search
+      const res = await fetchQuestionsList(1, 10, { search: query });
+      const results = res.questions || [];
+      const newMap = { ...questionNamesMap };
+      results.forEach((q) => {
+        newMap[q._id] = q.text || q._id;
+      });
+      setQuestionNamesMap(newMap);
+
+      return results.map((r) => ({ id: r._id, label: r.text || r._id }));
+    } catch (err) {
+      console.error("Question search failed:", err);
+      return [];
+    }
+  }, [questionNamesMap]);
+
+  const getQuestionLabel = useCallback((id: string) => {
+    return questionNamesMap[id] || id;
+  }, [questionNamesMap]);
+
+  const handleQuestionChange = (newQuestion: string) => {
+    setQuestionInput(newQuestion);
+
+    // Clear existing timeout
+    if (userTimeoutRef.current) {
+      clearTimeout(userTimeoutRef.current);
+    }
+
+    // Debounce navigation to avoid too many URL updates
+    userTimeoutRef.current = setTimeout(() => {
+      navigate({ to: "/votes", search: { ...searchParams, question: newQuestion, page: 1 }, replace: true } as any);
+    }, 1000);
+  };
 
   const handleUserChange = (newUser: string) => {
     setUserInput(newUser);
@@ -192,6 +232,10 @@ function VotesContent() {
         onUserChange={handleUserChange}
         onUserSearch={handleUserSearch}
         getUserLabel={getUserLabel}
+        question={questionInput}
+        onQuestionChange={handleQuestionChange}
+        onQuestionSearch={handleQuestionSearch}
+        getQuestionLabel={getQuestionLabel}
         searchPlaceholder="Search votes by question, user, or category..."
         onClearFilters={handleClearFilters}
       />
