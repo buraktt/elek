@@ -28,33 +28,14 @@ export default function Header() {
 
   return (
     <>
-      <header className="p-4 flex items-center justify-between bg-gray-800 text-white shadow-lg lg:ml-80">
-        <div className="flex items-center">
-          <button
-            onClick={() => setIsOpen(true)}
-            className="p-2 hover:bg-gray-700 rounded-lg transition-colors lg:hidden"
-            aria-label="Open menu"
-          >
-            <Menu size={24} />
-          </button>
-          <h1 className="ml-4 text-xl font-semibold lg:ml-0">
-            <Link to="/">elek</Link>
-          </h1>
-        </div>
-        {user && (
-          <div className="flex items-center gap-4">
-            <span className="text-sm">{user.name}</span>
-            <button
-              onClick={handleLogout}
-              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-              title="Logout"
-              aria-label="Logout"
-            >
-              <LogOut size={20} />
-            </button>
-          </div>
-        )}
-      </header>
+      {/* Mobile menu button (fixed) - replaces the removed top bar menu button */}
+      <button
+        onClick={() => setIsOpen(true)}
+        className="p-2 hover:bg-gray-700 rounded-lg transition-colors lg:hidden fixed top-4 left-4 z-50 text-white bg-gray-800"
+        aria-label="Open menu"
+      >
+        <Menu size={24} />
+      </button>
 
       <aside
         className={`fixed top-0 left-0 h-full w-80 bg-gray-900 text-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col lg:translate-x-0 ${
@@ -164,6 +145,23 @@ export default function Header() {
             <span className="font-medium">Device Tokens</span>
           </Link>
         </nav>
+
+        {/* User info & logout at bottom of sidebar */}
+        {user && (
+          <div className="p-4 border-t border-gray-700">
+            <div className="flex items-center justify-between">
+              <span className="text-sm">{user.name}</span>
+              <button
+                onClick={handleLogout}
+                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                title="Logout"
+                aria-label="Logout"
+              >
+                <LogOut size={20} />
+              </button>
+            </div>
+          </div>
+        )}
       </aside>
     </>
   );
