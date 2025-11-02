@@ -172,7 +172,17 @@ export default function Header() {
         {user && (
           <div className="p-4 border-t border-gray-700">
             <div className="flex items-center justify-between">
-              <span className="text-sm">{user.name}</span>
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  // cast to any because generated route types may not include this custom route yet
+                  navigate({ to: "/change-password" } as any);
+                }}
+                className="text-sm text-left"
+                title="Change password"
+              >
+                {user.name}
+              </button>
               <button
                 onClick={handleLogout}
                 className="p-2 hover:bg-gray-800 rounded-lg transition-colors"

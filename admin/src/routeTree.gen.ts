@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as IdentitiesRouteImport } from './routes/identities'
 import { Route as DeviceTokensRouteImport } from './routes/device-tokens'
 import { Route as ChatsRouteImport } from './routes/chats'
+import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as CategoryCreateRouteImport } from './routes/category-create'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as IndexRouteImport } from './routes/index'
@@ -36,6 +37,7 @@ import { Route as ApiLoginRouteImport } from './routes/api/login'
 import { Route as ApiIdentitiesRouteImport } from './routes/api/identities'
 import { Route as ApiDeviceTokensRouteImport } from './routes/api/device-tokens'
 import { Route as ApiChatsRouteImport } from './routes/api/chats'
+import { Route as ApiChangePasswordRouteImport } from './routes/api/change-password'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiUsersSearchRouteImport } from './routes/api/users/search'
 import { Route as ApiUsersRolesRouteImport } from './routes/api/users/roles'
@@ -93,6 +95,11 @@ const DeviceTokensRoute = DeviceTokensRouteImport.update({
 const ChatsRoute = ChatsRouteImport.update({
   id: '/chats',
   path: '/chats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangePasswordRoute = ChangePasswordRouteImport.update({
+  id: '/change-password',
+  path: '/change-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoryCreateRoute = CategoryCreateRouteImport.update({
@@ -190,6 +197,11 @@ const ApiDeviceTokensRoute = ApiDeviceTokensRouteImport.update({
 const ApiChatsRoute = ApiChatsRouteImport.update({
   id: '/api/chats',
   path: '/api/chats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChangePasswordRoute = ApiChangePasswordRouteImport.update({
+  id: '/api/change-password',
+  path: '/api/change-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
@@ -292,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
+  '/change-password': typeof ChangePasswordRoute
   '/chats': typeof ChatsRoute
   '/device-tokens': typeof DeviceTokensRoute
   '/identities': typeof IdentitiesRoute
@@ -301,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
   '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
   '/api/identities': typeof ApiIdentitiesRouteWithChildren
@@ -339,6 +353,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
+  '/change-password': typeof ChangePasswordRoute
   '/chats': typeof ChatsRoute
   '/device-tokens': typeof DeviceTokensRoute
   '/identities': typeof IdentitiesRoute
@@ -348,6 +363,7 @@ export interface FileRoutesByTo {
   '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
   '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
   '/api/identities': typeof ApiIdentitiesRouteWithChildren
@@ -387,6 +403,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
+  '/change-password': typeof ChangePasswordRoute
   '/chats': typeof ChatsRoute
   '/device-tokens': typeof DeviceTokensRoute
   '/identities': typeof IdentitiesRoute
@@ -396,6 +413,7 @@ export interface FileRoutesById {
   '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
   '/api/device-tokens': typeof ApiDeviceTokensRouteWithChildren
   '/api/identities': typeof ApiIdentitiesRouteWithChildren
@@ -436,6 +454,7 @@ export interface FileRouteTypes {
     | '/'
     | '/categories'
     | '/category-create'
+    | '/change-password'
     | '/chats'
     | '/device-tokens'
     | '/identities'
@@ -445,6 +464,7 @@ export interface FileRouteTypes {
     | '/refresh-tokens'
     | '/users'
     | '/api/categories'
+    | '/api/change-password'
     | '/api/chats'
     | '/api/device-tokens'
     | '/api/identities'
@@ -483,6 +503,7 @@ export interface FileRouteTypes {
     | '/'
     | '/categories'
     | '/category-create'
+    | '/change-password'
     | '/chats'
     | '/device-tokens'
     | '/identities'
@@ -492,6 +513,7 @@ export interface FileRouteTypes {
     | '/refresh-tokens'
     | '/users'
     | '/api/categories'
+    | '/api/change-password'
     | '/api/chats'
     | '/api/device-tokens'
     | '/api/identities'
@@ -530,6 +552,7 @@ export interface FileRouteTypes {
     | '/'
     | '/categories'
     | '/category-create'
+    | '/change-password'
     | '/chats'
     | '/device-tokens'
     | '/identities'
@@ -539,6 +562,7 @@ export interface FileRouteTypes {
     | '/refresh-tokens'
     | '/users'
     | '/api/categories'
+    | '/api/change-password'
     | '/api/chats'
     | '/api/device-tokens'
     | '/api/identities'
@@ -578,6 +602,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CategoriesRoute: typeof CategoriesRoute
   CategoryCreateRoute: typeof CategoryCreateRoute
+  ChangePasswordRoute: typeof ChangePasswordRoute
   ChatsRoute: typeof ChatsRoute
   DeviceTokensRoute: typeof DeviceTokensRoute
   IdentitiesRoute: typeof IdentitiesRoute
@@ -587,6 +612,7 @@ export interface RootRouteChildren {
   RefreshTokensRoute: typeof RefreshTokensRoute
   UsersRoute: typeof UsersRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
+  ApiChangePasswordRoute: typeof ApiChangePasswordRoute
   ApiChatsRoute: typeof ApiChatsRoute
   ApiDeviceTokensRoute: typeof ApiDeviceTokensRouteWithChildren
   ApiIdentitiesRoute: typeof ApiIdentitiesRouteWithChildren
@@ -668,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/chats'
       fullPath: '/chats'
       preLoaderRoute: typeof ChatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/change-password': {
+      id: '/change-password'
+      path: '/change-password'
+      fullPath: '/change-password'
+      preLoaderRoute: typeof ChangePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/category-create': {
@@ -801,6 +834,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chats'
       fullPath: '/api/chats'
       preLoaderRoute: typeof ApiChatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/change-password': {
+      id: '/api/change-password'
+      path: '/api/change-password'
+      fullPath: '/api/change-password'
+      preLoaderRoute: typeof ApiChangePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/categories': {
@@ -1017,6 +1057,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CategoriesRoute: CategoriesRoute,
   CategoryCreateRoute: CategoryCreateRoute,
+  ChangePasswordRoute: ChangePasswordRoute,
   ChatsRoute: ChatsRoute,
   DeviceTokensRoute: DeviceTokensRoute,
   IdentitiesRoute: IdentitiesRoute,
@@ -1026,6 +1067,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefreshTokensRoute: RefreshTokensRoute,
   UsersRoute: UsersRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
+  ApiChangePasswordRoute: ApiChangePasswordRoute,
   ApiChatsRoute: ApiChatsRoute,
   ApiDeviceTokensRoute: ApiDeviceTokensRouteWithChildren,
   ApiIdentitiesRoute: ApiIdentitiesRouteWithChildren,
