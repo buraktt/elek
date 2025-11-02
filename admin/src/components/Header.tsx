@@ -68,31 +68,63 @@ export default function Header() {
             <span className="font-medium">Home</span>
           </Link>
 
-          <Link
-            to="/users"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
-            activeProps={{
-              className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
-            }}
-          >
-            <Users size={20} />
-            <span className="font-medium">Users</span>
-          </Link>
+          <div>
+            <Link
+              to="/users"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+              activeProps={{
+                className:
+                  "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+              }}
+            >
+              <Users size={20} />
+              <span className="font-medium">Users</span>
+            </Link>
 
-          <Link
-            to="/identities"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
-            activeProps={{
-              className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
-            }}
-          >
-            <Shield size={20} />
-            <span className="font-medium">Identities</span>
-          </Link>
+            {/* Grouped links under Users */}
+            <div className="ml-8 mt-1">
+
+              <Link
+                to="/identities"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                activeProps={{
+                  className:
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                }}
+              >
+                <Shield size={18} />
+                <span className="text-sm">Identities</span>
+              </Link>
+
+              <Link
+                to="/device-tokens"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                activeProps={{
+                  className:
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                }}
+              >
+                <Smartphone size={18} />
+                <span className="text-sm">Device Tokens</span>
+              </Link>
+
+              <Link
+                to="/refresh-tokens"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+                activeProps={{
+                  className:
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+                }}
+              >
+                <Key size={18} />
+                <span className="text-sm">Refresh Tokens</span>
+              </Link>
+            </div>
+          </div>
 
           <Link
             to="/categories"
@@ -133,31 +165,7 @@ export default function Header() {
             <span className="font-medium">Chats</span>
           </Link>
 
-          <Link
-            to="/device-tokens"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
-            activeProps={{
-              className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
-            }}
-          >
-            <Smartphone size={20} />
-            <span className="font-medium">Device Tokens</span>
-          </Link>
-
-          <Link
-            to="/refresh-tokens"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
-            activeProps={{
-              className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
-            }}
-          >
-            <Key size={20} />
-            <span className="font-medium">Refresh Tokens</span>
-          </Link>
+          
         </nav>
 
         {/* User info & logout at bottom of sidebar */}
