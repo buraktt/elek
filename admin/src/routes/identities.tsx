@@ -16,7 +16,7 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { Loader, Shield } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailableProviders, fetchIdentities } from "@/lib/api/identities";
 import { searchUsers } from "@/lib/api/users";
@@ -74,6 +74,10 @@ function IdentitiesContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Refs for debouncing
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const userTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   // Sync local search input with URL params
   useEffect(() => {
     setSearchInput(search);
@@ -96,6 +100,18 @@ function IdentitiesContent() {
     };
 
     fetchProviders();
+  }, []);
+
+  // Cleanup debounce timers on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+      if (userTimeoutRef.current) {
+        clearTimeout(userTimeoutRef.current);
+      }
+    };
   }, []);
 
   // Fetch identities when filters or page changes
@@ -158,8 +174,13 @@ function IdentitiesContent() {
     (value: string) => {
       setSearchInput(value);
 
+      // Clear existing timeout
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+
       // Debounce navigation to avoid too many URL updates
-      const timeoutId = setTimeout(() => {
+      searchTimeoutRef.current = setTimeout(() => {
         navigate({
           to: "/identities",
           search: {
@@ -170,8 +191,6 @@ function IdentitiesContent() {
           replace: true,
         });
       }, 300);
-
-      return () => clearTimeout(timeoutId);
     },
     [navigate, searchParams]
   );
@@ -191,8 +210,13 @@ function IdentitiesContent() {
   const handleUserChange = (newUser: string) => {
     setUserInput(newUser);
 
+    // Clear existing timeout
+    if (userTimeoutRef.current) {
+      clearTimeout(userTimeoutRef.current);
+    }
+
     // Debounce navigation to avoid too many URL updates
-    const timeoutId = setTimeout(() => {
+    userTimeoutRef.current = setTimeout(() => {
       navigate({
         to: "/identities",
         search: {
@@ -203,8 +227,6 @@ function IdentitiesContent() {
         replace: true,
       });
     }, 1000);
-
-    return () => clearTimeout(timeoutId);
   };
 
   // User search handler
