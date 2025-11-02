@@ -49,6 +49,7 @@ interface IdentityListItem {
   provider: string;
   identity: string;
   user: string;
+  userName?: string;
   createdAt: string;
 }
 
@@ -350,9 +351,20 @@ function IdentitiesContent() {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="font-mono text-sm text-gray-600 dark:text-gray-400">
-                            {identity.user}
-                          </span>
+                          {identity.userName ? (
+                            <button
+                              onClick={() =>
+                                navigate({ to: `/user/${identity.user}` })
+                              }
+                              className="text-sm text-cyan-400 hover:underline"
+                            >
+                              {identity.userName}
+                            </button>
+                          ) : (
+                            <span className="font-mono text-sm text-gray-600 dark:text-gray-400">
+                              {identity.user}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
                           {new Date(identity.createdAt).toLocaleDateString()}

@@ -279,20 +279,48 @@ export async function getIdentities(
     const totalPages = Math.ceil(total / pageSize);
     const skip = (page - 1) * pageSize;
 
-    const identities = await db
-      .collection("identities")
-      .find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(pageSize)
-      .toArray();
+    // Use aggregation to join user document and retrieve the user's name
+    const pipeline: any[] = [
+      { $match: query },
+      { $sort: { createdAt: -1 } },
+      { $skip: skip },
+      { $limit: pageSize },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "userDoc",
+        },
+      },
+      {
+        $unwind: {
+          path: "$userDoc",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          provider: 1,
+          identity: 1,
+          user: 1,
+          data: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          userName: "$userDoc.name",
+        },
+      },
+    ];
+
+    const identities = await db.collection("identities").aggregate(pipeline).toArray();
 
     return {
-      identities: identities.map((identity) => ({
+      identities: identities.map((identity: any) => ({
         _id: identity._id?.toString?.() || identity._id,
         provider: identity.provider,
         identity: identity.identity,
         user: identity.user,
+        userName: identity.userName || undefined,
         data: identity.data || undefined,
         createdAt:
           identity.createdAt?.toISOString?.() || new Date().toISOString(),

@@ -3,6 +3,7 @@ export interface Identity {
   provider: string;
   identity: string;
   user: string;
+  userName?: string;
   data?: any;
   createdAt: string;
   updatedAt: string;
