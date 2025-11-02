@@ -170,7 +170,8 @@ export default function Header() {
         {user && (
           <div className="p-4 border-t border-gray-700">
             <div className="flex items-center justify-between">
-              <button
+              <Button
+                variant={"link"}
                 onClick={() => {
                   setIsOpen(false);
                   // cast to any because generated route types may not include this custom route yet
@@ -180,7 +181,7 @@ export default function Header() {
                 title="Change password"
               >
                 {user.name}
-              </button>
+              </Button>
               <Button
                 onClick={handleLogout}
                 variant="ghost"
