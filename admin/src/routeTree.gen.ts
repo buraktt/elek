@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VotesRouteImport } from './routes/votes'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as RefreshTokensRouteImport } from './routes/refresh-tokens'
 import { Route as QuestionsRouteImport } from './routes/questions'
@@ -28,6 +29,7 @@ import { Route as IdentityIdentityIdRouteImport } from './routes/identity.$ident
 import { Route as DeviceTokenDeviceTokenIdRouteImport } from './routes/device-token.$deviceTokenId'
 import { Route as ChatChatIdRouteImport } from './routes/chat.$chatId'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
+import { Route as ApiVotesRouteImport } from './routes/api/votes'
 import { Route as ApiUsersRouteImport } from './routes/api/users'
 import { Route as ApiStatisticsRouteImport } from './routes/api/statistics'
 import { Route as ApiRefreshTokensRouteImport } from './routes/api/refresh-tokens'
@@ -57,6 +59,11 @@ import { Route as ApiCategoryCategoryIdRouteImport } from './routes/api/category
 import { Route as ApiUserUserIdIdentitiesRouteImport } from './routes/api/user.$userId.identities'
 import { Route as ApiQuestionQuestionIdModerateRouteImport } from './routes/api/question.$questionId.moderate'
 
+const VotesRoute = VotesRouteImport.update({
+  id: '/votes',
+  path: '/votes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -152,6 +159,11 @@ const ChatChatIdRoute = ChatChatIdRouteImport.update({
 const CategoryCategoryIdRoute = CategoryCategoryIdRouteImport.update({
   id: '/category/$categoryId',
   path: '/category/$categoryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVotesRoute = ApiVotesRouteImport.update({
+  id: '/api/votes',
+  path: '/api/votes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiUsersRoute = ApiUsersRouteImport.update({
@@ -313,6 +325,7 @@ export interface FileRoutesByFullPath {
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
+  '/votes': typeof VotesRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
@@ -324,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/api/votes': typeof ApiVotesRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
@@ -362,6 +376,7 @@ export interface FileRoutesByTo {
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
+  '/votes': typeof VotesRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
@@ -373,6 +388,7 @@ export interface FileRoutesByTo {
   '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/api/votes': typeof ApiVotesRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
@@ -412,6 +428,7 @@ export interface FileRoutesById {
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
   '/users': typeof UsersRoute
+  '/votes': typeof VotesRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/change-password': typeof ApiChangePasswordRoute
   '/api/chats': typeof ApiChatsRoute
@@ -423,6 +440,7 @@ export interface FileRoutesById {
   '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
+  '/api/votes': typeof ApiVotesRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
@@ -463,6 +481,7 @@ export interface FileRouteTypes {
     | '/questions'
     | '/refresh-tokens'
     | '/users'
+    | '/votes'
     | '/api/categories'
     | '/api/change-password'
     | '/api/chats'
@@ -474,6 +493,7 @@ export interface FileRouteTypes {
     | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
+    | '/api/votes'
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
@@ -512,6 +532,7 @@ export interface FileRouteTypes {
     | '/questions'
     | '/refresh-tokens'
     | '/users'
+    | '/votes'
     | '/api/categories'
     | '/api/change-password'
     | '/api/chats'
@@ -523,6 +544,7 @@ export interface FileRouteTypes {
     | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
+    | '/api/votes'
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
@@ -561,6 +583,7 @@ export interface FileRouteTypes {
     | '/questions'
     | '/refresh-tokens'
     | '/users'
+    | '/votes'
     | '/api/categories'
     | '/api/change-password'
     | '/api/chats'
@@ -572,6 +595,7 @@ export interface FileRouteTypes {
     | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
+    | '/api/votes'
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
@@ -611,6 +635,7 @@ export interface RootRouteChildren {
   QuestionsRoute: typeof QuestionsRoute
   RefreshTokensRoute: typeof RefreshTokensRoute
   UsersRoute: typeof UsersRoute
+  VotesRoute: typeof VotesRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
   ApiChangePasswordRoute: typeof ApiChangePasswordRoute
   ApiChatsRoute: typeof ApiChatsRoute
@@ -622,6 +647,7 @@ export interface RootRouteChildren {
   ApiRefreshTokensRoute: typeof ApiRefreshTokensRoute
   ApiStatisticsRoute: typeof ApiStatisticsRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
+  ApiVotesRoute: typeof ApiVotesRoute
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
   ChatChatIdRoute: typeof ChatChatIdRoute
   DeviceTokenDeviceTokenIdRoute: typeof DeviceTokenDeviceTokenIdRoute
@@ -640,6 +666,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/votes': {
+      id: '/votes'
+      path: '/votes'
+      fullPath: '/votes'
+      preLoaderRoute: typeof VotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users': {
       id: '/users'
       path: '/users'
@@ -771,6 +804,13 @@ declare module '@tanstack/react-router' {
       path: '/category/$categoryId'
       fullPath: '/category/$categoryId'
       preLoaderRoute: typeof CategoryCategoryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/votes': {
+      id: '/api/votes'
+      path: '/api/votes'
+      fullPath: '/api/votes'
+      preLoaderRoute: typeof ApiVotesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/users': {
@@ -1066,6 +1106,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuestionsRoute: QuestionsRoute,
   RefreshTokensRoute: RefreshTokensRoute,
   UsersRoute: UsersRoute,
+  VotesRoute: VotesRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
   ApiChangePasswordRoute: ApiChangePasswordRoute,
   ApiChatsRoute: ApiChatsRoute,
@@ -1077,6 +1118,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRefreshTokensRoute: ApiRefreshTokensRoute,
   ApiStatisticsRoute: ApiStatisticsRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,
+  ApiVotesRoute: ApiVotesRoute,
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
   ChatChatIdRoute: ChatChatIdRoute,
   DeviceTokenDeviceTokenIdRoute: DeviceTokenDeviceTokenIdRoute,

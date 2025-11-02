@@ -13,6 +13,7 @@ import {
   Shield,
   Smartphone,
   Users,
+  Vote,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -122,6 +123,19 @@ export default function Header() {
               >
                 <Key size={18} />
                 <span className="text-sm">Refresh Tokens</span>
+              </Link>
+
+              <Link
+                to={"/votes" as any}
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                activeProps={{
+                  className:
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                }}
+              >
+                <Vote size={18} />
+                <span className="text-sm">Votes</span>
               </Link>
             </div>
           </div>
