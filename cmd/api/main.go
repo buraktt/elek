@@ -4,6 +4,7 @@ import (
 	"elek/api/cmd/api/handler"
 	"elek/api/cmd/api/middleware/auth"
 	"elek/api/cmd/api/middleware/ratelimit"
+	sentrymw "elek/api/cmd/api/middleware/sentry"
 	"elek/api/pkg/data"
 	"elek/api/pkg/service"
 	"elek/api/pkg/util/database"
@@ -11,12 +12,24 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
+	"github.com/getsentry/sentry-go"
 	_ "github.com/joho/godotenv/autoload"
 )
 
 func main() {
 	log.Printf("Starting Elek API %s", os.Getenv("ENVIRONMENT"))
+
+	err := sentry.Init(sentry.ClientOptions{
+		Dsn: os.Getenv("SENTRY_DSN"),
+	})
+	if err != nil {
+		log.Fatalf("sentry.Init: %s", err)
+	}
+	defer sentry.Flush(2 * time.Second)
+	log.Printf("SENTRY_DSN: %s", os.Getenv("SENTRY_DSN"))
+
 	client, err := database.Connect(os.Getenv("MONGO_URI"))
 	if err != nil {
 		log.Fatal(err)
@@ -112,6 +125,7 @@ func main() {
 	// Wrap the top-level mux so unmatched routes (404) also go through rate limiting.
 	handler := http.Handler(mux)
 	handler = ratelimit.WithRateLimitHandler(handler)
+	handler = sentrymw.WithSentryHandler(handler)
 
 	fmt.Printf("Server listening on port %s\n", port)
 	log.Fatal(http.ListenAndServe(":"+port, handler))
