@@ -3,16 +3,16 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, isInitializing } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) {
+    if (!isInitializing && !user) {
       navigate({ to: "/login" });
     }
-  }, [user, navigate]);
+  }, [user, isInitializing, navigate]);
 
-  if (!user) {
+  if (isInitializing || !user) {
     return null;
   }
 

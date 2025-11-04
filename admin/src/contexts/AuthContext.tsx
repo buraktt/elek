@@ -12,6 +12,7 @@ import React, {
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
+  isInitializing: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
@@ -21,22 +22,25 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    // Initialize user state synchronously from localStorage
-    if (typeof window !== "undefined") {
-      try {
-        const storedUser = localStorage.getItem("current_user");
-        return storedUser ? JSON.parse(storedUser) : null;
-      } catch (error) {
-        console.error("Error parsing stored user:", error);
-        localStorage.removeItem("current_user");
-        return null;
-      }
-    }
-    return null;
-  });
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Hydrate user state from localStorage after mount (client-side only)
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem("current_user");
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch (error) {
+      console.error("Error parsing stored user:", error);
+      localStorage.removeItem("current_user");
+    } finally {
+      setIsInitializing(false);
+    }
+  }, []);
 
   // Listen for session expiry events
   useEffect(() => {
@@ -112,6 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value: AuthContextType = {
     user,
     isLoading,
+    isInitializing,
     error,
     login,
     logout,

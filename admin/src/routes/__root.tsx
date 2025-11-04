@@ -70,11 +70,16 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayout({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, isInitializing } = useAuth();
   const location = useLocation();
 
   // Show login page without header for login route and unauthenticated users
   const isLoginPage = location.pathname === "/login";
+
+  if (isInitializing) {
+    // Show loading state while checking authentication
+    return null;
+  }
 
   if (!user && !isLoginPage) {
     return <ProtectedRoute>{children}</ProtectedRoute>;
