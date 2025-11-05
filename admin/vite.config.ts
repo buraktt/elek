@@ -15,7 +15,11 @@ const config = defineConfig({
     }),
     tailwindcss(),
     tanstackStart(),
-    viteReact(),
+    viteReact({
+      babel: {
+        plugins: ['babel-plugin-react-compiler'],
+      },
+    }),
     sentryVitePlugin({
       org: '4510302228119552',
       project: '4510302242013264',
