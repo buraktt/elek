@@ -1,8 +1,8 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { useAuth } from '@/contexts/AuthContext'
+import { createFileRoute, useLocation, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 
 export const Route = createFileRoute('/login')({
@@ -11,6 +11,7 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login, isLoading, error, clearError } = useAuth()
 
   const [email, setEmail] = useState('')
@@ -29,6 +30,30 @@ function LoginPage() {
 
     try {
       await login(email, password)
+      // If a redirectTo query param exists, decode and navigate there.
+      let redirectToParam: string | null = null
+
+      // location.search may be a string (raw ?a=b) or a parsed object depending on router usage
+      if (typeof location.search === 'string') {
+        const params = new URLSearchParams(location.search || "")
+        redirectToParam = params.get('redirectTo')
+      } else if (location.search && typeof (location.search as any).redirectTo !== 'undefined') {
+        redirectToParam = String((location.search as any).redirectTo)
+      }
+
+      if (redirectToParam) {
+        try {
+          const decoded = decodeURIComponent(redirectToParam)
+          // Only allow internal app paths to avoid open redirect vulnerabilities
+          if (decoded && decoded.startsWith('/')) {
+            navigate({ to: decoded })
+            return
+          }
+        } catch (e) {
+          // If decoding fails, fall back to root
+        }
+      }
+
       navigate({ to: '/' })
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Login failed'
