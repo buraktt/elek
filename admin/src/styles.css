@@ -1,3 +1,4 @@
+@config "../tailwind.config.js";
 @import "tailwindcss";
 
 body {
@@ -12,10 +13,4 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
-}
-
-/* Force site to dark mode: ensure base background is dark and text is light. */
-html,
-body {
-  @apply bg-slate-900 text-slate-100;
 }

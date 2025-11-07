@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   FolderOpen,
@@ -35,22 +36,22 @@ export default function Header() {
       {/* Mobile menu button (fixed) - replaces the removed top bar menu button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="p-2 hover:bg-gray-700 rounded-lg transition-colors lg:hidden fixed top-4 left-4 z-50 text-white bg-gray-800"
+        className="p-2 rounded-lg transition-colors lg:hidden fixed top-4 left-4 z-50 text-gray-900 bg-white hover:bg-gray-100 dark:text-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
         aria-label="Open menu"
       >
         <Menu size={24} />
       </button>
 
       <aside
-        className={`fixed top-0 left-0 h-full w-80 bg-gray-900 text-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col lg:translate-x-0 ${
+        className={`fixed top-0 left-0 h-full w-80 bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between p-4 border-b border-gray-700 lg:hidden">
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800 lg:hidden">
           <h2 className="text-xl font-bold">Navigation</h2>
           <button
             onClick={() => setIsOpen(false)}
-            className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+            className="p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
             aria-label="Close menu"
           >
             <X size={24} />
@@ -61,10 +62,10 @@ export default function Header() {
           <Link
             to="/"
             onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2 lg:mb-2"
+            className="flex items-center gap-3 p-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2 lg:mb-2"
             activeProps={{
               className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-2",
             }}
           >
             <Home size={20} />
@@ -75,10 +76,10 @@ export default function Header() {
             <Link
               to="/users"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+              className="flex items-center gap-3 p-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
               activeProps={{
                 className:
-                  "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+                  "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-2",
               }}
             >
               <Users size={20} />
@@ -90,10 +91,10 @@ export default function Header() {
               <Link
                 to="/identities"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                className="flex items-center gap-3 p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-1"
                 activeProps={{
                   className:
-                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-1",
                 }}
               >
                 <Shield size={18} />
@@ -103,10 +104,10 @@ export default function Header() {
               <Link
                 to="/device-tokens"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                className="flex items-center gap-3 p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-1"
                 activeProps={{
                   className:
-                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-1",
                 }}
               >
                 <Smartphone size={18} />
@@ -116,10 +117,10 @@ export default function Header() {
               <Link
                 to="/refresh-tokens"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+                className="flex items-center gap-3 p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
                 activeProps={{
                   className:
-                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-2",
                 }}
               >
                 <Key size={18} />
@@ -129,10 +130,10 @@ export default function Header() {
               <Link
                 to={"/votes" as any}
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                className="flex items-center gap-3 p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-1"
                 activeProps={{
                   className:
-                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-1",
                 }}
               >
                 <Vote size={18} />
@@ -142,10 +143,10 @@ export default function Header() {
               <Link
                 to="/followings"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-800 transition-colors mb-1"
+                className="flex items-center gap-3 p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-1"
                 activeProps={{
                   className:
-                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-1",
+                    "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-1",
                 }}
               >
                 <Heart size={18} />
@@ -157,10 +158,10 @@ export default function Header() {
           <Link
             to="/categories"
             onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+            className="flex items-center gap-3 p-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
             activeProps={{
               className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-2",
             }}
           >
             <FolderOpen size={20} />
@@ -170,10 +171,10 @@ export default function Header() {
           <Link
             to="/questions"
             onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+            className="flex items-center gap-3 p-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
             activeProps={{
               className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-2",
             }}
           >
             <HelpCircle size={20} />
@@ -183,10 +184,10 @@ export default function Header() {
           <Link
             to="/chats"
             onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+            className="flex items-center gap-3 p-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
             activeProps={{
               className:
-                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2",
+                "flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-2",
             }}
           >
             <MessageCircle size={20} />
@@ -196,7 +197,7 @@ export default function Header() {
 
         {/* User info & logout at bottom of sidebar */}
         {user && (
-          <div className="p-4 border-t border-gray-700">
+          <div className="p-4 border-t border-gray-200 dark:border-gray-800">
             <div className="flex items-center justify-between">
               <Button
                 variant={"link"}
@@ -210,15 +211,18 @@ export default function Header() {
               >
                 {user.name}
               </Button>
-              <Button
-                onClick={handleLogout}
-                variant="ghost"
-                size="icon"
-                title="Logout"
-                aria-label="Logout"
-              >
-                <LogOut size={20} />
-              </Button>
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                <Button
+                  onClick={handleLogout}
+                  variant="ghost"
+                  size="icon"
+                  title="Logout"
+                  aria-label="Logout"
+                >
+                  <LogOut size={20} />
+                </Button>
+              </div>
             </div>
           </div>
         )}

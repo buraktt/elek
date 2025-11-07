@@ -66,12 +66,12 @@ function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       <section className="relative py-20 px-6 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 via-blue-500/10 to-purple-500/20 dark:from-cyan-500/10 dark:via-blue-500/10 dark:to-purple-500/10"></div>
         <div className="relative max-w-5xl mx-auto">
-          <h1 className="text-6xl md:text-7xl font-black text-white  mb-6">
-            <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+          <h1 className="text-6xl md:text-7xl font-black text-gray-900 dark:text-white mb-6">
+            <span className="bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">
               elek admin
             </span>
           </h1>
@@ -79,21 +79,21 @@ function App() {
         </div>
       </section>
 
-      <section className="py-16 px-6 max-w-7xl mx-auto">
+  <section className="py-16 px-6 max-w-7xl mx-auto">
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
             <span className="ml-2 text-gray-400">Loading statistics...</span>
           </div>
         ) : error ? (
-          <Card className="bg-slate-800/50 border-slate-700 max-w-2xl mx-auto">
+          <Card className="bg-white/90 border-slate-200 shadow-md dark:bg-slate-800/50 dark:border-slate-700 max-w-2xl mx-auto">
             <CardHeader>
               <CardTitle className="text-red-400">
                 Error Loading Statistics
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-400">{error}</p>
+              <p className="text-gray-600 dark:text-gray-400">{error}</p>
               <Button
                 onClick={() => window.location.reload()}
                 className="mt-4"
@@ -106,18 +106,21 @@ function App() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {stats.map((stat, index) => (
-              <Card key={index} className="bg-slate-800/50 border-slate-700">
+              <Card
+                key={index}
+                className="bg-white shadow-sm border-slate-200 dark:bg-slate-800/50 dark:border-slate-700"
+              >
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-300">
+                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
                     {stat.title}
                   </CardTitle>
                   {stat.icon}
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-white mb-1">
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
                     {stat.value.toLocaleString()}
                   </div>
-                  <CardDescription className="text-gray-400">
+                  <CardDescription className="text-gray-600 dark:text-gray-400">
                     {stat.description}
                   </CardDescription>
                 </CardContent>
@@ -128,10 +131,10 @@ function App() {
 
         {/* Quick Actions */}
         <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          <Card className="bg-slate-800/50 border-slate-700">
+          <Card className="bg-white shadow-sm border-slate-200 dark:bg-slate-800/50 dark:border-slate-700">
             <CardHeader>
-              <CardTitle className="text-white">Manage Users</CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardTitle className="text-gray-900 dark:text-white">Manage Users</CardTitle>
+              <CardDescription className="text-gray-600 dark:text-gray-400">
                 View, edit, and manage user accounts
               </CardDescription>
             </CardHeader>
@@ -142,10 +145,10 @@ function App() {
             </CardContent>
           </Card>
 
-          <Card className="bg-slate-800/50 border-slate-700">
+          <Card className="bg-white shadow-sm border-slate-200 dark:bg-slate-800/50 dark:border-slate-700">
             <CardHeader>
-              <CardTitle className="text-white">Manage Questions</CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardTitle className="text-gray-900 dark:text-white">Manage Questions</CardTitle>
+              <CardDescription className="text-gray-600 dark:text-gray-400">
                 View, edit, and manage questions
               </CardDescription>
             </CardHeader>
