@@ -36,6 +36,7 @@ import { Route as ApiVotesRouteImport } from './routes/api/votes'
 import { Route as ApiUsersRouteImport } from './routes/api/users'
 import { Route as ApiStatisticsRouteImport } from './routes/api/statistics'
 import { Route as ApiRefreshTokensRouteImport } from './routes/api/refresh-tokens'
+import { Route as ApiRandomQuestionRouteImport } from './routes/api/random-question'
 import { Route as ApiQuestionsRouteImport } from './routes/api/questions'
 import { Route as ApiLogoutRouteImport } from './routes/api/logout'
 import { Route as ApiLoginRouteImport } from './routes/api/login'
@@ -200,6 +201,11 @@ const ApiStatisticsRoute = ApiStatisticsRouteImport.update({
 const ApiRefreshTokensRoute = ApiRefreshTokensRouteImport.update({
   id: '/api/refresh-tokens',
   path: '/api/refresh-tokens',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRandomQuestionRoute = ApiRandomQuestionRouteImport.update({
+  id: '/api/random-question',
+  path: '/api/random-question',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiQuestionsRoute = ApiQuestionsRouteImport.update({
@@ -374,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
+  '/api/random-question': typeof ApiRandomQuestionRoute
   '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
@@ -431,6 +438,7 @@ export interface FileRoutesByTo {
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
+  '/api/random-question': typeof ApiRandomQuestionRoute
   '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
@@ -489,6 +497,7 @@ export interface FileRoutesById {
   '/api/login': typeof ApiLoginRoute
   '/api/logout': typeof ApiLogoutRoute
   '/api/questions': typeof ApiQuestionsRouteWithChildren
+  '/api/random-question': typeof ApiRandomQuestionRoute
   '/api/refresh-tokens': typeof ApiRefreshTokensRoute
   '/api/statistics': typeof ApiStatisticsRoute
   '/api/users': typeof ApiUsersRouteWithChildren
@@ -548,6 +557,7 @@ export interface FileRouteTypes {
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
+    | '/api/random-question'
     | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
@@ -605,6 +615,7 @@ export interface FileRouteTypes {
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
+    | '/api/random-question'
     | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
@@ -662,6 +673,7 @@ export interface FileRouteTypes {
     | '/api/login'
     | '/api/logout'
     | '/api/questions'
+    | '/api/random-question'
     | '/api/refresh-tokens'
     | '/api/statistics'
     | '/api/users'
@@ -720,6 +732,7 @@ export interface RootRouteChildren {
   ApiLoginRoute: typeof ApiLoginRoute
   ApiLogoutRoute: typeof ApiLogoutRoute
   ApiQuestionsRoute: typeof ApiQuestionsRouteWithChildren
+  ApiRandomQuestionRoute: typeof ApiRandomQuestionRoute
   ApiRefreshTokensRoute: typeof ApiRefreshTokensRoute
   ApiStatisticsRoute: typeof ApiStatisticsRoute
   ApiUsersRoute: typeof ApiUsersRouteWithChildren
@@ -931,6 +944,13 @@ declare module '@tanstack/react-router' {
       path: '/api/refresh-tokens'
       fullPath: '/api/refresh-tokens'
       preLoaderRoute: typeof ApiRefreshTokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/random-question': {
+      id: '/api/random-question'
+      path: '/api/random-question'
+      fullPath: '/api/random-question'
+      preLoaderRoute: typeof ApiRandomQuestionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/questions': {
@@ -1240,6 +1260,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLoginRoute: ApiLoginRoute,
   ApiLogoutRoute: ApiLogoutRoute,
   ApiQuestionsRoute: ApiQuestionsRouteWithChildren,
+  ApiRandomQuestionRoute: ApiRandomQuestionRoute,
   ApiRefreshTokensRoute: ApiRefreshTokensRoute,
   ApiStatisticsRoute: ApiStatisticsRoute,
   ApiUsersRoute: ApiUsersRouteWithChildren,

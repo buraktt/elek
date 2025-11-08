@@ -40,17 +40,17 @@ function ModerateSimilarContent() {
     try {
       // For now, let's get a question from the questions list
       // In a real implementation, you might want to get unmoderated questions or a specific one
-      const response = await fetch('/api/questions', {
+      const response = await fetch('/api/random-question', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ page: 1, pageSize: 1 }),
+        body: JSON.stringify({}),
       });
 
       if (!response.ok) throw new Error('Failed to fetch question');
 
       const data = await response.json();
-      if (data.questions && data.questions.length > 0) {
-        const randomQuestion = data.questions[0];
+      if (data) {
+        const randomQuestion = data;
         setQuestion(randomQuestion);
 
         // Fetch similar questions
@@ -160,6 +160,27 @@ function ModerateSimilarContent() {
                   {getCategoryLabel(question.category)}
                 </span>
               </div>
+
+              {/* Choices Display */}
+              {question.choices && question.choices.length > 0 && (
+                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                    Choices:
+                  </h3>
+                  <div className="space-y-2">
+                    {question.choices.map((choice: any, index: number) => (
+                      <div key={choice._id || index} className="flex items-center justify-between">
+                        <span className="text-gray-700 dark:text-gray-300">
+                          {choice.text}
+                        </span>
+                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                          {choice.votes || 0} votes
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Load Another Button */}
               <div className="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">

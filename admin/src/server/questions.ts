@@ -383,3 +383,40 @@ export async function getUnmoderatedQuestionsCount(): Promise<number> {
     throw new Error("Failed to count unmoderated questions");
   }
 }
+
+export async function getRandomQuestion(): Promise<Question | null> {
+  try {
+    // Use MongoDB aggregation to get a random question
+    const questions = await db
+      .collection("questions")
+      .aggregate([{ $sample: { size: 1 } }])
+      .toArray();
+
+    if (questions.length === 0) {
+      return null;
+    }
+
+    const question = questions[0];
+
+    // Format the response
+    return {
+      _id: question._id?.toString() || "",
+      text: question.text || "",
+      choices: question.choices || [],
+      category: question.category || "",
+      isActive: question.isActive ?? true,
+      votes: question.votes || 0,
+      skips: question.skips || 0,
+      likes: question.likes || 0,
+      dislikes: question.dislikes || 0,
+      createdAt:
+        question.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdBy: question.createdBy || "",
+      updatedAt:
+        question.updatedAt?.toISOString?.() || new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("Error fetching random question:", error);
+    throw new Error("Failed to fetch random question");
+  }
+}
