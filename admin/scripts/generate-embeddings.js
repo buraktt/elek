@@ -3,6 +3,12 @@ import { randomUUID } from 'crypto';
 import 'dotenv/config';
 import { MongoClient } from 'mongodb';
 
+// Configurable constants
+const COLLECTION_NAME = 'questions_bgem3';
+const VECTOR_SIZE = 1024;
+const DISTANCE = 'Cosine';
+const EMBEDDING_MODEL = 'bge-m3:latest';
+
 async function processAllQuestions() {
   // Connect to MongoDB
   const mongoUri = process.env.MONGO_URI;
@@ -28,16 +34,16 @@ async function processAllQuestions() {
 
   // Ensure the 'questions' collection exists
   try {
-    await qdrantClient.getCollection('questions');
+    await qdrantClient.getCollection(COLLECTION_NAME);
   } catch (error) {
     if (error.status === 404) {
-      await qdrantClient.createCollection('questions', {
+      await qdrantClient.createCollection(COLLECTION_NAME, {
         vectors: {
-          size: 768,
-          distance: 'Cosine'
+          size: VECTOR_SIZE,
+          distance: DISTANCE
         }
       });
-      console.log('Created Qdrant collection "questions"');
+      console.log(`Created Qdrant collection "${COLLECTION_NAME}"`);
     } else {
       throw error;
     }
@@ -48,6 +54,7 @@ async function processAllQuestions() {
     const questions = await db.collection('questions').find({}).toArray();
     console.log(`Found ${questions.length} questions to process`);
 
+    let processedCount = 0;
     for (const question of questions) {
       try {
         const questionId = question._id;
@@ -64,7 +71,7 @@ async function processAllQuestions() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'nomic-embed-text',
+            model: EMBEDDING_MODEL,
             prompt: prompt,
           }),
         });
@@ -77,7 +84,7 @@ async function processAllQuestions() {
         const embedding = data.embedding;
 
         // Insert into Qdrant
-        await qdrantClient.upsert('questions', {
+        await qdrantClient.upsert(COLLECTION_NAME, {
           wait: true,
           points: [
             {
@@ -93,9 +100,10 @@ async function processAllQuestions() {
           ]
         });
 
-        console.log(`Processed question ${questionId}`);
+        processedCount++;
+        console.log(`Processed question ${processedCount}`);
       } catch (error) {
-        console.error(`Failed to process question ${question._id}:`, error.message);
+        console.error(`Failed to process question ${question._id}:`, error);
       }
     }
 
