@@ -2,6 +2,8 @@ import { QdrantClient } from '@qdrant/js-client-rest';
 
 let qdrantClient: QdrantClient | null = null;
 
+const COLLECTION = 'questions_bgem3';
+
 function getQdrantClient(): QdrantClient {
   if (!qdrantClient) {
     const qdrantHostname = process.env.QDRANT_HOSTNAME;
@@ -37,7 +39,7 @@ export async function findSimilarQuestions(questionId: string): Promise<SimilarQ
   const qdrantClient = getQdrantClient();
 
   // Find the vector for this question in Qdrant
-  const searchResult = await qdrantClient.scroll('questions', {
+  const searchResult = await qdrantClient.scroll(COLLECTION, {
     filter: {
       must: [
         {
@@ -61,7 +63,7 @@ export async function findSimilarQuestions(questionId: string): Promise<SimilarQ
   const questionVector = questionPoint.vector as number[];
 
   // Search for similar questions using the vector
-  const similarResult = await qdrantClient.search('questions', {
+  const similarResult = await qdrantClient.search(COLLECTION, {
     vector: questionVector,
     limit: 20, // +1 to account for the original question
     with_payload: true,
