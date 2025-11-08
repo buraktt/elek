@@ -166,3 +166,20 @@ export async function fetchUnmoderatedQuestionsCount(): Promise<number> {
   const data = await res.json();
   return data.count;
 }
+
+export interface SimilarQuestion {
+  id: string;
+  score: number;
+  payload: {
+    questionId: string;
+    text: string;
+    choices: string;
+    category: string;
+  };
+}
+
+export async function fetchSimilarQuestions(questionId: string): Promise<SimilarQuestion[]> {
+  const res = await fetchWithAuth(`/api/questions/similar/${questionId}`);
+  if (!res.ok) throw new Error("Failed to fetch similar questions");
+  return res.json();
+}

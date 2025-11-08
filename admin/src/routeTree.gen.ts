@@ -14,6 +14,7 @@ import { Route as UsersRouteImport } from './routes/users'
 import { Route as RefreshTokensRouteImport } from './routes/refresh-tokens'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ModerateTransferRouteImport } from './routes/moderate-transfer'
+import { Route as ModerateSimilarRouteImport } from './routes/moderate-similar'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IdentitiesRouteImport } from './routes/identities'
 import { Route as FollowingsRouteImport } from './routes/followings'
@@ -61,6 +62,7 @@ import { Route as ApiDeviceTokenDeviceTokenIdRouteImport } from './routes/api/de
 import { Route as ApiChatChatIdRouteImport } from './routes/api/chat.$chatId'
 import { Route as ApiCategoryCategoryIdRouteImport } from './routes/api/category.$categoryId'
 import { Route as ApiUserUserIdIdentitiesRouteImport } from './routes/api/user.$userId.identities'
+import { Route as ApiQuestionsSimilarQuestionIdRouteImport } from './routes/api/questions/similar.$questionId'
 import { Route as ApiQuestionQuestionIdModerateRouteImport } from './routes/api/question.$questionId.moderate'
 
 const VotesRoute = VotesRouteImport.update({
@@ -86,6 +88,11 @@ const QuestionsRoute = QuestionsRouteImport.update({
 const ModerateTransferRoute = ModerateTransferRouteImport.update({
   id: '/moderate-transfer',
   path: '/moderate-transfer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModerateSimilarRoute = ModerateSimilarRouteImport.update({
+  id: '/moderate-similar',
+  path: '/moderate-similar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -329,6 +336,12 @@ const ApiUserUserIdIdentitiesRoute = ApiUserUserIdIdentitiesRouteImport.update({
   path: '/identities',
   getParentRoute: () => ApiUserUserIdRoute,
 } as any)
+const ApiQuestionsSimilarQuestionIdRoute =
+  ApiQuestionsSimilarQuestionIdRouteImport.update({
+    id: '/similar/$questionId',
+    path: '/similar/$questionId',
+    getParentRoute: () => ApiQuestionsRoute,
+  } as any)
 const ApiQuestionQuestionIdModerateRoute =
   ApiQuestionQuestionIdModerateRouteImport.update({
     id: '/moderate',
@@ -346,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
+  '/moderate-similar': typeof ModerateSimilarRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
@@ -389,6 +403,7 @@ export interface FileRoutesByFullPath {
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/users/search': typeof ApiUsersSearchRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
+  '/api/questions/similar/$questionId': typeof ApiQuestionsSimilarQuestionIdRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
 export interface FileRoutesByTo {
@@ -401,6 +416,7 @@ export interface FileRoutesByTo {
   '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
+  '/moderate-similar': typeof ModerateSimilarRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
@@ -444,6 +460,7 @@ export interface FileRoutesByTo {
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/users/search': typeof ApiUsersSearchRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
+  '/api/questions/similar/$questionId': typeof ApiQuestionsSimilarQuestionIdRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
 export interface FileRoutesById {
@@ -457,6 +474,7 @@ export interface FileRoutesById {
   '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
+  '/moderate-similar': typeof ModerateSimilarRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
@@ -500,6 +518,7 @@ export interface FileRoutesById {
   '/api/users/roles': typeof ApiUsersRolesRoute
   '/api/users/search': typeof ApiUsersSearchRoute
   '/api/question/$questionId/moderate': typeof ApiQuestionQuestionIdModerateRoute
+  '/api/questions/similar/$questionId': typeof ApiQuestionsSimilarQuestionIdRoute
   '/api/user/$userId/identities': typeof ApiUserUserIdIdentitiesRoute
 }
 export interface FileRouteTypes {
@@ -514,6 +533,7 @@ export interface FileRouteTypes {
     | '/followings'
     | '/identities'
     | '/login'
+    | '/moderate-similar'
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
@@ -557,6 +577,7 @@ export interface FileRouteTypes {
     | '/api/users/roles'
     | '/api/users/search'
     | '/api/question/$questionId/moderate'
+    | '/api/questions/similar/$questionId'
     | '/api/user/$userId/identities'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -569,6 +590,7 @@ export interface FileRouteTypes {
     | '/followings'
     | '/identities'
     | '/login'
+    | '/moderate-similar'
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
@@ -612,6 +634,7 @@ export interface FileRouteTypes {
     | '/api/users/roles'
     | '/api/users/search'
     | '/api/question/$questionId/moderate'
+    | '/api/questions/similar/$questionId'
     | '/api/user/$userId/identities'
   id:
     | '__root__'
@@ -624,6 +647,7 @@ export interface FileRouteTypes {
     | '/followings'
     | '/identities'
     | '/login'
+    | '/moderate-similar'
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
@@ -667,6 +691,7 @@ export interface FileRouteTypes {
     | '/api/users/roles'
     | '/api/users/search'
     | '/api/question/$questionId/moderate'
+    | '/api/questions/similar/$questionId'
     | '/api/user/$userId/identities'
   fileRoutesById: FileRoutesById
 }
@@ -680,6 +705,7 @@ export interface RootRouteChildren {
   FollowingsRoute: typeof FollowingsRoute
   IdentitiesRoute: typeof IdentitiesRoute
   LoginRoute: typeof LoginRoute
+  ModerateSimilarRoute: typeof ModerateSimilarRoute
   ModerateTransferRoute: typeof ModerateTransferRoute
   QuestionsRoute: typeof QuestionsRoute
   RefreshTokensRoute: typeof RefreshTokensRoute
@@ -751,6 +777,13 @@ declare module '@tanstack/react-router' {
       path: '/moderate-transfer'
       fullPath: '/moderate-transfer'
       preLoaderRoute: typeof ModerateTransferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/moderate-similar': {
+      id: '/moderate-similar'
+      path: '/moderate-similar'
+      fullPath: '/moderate-similar'
+      preLoaderRoute: typeof ModerateSimilarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -1082,6 +1115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUserUserIdIdentitiesRouteImport
       parentRoute: typeof ApiUserUserIdRoute
     }
+    '/api/questions/similar/$questionId': {
+      id: '/api/questions/similar/$questionId'
+      path: '/similar/$questionId'
+      fullPath: '/api/questions/similar/$questionId'
+      preLoaderRoute: typeof ApiQuestionsSimilarQuestionIdRouteImport
+      parentRoute: typeof ApiQuestionsRoute
+    }
     '/api/question/$questionId/moderate': {
       id: '/api/question/$questionId/moderate'
       path: '/moderate'
@@ -1122,12 +1162,14 @@ interface ApiQuestionsRouteChildren {
   ApiQuestionsCategoriesRoute: typeof ApiQuestionsCategoriesRoute
   ApiQuestionsUnmoderatedRoute: typeof ApiQuestionsUnmoderatedRoute
   ApiQuestionsUnmoderatedCountRoute: typeof ApiQuestionsUnmoderatedCountRoute
+  ApiQuestionsSimilarQuestionIdRoute: typeof ApiQuestionsSimilarQuestionIdRoute
 }
 
 const ApiQuestionsRouteChildren: ApiQuestionsRouteChildren = {
   ApiQuestionsCategoriesRoute: ApiQuestionsCategoriesRoute,
   ApiQuestionsUnmoderatedRoute: ApiQuestionsUnmoderatedRoute,
   ApiQuestionsUnmoderatedCountRoute: ApiQuestionsUnmoderatedCountRoute,
+  ApiQuestionsSimilarQuestionIdRoute: ApiQuestionsSimilarQuestionIdRoute,
 }
 
 const ApiQuestionsRouteWithChildren = ApiQuestionsRoute._addFileChildren(
@@ -1183,6 +1225,7 @@ const rootRouteChildren: RootRouteChildren = {
   FollowingsRoute: FollowingsRoute,
   IdentitiesRoute: IdentitiesRoute,
   LoginRoute: LoginRoute,
+  ModerateSimilarRoute: ModerateSimilarRoute,
   ModerateTransferRoute: ModerateTransferRoute,
   QuestionsRoute: QuestionsRoute,
   RefreshTokensRoute: RefreshTokensRoute,

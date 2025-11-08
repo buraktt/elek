@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MessageCircle,
+  Search,
   Shield,
   Smartphone,
   Users,
@@ -180,6 +181,21 @@ export default function Header() {
             <HelpCircle size={20} />
             <span className="font-medium">Questions</span>
           </Link>
+            <div className="ml-8 mt-1">
+
+          <Link
+            to="/moderate-similar"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 p-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
+            activeProps={{
+              className:
+                "flex items-center gap-3 p-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 transition-colors mb-1",
+            }}
+          >
+            <Search size={18} />
+            <span className="text-sm">Moderate Similar</span>
+          </Link>
+          </div>
 
           <Link
             to="/chats"
