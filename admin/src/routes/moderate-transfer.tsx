@@ -245,73 +245,73 @@ function ModerateTransferContent() {
             <div className="space-y-6">
               {/* Question Display */}
               <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                {/* Category Pill - floated to right */}
-
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  {question.text}
-                </h3>
-                <p className="text-gray-700 dark:text-gray-300">
-                                    <div className="space-y-2">
-                   {question.choices.map((choice, index) => (
-                      <div key={choice._id} className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
-                          {String.fromCharCode(65 + index)}.
-                        </span>
-                        <span className="text-gray-700 dark:text-gray-300">
-                          {choice.text}
-                        </span>
-                      </div>
-                    ))}
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                      {question.text}
+                    </h3>
+                    <div className="space-y-2 mb-4">
+                      {question.choices.map((choice, index) => (
+                        <div key={choice._id} className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
+                            {String.fromCharCode(65 + index)}.
+                          </span>
+                          <span className="text-gray-700 dark:text-gray-300">
+                            {choice.text}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                      {getCategoryLabel(question.category)}
+                    </span>
                   </div>
-                </p>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 mt-4">
-                    {getCategoryLabel(question.category)}
-                  </span>
-              </div>
 
-              {/* Moderation Labels and Save Button */}
-              <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                <div className="flex gap-3 flex-wrap">
-                  {(
-                    [
-                      "later",
-                      "delete",
-                      "redact",
-                      "enrich",
-                      "rephrase",
-                      "label",
-                    ] as ModerationLabel[]
-                  ).map((label) => (
+                  {/* Moderation Labels and Save Button */}
+                  <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="flex gap-3 flex-wrap">
+                      {(
+                        [
+                          "later",
+                          "delete",
+                          "redact",
+                          "enrich",
+                          "rephrase",
+                          "label",
+                        ] as ModerationLabel[]
+                      ).map((label) => (
+                        <Button
+                          key={label}
+                          onClick={() => handleLabelToggle(label)}
+                          variant={
+                            selectedLabels.includes(label) ? "default" : "outline"
+                          }
+                          className={`capitalize ${
+                            selectedLabels.includes(label)
+                              ? "bg-orange-600 hover:bg-orange-700 text-white"
+                              : ""
+                          }`}
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
                     <Button
-                      key={label}
-                      onClick={() => handleLabelToggle(label)}
-                      variant={
-                        selectedLabels.includes(label) ? "default" : "outline"
-                      }
-                      className={`capitalize ${
-                        selectedLabels.includes(label)
-                          ? "bg-orange-600 hover:bg-orange-700 text-white"
-                          : ""
-                      }`}
+                      onClick={handleSave}
+                      disabled={saving || selectedLabels.length === 0}
+                      className="bg-orange-600 hover:bg-orange-700 text-white"
                     >
-                      {label}
+                      {saving ? (
+                        <>
+                          <Loader className="w-4 h-4 animate-spin mr-2" />
+                          Saving...
+                        </>
+                      ) : (
+                        "Save Moderation"
+                      )}
                     </Button>
-                  ))}
+                  </div>
                 </div>
-                <Button
-                  onClick={handleSave}
-                  disabled={saving || selectedLabels.length === 0}
-                  className="bg-orange-600 hover:bg-orange-700 text-white"
-                >
-                  {saving ? (
-                    <>
-                      <Loader className="w-4 h-4 animate-spin mr-2" />
-                      Saving...
-                    </>
-                  ) : (
-                    "Save Moderation"
-                  )}
-                </Button>
               </div>
             </div>
           ) : (
