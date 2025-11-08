@@ -184,7 +184,7 @@ export default function Header() {
             <div className="ml-8 mt-1">
 
           <Link
-            to="/moderate-similar"
+            to="/moderate-transfer"
             onClick={() => setIsOpen(false)}
             className="flex items-center gap-3 p-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
             activeProps={{
@@ -193,7 +193,7 @@ export default function Header() {
             }}
           >
             <Search size={18} />
-            <span className="text-sm">Moderate Similar</span>
+            <span className="text-sm">Moderate</span>
           </Link>
           </div>
 

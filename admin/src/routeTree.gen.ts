@@ -14,7 +14,6 @@ import { Route as UsersRouteImport } from './routes/users'
 import { Route as RefreshTokensRouteImport } from './routes/refresh-tokens'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ModerateTransferRouteImport } from './routes/moderate-transfer'
-import { Route as ModerateSimilarRouteImport } from './routes/moderate-similar'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IdentitiesRouteImport } from './routes/identities'
 import { Route as FollowingsRouteImport } from './routes/followings'
@@ -89,11 +88,6 @@ const QuestionsRoute = QuestionsRouteImport.update({
 const ModerateTransferRoute = ModerateTransferRouteImport.update({
   id: '/moderate-transfer',
   path: '/moderate-transfer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ModerateSimilarRoute = ModerateSimilarRouteImport.update({
-  id: '/moderate-similar',
-  path: '/moderate-similar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -365,7 +359,6 @@ export interface FileRoutesByFullPath {
   '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
-  '/moderate-similar': typeof ModerateSimilarRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
@@ -423,7 +416,6 @@ export interface FileRoutesByTo {
   '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
-  '/moderate-similar': typeof ModerateSimilarRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
@@ -482,7 +474,6 @@ export interface FileRoutesById {
   '/followings': typeof FollowingsRoute
   '/identities': typeof IdentitiesRoute
   '/login': typeof LoginRoute
-  '/moderate-similar': typeof ModerateSimilarRoute
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
@@ -542,7 +533,6 @@ export interface FileRouteTypes {
     | '/followings'
     | '/identities'
     | '/login'
-    | '/moderate-similar'
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
@@ -600,7 +590,6 @@ export interface FileRouteTypes {
     | '/followings'
     | '/identities'
     | '/login'
-    | '/moderate-similar'
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
@@ -658,7 +647,6 @@ export interface FileRouteTypes {
     | '/followings'
     | '/identities'
     | '/login'
-    | '/moderate-similar'
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
@@ -717,7 +705,6 @@ export interface RootRouteChildren {
   FollowingsRoute: typeof FollowingsRoute
   IdentitiesRoute: typeof IdentitiesRoute
   LoginRoute: typeof LoginRoute
-  ModerateSimilarRoute: typeof ModerateSimilarRoute
   ModerateTransferRoute: typeof ModerateTransferRoute
   QuestionsRoute: typeof QuestionsRoute
   RefreshTokensRoute: typeof RefreshTokensRoute
@@ -790,13 +777,6 @@ declare module '@tanstack/react-router' {
       path: '/moderate-transfer'
       fullPath: '/moderate-transfer'
       preLoaderRoute: typeof ModerateTransferRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/moderate-similar': {
-      id: '/moderate-similar'
-      path: '/moderate-similar'
-      fullPath: '/moderate-similar'
-      preLoaderRoute: typeof ModerateSimilarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -1245,7 +1225,6 @@ const rootRouteChildren: RootRouteChildren = {
   FollowingsRoute: FollowingsRoute,
   IdentitiesRoute: IdentitiesRoute,
   LoginRoute: LoginRoute,
-  ModerateSimilarRoute: ModerateSimilarRoute,
   ModerateTransferRoute: ModerateTransferRoute,
   QuestionsRoute: QuestionsRoute,
   RefreshTokensRoute: RefreshTokensRoute,
