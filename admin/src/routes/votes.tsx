@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
+import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, Vote } from "lucide-react";
@@ -220,7 +221,7 @@ function VotesContent() {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <Vote className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-50">Votes</h1>
+            <Heading>Votes</Heading>
         </div>
         <p className="text-gray-400">View and manage user votes on questions.</p>
       </div>

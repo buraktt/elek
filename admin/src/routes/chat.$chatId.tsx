@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
+import Heading from "@/components/ui/heading";
 import { fetchChat, fetchChatMessages } from "@/lib/api/chats";
 import { Chat, Message } from "@/lib/types";
 import { getProfileImageUrl } from "@/lib/utils";
@@ -126,7 +127,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
 
       {/* Title */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-50">Chat Details</h1>
+  <Heading>Chat Details</Heading>
         <p className="text-gray-400 mt-2">Chat ID: {chat._id}</p>
       </div>
 

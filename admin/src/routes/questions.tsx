@@ -1,28 +1,29 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
+import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import {
-  createFileRoute,
-  useNavigate,
-  useSearch,
+    createFileRoute,
+    useNavigate,
+    useSearch,
 } from "@tanstack/react-router";
 import { HelpCircle, Loader, Shield } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CategoryListItem } from "@/lib/api/categories";
 import {
-  fetchAvailableCategories,
-  fetchQuestionsList,
+    fetchAvailableCategories,
+    fetchQuestionsList,
 } from "@/lib/api/questions";
 
 interface QuestionListFilters {
@@ -234,9 +235,7 @@ function QuestionsContent() {
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
             <HelpCircle className="w-8 h-8 text-cyan-600" />
-            <h1 className="text-3xl font-bold text-slate-50">
-              Questions Management
-            </h1>
+              <Heading>Questions Management</Heading>
           </div>
           <Button
             onClick={() => navigate({ to: "/moderate-transfer" })}

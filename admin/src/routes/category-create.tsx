@@ -2,13 +2,14 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
+import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { createCategory } from "@/lib/api/categories";
@@ -88,7 +89,7 @@ function CategoryCreateContent() {
 
       {/* Title */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-50">Create Category</h1>
+  <Heading>Create Category</Heading>
         <p className="text-gray-400 mt-2">Add a new category to the system</p>
       </div>
 

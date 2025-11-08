@@ -2,18 +2,18 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import {
-  fetchIdentity,
-  updateIdentity,
+    fetchIdentity,
+    updateIdentity,
 } from "@/lib/api/identities";
 import { Identity } from "@/lib/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -150,7 +150,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
 
       {/* Title */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-50">Edit Identity</h1>
+  <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">Edit Identity</h1>
         <p className="text-gray-400 mt-2">Identity ID: {identityId}</p>
       </div>
 

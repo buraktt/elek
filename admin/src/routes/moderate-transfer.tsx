@@ -1,20 +1,21 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
+import Heading from "@/components/ui/heading";
 import { useAuth } from "@/contexts/AuthContext";
 import { CategoryListItem } from "@/lib/api/categories";
 import {
-  fetchAvailableCategories,
-  fetchUnmoderatedQuestion,
-  fetchUnmoderatedQuestionsCount,
-  updateQuestionModeration,
+    fetchAvailableCategories,
+    fetchUnmoderatedQuestion,
+    fetchUnmoderatedQuestionsCount,
+    updateQuestionModeration,
 } from "@/lib/api/questions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, HelpCircle, Loader, Shield } from "lucide-react";
@@ -167,9 +168,7 @@ function ModerateTransferContent() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <Shield className="w-8 h-8 text-orange-600" />
-            <h1 className="text-3xl font-bold text-slate-50">
-              Moderate Transfer
-            </h1>
+            <Heading>Moderate Transfer</Heading>
           </div>
           {unmoderatedCount !== null && (
             <div className="flex items-center gap-2 px-3 py-1 bg-orange-600 rounded-full text-sm font-medium">

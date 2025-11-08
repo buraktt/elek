@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
+import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import {
@@ -152,7 +153,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
 
       {/* Title */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-50">Edit Device Token</h1>
+  <Heading>Edit Device Token</Heading>
         <p className="text-gray-400 mt-2">Device Token ID: {deviceTokenId}</p>
       </div>
 

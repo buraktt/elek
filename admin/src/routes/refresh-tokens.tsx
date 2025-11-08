@@ -1,20 +1,21 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
-import { Pagination } from "@/components/ui/pagination";
 import { FilterBar } from "@/components/ui/filter-bar";
+import Heading from "@/components/ui/heading";
+import { Pagination } from "@/components/ui/pagination";
 import {
-  createFileRoute,
-  Link,
-  useNavigate,
-  useSearch,
+    createFileRoute,
+    Link,
+    useNavigate,
+    useSearch,
 } from "@tanstack/react-router";
 import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -164,7 +165,7 @@ function RefreshTokensContent() {
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-3xl font-bold text-slate-50">Refresh Tokens</h1>
+          <Heading>Refresh Tokens</Heading>
         </div>
         <p className="text-gray-400">Manage refresh tokens for user sessions</p>
       </div>

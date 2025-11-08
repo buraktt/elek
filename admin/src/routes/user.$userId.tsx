@@ -2,11 +2,11 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
@@ -179,7 +179,7 @@ function UserEditContent({ userId }: { userId: string }) {
 
       {/* Title */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-50">Edit User</h1>
+  <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">Edit User</h1>
         <p className="text-gray-400 mt-2">User ID: {userId}</p>
       </div>
 

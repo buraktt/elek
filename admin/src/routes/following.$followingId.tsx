@@ -2,13 +2,14 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
+import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { fetchFollowing, updateFollowing } from "@/lib/api/followings";
@@ -133,7 +134,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
       <div>
         <div className="flex items-center gap-3">
           <Heart className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-50">Edit Following</h1>
+            <Heading>Edit Following</Heading>
         </div>
         <p className="text-gray-400 mt-2">Following ID: {followingId}</p>
       </div>

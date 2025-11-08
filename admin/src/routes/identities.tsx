@@ -1,19 +1,20 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
+import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import {
-  createFileRoute,
-  useNavigate,
-  useSearch,
+    createFileRoute,
+    useNavigate,
+    useSearch,
 } from "@tanstack/react-router";
 import { Loader, Shield } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -262,9 +263,7 @@ function IdentitiesContent() {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <Shield className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-50">
-            Identities Management
-          </h1>
+          <Heading>Identities Management</Heading>
         </div>
         <p className="text-gray-400">
           Manage user identities and authentication providers

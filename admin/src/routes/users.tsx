@@ -9,6 +9,7 @@ import {
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
+import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import {
   createFileRoute,
@@ -221,7 +222,7 @@ function UsersContent() {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <Users className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-50">Users Management</h1>
+          <Heading>Users Management</Heading>
         </div>
         <p className="text-gray-400">Manage and view all users in the system</p>
       </div>

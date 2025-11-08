@@ -1,20 +1,21 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
-import { Pagination } from "@/components/ui/pagination";
 import { FilterBar } from "@/components/ui/filter-bar";
+import Heading from "@/components/ui/heading";
+import { Pagination } from "@/components/ui/pagination";
 import {
-  createFileRoute,
-  Link,
-  useNavigate,
-  useSearch,
+    createFileRoute,
+    Link,
+    useNavigate,
+    useSearch,
 } from "@tanstack/react-router";
 import { Loader, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -264,7 +265,7 @@ function DeviceTokensContent() {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <Smartphone className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-50">Device Tokens</h1>
+          <Heading>Device Tokens</Heading>
         </div>
         <p className="text-gray-400">Manage device tokens for push notifications</p>
       </div>

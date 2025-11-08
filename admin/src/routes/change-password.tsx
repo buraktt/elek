@@ -1,14 +1,15 @@
-import { BackButton } from "@/components/ui/back-button";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
+import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Key, Loader, XCircle } from "lucide-react";
 import { useState } from "react";
-import { Loader, Key, XCircle } from "lucide-react";
 
 export const Route = createFileRoute("/change-password")({
   component: ChangePasswordPage,
@@ -73,7 +74,7 @@ function ChangePasswordContent() {
       </div>
 
       <div>
-        <h1 className="text-3xl font-bold text-slate-50">Change Password</h1>
+  <Heading>Change Password</Heading>
         <p className="text-gray-400 mt-2">Update your account password</p>
       </div>
 

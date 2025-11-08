@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
+import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import {
   createFileRoute,
@@ -191,9 +192,7 @@ function CategoriesContent() {
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
             <FolderOpen className="w-8 h-8 text-cyan-600" />
-            <h1 className="text-3xl font-bold text-slate-50">
-              Categories Management
-            </h1>
+              <Heading>Categories Management</Heading>
           </div>
           <CreateButton text="Create Category" to="/category-create" />
         </div>
