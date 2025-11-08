@@ -243,76 +243,16 @@ function ModerateTransferContent() {
             </div>
           ) : question ? (
             <div className="space-y-6">
-              {/* Question Display */}
-              <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                      {question.text}
-                    </h3>
-                    <div className="space-y-2 mb-4">
-                      {question.choices.map((choice, index) => (
-                        <div key={choice._id} className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
-                            {String.fromCharCode(65 + index)}.
-                          </span>
-                          <span className="text-gray-700 dark:text-gray-300">
-                            {choice.text}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                      {getCategoryLabel(question.category)}
-                    </span>
-                  </div>
-
-                  {/* Moderation Labels and Save Button */}
-                  <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <div className="flex gap-3 flex-wrap">
-                      {(
-                        [
-                          "later",
-                          "delete",
-                          "redact",
-                          "enrich",
-                          "rephrase",
-                          "label",
-                        ] as ModerationLabel[]
-                      ).map((label) => (
-                        <Button
-                          key={label}
-                          onClick={() => handleLabelToggle(label)}
-                          variant={
-                            selectedLabels.includes(label) ? "default" : "outline"
-                          }
-                          className={`capitalize ${
-                            selectedLabels.includes(label)
-                              ? "bg-orange-600 hover:bg-orange-700 text-white"
-                              : ""
-                          }`}
-                        >
-                          {label}
-                        </Button>
-                      ))}
-                    </div>
-                    <Button
-                      onClick={handleSave}
-                      disabled={saving || selectedLabels.length === 0}
-                      className="bg-orange-600 hover:bg-orange-700 text-white"
-                    >
-                      {saving ? (
-                        <>
-                          <Loader className="w-4 h-4 animate-spin mr-2" />
-                          Saving...
-                        </>
-                      ) : (
-                        "Save Moderation"
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </div>
+              <QuestionModerationCard
+                text={question.text}
+                choices={question.choices}
+                category={question.category}
+                selectedLabels={selectedLabels}
+                onLabelToggle={handleLabelToggle}
+                onSave={handleSave}
+                saving={saving}
+                getCategoryLabel={getCategoryLabel}
+              />
             </div>
           ) : (
             <div className="py-12 text-center">
@@ -343,76 +283,17 @@ function ModerateTransferContent() {
           <CardContent>
             <div className="space-y-4">
               {similarQuestions.map((similar) => (
-                <div key={similar.id} className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                  <div className="space-y-4">
-                    {/* Question Display */}
-                    <div>
-                      <div className="flex items-start justify-between mb-2">
-                        <h4 className="font-semibold text-gray-900 dark:text-gray-100">
-                          {similar.payload.text}
-                        </h4>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                          Score: {(similar.score * 100).toFixed(1)}%
-                        </span>
-                      </div>
-                      {similar.payload.choices && similar.payload.choices.length > 0 && (
-                        <div className="space-y-2 mb-4">
-                          {similar.payload.choices.map((choice, index) => (
-                            <div key={choice._id} className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
-                                {String.fromCharCode(65 + index)}.
-                              </span>
-                              <span className="text-gray-700 dark:text-gray-300">
-                                {choice.text}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                        {getCategoryLabel(similar.payload.category)}
-                      </span>
-                    </div>
-
-                    {/* Moderation Labels and Save Button */}
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                      <div className="flex gap-3 flex-wrap">
-                        {(
-                          [
-                            "later",
-                            "delete",
-                            "redact",
-                            "enrich",
-                            "rephrase",
-                            "label",
-                          ] as ModerationLabel[]
-                        ).map((label) => (
-                          <Button
-                            key={label}
-                            onClick={() => handleLabelToggleSimilar(similar.payload.questionId, label)}
-                            variant={
-                              (selectedLabelsSimilar.get(similar.payload.questionId) || []).includes(label) ? "default" : "outline"
-                            }
-                            className={`capitalize ${
-                              (selectedLabelsSimilar.get(similar.payload.questionId) || []).includes(label)
-                                ? "bg-orange-600 hover:bg-orange-700 text-white"
-                                : ""
-                            }`}
-                          >
-                            {label}
-                          </Button>
-                        ))}
-                      </div>
-                      <Button
-                        onClick={() => handleSaveSimilar(similar.payload.questionId)}
-                        disabled={(selectedLabelsSimilar.get(similar.payload.questionId) || []).length === 0}
-                        className="bg-orange-600 hover:bg-orange-700 text-white"
-                      >
-                        Save Moderation
-                      </Button>
-                    </div>
-                  </div>
-                </div>
+                <QuestionModerationCard
+                  key={similar.id}
+                  text={similar.payload.text}
+                  choices={similar.payload.choices}
+                  category={similar.payload.category}
+                  selectedLabels={selectedLabelsSimilar.get(similar.payload.questionId) || []}
+                  onLabelToggle={(label) => handleLabelToggleSimilar(similar.payload.questionId, label)}
+                  onSave={() => handleSaveSimilar(similar.payload.questionId)}
+                  score={similar.score}
+                  getCategoryLabel={getCategoryLabel}
+                />
               ))}
             </div>
           </CardContent>
@@ -441,5 +322,109 @@ function ModerateTransferPage() {
         <ModerateTransferContent />
       </div>
     </ProtectedRoute>
+  );
+}
+
+interface QuestionModerationCardProps {
+  text: string;
+  choices: Choice[];
+  category: string;
+  selectedLabels: ModerationLabel[];
+  onLabelToggle: (label: ModerationLabel) => void;
+  onSave: () => void;
+  saving?: boolean;
+  score?: number;
+  getCategoryLabel: (id: string) => string;
+}
+
+function QuestionModerationCard({
+  text,
+  choices,
+  category,
+  selectedLabels,
+  onLabelToggle,
+  onSave,
+  saving,
+  score,
+  getCategoryLabel
+}: QuestionModerationCardProps) {
+  return (
+    <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <div className="space-y-4">
+        <div>
+          <div className="flex items-start justify-between mb-2">
+            <h4 className="font-semibold text-gray-900 dark:text-gray-100">
+              {text}
+            </h4>
+            {score !== undefined && (
+              <span className="text-sm text-gray-500 dark:text-gray-400">
+                Score: {(score * 100).toFixed(1)}%
+              </span>
+            )}
+          </div>
+          {choices && choices.length > 0 && (
+            <div className="space-y-2 mb-4">
+              {choices.map((choice, index) => (
+                <div key={choice._id} className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
+                    {String.fromCharCode(65 + index)}.
+                  </span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    {choice.text}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+            {getCategoryLabel(category)}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="flex gap-3 flex-wrap">
+            {(
+              [
+                "later",
+                "delete",
+                "redact",
+                "enrich",
+                "rephrase",
+                "label",
+              ] as ModerationLabel[]
+            ).map((label) => (
+              <Button
+                key={label}
+                onClick={() => onLabelToggle(label)}
+                variant={
+                  selectedLabels.includes(label) ? "default" : "outline"
+                }
+                className={`capitalize ${
+                  selectedLabels.includes(label)
+                    ? "bg-orange-600 hover:bg-orange-700 text-white"
+                    : ""
+                }`}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+          <Button
+            onClick={onSave}
+            disabled={saving || selectedLabels.length === 0}
+            className="bg-orange-600 hover:bg-orange-700 text-white"
+          >
+            {saving ? (
+              <>
+                <Loader className="w-4 h-4 animate-spin mr-2" />
+                Saving...
+              </>
+            ) : (
+              "Save Moderation"
+            )}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }
