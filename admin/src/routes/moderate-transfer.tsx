@@ -356,11 +356,17 @@ function QuestionModerationCard({
             <h4 className="font-semibold text-gray-900 dark:text-gray-100">
               {text}
             </h4>
+            <span>
+
             {score !== undefined && (
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 Score: {(score * 100).toFixed(1)}%
               </span>
             )}
+                      <span className="ml-6 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+            {getCategoryLabel(category)}
+          </span>
+            </span>
           </div>
           {choices && choices.length > 0 && (
             <div className="space-y-2 mb-4">
@@ -376,9 +382,7 @@ function QuestionModerationCard({
               ))}
             </div>
           )}
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-            {getCategoryLabel(category)}
-          </span>
+
         </div>
 
         <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
