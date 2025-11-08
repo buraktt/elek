@@ -20,7 +20,7 @@ import {
   updateQuestionModeration,
 } from "@/lib/api/questions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, HelpCircle, Loader, Shield } from "lucide-react";
+import { ArrowLeft, CheckCircle, HelpCircle, Loader, Shield } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/moderate-transfer")({
@@ -63,12 +63,14 @@ function ModerateTransferContent() {
   const [categories, setCategories] = useState<CategoryListItem[]>([]);
   const [similarQuestions, setSimilarQuestions] = useState<SimilarQuestion[]>([]);
   const [selectedLabelsSimilar, setSelectedLabelsSimilar] = useState<Map<string, ModerationLabel[]>>(new Map());
+  const [savedSimilar, setSavedSimilar] = useState<Set<string>>(new Set());
 
   // Fetch next unmoderated question
   const fetchNextQuestion = async () => {
     setLoading(true);
     setError(null);
     setSelectedLabels([]);
+    setSavedSimilar(new Set());
 
     try {
       const question = await fetchUnmoderatedQuestion();
@@ -193,10 +195,10 @@ function ModerateTransferContent() {
         transferModeratedAt: new Date().toISOString(),
         transferModeratedBy: user._id,
       });
-      // Moderation saved successfully for similar question
+      // Mark as saved
+      setSavedSimilar(prev => new Set(prev).add(questionId));
     } catch (err) {
       console.error("Error saving similar question moderation:", err);
-      // Optionally set an error state for the specific question
     }
   };
 
@@ -292,6 +294,7 @@ function ModerateTransferContent() {
                   onLabelToggle={(label) => handleLabelToggleSimilar(similar.payload.questionId, label)}
                   onSave={() => handleSaveSimilar(similar.payload.questionId)}
                   score={similar.score}
+                  saved={savedSimilar.has(similar.payload.questionId)}
                   getCategoryLabel={getCategoryLabel}
                 />
               ))}
@@ -334,6 +337,7 @@ interface QuestionModerationCardProps {
   onSave: () => void;
   saving?: boolean;
   score?: number;
+  saved?: boolean;
   getCategoryLabel: (id: string) => string;
 }
 
@@ -346,6 +350,7 @@ function QuestionModerationCard({
   onSave,
   saving,
   score,
+  saved,
   getCategoryLabel
 }: QuestionModerationCardProps) {
   return (
@@ -422,6 +427,11 @@ function QuestionModerationCard({
               <>
                 <Loader className="w-4 h-4 animate-spin mr-2" />
                 Saving...
+              </>
+            ) : saved ? (
+              <>
+                Saved
+                <CheckCircle className="w-4 h-4 ml-2" />
               </>
             ) : (
               "Save Moderation"
