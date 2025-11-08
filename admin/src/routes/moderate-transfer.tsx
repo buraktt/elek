@@ -213,12 +213,8 @@ function ModerateTransferContent() {
             <div className="space-y-6">
               {/* Question Display */}
               <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                {/* Category Pill */}
-                <div className="mb-3">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                    {getCategoryLabel(question.category)}
-                  </span>
-                </div>
+                {/* Category Pill - floated to right */}
+
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
                   {question.text}
                 </h3>
@@ -236,13 +232,13 @@ function ModerateTransferContent() {
                     ))}
                   </div>
                 </p>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 mt-4">
+                    {getCategoryLabel(question.category)}
+                  </span>
               </div>
 
-              {/* Moderation Labels */}
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-3">
-                  Moderation Labels:
-                </h3>
+              {/* Moderation Labels and Save Button */}
+              <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
                 <div className="flex gap-3 flex-wrap">
                   {(
                     [
@@ -270,10 +266,6 @@ function ModerateTransferContent() {
                     </Button>
                   ))}
                 </div>
-              </div>
-
-              {/* Save Button */}
-              <div className="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
                 <Button
                   onClick={handleSave}
                   disabled={saving || selectedLabels.length === 0}
