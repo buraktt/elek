@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto';
 import 'dotenv/config';
 import { MongoClient } from 'mongodb';
 
-async function generateEmbeddings(questionId) {
+async function processAllQuestions() {
   // Connect to MongoDB
   const mongoUri = process.env.MONGO_URI;
   const dbName = process.env.DB_NAME;
@@ -44,69 +44,65 @@ async function generateEmbeddings(questionId) {
   }
 
   try {
-    // Find the question
-    const question = await db.collection('questions').findOne({ _id: questionId });
-    if (!question) {
-      throw new Error(`Question with ID ${questionId} not found`);
-    }
+    // Get all questions
+    const questions = await db.collection('questions').find({}).toArray();
+    console.log(`Found ${questions.length} questions to process`);
 
-    const questionText = question.text;
-    const choicesText = question.choices.map(choice => choice.text).join(', ');
-    const categoryText = question.category;
+    for (const question of questions) {
+      try {
+        const questionId = question._id;
+        const questionText = question.text;
+        const choicesText = question.choices.map(choice => choice.text).join(', ');
+        const categoryText = question.category;
 
-    const prompt = `Question: ${questionText}\nChoices: ${choicesText}\nCategory: ${categoryText}`;
+        const prompt = `Question: ${questionText}\nChoices: ${choicesText}\nCategory: ${categoryText}`;
 
-    // Call Ollama API for embeddings
-    const response = await fetch(`${ollamaUrl}/api/embeddings`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'nomic-embed-text',
-        prompt: prompt,
-      }),
-    });
+        // Call Ollama API for embeddings
+        const response = await fetch(`${ollamaUrl}/api/embeddings`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'nomic-embed-text',
+            prompt: prompt,
+          }),
+        });
 
-    if (!response.ok) {
-      throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    const embedding = data.embedding;
-
-    // Log the vector to console
-    console.log('Embedding vector:', embedding);
-
-    // Insert into Qdrant
-    await qdrantClient.upsert('questions', {
-      wait: true,
-      points: [
-        {
-          id: randomUUID(),
-          vector: embedding,
-          payload: {
-            questionId: questionId,
-            text: questionText,
-            choices: choicesText,
-            category: categoryText,
-          }
+        if (!response.ok) {
+          throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
         }
-      ]
-    });
 
-    console.log('Embedding inserted into Qdrant successfully');
+        const data = await response.json();
+        const embedding = data.embedding;
 
+        // Insert into Qdrant
+        await qdrantClient.upsert('questions', {
+          wait: true,
+          points: [
+            {
+              id: randomUUID(),
+              vector: embedding,
+              payload: {
+                questionId: questionId,
+                text: questionText,
+                choices: choicesText,
+                category: categoryText,
+              }
+            }
+          ]
+        });
+
+        console.log(`Processed question ${questionId}`);
+      } catch (error) {
+        console.error(`Failed to process question ${question._id}:`, error.message);
+      }
+    }
+
+    console.log('All questions processed');
   } finally {
     await client.close();
   }
 }
 
-// Get questionId from command line arguments
-const questionId = process.argv[2];
-if (!questionId) {
-  console.error('Usage: node scripts/generate-embeddings.js <questionId>');
-  process.exit(1);
-}
-
-generateEmbeddings(questionId).catch(console.error);
+processAllQuestions().catch(console.error);
