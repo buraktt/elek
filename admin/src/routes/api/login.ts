@@ -30,10 +30,13 @@ export const Route = createFileRoute("/api/login")({
           const sessionId = await createSession(result.user!._id);
 
           // Set HTTP-only cookie
+          const isProduction = process.env.NODE_ENV === 'production'
+          const cookieOptions = `session=${sessionId}; HttpOnly; ${isProduction ? 'Secure; ' : ''}SameSite=Strict; Path=/; Max-Age=${24 * 60 * 60}`
+          
           const response = json({ success: true, user: result.user }, {
             status: 200,
             headers: {
-              "Set-Cookie": `session=${sessionId}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${24 * 60 * 60}`,
+              "Set-Cookie": cookieOptions,
             },
           });
 

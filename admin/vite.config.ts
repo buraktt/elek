@@ -26,6 +26,9 @@ const config = defineConfig({
       telemetry: false,
     }),
   ],
+  server: {
+    host: '0.0.0.0',
+  },
 })
 
 export default config

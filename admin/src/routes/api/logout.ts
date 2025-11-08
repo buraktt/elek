@@ -31,12 +31,17 @@ export const Route = createFileRoute("/api/logout")({
           }
 
           // Clear the session cookie
+          const isProduction = process.env.NODE_ENV === "production";
+          const cookieOptions = `session=; HttpOnly; ${
+            isProduction ? "Secure; " : ""
+          }SameSite=Strict; Path=/; Max-Age=0`;
+
           const response = json(
             { success: true },
             {
               status: 200,
               headers: {
-                "Set-Cookie": `session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`,
+                "Set-Cookie": cookieOptions,
               },
             }
           );
