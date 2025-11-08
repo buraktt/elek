@@ -1,21 +1,23 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { useAuth } from "@/contexts/AuthContext";
 import { CategoryListItem } from "@/lib/api/categories";
 import {
-    fetchAvailableCategories,
-    fetchUnmoderatedQuestion,
-    fetchUnmoderatedQuestionsCount,
-    updateQuestionModeration,
+  fetchAvailableCategories,
+  fetchSimilarQuestions,
+  fetchUnmoderatedQuestion,
+  fetchUnmoderatedQuestionsCount,
+  SimilarQuestion,
+  updateQuestionModeration,
 } from "@/lib/api/questions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, HelpCircle, Loader, Shield } from "lucide-react";
@@ -59,6 +61,7 @@ function ModerateTransferContent() {
   const [selectedLabels, setSelectedLabels] = useState<ModerationLabel[]>([]);
   const [unmoderatedCount, setUnmoderatedCount] = useState<number | null>(null);
   const [categories, setCategories] = useState<CategoryListItem[]>([]);
+  const [similarQuestions, setSimilarQuestions] = useState<SimilarQuestion[]>([]);
 
   // Fetch next unmoderated question
   const fetchNextQuestion = async () => {
@@ -73,6 +76,17 @@ function ModerateTransferContent() {
       // Pre-select labels if they exist
       if (question?.moderationLabels) {
         setSelectedLabels(question.moderationLabels as ModerationLabel[]);
+      }
+
+      // Fetch similar questions
+      if (question) {
+        try {
+          const similar = await fetchSimilarQuestions(question._id);
+          setSimilarQuestions(similar);
+        } catch (similarError) {
+          console.error("Error fetching similar questions:", similarError);
+          setSimilarQuestions([]);
+        }
       }
     } catch (err) {
       const errorMessage =
@@ -312,6 +326,57 @@ function ModerateTransferContent() {
           )}
         </CardContent>
       </Card>
+
+      {/* Similar Questions */}
+      {similarQuestions.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Similar Questions ({similarQuestions.length})</CardTitle>
+            <CardDescription>
+              Questions found in Qdrant collection with similarity scores
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {similarQuestions.map((similar, index) => (
+                <div key={similar.id} className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div className="flex items-start justify-between mb-2">
+                    <h4 className="font-semibold text-gray-900 dark:text-gray-100">
+                      Similar Question {index + 1}
+                    </h4>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                      Score: {(similar.score * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <p className="text-gray-700 dark:text-gray-300 mb-2">
+                    {similar.payload.text}
+                  </p>
+                  {similar.payload.choices && (
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Choices: {similar.payload.choices}
+                    </p>
+                  )}
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Category: {getCategoryLabel(similar.payload.category)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* No Similar Questions */}
+      {question && similarQuestions.length === 0 && !loading && (
+        <Card>
+          <CardHeader>
+            <CardTitle>No Similar Questions Found</CardTitle>
+            <CardDescription>
+              No similar questions were found in the Qdrant collection for this question
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
     </div>
   );
 }
