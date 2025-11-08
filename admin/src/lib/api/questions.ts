@@ -175,6 +175,7 @@ export interface SimilarQuestion {
     text: string;
     choices: string;
     category: string;
+    moderationLabels?: string[];
   };
 }
 

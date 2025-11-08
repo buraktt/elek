@@ -20,7 +20,32 @@ export const Route = createFileRoute("/api/questions/similar/$questionId")({
           // Find similar questions using Qdrant
           const similarQuestions = await findSimilarQuestions(questionId);
 
-          return json(similarQuestions);
+          // Collect all question IDs to fetch moderation labels in a single query
+          const questionIds = similarQuestions.map(similar => similar.payload.questionId);
+
+          // Fetch moderation labels for all similar questions in one query
+          const moderationLabelsMap = new Map<string, string[]>();
+          if (questionIds.length > 0) {
+            const questionsData = await db.collection('questions').find(
+              { _id: { $in: questionIds } } as any,
+              { projection: { _id: 1, moderationLabels: 1 } }
+            ).toArray();
+
+            questionsData.forEach((question: any) => {
+              moderationLabelsMap.set(question._id, question.moderationLabels || []);
+            });
+          }
+
+          // Enrich similar questions with moderation labels
+          const enrichedSimilarQuestions = similarQuestions.map(similar => ({
+            ...similar,
+            payload: {
+              ...similar.payload,
+              moderationLabels: moderationLabelsMap.get(similar.payload.questionId) || []
+            }
+          }));
+
+          return json(enrichedSimilarQuestions);
         } catch (error) {
           console.error("Error in /api/questions/similar:", error);
           return json(
