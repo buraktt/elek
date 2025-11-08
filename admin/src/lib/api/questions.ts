@@ -173,7 +173,7 @@ export interface SimilarQuestion {
   payload: {
     questionId: string;
     text: string;
-    choices: string;
+    choices: Choice[];
     category: string;
     moderationLabels?: string[];
   };
