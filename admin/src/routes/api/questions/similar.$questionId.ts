@@ -20,28 +20,32 @@ export const Route = createFileRoute("/api/questions/similar/$questionId")({
           // Find similar questions using Qdrant
           const similarQuestions = await findSimilarQuestions(questionId);
 
-          // Collect all question IDs to fetch moderation labels in a single query
+          // Collect all question IDs to fetch moderation labels and choices in a single query
           const questionIds = similarQuestions.map(similar => similar.payload.questionId);
 
-          // Fetch moderation labels for all similar questions in one query
-          const moderationLabelsMap = new Map<string, string[]>();
+          // Fetch moderation labels and choices for all similar questions in one query
+          const questionsDataMap = new Map<string, { moderationLabels: string[], choices: any[] }>();
           if (questionIds.length > 0) {
             const questionsData = await db.collection('questions').find(
               { _id: { $in: questionIds } } as any,
-              { projection: { _id: 1, moderationLabels: 1 } }
+              { projection: { _id: 1, moderationLabels: 1, choices: 1 } }
             ).toArray();
 
             questionsData.forEach((question: any) => {
-              moderationLabelsMap.set(question._id, question.moderationLabels || []);
+              questionsDataMap.set(question._id, {
+                moderationLabels: question.moderationLabels || [],
+                choices: question.choices || []
+              });
             });
           }
 
-          // Enrich similar questions with moderation labels
+          // Enrich similar questions with moderation labels and choices from database
           const enrichedSimilarQuestions = similarQuestions.map(similar => ({
             ...similar,
             payload: {
               ...similar.payload,
-              moderationLabels: moderationLabelsMap.get(similar.payload.questionId) || []
+              moderationLabels: questionsDataMap.get(similar.payload.questionId)?.moderationLabels || [],
+              choices: questionsDataMap.get(similar.payload.questionId)?.choices || []
             }
           }));
 
