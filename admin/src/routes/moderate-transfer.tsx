@@ -201,13 +201,7 @@ function ModerateTransferContent() {
 
       {/* Question Card */}
       <Card>
-        <CardHeader>
-          <CardTitle>Question to Moderate</CardTitle>
-          <CardDescription>
-            Review the question and select appropriate moderation labels
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
@@ -219,22 +213,18 @@ function ModerateTransferContent() {
             <div className="space-y-6">
               {/* Question Display */}
               <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                {/* Category Pill */}
+                <div className="mb-3">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                    {getCategoryLabel(question.category)}
+                  </span>
+                </div>
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  Question:
+                  {question.text}
                 </h3>
                 <p className="text-gray-700 dark:text-gray-300">
-                  {question.text}
-                </p>
-              </div>
-
-              {/* Choices Display */}
-              {question.choices && question.choices.length > 0 && (
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                    Choices:
-                  </h3>
-                  <div className="space-y-2">
-                    {question.choices.map((choice, index) => (
+                                    <div className="space-y-2">
+                   {question.choices.map((choice, index) => (
                       <div key={choice._id} className="flex items-center gap-2">
                         <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
                           {String.fromCharCode(65 + index)}.
@@ -245,17 +235,7 @@ function ModerateTransferContent() {
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
-
-              {/* Category Display */}
-              <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  Category:
-                </h3>
-                <span className="text-gray-700 dark:text-gray-300">
-                  {getCategoryLabel(question.category)}
-                </span>
+                </p>
               </div>
 
               {/* Moderation Labels */}
