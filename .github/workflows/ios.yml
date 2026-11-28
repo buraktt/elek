@@ -1,0 +1,30 @@
+name: iOS CI
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "mise.toml"
+      - "scripts/ios-*.sh"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "mise.toml"
+      - "scripts/ios-*.sh"
+      - ".github/workflows/ios.yml"
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v3
+      - name: Provide build-time Firebase config
+        run: |
+          cp ios/environments/development/GoogleService-Info.example.plist ios/elek/GoogleService-Info.plist
+          cp ios/environments/development/.env.example ios/elek/.env
+      - run: mise run ios-lint
+      - run: mise run ios-test
+      - run: mise run ios-build

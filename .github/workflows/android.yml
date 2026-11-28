@@ -1,0 +1,26 @@
+name: Android CI
+
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - "mise.toml"
+      - "scripts/android.sh"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "mise.toml"
+      - "scripts/android.sh"
+      - ".github/workflows/android.yml"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v3
+      - run: mise run android-lint
+      - run: mise run android-test
+      - run: mise run android-build

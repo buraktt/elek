@@ -1,0 +1,27 @@
+name: Admin CI
+
+on:
+  pull_request:
+    paths:
+      - "admin/**"
+      - "mise.toml"
+      - "scripts/admin-*.sh"
+      - ".github/workflows/admin.yml"
+  push:
+    branches: [main]
+    paths:
+      - "admin/**"
+      - "mise.toml"
+      - "scripts/admin-*.sh"
+      - ".github/workflows/admin.yml"
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v3
+      - run: mise run admin-install
+      - run: mise run admin-lint
+      - run: mise run admin-test
+      - run: mise run admin-build
