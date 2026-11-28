@@ -52,6 +52,7 @@ captures/
 android/.kotlin/
 android/build/
 android/app/build/
+android/app/src/main/assets/open_source_licenses.html
 
 # Node
 node_modules/
