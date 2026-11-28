@@ -56,7 +56,10 @@ struct ProfileView: View {
                         }
                         .padding(.horizontal, 24)
 
-                        RaisedButton(title: profile.isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow, backgroundColor: Color.purple) {
+                        RaisedButton(
+                            title: profile.isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow,
+                            backgroundColor: Color.purple
+                        ) {
                             toggleFollow()
                         }
                         .padding(.horizontal, 24)
@@ -93,7 +96,7 @@ struct ProfileView: View {
                                     guard !text.isEmpty else { return }
                                     ApiService.shared.createChat(with: userId, message: text) { result in
                                         switch result {
-                                        case .success(let response):
+                                        case let .success(response):
                                             // update local profile with chat id so UI switches to Open Chat
                                             var updated = profile
                                             updated.chatId = response.id
@@ -102,7 +105,7 @@ struct ProfileView: View {
                                             navigationState.navigateToChat = true
                                             messageContent = ""
                                             showMessageInput = false
-                                        case .failure(let error):
+                                        case let .failure(error):
                                             self.errorMessage = error.localizedDescription
                                         }
                                     }
@@ -132,17 +135,17 @@ struct ProfileView: View {
         ApiService.shared.fetchProfile(userId: userId) { result in
             isLoading = false
             switch result {
-            case .success(var profile):
+            case var .success(profile):
                 ApiService.shared.fetchSimilarity(userId: self.userId) { result in
                     switch result {
-                    case .success(let similarity):
+                    case let .success(similarity):
                         profile.similarity = similarity.similarity
                         self.profile = profile
                     case .failure:
                         self.profile = profile
                     }
                 }
-            case .failure(let error):
+            case let .failure(error):
                 if let apiError = error as? ApiError, apiError.code == "USER_NOT_FOUND" {
                     self.isUserNotFound = true
                 } else {
@@ -160,7 +163,7 @@ struct ProfileView: View {
                 case .success:
                     profile.isFollowing = false
                     self.profile = profile
-                case .failure(let error):
+                case let .failure(error):
                     self.errorMessage = error.localizedDescription
                 }
             }
@@ -170,7 +173,7 @@ struct ProfileView: View {
                 case .success:
                     profile.isFollowing = true
                     self.profile = profile
-                case .failure(let error):
+                case let .failure(error):
                     self.errorMessage = error.localizedDescription
                 }
             }

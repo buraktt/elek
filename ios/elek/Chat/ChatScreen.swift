@@ -78,7 +78,8 @@ struct ChatScreen: View {
             return true
         }
         guard let lastViewedAt = Formatter.iso8601.date(from: lastViewedAtString),
-              let updatedAt = Formatter.iso8601.date(from: chat.updatedAt) else {
+              let updatedAt = Formatter.iso8601.date(from: chat.updatedAt)
+        else {
             // If lastViewedAt is invalid, treat as unread
             return true
         }
@@ -108,6 +109,7 @@ struct ChatScreen: View {
 }
 
 // MARK: - Chat List Item View
+
 struct ChatListItemView: View {
     let chat: Chat
     let isUnread: Bool
@@ -226,12 +228,13 @@ class ChatViewModel: ObservableObject {
         ) { [weak self] notification in
             guard let self = self,
                   let chatId = notification.userInfo?["chatId"] as? String,
-                  let index = self.chats.firstIndex(where: { $0.id == chatId }) else {
+                  let index = self.chats.firstIndex(where: { $0.id == chatId })
+            else {
                 return
             }
 
             var updatedChat = self.chats[index]
-            
+
             // Update lastMessageContent if provided
             if let messageContent = notification.userInfo?["messageContent"] as? String {
                 updatedChat = Chat(
@@ -243,10 +246,11 @@ class ChatViewModel: ObservableObject {
                     lastMessageContent: messageContent
                 )
             }
-            
+
             // Update lastViewedAt if provided (from viewChat call)
             if let lastViewedAt = notification.userInfo?["lastViewedAt"] as? String,
-               let currentUserId = notification.userInfo?["currentUserId"] as? String {
+               let currentUserId = notification.userInfo?["currentUserId"] as? String
+            {
                 var updatedParticipants = updatedChat.participants
                 if let currentUserIndex = updatedParticipants.firstIndex(where: { $0.userId == currentUserId }) {
                     updatedParticipants[currentUserIndex].lastViewedAt = lastViewedAt
@@ -260,7 +264,7 @@ class ChatViewModel: ObservableObject {
                     )
                 }
             }
-            
+
             // Move chat to top of the list
             self.chats.remove(at: index)
             self.chats.insert(updatedChat, at: 0)
@@ -274,10 +278,10 @@ class ChatViewModel: ObservableObject {
         ApiService.shared.getChats(before: nil) { result in
             self.isLoading = false
             switch result {
-            case .success(let newChats):
+            case let .success(newChats):
                 self.chats = newChats
                 self.canLoadMore = newChats.count == 20
-            case .failure(let error):
+            case let .failure(error):
                 print("Error fetching chats: \(error)")
             }
         }
@@ -302,10 +306,10 @@ class ChatViewModel: ObservableObject {
         ApiService.shared.getChats(before: chats.last?.createdAt) { result in
             self.isLoading = false
             switch result {
-            case .success(let newChats):
+            case let .success(newChats):
                 self.chats.append(contentsOf: newChats)
                 self.canLoadMore = newChats.count == 20
-            case .failure(let error):
+            case let .failure(error):
                 print("Error fetching chats: \(error)")
             }
         }

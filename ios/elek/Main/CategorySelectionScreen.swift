@@ -13,84 +13,83 @@ struct CategorySelectionScreen: View {
         VStack {
             if categoryStore.isLoading {
                 ProgressView()
-                } else if let errorMessage = errorMessage ?? categoryStore.errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(.red)
-                } else {
-                    List {
-                        ForEach(categoryStore.categories, id: \.id) { category in
-                            Toggle(isOn: Binding(
-                                get: { selectedCategories.contains(category.id) },
-                                set: { isSelected in
-                                    if isSelected {
-                                        selectedCategories.insert(category.id)
-                                    } else {
-                                        selectedCategories.remove(category.id)
-                                    }
+            } else if let errorMessage = errorMessage ?? categoryStore.errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+            } else {
+                List {
+                    ForEach(categoryStore.categories, id: \.id) { category in
+                        Toggle(isOn: Binding(
+                            get: { selectedCategories.contains(category.id) },
+                            set: { isSelected in
+                                if isSelected {
+                                    selectedCategories.insert(category.id)
+                                } else {
+                                    selectedCategories.remove(category.id)
                                 }
-                            )) {
-                                Text(category.label)
                             }
-                            .toggleStyle(SwitchToggleStyle())
+                        )) {
+                            Text(category.label)
                         }
-                        
-                        Section {
-                            Button(action: {
-                                submitSelection()
-                            }) {
-                                Text(isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit)
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                                    .padding()
-                                    .frame(maxWidth: .infinity)
-                                    .background(Color.blue)
-                                    .cornerRadius(15)
-                                    .shadow(radius: 5)
-                            }
-                            .padding(.horizontal)
-                            .disabled(isLoading)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
-                        }
+                        .toggleStyle(SwitchToggleStyle())
                     }
-                }
 
-            }
-            .navigationTitle(LocalizedStrings.Common.categories)
-            .onAppear {
-                loadData()
-                if categoryStore.categories.isEmpty {
-                    categoryStore.loadCategories()
-                }
-            }
-            .onReceive(userStore.$user) { user in
-                if let user = user, let categories = user.categories, !categories.isEmpty {
-                    self.selectedCategories = Set(categories)
-                } else if let user = user, user.categories?.isEmpty ?? true {
-                    // If user has no categories selected, select all available categories
-                    self.selectedCategories = Set(self.categoryStore.categories.map { $0.id })
-                }
-            }
-            .onReceive(categoryStore.$categories) { categories in
-                if !categories.isEmpty && self.selectedCategories.isEmpty {
-                    if let user = userStore.user, let userCategories = user.categories, !userCategories.isEmpty {
-                        self.selectedCategories = Set(userCategories)
-                    } else {
-                        // If user has no categories selected, select all available categories
-                        self.selectedCategories = Set(categories.map { $0.id })
+                    Section {
+                        Button(action: {
+                            submitSelection()
+                        }) {
+                            Text(isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit)
+                                .font(.headline)
+                                .foregroundColor(.white)
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .background(Color.blue)
+                                .cornerRadius(15)
+                                .shadow(radius: 5)
+                        }
+                        .padding(.horizontal)
+                        .disabled(isLoading)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                     }
                 }
             }
+        }
+        .navigationTitle(LocalizedStrings.Common.categories)
+        .onAppear {
+            loadData()
+            if categoryStore.categories.isEmpty {
+                categoryStore.loadCategories()
+            }
+        }
+        .onReceive(userStore.$user) { user in
+            if let user = user, let categories = user.categories, !categories.isEmpty {
+                self.selectedCategories = Set(categories)
+            } else if let user = user, user.categories?.isEmpty ?? true {
+                // If user has no categories selected, select all available categories
+                self.selectedCategories = Set(self.categoryStore.categories.map { $0.id })
+            }
+        }
+        .onReceive(categoryStore.$categories) { categories in
+            if !categories.isEmpty && self.selectedCategories.isEmpty {
+                if let user = userStore.user, let userCategories = user.categories, !userCategories.isEmpty {
+                    self.selectedCategories = Set(userCategories)
+                } else {
+                    // If user has no categories selected, select all available categories
+                    self.selectedCategories = Set(categories.map { $0.id })
+                }
+            }
+        }
     }
 
     private func loadData() {
         // Categories are loaded by CategoryStore
         // Just set selected categories based on user preferences
         if let user = userStore.user, let categories = user.categories, !categories.isEmpty {
-            self.selectedCategories = Set(categories)
+            selectedCategories = Set(categories)
         } else if let user = userStore.user, user.categories?.isEmpty ?? true, !categoryStore.categories.isEmpty {
             // If user has no categories selected, select all available categories
-            self.selectedCategories = Set(categoryStore.categories.map { $0.id })
+            selectedCategories = Set(categoryStore.categories.map { $0.id })
         }
     }
 
@@ -101,7 +100,7 @@ struct CategorySelectionScreen: View {
         ApiService.shared.updateCategories(categories: selectedCategoryIds, isOnboarding: isOnboarding) { result in
             isLoading = false
             switch result {
-            case .success(let updatedCategories):
+            case let .success(updatedCategories):
                 if let user = userStore.user {
                     var updatedUser = user
                     updatedUser.categories = updatedCategories
@@ -111,7 +110,7 @@ struct CategorySelectionScreen: View {
                 Task {
                     await userStore.fetchUser()
                 }
-            case .failure(let error):
+            case let .failure(error):
                 self.errorMessage = error.localizedDescription
             }
         }

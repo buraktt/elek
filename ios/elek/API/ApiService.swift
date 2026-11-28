@@ -4,12 +4,6 @@ struct Reaction: Encodable {
     let type: String
     let parent: String
     let reaction: String
-
-    init(type: String, parent: String, reaction: String) {
-        self.type = type
-        self.parent = parent
-        self.reaction = reaction
-    }
 }
 
 struct ReactionResponse: Decodable {
@@ -36,7 +30,7 @@ struct CreateChatResponse: Decodable {
     let id: String
 }
 
-// Similar user returned by /user/similar
+/// Similar user returned by /user/similar
 struct SimilarUser: Decodable, Identifiable {
     let id: String
     let name: String
@@ -51,7 +45,7 @@ class ApiService {
     private init() {}
 
     func fetchUser(completion: @escaping (Result<User, Error>) -> Void) {
-        request(endpoint: "/user/me", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/user/me", method: "GET", body: Data?.none, completion: completion)
     }
 
     func loginWithGoogle(idToken: String, completion: @escaping (Result<LoginWithGoogleResponse, Error>) -> Void) {
@@ -82,7 +76,7 @@ class ApiService {
             switch result {
             case .success:
                 completion(.success(()))
-            case .failure(let error):
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
@@ -98,22 +92,22 @@ class ApiService {
             switch result {
             case .success:
                 completion(.success(()))
-            case .failure(let error):
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
     }
 
     func fetchProfile(userId: String, completion: @escaping (Result<Profile, Error>) -> Void) {
-        request(endpoint: "/user/\(userId)", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/user/\(userId)", method: "GET", body: Data?.none, completion: completion)
     }
 
     func fetchSimilarity(userId: String, completion: @escaping (Result<Similarity, Error>) -> Void) {
-        request(endpoint: "/user/\(userId)/similarity", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/user/\(userId)/similarity", method: "GET", body: Data?.none, completion: completion)
     }
 
     func fetchBadges(userId: String, completion: @escaping (Result<[Badge], Error>) -> Void) {
-        request(endpoint: "/badge/\(userId)", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/badge/\(userId)", method: "GET", body: Data?.none, completion: completion)
     }
 
     func updateUserInfo(updateInfo: [String: String], completion: @escaping (Result<User, Error>) -> Void) {
@@ -125,7 +119,7 @@ class ApiService {
     }
 
     func listCategories(completion: @escaping (Result<[Category], Error>) -> Void) {
-        request(endpoint: "/category/listCategories", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/category/listCategories", method: "GET", body: Data?.none, completion: completion)
     }
 
     func updateCategories(categories: [String], isOnboarding: Bool, completion: @escaping (Result<[String], Error>) -> Void) {
@@ -138,28 +132,28 @@ class ApiService {
 
         request(endpoint: "/user/updateCategories", method: "POST", body: body) { (result: Result<UpdateCategoriesResponse, Error>) in
             switch result {
-            case .success(let response):
+            case let .success(response):
                 completion(.success(response.categories))
-            case .failure(let error):
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
     }
 
     func getNextQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
-        request(endpoint: "/question/getNextQuestion", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/question/getNextQuestion", method: "GET", body: Data?.none, completion: completion)
     }
 
     func getLastQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
-        request(endpoint: "/question/getLastQuestion", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/question/getLastQuestion", method: "GET", body: Data?.none, completion: completion)
     }
 
     func getQuestion(id: String, completion: @escaping (Result<Question, Error>) -> Void) {
-        request(endpoint: "/question/\(id)", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/question/\(id)", method: "GET", body: Data?.none, completion: completion)
     }
 
     func getQuestionForVote(id: String, completion: @escaping (Result<Question, Error>) -> Void) {
-        request(endpoint: "/question/\(id)/forVote", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/question/\(id)/forVote", method: "GET", body: Data?.none, completion: completion)
     }
 
     func saveVote(questionId: String, choiceId: String?, completion: @escaping (Result<Void, Error>) -> Void) {
@@ -177,7 +171,7 @@ class ApiService {
             switch result {
             case .success:
                 completion(.success(()))
-            case .failure(let error):
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
@@ -197,7 +191,7 @@ class ApiService {
             urlComponents.queryItems = queryItems
             endpoint = urlComponents.url!.absoluteString
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func getFeedCount(after: String?, completion: @escaping (Result<Int, Error>) -> Void) {
@@ -205,11 +199,11 @@ class ApiService {
         if let after = after {
             endpoint += "?after=\(after)"
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none) { (result: Result<FeedCount, Error>) in
+        request(endpoint: endpoint, method: "GET", body: Data?.none) { (result: Result<FeedCount, Error>) in
             switch result {
-            case .success(let feedCount):
+            case let .success(feedCount):
                 completion(.success(feedCount.count))
-            case .failure(let error):
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
@@ -229,7 +223,7 @@ class ApiService {
             urlComponents.queryItems = queryItems
             endpoint = urlComponents.url!.absoluteString
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func getVoters(choiceId: String, before: String? = nil, completion: @escaping (Result<[Voter], Error>) -> Void) {
@@ -237,7 +231,7 @@ class ApiService {
         if let before = before {
             endpoint += "?before=\(before)"
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func createReaction(type: String, parent: String, reaction: String, completion: @escaping (Result<ReactionResponse?, Error>) -> Void) {
@@ -249,9 +243,9 @@ class ApiService {
 
         request(endpoint: "/reaction/create", method: "POST", body: body) { (result: Result<ReactionResponse, Error>) in
             switch result {
-            case .success(let response):
+            case let .success(response):
                 completion(.success(response))
-            case .failure(let error):
+            case let .failure(error):
                 if (error as NSError).code == 0 {
                     completion(.success(nil))
                 } else {
@@ -261,13 +255,12 @@ class ApiService {
         }
     }
 
-
     func getComments(type: String, parent: String, before: String?, completion: @escaping (Result<[Comment], Error>) -> Void) {
         var endpoint = "/comment/\(type)/\(parent)"
         if let before = before {
             endpoint += "?before=\(before)"
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func createComment(type: String, parent: String, text: String, completion: @escaping (Result<Comment, Error>) -> Void) {
@@ -284,7 +277,7 @@ class ApiService {
         if let before = before {
             endpoint += "?before=\(before)"
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func createChat(with userId: String, message: String, completion: @escaping (Result<CreateChatResponse, Error>) -> Void) {
@@ -298,11 +291,11 @@ class ApiService {
     }
 
     func getChat(chatId: String, completion: @escaping (Result<Chat, Error>) -> Void) {
-        request(endpoint: "/chat/\(chatId)", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/chat/\(chatId)", method: "GET", body: Data?.none, completion: completion)
     }
 
     func viewChat(chatId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
-        request(endpoint: "/chat/\(chatId)/view", method: "POST", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/chat/\(chatId)/view", method: "POST", body: Data?.none, completion: completion)
     }
 
     func getMessages(chatId: String, before: String?, completion: @escaping (Result<[Message], Error>) -> Void) {
@@ -310,12 +303,12 @@ class ApiService {
         if let before = before {
             endpoint += "?before=\(before)"
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
-    // Fetch similar users
+    /// Fetch similar users
     func getSimilarUsers(completion: @escaping (Result<[SimilarUser], Error>) -> Void) {
-        request(endpoint: "/user/similar", method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/user/similar", method: "GET", body: Data?.none, completion: completion)
     }
 
     func createMessage(chatId: String, content: String, replyTo: String?, completion: @escaping (Result<Message, Error>) -> Void) {
@@ -363,11 +356,9 @@ class ApiService {
                     return
                 }
 
-                if let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) {
-                    if T.self == EmptyResponse.self {
-                        completion(.success(EmptyResponse() as! T))
-                        return
-                    }
+                if let httpResponse = response as? HTTPURLResponse, (200 ... 299).contains(httpResponse.statusCode), T.self == EmptyResponse.self {
+                    completion(.success(EmptyResponse() as! T))
+                    return
                 }
 
                 guard let data = data else {
@@ -377,7 +368,7 @@ class ApiService {
 
                 do {
                     if let httpResponse = response as? HTTPURLResponse {
-                        if (200...299).contains(httpResponse.statusCode) {
+                        if (200 ... 299).contains(httpResponse.statusCode) {
                             do {
                                 let decodedObject = try JSONDecoder().decode(T.self, from: data)
                                 completion(.success(decodedObject))
@@ -393,7 +384,7 @@ class ApiService {
                                 }
                             } catch {
                                 completion(.failure(NSError(domain: "ApiService", code: 0,
-                                                             userInfo: [NSLocalizedDescriptionKey: "Failed to decode response: \(error.localizedDescription)"])))
+                                                            userInfo: [NSLocalizedDescriptionKey: "Failed to decode response: \(error.localizedDescription)"])))
                             }
                         } else {
                             do {
@@ -403,12 +394,12 @@ class ApiService {
                                 // If we can't decode the API error, create a generic error with the status code
                                 let errorMessage = "Server error (HTTP \(httpResponse.statusCode))"
                                 completion(.failure(NSError(domain: "ApiService", code: httpResponse.statusCode,
-                                                             userInfo: [NSLocalizedDescriptionKey: errorMessage])))
+                                                            userInfo: [NSLocalizedDescriptionKey: errorMessage])))
                             }
                         }
                     } else {
                         completion(.failure(NSError(domain: "ApiService", code: 0,
-                                                     userInfo: [NSLocalizedDescriptionKey: "Invalid response from server"])))
+                                                    userInfo: [NSLocalizedDescriptionKey: "Invalid response from server"])))
                     }
                 }
             }
@@ -426,7 +417,8 @@ class ApiService {
         isRefreshing = true
 
         guard let refreshToken = TokenStorage.shared.getRefreshToken(),
-              let url = URL(string: Config.apiUrl + "/user/refreshAccessToken") else {
+              let url = URL(string: Config.apiUrl + "/user/refreshAccessToken")
+        else {
             isRefreshing = false
             handleRefreshFailure(completion: completion)
             return
@@ -448,10 +440,11 @@ class ApiService {
                     return
                 }
 
-                if let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) {
+                if let httpResponse = response as? HTTPURLResponse, (200 ... 299).contains(httpResponse.statusCode) {
                     guard let data = data,
                           let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
-                          let accessToken = json["accessToken"] as? String else {
+                          let accessToken = json["accessToken"] as? String
+                    else {
                         self.handleRefreshFailure(completion: completion)
                         return
                     }
@@ -473,14 +466,14 @@ class ApiService {
     }
 
     private func handleRefreshFailure(completion: @escaping (Bool) -> Void) {
-        self.requestsToRetry.removeAll()
+        requestsToRetry.removeAll()
         TokenStorage.shared.clearTokens()
         NotificationCenter.default.post(name: .didFailToRefreshToken, object: nil)
         completion(false)
     }
 
     func startUpload(completion: @escaping (Result<UploadResponse, Error>) -> Void) {
-        request(endpoint: "/user/uploadImage", method: "POST", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/user/uploadImage", method: "POST", body: Data?.none, completion: completion)
     }
 
     func uploadImage(to url: URL, with data: Data, completion: @escaping (Result<Void, Error>) -> Void) {
@@ -495,7 +488,7 @@ class ApiService {
                     completion(.failure(error))
                     return
                 }
-                guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else {
+                guard let httpResponse = response as? HTTPURLResponse, (200 ... 299).contains(httpResponse.statusCode) else {
                     completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Failed to upload image"])))
                     return
                 }
@@ -514,7 +507,7 @@ class ApiService {
     }
 
     func removeProfileImage(completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
-        request(endpoint: "/user/removeProfileImage", method: "POST", body: Optional<Data>.none, completion: completion)
+        request(endpoint: "/user/removeProfileImage", method: "POST", body: Data?.none, completion: completion)
     }
 
     func follow(type: String, parentId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
@@ -549,7 +542,7 @@ class ApiService {
             urlComponents.queryItems = queryItems
             endpoint = urlComponents.url!.absoluteString
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func getFollowingUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[FollowedUser], Error>) -> Void) {
@@ -566,7 +559,7 @@ class ApiService {
             urlComponents.queryItems = queryItems
             endpoint = urlComponents.url!.absoluteString
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func getBlockedUsers(before: String? = nil, after: String? = nil, completion: @escaping (Result<[BlockedUser], Error>) -> Void) {
@@ -583,7 +576,7 @@ class ApiService {
             urlComponents.queryItems = queryItems
             endpoint = urlComponents.url!.absoluteString
         }
-        request(endpoint: endpoint, method: "GET", body: Optional<Data>.none, completion: completion)
+        request(endpoint: endpoint, method: "GET", body: Data?.none, completion: completion)
     }
 
     func blockUser(userId: String, completion: @escaping (Result<EmptyResponse, Error>) -> Void) {
@@ -603,24 +596,31 @@ class ApiService {
         }
         request(endpoint: "/user/unblock", method: "POST", body: bodyData, completion: completion)
     }
-    
+
     func deleteAccount(completion: @escaping (Result<Void, Error>) -> Void) {
-        request(endpoint: "/user/deleteAccount", method: "DELETE", body: Optional<Data>.none) { (result: Result<EmptyResponse, Error>) in
+        request(endpoint: "/user/deleteAccount", method: "DELETE", body: Data?.none) { (result: Result<EmptyResponse, Error>) in
             switch result {
             case .success:
                 completion(.success(()))
-            case .failure(let error):
+            case let .failure(error):
                 completion(.failure(error))
             }
         }
     }
 
-    func updateCommunicationSettings(chatThreshold: Int, notifyOnPublish: Bool, notifyOnFollow: Bool, notifyOnReply: Bool, isOnboarding: Bool = false, completion: @escaping (Result<User, Error>) -> Void) {
+    func updateCommunicationSettings(
+        chatThreshold: Int,
+        notifyOnPublish: Bool,
+        notifyOnFollow: Bool,
+        notifyOnReply: Bool,
+        isOnboarding: Bool = false,
+        completion: @escaping (Result<User, Error>) -> Void
+    ) {
         var body: [String: Any] = [
             "chatThreshold": chatThreshold,
             "notifyOnPublish": notifyOnPublish,
             "notifyOnFollow": notifyOnFollow,
-            "notifyOnReply": notifyOnReply
+            "notifyOnReply": notifyOnReply,
         ]
         body["isOnboarding"] = isOnboarding
 

@@ -50,11 +50,11 @@ class BlockedUsersViewModel: ObservableObject {
         ApiService.shared.getBlockedUsers(after: after) { result in
             self.isLoading = false
             switch result {
-            case .success(let newUsers):
+            case let .success(newUsers):
                 if !newUsers.isEmpty {
                     self.users.insert(contentsOf: newUsers, at: 0)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }
@@ -67,7 +67,7 @@ class BlockedUsersViewModel: ObservableObject {
         ApiService.shared.getBlockedUsers(before: before) { result in
             self.isLoading = false
             switch result {
-            case .success(let newUsers):
+            case let .success(newUsers):
                 if newUsers.isEmpty {
                     self.canLoadMore = false
                     return
@@ -77,7 +77,7 @@ class BlockedUsersViewModel: ObservableObject {
                 } else {
                     self.users.append(contentsOf: newUsers)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }
@@ -90,7 +90,7 @@ class BlockedUsersViewModel: ObservableObject {
                 if let index = self.users.firstIndex(where: { $0.id == user.id }) {
                     self.users.remove(at: index)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }

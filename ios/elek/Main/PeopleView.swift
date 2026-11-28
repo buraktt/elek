@@ -56,9 +56,9 @@ struct PeopleView: View {
         ApiService.shared.getSimilarUsers { result in
             isLoading = false
             switch result {
-            case .success(let list):
+            case let .success(list):
                 self.users = list
-            case .failure(let err):
+            case let .failure(err):
                 self.errorMessage = err.localizedDescription
             }
         }
@@ -68,10 +68,10 @@ struct PeopleView: View {
         return await withCheckedContinuation { continuation in
             ApiService.shared.getSimilarUsers { result in
                 switch result {
-                case .success(let list):
+                case let .success(list):
                     self.users = list
                     self.errorMessage = nil
-                case .failure(let err):
+                case let .failure(err):
                     self.errorMessage = err.localizedDescription
                 }
                 continuation.resume()

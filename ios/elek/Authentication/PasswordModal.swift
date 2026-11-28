@@ -45,7 +45,7 @@ struct PasswordModal: View {
 
         let body: [String: String] = ["email": email, "password": password]
 
-        guard let finalBody = try? JSONEncoder().encode(body) else {return}
+        guard let finalBody = try? JSONEncoder().encode(body) else { return }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -85,15 +85,13 @@ struct PasswordModal: View {
                         }
                     }
                 }
+            } else if let data = data, let errorString = String(data: data, encoding: .utf8) {
+                DispatchQueue.main.async {
+                    self.errorMessage = errorString
+                }
             } else {
-                if let data = data, let errorString = String(data: data, encoding: .utf8) {
-                    DispatchQueue.main.async {
-                        self.errorMessage = errorString
-                    }
-                } else {
-                    DispatchQueue.main.async {
-                        self.errorMessage = "An unknown error occurred."
-                    }
+                DispatchQueue.main.async {
+                    self.errorMessage = "An unknown error occurred."
                 }
             }
         }.resume()

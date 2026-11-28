@@ -1,36 +1,36 @@
-import Foundation
-import UserNotifications
-import FirebaseMessaging
 import FirebaseCore
+import FirebaseMessaging
+import Foundation
 import UIKit
+import UserNotifications
 
 class NotificationManager: NSObject, ObservableObject {
     static let shared = NotificationManager()
-    
+
     @Published var fcmToken: String?
-    
-    private override init() {
+
+    override private init() {
         super.init()
         print("NotificationManager initialized")
         #if targetEnvironment(simulator)
-        print("Running on simulator - FCM tokens may not work properly")
+            print("Running on simulator - FCM tokens may not work properly")
         #endif
         // Don't call setupNotifications() here to avoid requesting notification permission
         // immediately when the app launches. Permission will be requested only when
         // explicitly needed via `requestPermission` / `requestPermissionAndRegister`.
         listenForToken()
     }
-    
+
     private func setupNotifications() {
         // Deprecated: logic moved to checkNotificationAuthorization(allowRequest:completion:)
         // kept for backward compatibility but delegate to the unified handler.
         checkNotificationAuthorization(allowRequest: true) { _ in }
     }
-    
+
     private func listenForToken() {
         NotificationCenter.default.addObserver(self, selector: #selector(tokenReceived(_:)), name: .fcmTokenReceived, object: nil)
     }
-    
+
     @objc private func tokenReceived(_ notification: Notification) {
         if let token = notification.userInfo?["token"] as? String {
             print("Received FCM token: \(token)")
@@ -38,7 +38,7 @@ class NotificationManager: NSObject, ObservableObject {
             registerDeviceIfLoggedIn()
         }
     }
-    
+
     func requestPermissionAndRegister() {
         print("Requesting notification permission and registering for remote notifications")
         checkNotificationAuthorization(allowRequest: true) { granted in
@@ -106,24 +106,24 @@ class NotificationManager: NSObject, ObservableObject {
             }
         }
     }
-    
+
     func debugTokenRetrieval() {
         print("=== DEBUG: Starting token retrieval ===")
         checkFirebaseConfiguration()
         getCurrentFCMToken()
         print("=== DEBUG: Token retrieval initiated ===")
     }
-    
+
     func checkFirebaseConfiguration() {
         if FirebaseApp.app() != nil {
             print("Firebase is properly configured")
         } else {
             print("Firebase is not configured")
         }
-        
+
         print("FCM token: \(fcmToken ?? "nil")")
     }
-    
+
     func getCurrentFCMToken() {
         Messaging.messaging().token { token, error in
             if let error = error {
@@ -135,21 +135,21 @@ class NotificationManager: NSObject, ObservableObject {
             }
         }
     }
-    
+
     private func registerDeviceIfLoggedIn() {
         guard let token = fcmToken, TokenStorage.shared.getAccessToken() != nil else { return }
-        
+
         let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
         ApiService.shared.registerDevice(deviceToken: token, deviceId: deviceId, platform: "ios") { result in
             switch result {
             case .success:
                 print("Device registered successfully")
-            case .failure(let error):
+            case let .failure(error):
                 print("Failed to register device: \(error)")
             }
         }
     }
-    
+
     func registerDevice() {
         registerDeviceIfLoggedIn()
     }

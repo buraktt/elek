@@ -62,9 +62,9 @@ private struct CommentsContentView: View {
 struct CommentsScreen: View {
     let type: String
     let parent: String
-    // When true, this screen was opened from the QuestionScreen so the
-    // preview at the top should not navigate back to the question (avoids
-    // pushing the same screen again).
+    /// When true, this screen was opened from the QuestionScreen so the
+    /// preview at the top should not navigate back to the question (avoids
+    /// pushing the same screen again).
     let openedFromQuestionScreen: Bool
 
     @State private var comments: [Comment] = []
@@ -132,7 +132,11 @@ struct CommentsScreen: View {
                                     .font(.caption)
                                     .padding(4)
                                     .fixedSize(horizontal: false, vertical: true)
-                                    .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
+                                    .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(
+                                        red: 0.4,
+                                        green: 0.4,
+                                        blue: 0.8
+                                    ))
                                     .foregroundColor(.white)
                                     .cornerRadius(8)
                             )
@@ -203,21 +207,20 @@ struct CommentsScreen: View {
     }
 
     private func loadQuestion() {
-        self.loadErrorMessage = nil
+        loadErrorMessage = nil
         // Clear any transient inline error so successful loads remove the message
-        self.errorMessage = nil
-        
+        errorMessage = nil
+
         ApiService.shared.getQuestion(id: parent) { result in
-            
             switch result {
-            case .success(let question):
+            case let .success(question):
                 self.question = question
-                
+
                 // Clear inline error when question successfully loaded
                 self.errorMessage = nil
                 // After successfully loading question, load comments
                 self.loadComments()
-            case .failure(let error):
+            case let .failure(error):
                 if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
                     self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
                     self.errorMessage = self.loadErrorMessage
@@ -233,8 +236,8 @@ struct CommentsScreen: View {
     private func loadComments() {
         guard !isLoading else { return }
         // Clear any inline error while (re)loading comments
-        self.errorMessage = nil
-        
+        errorMessage = nil
+
         isLoading = true
 
         let oldestComment = comments.min(by: { $0.getCreationDate() < $1.getCreationDate() })
@@ -242,9 +245,9 @@ struct CommentsScreen: View {
 
         ApiService.shared.getComments(type: type, parent: parent, before: oldestCommentId) { result in
             isLoading = false
-            
+
             switch result {
-            case .success(let newComments):
+            case let .success(newComments):
                 // Clear inline error on successful comments load
                 self.errorMessage = nil
                 if newComments.isEmpty {
@@ -253,7 +256,7 @@ struct CommentsScreen: View {
                     comments.append(contentsOf: newComments)
                     canLoadMore = newComments.count == 20
                 }
-            case .failure(let error):
+            case let .failure(error):
                 // If comments endpoint returns NOT_VOTED, mirror QuestionScreen behavior
                 if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
                     self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
@@ -273,15 +276,14 @@ struct CommentsScreen: View {
 
         isSending = true
         errorMessage = nil
-    
 
         ApiService.shared.createComment(type: "question", parent: parent, text: newCommentText) { result in
             isSending = false
             switch result {
-            case .success(let newComment):
+            case let .success(newComment):
                 comments.insert(newComment, at: 0)
                 newCommentText = ""
-            case .failure(let error):
+            case let .failure(error):
                 self.errorMessage = error.localizedDescription
             }
         }
@@ -290,25 +292,27 @@ struct CommentsScreen: View {
     private func react(to comment: Comment, with reaction: String) {
         ApiService.shared.createReaction(type: "comment", parent: comment.id, reaction: reaction) { result in
             switch result {
-            case .success(let response):
+            case let .success(response):
                 if let response = response, let index = self.comments.firstIndex(where: { $0.id == response.parent }) {
                     self.comments[index].likes = response.likes
                     self.comments[index].dislikes = response.dislikes
                 }
-            case .failure(let error):
+            case let .failure(error):
                 self.errorMessage = error.localizedDescription
             }
         }
     }
 
-    // Decide whether to show the highlighted choice for a comment at `index` in `items`.
-    // Logic mirrors previous behavior from BubbleListView: show the highlight when the
-    // next item is from a different author or a different day.
+    /// Decide whether to show the highlighted choice for a comment at `index` in `items`.
+    /// Logic mirrors previous behavior from BubbleListView: show the highlight when the
+    /// next item is from a different author or a different day.
     private func shouldShowChoice(index: Int, items: [Comment]) -> Bool {
         guard index < items.count else { return true }
 
         let current = items[index]
-        if index == items.count - 1 { return true }
+        if index == items.count - 1 {
+            return true
+        }
 
         let next = items[index + 1]
         return current.createdBy != next.createdBy ||
@@ -408,7 +412,7 @@ struct PreviewCommentsScreen: View {
         choices: [
             Choice(id: "001u7COv2dKreK1K2jpK", text: "Müslüm Gürses ", votes: 15),
             Choice(id: "001u7COv3hpPYR3w7G9R", text: "Erkin Koray", votes: 1),
-            Choice(id: "001u7COv4Y0JDI4Uwezu", text: "Orhan Gencebay", votes: 0)
+            Choice(id: "001u7COv4Y0JDI4Uwezu", text: "Orhan Gencebay", votes: 0),
         ],
         votes: 16,
         skips: 0,
@@ -460,7 +464,9 @@ struct PreviewCommentsScreen: View {
             shouldShowChoice: { idx, items in
                 guard idx < items.count else { return true }
                 let current = items[idx]
-                if idx == items.count - 1 { return true }
+                if idx == items.count - 1 {
+                    return true
+                }
                 let next = items[idx + 1]
                 return current.createdBy != next.createdBy ||
                     !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: next.getCreationDate())
@@ -479,7 +485,7 @@ struct PreviewCommentsScreen: View {
                                   isProfileImageSafe: nil)
 
             // Randomly pick some comments to be from preview user
-            comments = comments.enumerated().map { idx, c in
+            comments = comments.enumerated().map { _, c in
                 if Bool.random() {
                     return Comment(id: c.id,
                                    type: c.type,

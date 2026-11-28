@@ -54,7 +54,7 @@ struct HomeScreen: View {
                     navigationState.selectedTab = 3 // Switch to chat tab
                     navigationState.navigateToChat = false // Reset the flag
                     print("HomeScreen: Switched to chat tab, new tab: \(navigationState.selectedTab)")
-                    
+
                     // Navigate to chat detail if we have a chatId
                     if let chatId = navigationState.chatIdToNavigate {
                         print("HomeScreen: Navigating to chat detail: \(chatId)")
@@ -99,7 +99,6 @@ struct HomeScreen: View {
         }
     }
 }
-
 
 struct HomeScreen_Previews: PreviewProvider {
     static var previews: some View {

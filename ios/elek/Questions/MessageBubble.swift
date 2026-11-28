@@ -14,12 +14,12 @@ struct MessageBubble: View {
     var showHighlight: Bool = true
     var currentUserColor: Color = .green
     var otherUserColor: Color = .blue
-    var currentUserHighlight: Color = Color(red: 0.4, green: 0.8, blue: 0.4) // Darker green
-    var otherUserHighlight: Color = Color(red: 0.4, green: 0.4, blue: 0.8) // Darker blue
-    
+    var currentUserHighlight: Color = .init(red: 0.4, green: 0.8, blue: 0.4) // Darker green
+    var otherUserHighlight: Color = .init(red: 0.4, green: 0.4, blue: 0.8) // Darker blue
+
     var body: some View {
         let maxWidth = min(280, UIScreen.main.bounds.width * 0.7)
-        
+
         VStack(alignment: .leading, spacing: 6) {
             // HStack {
             if let username = username {
@@ -28,7 +28,7 @@ struct MessageBubble: View {
                     .bold()
                     .foregroundColor(.white.opacity(0.8))
                     .lineLimit(1)
-            } 
+            }
             // Render the provided highlight view if present and enabled by
             // showHighlight. The caller is responsible for styling the view.
             if showHighlight, let highlightView = highlightView {
@@ -44,8 +44,6 @@ struct MessageBubble: View {
                         .foregroundColor(.white.opacity(0.8))
                 }
             }
-            
-            
         }
         .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
         .foregroundColor(.white)
@@ -59,17 +57,16 @@ struct MessageBubble: View {
             //     MessageBubbleShape(isCurrentUser: isCurrentUser, showTail: showTail)
             //         .fill(isCurrentUser ? currentUserColor : otherUserColor)
         )
-        .overlay(alignment: isCurrentUser ? .bottomTrailing: .bottomLeading) {
+        .overlay(alignment: isCurrentUser ? .bottomTrailing : .bottomLeading) {
             if showTail {
                 Circle()
                     .fill(isCurrentUser ? currentUserColor : otherUserColor)
                     .frame(width: 6, height: 6)
                     .overlay(
                         Circle()
-                            .stroke((isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15)), lineWidth: 0.5)
+                            .stroke(isCurrentUser ? currentUserColor.opacity(0.2) : otherUserColor.opacity(0.15), lineWidth: 0.5)
                     )
-                                        .offset(x: isCurrentUser ? 10 : -10, y: -26)
-                
+                    .offset(x: isCurrentUser ? 10 : -10, y: -26)
                     .shadow(color: (isCurrentUser ? currentUserColor : otherUserColor).opacity(0.3), radius: 2, x: 0, y: 1)
             }
         }

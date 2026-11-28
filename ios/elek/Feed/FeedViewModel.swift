@@ -20,13 +20,13 @@ class FeedViewModel: ObservableObject {
             ApiService.shared.getFeed(after: after) { result in
                 self.isLoading = false
                 switch result {
-                case .success(let newItems):
+                case let .success(newItems):
                     if !newItems.isEmpty {
                         self.feedItems.insert(contentsOf: newItems.reversed(), at: 0)
                         self.scrollToId = self.feedItems.first?.id
                         self.separatorId = self.feedItems[newItems.count - 1].id
                     }
-                case .failure(let error):
+                case let .failure(error):
                     print(error.localizedDescription)
                 }
                 continuation.resume()
@@ -41,7 +41,7 @@ class FeedViewModel: ObservableObject {
         ApiService.shared.getFeed(before: before) { result in
             self.isLoading = false
             switch result {
-            case .success(let newItems):
+            case let .success(newItems):
                 if newItems.isEmpty {
                     self.canLoadMore = false
                     return
@@ -51,7 +51,7 @@ class FeedViewModel: ObservableObject {
                 } else {
                     self.feedItems.append(contentsOf: newItems)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }
@@ -61,11 +61,11 @@ class FeedViewModel: ObservableObject {
         let after = feedItems.first?.id
         ApiService.shared.getFeedCount(after: after) { result in
             switch result {
-            case .success(let count):
+            case let .success(count):
                 DispatchQueue.main.async {
                     self.newItemsCount = count
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print("Failed to fetch feed count: \(error.localizedDescription)")
             }
         }

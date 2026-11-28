@@ -23,6 +23,7 @@ struct RaisedBox<Content: View>: View {
         self.boxColor = boxColor
         self.content = content()
     }
+
     var body: some View {
         VStack(spacing: 8) {
             content

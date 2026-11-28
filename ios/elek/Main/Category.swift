@@ -5,4 +5,3 @@ struct Category: Codable, Identifiable, Hashable {
     let label: String
     let isActive: Bool?
 }
-

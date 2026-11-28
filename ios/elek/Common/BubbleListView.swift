@@ -64,7 +64,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
                     .padding(.top, 8)
             }
 
-            GeometryReader { geometry in
+            GeometryReader { _ in
                 ScrollView {
                     LazyVStack {
                         if isLoading && sortedItems.isEmpty {
@@ -78,7 +78,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                 .rotationEffect(.degrees(180))
                                 .scaleEffect(x: -1, y: 1, anchor: .center)
                         } else {
-                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { (index, item) in
+                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
                                 rowView(index: index, item: item)
                             }
                         }
@@ -184,12 +184,15 @@ struct BubbleListView<Item: BubbleListItem>: View {
     }
 
     // MARK: - Helpers
+
     private func shouldShowDateHeader(for index: Int) -> Bool {
         guard index < sortedItems.count else { return false }
 
         let current = sortedItems[index]
 
-        if index == sortedItems.count - 1 { return true }
+        if index == sortedItems.count - 1 {
+            return true
+        }
 
         let previousInDisplay = sortedItems[index + 1]
         return !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: previousInDisplay.getCreationDate())
@@ -199,25 +202,28 @@ struct BubbleListView<Item: BubbleListItem>: View {
         guard index < sortedItems.count else { return true }
 
         let current = sortedItems[index]
-        if index == 0 { return true }
+        if index == 0 {
+            return true
+        }
 
         let previous = sortedItems[index - 1]
         return current.authorId != previous.authorId ||
-        !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: previous.getCreationDate())
+            !Calendar.current.isDate(current.getCreationDate(), inSameDayAs: previous.getCreationDate())
     }
 
     // Note: shouldShowHighlight is provided by the caller (e.g. CommentsScreen)
 }
 
 extension BubbleListView {
-    // Compute the optional highlight AnyView for a specific item index.
+    /// Compute the optional highlight AnyView for a specific item index.
     private func computeHighlightView(for index: Int, item: Item, isCurrentUser: Bool) -> AnyView? {
         if let provider = highlightViewProvider {
             return provider(index, sortedItems)
         }
 
         if type == "question", let choiceId = item.choiceId,
-           let text = question?.choices.first(where: { $0.id == choiceId })?.text {
+           let text = question?.choices.first(where: { $0.id == choiceId })?.text
+        {
             return AnyView(
                 Text(text)
                     .font(.caption)
@@ -345,8 +351,8 @@ extension BubbleListView {
 // (date logic delegated to Date.timeAgoDisplay())
 
 extension BubbleListView {
-    // Render a centered, untransformed view for the overlay when a message is
-    // long-pressed. This uses the same visual components but keeps them upright.
+    /// Render a centered, untransformed view for the overlay when a message is
+    /// long-pressed. This uses the same visual components but keeps them upright.
     @ViewBuilder
     private func rowViewForOverlay(item: Item) -> some View {
         let isCurrentUser = item.authorId == userStore.user?.id

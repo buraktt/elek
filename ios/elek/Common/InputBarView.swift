@@ -16,9 +16,10 @@ struct InputBarView: View {
          lineLimit: Int = 5,
          filled: Bool = true,
          strokeColor: Color? = nil,
-         onSend: @escaping () -> Void) {
+         onSend: @escaping () -> Void)
+    {
         self.placeholder = placeholder
-        self._text = text
+        _text = text
         self.maxLength = maxLength
         self.lineLimit = lineLimit
         self.filled = filled

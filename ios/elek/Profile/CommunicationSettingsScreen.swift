@@ -15,7 +15,7 @@ struct CommunicationSettingsScreen: View {
         Form {
             Section(header: Text(LocalizedStrings.Communication.chatThresholdHeader)) {
                 VStack(alignment: .leading) {
-                    Slider(value: $chatThreshold, in: 0...100, step: 1)
+                    Slider(value: $chatThreshold, in: 0 ... 100, step: 1)
                     Text("\(Int(chatThreshold))")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
@@ -88,14 +88,20 @@ struct CommunicationSettingsScreen: View {
         let needsNotificationPermission = notifyOnPublish || notifyOnFollow || notifyOnReply
 
         func performUpdate() {
-            ApiService.shared.updateCommunicationSettings(chatThreshold: Int(chatThreshold), notifyOnPublish: notifyOnPublish, notifyOnFollow: notifyOnFollow, notifyOnReply: notifyOnReply, isOnboarding: true) { result in
+            ApiService.shared.updateCommunicationSettings(
+                chatThreshold: Int(chatThreshold),
+                notifyOnPublish: notifyOnPublish,
+                notifyOnFollow: notifyOnFollow,
+                notifyOnReply: notifyOnReply,
+                isOnboarding: true
+            ) { result in
                 DispatchQueue.main.async {
                     self.saving = false
                     switch result {
-                    case .success(let updatedUser):
+                    case let .success(updatedUser):
                         self.userStore.user = updatedUser
                         self.presentationMode.wrappedValue.dismiss()
-                    case .failure(let error):
+                    case let .failure(error):
                         self.errorMessage = error.localizedDescription
                     }
                 }

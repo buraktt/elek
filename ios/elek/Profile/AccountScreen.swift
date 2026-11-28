@@ -29,7 +29,6 @@ struct AccountScreen: View {
                             .clipShape(Circle())
                         }
                         .padding()
-
                     }
                     Text(user.name)
                         .font(.title)
@@ -38,7 +37,7 @@ struct AccountScreen: View {
                             .font(.subheadline)
                     }
                 }
-                
+
                 List {
                     NavigationLink(destination: FollowingScreen()) {
                         Text(LocalizedStrings.Following.followingTitle)
@@ -98,7 +97,7 @@ struct AccountScreen: View {
                     .default(Text(LocalizedStrings.Account.selectFromLibrary)) {
                         self.sourceType = .photoLibrary
                         self.showingImagePicker = true
-                    }
+                    },
                 ]
 
                 if userStore.user?.profileImage != nil {
@@ -125,7 +124,7 @@ struct AccountScreen: View {
             case .success:
                 self.userStore.user?.profileImage = nil
                 self.userStore.user?.isProfileImageSafe = true
-            case .failure(let error):
+            case let .failure(error):
                 print("Error removing image: \(error)")
             }
         }
@@ -137,25 +136,25 @@ struct AccountScreen: View {
 
             ApiService.shared.startUpload { result in
                 switch result {
-                case .success(let response):
+                case let .success(response):
                     guard let url = URL(string: response.signedUrl) else { return }
                     ApiService.shared.uploadImage(to: url, with: imageData) { result in
                         switch result {
                         case .success:
                             ApiService.shared.finalizeUpload(imageId: response.id) { result in
                                 switch result {
-                                case .success(let response):
+                                case let .success(response):
                                     self.userStore.user?.profileImage = response.profileImage
                                     self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
-                                case .failure(let error):
+                                case let .failure(error):
                                     print("Error finalizing upload: \(error)")
                                 }
                             }
-                        case .failure(let error):
+                        case let .failure(error):
                             print("Error uploading image: \(error)")
                         }
                     }
-                case .failure(let error):
+                case let .failure(error):
                     print("Error starting upload: \(error)")
                 }
             }
@@ -207,7 +206,7 @@ struct ImagePicker: UIViewControllerRepresentable {
         return picker
     }
 
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+    func updateUIViewController(_: UIImagePickerController, context _: Context) {}
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -220,7 +219,7 @@ struct ImagePicker: UIViewControllerRepresentable {
             self.parent = parent
         }
 
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             if let image = info[.originalImage] as? UIImage {
                 parent.completion(image)
             }

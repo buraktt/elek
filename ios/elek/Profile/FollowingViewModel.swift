@@ -15,11 +15,11 @@ class FollowingViewModel: ObservableObject {
         ApiService.shared.getFollowingUsers(after: after) { result in
             self.isLoading = false
             switch result {
-            case .success(let newUsers):
+            case let .success(newUsers):
                 if !newUsers.isEmpty {
                     self.users.insert(contentsOf: newUsers, at: 0)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }
@@ -32,7 +32,7 @@ class FollowingViewModel: ObservableObject {
         ApiService.shared.getFollowingUsers(before: before) { result in
             self.isLoading = false
             switch result {
-            case .success(let newUsers):
+            case let .success(newUsers):
                 if newUsers.isEmpty {
                     self.canLoadMore = false
                     return
@@ -42,7 +42,7 @@ class FollowingViewModel: ObservableObject {
                 } else {
                     self.users.append(contentsOf: newUsers)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }
@@ -53,7 +53,7 @@ class FollowingViewModel: ObservableObject {
             switch result {
             case .success:
                 self.users.removeAll { $0.userId == userId }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }

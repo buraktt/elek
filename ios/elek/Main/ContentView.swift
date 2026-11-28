@@ -70,7 +70,7 @@ struct ContentView: View {
                 }
             }
             // routing driven entirely by server-provided user.state; no local registration flag
-            .onChange(of: isLoggedIn) { oldValue, newValue in
+            .onChange(of: isLoggedIn) { _, newValue in
                 if !newValue {
                     TokenStorage.shared.clearTokens()
                     userStore.user = nil
@@ -98,7 +98,7 @@ struct ContentView: View {
                 isShowingSplash = false
             }
             switch result {
-            case .success(let user):
+            case let .success(user):
                 userStore.user = user
                 // Routing is handled by server-provided state (no local boolean guard needed)
 
@@ -116,7 +116,7 @@ struct ContentView: View {
                 NotificationManager.shared.checkFirebaseConfiguration()
                 // NotificationManager.shared.debugTokenRetrieval()
                 NotificationManager.shared.registerDevice()
-            case .failure(let error):
+            case let .failure(error):
                 if let nsError = error as NSError?, nsError.domain == "ApiService", nsError.code == 401 {
                     userStore.user = nil
                     isLoggedIn = false

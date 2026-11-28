@@ -130,10 +130,10 @@ struct RegistrationDetailScreen: View {
             DispatchQueue.main.async {
                 isLoading = false
                 switch result {
-                case .success(let user):
+                case let .success(user):
                     userStore.user = user
-                    // registrationCompleted flag removed; routing uses server-provided `state`
-                case .failure(let error):
+                // registrationCompleted flag removed; routing uses server-provided `state`
+                case let .failure(error):
                     self.errorMessage = error.localizedDescription
                 }
             }

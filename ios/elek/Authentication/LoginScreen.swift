@@ -1,6 +1,6 @@
-import SwiftUI
-import GoogleSignIn
 import AuthenticationServices
+import GoogleSignIn
+import SwiftUI
 
 protocol NetworkSession {
     func dataTask(with request: URLRequest, completionHandler: @escaping @Sendable (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask
@@ -87,9 +87,9 @@ struct LoginScreen: View {
                 request.requestedScopes = [.fullName, .email]
             } onCompletion: { result in
                 switch result {
-                case .success(let authResults):
+                case let .success(authResults):
                     handleAppleSignIn(authResults)
-                case .failure(let error):
+                case let .failure(error):
                     DispatchQueue.main.async {
                         self.errorMessage = error.localizedDescription
                     }
@@ -112,7 +112,7 @@ struct LoginScreen: View {
 
         let body: [String: String] = ["email": email]
 
-        guard let finalBody = try? JSONEncoder().encode(body) else {return}
+        guard let finalBody = try? JSONEncoder().encode(body) else { return }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -139,15 +139,13 @@ struct LoginScreen: View {
                     self.showPasswordModal = true
                     self.errorMessage = nil
                 }
+            } else if let data = data, let errorString = String(data: data, encoding: .utf8) {
+                DispatchQueue.main.async {
+                    self.errorMessage = errorString
+                }
             } else {
-                if let data = data, let errorString = String(data: data, encoding: .utf8) {
-                    DispatchQueue.main.async {
-                        self.errorMessage = errorString
-                    }
-                } else {
-                    DispatchQueue.main.async {
-                        self.errorMessage = LocalizedStrings.Login.unknownError
-                    }
+                DispatchQueue.main.async {
+                    self.errorMessage = LocalizedStrings.Login.unknownError
                 }
             }
         }.resume()
@@ -156,8 +154,9 @@ struct LoginScreen: View {
     func signInWithGoogle() {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let window = windowScene.windows.first,
-              let presentingViewController = window.rootViewController else {
-            self.errorMessage = "Unable to present Google Sign-In"
+              let presentingViewController = window.rootViewController
+        else {
+            errorMessage = "Unable to present Google Sign-In"
             return
         }
 
@@ -185,10 +184,10 @@ struct LoginScreen: View {
         ApiService.shared.loginWithGoogle(idToken: idToken) { result in
             DispatchQueue.main.async {
                 switch result {
-                case .success(let loginResponse):
+                case let .success(loginResponse):
                     TokenStorage.shared.storeTokens(accessToken: loginResponse.accessToken, refreshToken: loginResponse.refreshToken)
                     self.onLoginSuccess()
-                case .failure(let error):
+                case let .failure(error):
                     self.errorMessage = error.localizedDescription
                 }
             }
@@ -201,14 +200,15 @@ struct LoginScreen: View {
             guard let identityToken = appleIDCredential.identityToken,
                   let identityTokenString = String(data: identityToken, encoding: .utf8),
                   let authorizationCode = appleIDCredential.authorizationCode,
-                  let authorizationCodeString = String(data: authorizationCode, encoding: .utf8) else {
+                  let authorizationCodeString = String(data: authorizationCode, encoding: .utf8)
+            else {
                 DispatchQueue.main.async {
                     self.errorMessage = "Failed to get identity token or authorization code"
                 }
                 return
             }
             // Send the identity token and authorization code to the backend
-            self.loginWithApple(idToken: identityTokenString, authorizationCode: authorizationCodeString)
+            loginWithApple(idToken: identityTokenString, authorizationCode: authorizationCodeString)
         default:
             DispatchQueue.main.async {
                 self.errorMessage = "Unexpected authorization result"
@@ -220,10 +220,10 @@ struct LoginScreen: View {
         ApiService.shared.loginWithApple(idToken: idToken, authorizationCode: authorizationCode) { result in
             DispatchQueue.main.async {
                 switch result {
-                case .success(let loginResponse):
+                case let .success(loginResponse):
                     TokenStorage.shared.storeTokens(accessToken: loginResponse.accessToken, refreshToken: loginResponse.refreshToken)
                     self.onLoginSuccess()
-                case .failure(let error):
+                case let .failure(error):
                     self.errorMessage = error.localizedDescription
                 }
             }

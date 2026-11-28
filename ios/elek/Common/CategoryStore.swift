@@ -20,9 +20,9 @@ class CategoryStore: ObservableObject {
             DispatchQueue.main.async {
                 self?.isLoading = false
                 switch result {
-                case .success(let fetchedCategories):
+                case let .success(fetchedCategories):
                     self?.categories = fetchedCategories
-                case .failure(let error):
+                case let .failure(error):
                     self?.errorMessage = error.localizedDescription
                 }
             }

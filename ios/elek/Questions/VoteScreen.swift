@@ -8,10 +8,10 @@ struct VoteScreen: View {
     @State private var errorMessage: String?
     @State private var badgeErrorData: BadgeErrorData?
     @ObservedObject var navigationState: NavigationState
-    // Optional question id to load a specific question for voting
+    /// Optional question id to load a specific question for voting
     var questionId: String? = nil
-    // Optional callback invoked when a vote is successfully submitted.
-    // If provided, VoteScreen will call this instead of switching tabs.
+    /// Optional callback invoked when a vote is successfully submitted.
+    /// If provided, VoteScreen will call this instead of switching tabs.
     var onSubmit: (() -> Void)? = nil
 
     var body: some View {
@@ -36,14 +36,14 @@ struct VoteScreen: View {
                                 .padding(.bottom, 8)
                                 .frame(maxWidth: .infinity, alignment: .center)
                                 .multilineTextAlignment(.center)
-                            
+
                             // Choices
                             VStack {
                                 ForEach(Array(question.choices.enumerated()), id: \.element.id) { index, choice in
                                     choiceView(for: choice, at: index)
                                 }
                             }
-                            
+
                             // Add bottom padding to account for overlaid buttons and grid
                             Spacer()
                                 .frame(height: 200)
@@ -69,7 +69,7 @@ struct VoteScreen: View {
                         }
                     }
                 }
-                
+
                 // Grid view at bottom (above action buttons)
                 if question != nil && !question!.choices.isEmpty {
                     VStack(spacing: 0) {
@@ -81,7 +81,7 @@ struct VoteScreen: View {
                                 Color(.systemBackground)
                                     .edgesIgnoringSafeArea(.bottom)
                             )
-                        
+
                         // Action buttons at very bottom
                         VoteActionsView(
                             skipAction: loadNextQuestion,
@@ -121,9 +121,9 @@ struct VoteScreen: View {
         ApiService.shared.getNextQuestion { result in
             isLoading = false
             switch result {
-            case .success(let question):
+            case let .success(question):
                 self.question = question
-            case .failure(let error):
+            case let .failure(error):
                 if let apiError = error as? ApiError, apiError.code == "BADGE_NOT_SATISFIED" {
                     self.badgeErrorData = apiError.data
                 } else {
@@ -132,7 +132,6 @@ struct VoteScreen: View {
             }
         }
     }
-
 
     private func loadQuestionForVote(id: String) {
         isLoading = true
@@ -142,9 +141,9 @@ struct VoteScreen: View {
         ApiService.shared.getQuestionForVote(id: id) { result in
             isLoading = false
             switch result {
-            case .success(let question):
+            case let .success(question):
                 self.question = question
-            case .failure(let error):
+            case let .failure(error):
                 if let apiError = error as? ApiError, apiError.code == "BADGE_NOT_SATISFIED" {
                     self.badgeErrorData = apiError.data
                 } else {
@@ -153,6 +152,7 @@ struct VoteScreen: View {
             }
         }
     }
+
     private func submitVote() {
         guard let question = question, let choiceId = selectedChoiceId else { return }
         ApiService.shared.saveVote(questionId: question.id, choiceId: choiceId) { result in
@@ -166,12 +166,12 @@ struct VoteScreen: View {
                     self.navigationState.selectedTab = 1
                     self.isPresented = false
                 }
-            case .failure(let error):
+            case let .failure(error):
                 self.errorMessage = error.localizedDescription
             }
         }
     }
-    
+
     private func choiceView(for choice: Choice, at index: Int) -> some View {
         Button(action: {
             self.selectedChoiceId = choice.id
@@ -183,9 +183,9 @@ struct VoteScreen: View {
                     .multilineTextAlignment(.leading)
                     .padding(.leading, 12)
                     .padding(.vertical, 12)
-                
+
                 Spacer()
-                
+
                 // Numbered circle
                 if selectedChoiceId == choice.id {
                     Image(systemName: "\(index + 1).circle.fill")
@@ -211,16 +211,15 @@ struct VoteScreen: View {
     }
 }
 
-
 struct VoteChoicesGridView: View {
     let choices: [Choice]
     @Binding var selectedChoiceId: String?
-    
+
     var body: some View {
         // Precompute chunked choices to help type-checker
         let enumeratedChoices = Array(choices.enumerated())
         let chunkedChoices = enumeratedChoices.chunked(into: 4)
-        
+
         VStack(spacing: 12) {
             ForEach(chunkedChoices.indices, id: \.self) { rowIndex in
                 let row = chunkedChoices[rowIndex]
@@ -233,7 +232,7 @@ struct VoteChoicesGridView: View {
                                 Circle()
                                     .fill(self.selectedChoiceId == choice.id ? Color.blue : Color.gray.opacity(0.2))
                                     .frame(width: 50, height: 50)
-                                
+
                                 Text("\(index + 1)")
                                     .font(.system(size: 18, weight: .semibold))
                                     .foregroundColor(self.selectedChoiceId == choice.id ? .white : .primary)
@@ -265,9 +264,9 @@ struct VoteActionsView: View {
                 .cornerRadius(16)
                 .shadow(color: Color.gray.opacity(0.3), radius: 0, x: 0, y: 2)
             }
-            
+
             Spacer(minLength: 0)
-            
+
             Button(action: submitAction) {
                 HStack(spacing: 6) {
                     Text(LocalizedStrings.Common.submit)

@@ -1,8 +1,5 @@
 import Foundation
 
-
-import Foundation
-
 struct User: Codable, Equatable {
     let id: String
     let name: String
@@ -18,19 +15,4 @@ struct User: Codable, Equatable {
     var notifyOnPublish: Bool?
     var notifyOnFollow: Bool?
     var notifyOnReply: Bool?
-
-    static func == (lhs: User, rhs: User) -> Bool {
-        lhs.id == rhs.id &&
-        lhs.name == rhs.name &&
-    lhs.birthday == rhs.birthday &&
-        lhs.profileImageUrl == rhs.profileImageUrl &&
-        lhs.profileImage == rhs.profileImage &&
-        lhs.isProfileImageSafe == rhs.isProfileImageSafe &&
-        lhs.categories == rhs.categories
-        && lhs.chatThreshold == rhs.chatThreshold
-        && lhs.notifyOnPublish == rhs.notifyOnPublish
-        && lhs.notifyOnFollow == rhs.notifyOnFollow
-        && lhs.notifyOnReply == rhs.notifyOnReply
-        && lhs.state == rhs.state
-    }
 }

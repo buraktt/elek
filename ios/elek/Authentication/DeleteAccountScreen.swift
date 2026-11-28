@@ -58,7 +58,7 @@ struct DeleteAccountScreen: View {
                         onLogout()
                         self.presentationMode.wrappedValue.dismiss()
                     }
-                case .failure(let error):
+                case let .failure(error):
                     errorMessage = error.localizedDescription
                 }
             }

@@ -18,4 +18,3 @@ struct FeedTypeTagView: View {
         .cornerRadius(8)
     }
 }
-

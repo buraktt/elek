@@ -66,11 +66,11 @@ class MyQuestionsViewModel: ObservableObject {
         ApiService.shared.getMyVotes(after: after) { result in
             self.isLoading = false
             switch result {
-            case .success(let newVotes):
+            case let .success(newVotes):
                 if !newVotes.isEmpty {
                     self.votes.insert(contentsOf: newVotes, at: 0)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }
@@ -83,7 +83,7 @@ class MyQuestionsViewModel: ObservableObject {
         ApiService.shared.getMyVotes(before: before) { result in
             self.isLoading = false
             switch result {
-            case .success(let newVotes):
+            case let .success(newVotes):
                 if newVotes.isEmpty {
                     self.canLoadMore = false
                     return
@@ -93,7 +93,7 @@ class MyQuestionsViewModel: ObservableObject {
                 } else {
                     self.votes.append(contentsOf: newVotes)
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print(error.localizedDescription)
             }
         }

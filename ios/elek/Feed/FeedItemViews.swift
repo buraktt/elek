@@ -14,21 +14,20 @@ struct VoteFeedItemView: View {
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
-            HStack() {
+            HStack {
                 if let data = item.data, let questionId = item.question {
                     NavigationLink(destination: QuestionScreen(questionId: questionId, embeddedInTab: false)) {
                         VStack(alignment: .leading) {
-                        Text(data.question ?? "")
-                            .font(.headline)
-                        Text(data.choice ?? "")
-                            .font(.subheadline)
+                            Text(data.question ?? "")
+                                .font(.headline)
+                            Text(data.choice ?? "")
+                                .font(.subheadline)
                         }
                     }
                     .buttonStyle(PlainButtonStyle())
                 }
             }
             .padding(EdgeInsets(top: 0, leading: 65, bottom: 16, trailing: 16))
-
         }
     }
 }
@@ -51,7 +50,7 @@ struct FollowingFeedItemView: View {
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
-            HStack() {
+            HStack {
                 if let questionId = item.question {
                     if let data = item.data {
                         NavigationLink(destination: QuestionScreen(questionId: questionId, embeddedInTab: false)) {
@@ -71,7 +70,6 @@ struct FollowingFeedItemView: View {
                 }
             }
             .padding(EdgeInsets(top: 0, leading: 65, bottom: 16, trailing: 16))
-
         }
     }
 }
@@ -90,14 +88,13 @@ struct BadgeFeedItemView: View {
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
-            HStack() {
+            HStack {
                 if let meta = item.meta {
                     Text(meta.badge ?? "")
                         .font(.headline)
                 }
             }
             .padding(EdgeInsets(top: 0, leading: 65, bottom: 16, trailing: 16))
-
         }
     }
 }
@@ -116,8 +113,8 @@ struct CommentFeedItemView: View {
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
-            HStack() {
-                    if let data = item.data, let questionId = item.question {
+            HStack {
+                if let data = item.data, let questionId = item.question {
                     NavigationLink(destination: CommentsScreen(type: "question", parent: questionId, openedFromQuestionScreen: false)) {
                         VStack(alignment: .leading) {
                             Text(data.question ?? "")
@@ -130,14 +127,13 @@ struct CommentFeedItemView: View {
                 }
             }
             .padding(EdgeInsets(top: 0, leading: 65, bottom: 16, trailing: 16))
-
         }
     }
 }
 
 struct FeedItemView: View {
     let item: FeedItem
-    
+
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
@@ -150,7 +146,7 @@ struct FeedItemView: View {
             }
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
-            HStack() {
+            HStack {
                 if let questionId = item.question {
                     NavigationLink(destination: QuestionScreen(questionId: questionId, embeddedInTab: false)) {
                         Text(item.data?.question ?? "")

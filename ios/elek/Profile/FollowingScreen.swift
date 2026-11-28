@@ -45,7 +45,6 @@ struct FollowingScreen: View {
     }
 }
 
-
 struct FollowingScreen_Previews: PreviewProvider {
     static var previews: some View {
         FollowingScreen()

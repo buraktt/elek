@@ -1,8 +1,7 @@
-import UserNotifications
 import UIKit
+import UserNotifications
 
 class NotificationService: UNNotificationServiceExtension {
-
     var contentHandler: ((UNNotificationContent) -> Void)?
     var bestAttemptContent: UNMutableNotificationContent?
 
@@ -21,7 +20,7 @@ class NotificationService: UNNotificationServiceExtension {
         }
 
         // Download image
-        downloadImage(from: imageUrl) { [weak self] (attachment) in
+        downloadImage(from: imageUrl) { [weak self] attachment in
             if let attachment = attachment {
                 bestAttemptContent.attachments = [attachment]
             }
@@ -32,13 +31,13 @@ class NotificationService: UNNotificationServiceExtension {
     override func serviceExtensionTimeWillExpire() {
         // Called just before the extension will be terminated by the system.
         // Use this as an opportunity to deliver the best attempt at the content so far.
-        if let contentHandler = contentHandler, let bestAttemptContent =  bestAttemptContent {
+        if let contentHandler = contentHandler, let bestAttemptContent = bestAttemptContent {
             contentHandler(bestAttemptContent)
         }
     }
 
     private func downloadImage(from url: URL, completion: @escaping (UNNotificationAttachment?) -> Void) {
-        let task = URLSession.shared.dataTask(with: url) { (data, response, error) in
+        let task = URLSession.shared.dataTask(with: url) { data, response, error in
             guard let data = data, let response = response, error == nil else {
                 completion(nil)
                 return

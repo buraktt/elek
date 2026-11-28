@@ -43,7 +43,7 @@ struct FeedScreen: View {
                                             self.viewModel.fetchFeed(before: item.id)
                                         }
                                     }
-                                    
+
                                     if item.id == viewModel.separatorId {
                                         HStack {
                                             Rectangle()
@@ -68,7 +68,7 @@ struct FeedScreen: View {
                             }
                         }
                         .scrollContentBackground(.hidden)
-                        .onChange(of: viewModel.scrollToId) { oldValue, newValue in
+                        .onChange(of: viewModel.scrollToId) { _, newValue in
                             if let id = newValue {
                                 proxy.scrollTo(id, anchor: .top)
                                 viewModel.scrollToId = nil

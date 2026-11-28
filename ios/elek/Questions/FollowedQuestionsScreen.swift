@@ -65,7 +65,7 @@ class FollowedQuestionsViewModel: ObservableObject {
             }
         }
     }
-    
+
     @MainActor
     func fetchFollowedQuestions() {
         // Call the API with completion handler
@@ -82,7 +82,7 @@ class FollowedQuestionsViewModel: ObservableObject {
             }
         }
     }
-    
+
     func unfollowQuestion(questionId: String) {
         // Call the API with completion handler
         ApiService.shared.unfollow(type: "question", parent: questionId) { result in

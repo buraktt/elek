@@ -1,7 +1,7 @@
 import Foundation
 
-struct LocalizedStrings {
-    struct Login {
+enum LocalizedStrings {
+    enum Login {
         static let welcome = "elek"
         static let emailPlaceholder = "e-posta"
         static let loginRegisterButton = "gir / katıl"
@@ -10,7 +10,7 @@ struct LocalizedStrings {
         static let unknownError = "bilinmeyen yanlışlık oluştu."
     }
 
-    struct Home {
+    enum Home {
         static let homeTab = "olaylar"
         static let chatTab = "fiskos"
         static let questionTab = "soru"
@@ -18,7 +18,7 @@ struct LocalizedStrings {
         static let loggedIn = "oturum açıldı"
     }
 
-    struct Account {
+    enum Account {
         static let age = "Age: %d"
         static let changePassword = "parolayı değiştir"
         static let deleteAccount = "üyeliği sonlandır"
@@ -33,14 +33,13 @@ struct LocalizedStrings {
         static let imageResolutionTooLow = "çok küçük bir fotoğraf seçtin."
     }
 
-    struct CategorySelection {
-    }
+    struct CategorySelection {}
 
-    struct ChangePassword {
+    enum ChangePassword {
         static let changePasswordScreenTitle = "Change Password Screen"
     }
 
-    struct DeleteAccount {
+    enum DeleteAccount {
         static let deleteAccountScreenTitle = "Delete Account Screen"
         static let deleteWarning = "This action cannot be undone. All your data will be deleted."
         static let deleteButton = "Delete Account"
@@ -49,41 +48,41 @@ struct LocalizedStrings {
         static let confirmDelete = "Delete"
     }
 
-    struct RegistrationDetail {
+    enum RegistrationDetail {
         static let completeRegistration = "kayıt"
         static let nameLabel = "kullanıcı adı"
         static let birthdayLabel = "doğum tarihi"
     }
 
-    struct MyQuestions {
+    enum MyQuestions {
         static let myVotedQuestionsTitle = "yanıtlarım"
     }
 
-    struct Question {
-    static let votes = "%d oy"
-    static let showAllChoices = "burun kıvırılmış seçenekler"
-    static let mis = "mis"
-    static let pis = "pis"
-    static let notVotedMessage = "bu soruyu yanitlamadin"
-    static let answerButton = "yanitla"
+    enum Question {
+        static let votes = "%d oy"
+        static let showAllChoices = "burun kıvırılmış seçenekler"
+        static let mis = "mis"
+        static let pis = "pis"
+        static let notVotedMessage = "bu soruyu yanitlamadin"
+        static let answerButton = "yanitla"
     }
 
-    struct Comments {
+    enum Comments {
         static let send = "gönder"
         static let enterComment = "yorum yaz"
     }
 
-    struct Vote {
+    enum Vote {
         static let skip = "ötele"
         static let noQuestionAvailable = "soru kalmadı."
     }
 
-    struct Chat {
+    enum Chat {
         static let unknownUser = "hayalet"
         static let chatsTitle = "fiskos"
     }
 
-    struct ChatDetail {
+    enum ChatDetail {
         static let noMessagesYet = "Henüz mesaj yok"
         static let enterMessage = "mesaj yaz"
         static let send = "yolla"
@@ -93,38 +92,38 @@ struct LocalizedStrings {
         static let close = "kapat"
     }
 
-    struct Profile {
+    enum Profile {
         static let follow = "takip et"
         static let viewBadges = "rozetleri gör"
         static let openChat = "sohbeti aç"
         static let sendMessage = "mesaj gönder"
     }
 
-    struct Feed {
+    enum Feed {
         static let earnedNewBadge = "fiş"
         static let feedTitle = "olaylar"
     }
 
-    struct Warnings {
+    enum Warnings {
         static let noFeedItems = "henüz bir hareket yok"
         static let noLastQuestion = "hiç soru yanıtlamadın"
     }
 
-    struct BlockedUsers {
+    enum BlockedUsers {
         static let blockedUsersTitle = "engellenenler"
         static let block = "engelle"
         static let unblock = "kaldır"
     }
 
-    struct Following {
+    enum Following {
         static let followingTitle = "takip"
     }
 
-    struct FollowedQuestions {
+    enum FollowedQuestions {
         static let title = "takipteki sorular"
     }
 
-    struct Common {
+    enum Common {
         static let submit = "peki"
         static let submitting = "çabalıyor"
         static let account = "ben"
@@ -139,7 +138,7 @@ struct LocalizedStrings {
         static let retry = "yeniden dene"
     }
 
-    struct Communication {
+    enum Communication {
         static let screenTitle = "iletisim tercihleri"
         static let chatThresholdHeader = "kafa denkligi eşiği"
         static let notificationsHeader = "bildirimler"

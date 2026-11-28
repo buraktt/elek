@@ -14,8 +14,8 @@ struct MessageBubbleView: View {
             return viewModel.participant?.name
         }
     }
-    
-    // Intelligent line limit based on content length and readability (hardcoded)
+
+    /// Intelligent line limit based on content length and readability (hardcoded)
     private func intelligentLineLimit(for content: String) -> Int {
         let contentLength = content.count
 
@@ -43,8 +43,7 @@ struct MessageBubbleView: View {
                         .foregroundColor(isCurrentUser ? Color.white.opacity(0.9) : Color.blue.opacity(0.8))
                         .textCase(.uppercase)
                         .tracking(0.5)
-                    
-                    
+
                     // Enhanced replied message content with intelligent truncation
                     Text(repliedMessage.content)
                         .font(.caption)
@@ -55,7 +54,6 @@ struct MessageBubbleView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(EdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 10))
-
                 .frame(maxWidth: 240, alignment: .leading)
             }
 
@@ -71,17 +69,15 @@ struct MessageBubbleView: View {
             //     .opacity(0.8)
         }
         // .background(isCurrentUser ? Color.blue : Color(UIColor.systemGray5))
-                        .background(
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(isCurrentUser ? Color.white.opacity(0.15) : Color.gray.opacity(0.08))
+                .overlay(
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(isCurrentUser ? Color.white.opacity(0.15) : Color.gray.opacity(0.08))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(isCurrentUser ? Color.white.opacity(0.2) : Color.gray.opacity(0.15), lineWidth: 0.5)
-                        )
+                        .stroke(isCurrentUser ? Color.white.opacity(0.2) : Color.gray.opacity(0.15), lineWidth: 0.5)
                 )
-                .cornerRadius(12)
-
-
+        )
+        .cornerRadius(12)
     }
 }
 
@@ -140,17 +136,16 @@ struct ReplyPreviewView: View {
             .padding(.top, 4)
             .padding(.trailing, 12)
         }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 8)
-    .fixedSize(horizontal: false, vertical: true)
-    .background(Color(UIColor.systemBackground))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Color(UIColor.systemBackground))
         .cornerRadius(8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .padding(.horizontal)
         .padding(.bottom, 8)
     }
-    
-    
+
     // Reply preview uses the raw message content and relies on SwiftUI's lineLimit(3) for truncation.
 }
 
@@ -171,7 +166,7 @@ struct ChatDetailScreen: View {
             // Use the shared BubbleListView for rendering the inverted bubble list.
             // Bind directly to the view model messages and loading state. BubbleListView
             // handles inversion and load-more detection internally.
-                BubbleListView(items: $viewModel.messages,
+            BubbleListView(items: $viewModel.messages,
                            isLoading: $viewModel.isLoading,
                            canLoadMore: $viewModel.canLoadMore,
                            userStore: userStore,
@@ -203,7 +198,7 @@ struct ChatDetailScreen: View {
                                            Text(senderName)
                                                .font(.caption2.weight(.semibold))
                                                .foregroundColor(.blue)
-                                            //    .textCase(.uppercase)
+                                           //    .textCase(.uppercase)
 
                                            Text(replied.content)
                                                .font(.caption)
@@ -212,9 +207,8 @@ struct ChatDetailScreen: View {
                                                .multilineTextAlignment(.leading)
                                                .fixedSize(horizontal: false, vertical: true)
                                        }
-                                                                   .fixedSize(horizontal: false, vertical: true)
-                            .fixedSize(horizontal: false, vertical: true)
-
+                                       .fixedSize(horizontal: false, vertical: true)
+                                       .fixedSize(horizontal: false, vertical: true)
                                        .padding(6)
                                        .background(Color(UIColor.systemBackground))
                                        .cornerRadius(6)
@@ -226,19 +220,20 @@ struct ChatDetailScreen: View {
                                let message = item
                                viewModel.selectMessageToReply(message)
                            })
-                .frame(maxHeight: .infinity)
-                .ignoresSafeArea(.keyboard, edges: .bottom)
-                .onAppear {
-                    viewModel.fetchChatAndMessages()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: .refreshChatMessages)) { notification in
-                    if let userInfo = notification.userInfo,
-                       let refreshChatId = userInfo["chatId"] as? String,
-                       refreshChatId == chatId {
-                        print("ChatDetailScreen: Refreshing messages for chat \(chatId)")
-                        viewModel.fetchChatAndMessages()
-                    }
-                }
+                           .frame(maxHeight: .infinity)
+                           .ignoresSafeArea(.keyboard, edges: .bottom)
+                           .onAppear {
+                               viewModel.fetchChatAndMessages()
+                           }
+                           .onReceive(NotificationCenter.default.publisher(for: .refreshChatMessages)) { notification in
+                               if let userInfo = notification.userInfo,
+                                  let refreshChatId = userInfo["chatId"] as? String,
+                                  refreshChatId == chatId
+                               {
+                                   print("ChatDetailScreen: Refreshing messages for chat \(chatId)")
+                                   viewModel.fetchChatAndMessages()
+                               }
+                           }
 
             if let replyingToMessage = viewModel.replyingToMessage {
                 ReplyPreviewView(message: replyingToMessage, onCancel: {
@@ -336,12 +331,12 @@ class ChatDetailViewModel: ObservableObject {
         group.enter()
         ApiService.shared.getChat(chatId: chatId) { result in
             switch result {
-            case .success(let chat):
+            case let .success(chat):
                 self.chat = chat
                 if let participant = chat.participants.first(where: { $0.userId != self.userStore.user?.id }) {
                     self.participant = participant
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print("Error fetching chat: \(error)")
             }
             group.leave()
@@ -350,7 +345,7 @@ class ChatDetailViewModel: ObservableObject {
         group.enter()
         ApiService.shared.getMessages(chatId: chatId, before: nil) { result in
             switch result {
-            case .success(let newMessages):
+            case let .success(newMessages):
                 if newMessages.isEmpty {
                     self.canLoadMore = false
                 } else {
@@ -359,9 +354,8 @@ class ChatDetailViewModel: ObservableObject {
                     self.populateReplyToMessages()
                     self.sortMessages()
                 }
-            case .failure(let error):
+            case let .failure(error):
                 print("Error fetching messages: \(error)")
-                break
             }
             group.leave()
         }
@@ -374,9 +368,10 @@ class ChatDetailViewModel: ObservableObject {
 
     private func markAsViewedIfNeeded() {
         guard let currentUser = userStore.user,
-              let chat = self.chat,
+              let chat = chat,
               let participant = chat.participants.first(where: { $0.userId == currentUser.id }),
-              let lastMessage = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() }).first else {
+              let lastMessage = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() }).first
+        else {
             return
         }
 
@@ -398,16 +393,15 @@ class ChatDetailViewModel: ObservableObject {
                         userInfo: [
                             "chatId": self.chatId,
                             "lastViewedAt": newLastViewedAt,
-                            "currentUserId": currentUser.id
+                            "currentUserId": currentUser.id,
                         ]
                     )
-                case .failure(let error):
+                case let .failure(error):
                     print("Error marking chat as viewed: \(error)")
                 }
             }
         }
     }
-
 
     func loadMoreContentIfNeeded(currentItem item: Message?) {
         guard let item = item else {
@@ -423,23 +417,23 @@ class ChatDetailViewModel: ObservableObject {
     }
 
     func fetchMoreMessages() {
-        guard !isLoading, canLoadMore else { 
-            return 
+        guard !isLoading, canLoadMore else {
+            return
         }
-        
+
         isLoading = true
 
         // Remove unused variable warning
         _ = Set(messages.map { $0.id })
-        
+
         let oldestMessageId = messages
             .sorted(by: { $0.getCreationDate() < $1.getCreationDate() })
             .first?.id
-        
+
         ApiService.shared.getMessages(chatId: chatId, before: oldestMessageId) { result in
             self.isLoading = false
             switch result {
-            case .success(let newMessages):
+            case let .success(newMessages):
                 if newMessages.isEmpty {
                     self.canLoadMore = false
                 } else {
@@ -455,7 +449,7 @@ class ChatDetailViewModel: ObservableObject {
                         self.sortMessages()
                     }
                 }
-            case .failure(_):
+            case .failure:
                 break
             }
         }
@@ -465,25 +459,31 @@ class ChatDetailViewModel: ObservableObject {
         guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return
         }
-        
+
         let replyToId = replyingToMessage?.id
 
         ApiService.shared.createMessage(chatId: chatId, content: content, replyTo: replyToId) { result in
             switch result {
-            case .success(var message):
+            case var .success(message):
                 if let replyingTo = self.replyingToMessage {
-                    message.replyToMessage = RepliedMessage(id: replyingTo.id, chatId: replyingTo.chatId, senderId: replyingTo.senderId, content: replyingTo.content, createdAt: replyingTo.createdAt)
+                    message.replyToMessage = RepliedMessage(
+                        id: replyingTo.id,
+                        chatId: replyingTo.chatId,
+                        senderId: replyingTo.senderId,
+                        content: replyingTo.content,
+                        createdAt: replyingTo.createdAt
+                    )
                 }
                 self.messages.append(message)
                 self.sortMessages()
                 self.cancelReply()
-            case .failure(let error):
+            case let .failure(error):
                 print("Error creating message: \(error)")
             }
         }
     }
-    
-    // Helper to remove duplicate messages
+
+    /// Helper to remove duplicate messages
     private func removeDuplicateMessages() {
         let messageSet = Set(messages)
         if messageSet.count < messages.count {
@@ -494,25 +494,21 @@ class ChatDetailViewModel: ObservableObject {
     func sortMessages() {
         sortedMessages = messages.sorted(by: { $0.getCreationDate() > $1.getCreationDate() })
     }
-    
-    // Helper function to populate replyToMessage data for messages that have replyTo but missing replyToMessage
+
+    /// Helper function to populate replyToMessage data for messages that have replyTo but missing replyToMessage
     private func populateReplyToMessages() {
         let messageDict = Dictionary(uniqueKeysWithValues: messages.map { ($0.id, $0) })
-        
-        for i in 0..<messages.count {
-            if let replyToId = messages[i].replyTo, messages[i].replyToMessage == nil {
-                if let referencedMessage = messageDict[replyToId] {
-                    messages[i].replyToMessage = RepliedMessage(
-                        id: referencedMessage.id,
-                        chatId: referencedMessage.chatId,
-                        senderId: referencedMessage.senderId,
-                        content: referencedMessage.content,
-                        createdAt: referencedMessage.createdAt
-                    )
-                }
+
+        for i in 0 ..< messages.count {
+            if let replyToId = messages[i].replyTo, messages[i].replyToMessage == nil, let referencedMessage = messageDict[replyToId] {
+                messages[i].replyToMessage = RepliedMessage(
+                    id: referencedMessage.id,
+                    chatId: referencedMessage.chatId,
+                    senderId: referencedMessage.senderId,
+                    content: referencedMessage.content,
+                    createdAt: referencedMessage.createdAt
+                )
             }
         }
     }
 }
-
-

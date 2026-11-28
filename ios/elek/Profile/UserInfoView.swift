@@ -6,27 +6,23 @@ struct UserInfoView: View {
 
     var body: some View {
         // NavigationLink(destination: ProfileView(userId: user.id)) {
-            HStack {
-                ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
-                VStack(alignment: .leading) {
-                    Text(user.name)
-                        .font(.headline)
-                    if let date = createdAt?.iso8601withFractionalSeconds {
-                        Text(date.timeAgoDisplay())
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    } else {
-                        Text(createdAt ?? "")
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    }
-
-                }                    
+        HStack {
+            ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
+            VStack(alignment: .leading) {
+                Text(user.name)
+                    .font(.headline)
+                if let date = createdAt?.iso8601withFractionalSeconds {
+                    Text(date.timeAgoDisplay())
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                } else {
+                    Text(createdAt ?? "")
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
             }
+        }
         // }
         // .buttonStyle(PlainButtonStyle())
     }
 }
-
-
-               

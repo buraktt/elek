@@ -6,15 +6,15 @@ class UserStore: ObservableObject {
 
     @Published var user: User?
     // registrationCompleted flag removed; routing relies on server-provided `state`
-    
+
     func fetchUser() async {
         await withCheckedContinuation { continuation in
             ApiService.shared.fetchUser { [weak self] result in
                 DispatchQueue.main.async {
                     switch result {
-                    case .success(let user):
+                    case let .success(user):
                         self?.user = user
-                    case .failure(let error):
+                    case let .failure(error):
                         print("Error fetching user: \(error)")
                     }
                     continuation.resume()
@@ -22,27 +22,27 @@ class UserStore: ObservableObject {
             }
         }
     }
-    
+
     func logout(completion: (() -> Void)? = nil) {
         let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
-        
+
         ApiService.shared.unregisterDevice(deviceId: deviceId) { [weak self] result in
             switch result {
             case .success:
                 print("Device unregistered successfully")
-            case .failure(let error):
+            case let .failure(error):
                 print("Failed to unregister device: \(error)")
             }
-            
+
             // Clear stored tokens
             TokenStorage.shared.clearTokens()
-            
+
             // Sign out from Google
             GIDSignIn.sharedInstance.signOut()
-            
+
             // Clear user data
             self?.user = nil
-            
+
             completion?()
         }
     }

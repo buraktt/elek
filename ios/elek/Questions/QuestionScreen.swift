@@ -46,7 +46,7 @@ struct QuestionScreen: View {
                                                 .foregroundColor(.gray)
                                         )
                                 }
-                                
+
                                 // Name
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Sorulayan")
@@ -57,7 +57,7 @@ struct QuestionScreen: View {
                                         .foregroundColor(.primary)
                                         .lineLimit(1)
                                 }
-                                
+
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(.system(size: 14, weight: .semibold))
@@ -73,7 +73,7 @@ struct QuestionScreen: View {
                     }
                     .padding(.top, 4)
                 }
-                
+
                 // Question text with better spacing
                 Text(question.text)
                     .font(.system(size: 24, weight: .bold))
@@ -82,7 +82,7 @@ struct QuestionScreen: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
-                
+
                 // Choices section with improved spacing
                 VStack(spacing: 12) {
                     ForEach(question.choices.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
@@ -125,7 +125,7 @@ struct QuestionScreen: View {
                         .cornerRadius(20)
                         .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
                     }
-                    
+
                     Button(action: dislikeQuestion) {
                         HStack(spacing: 6) {
                             Image("poop")
@@ -152,7 +152,7 @@ struct QuestionScreen: View {
                         .cornerRadius(20)
                         .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
                     }
-                    
+
                     Button(action: { toggleFollow() }) {
                         HStack(spacing: 6) {
                             Image("footsteps")
@@ -192,7 +192,7 @@ struct QuestionScreen: View {
                                 .fill(Color(.secondarySystemBackground))
                                 .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
                         )
-                        
+
                         VStack(spacing: 6) {
                             Text("\(question.skips ?? 0)")
                                 .font(.system(size: 24, weight: .bold))
@@ -209,7 +209,7 @@ struct QuestionScreen: View {
                                 .fill(Color(.secondarySystemBackground))
                                 .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
                         )
-                        
+
                         VStack(spacing: 6) {
                             Text("\(question.comments ?? 0)")
                                 .font(.system(size: 24, weight: .bold))
@@ -227,7 +227,7 @@ struct QuestionScreen: View {
                                 .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
                         )
                     }
-                    
+
                     // Comments button with better styling
                     NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
                         HStack(spacing: 8) {
@@ -435,7 +435,7 @@ struct QuestionScreen: View {
     }
 
     private func loadQuestion() {
-        self.loadErrorMessage = nil
+        loadErrorMessage = nil
         // Prefer navigationState.votedQuestionId (set when user selects a question
         // from MyQuestions or after voting). Fall back to the view's questionId
         // parameter if navigationState doesn't have an id, then fall back to the
@@ -447,7 +447,7 @@ struct QuestionScreen: View {
         if let id = idToLoad {
             ApiService.shared.getQuestion(id: id) { result in
                 switch result {
-                case .success(let question):
+                case let .success(question):
                     self.question = question
                     // Persist this question in the display state for later retrieval
                     self.displayState.setDisplayedQuestion(id: id, question: question)
@@ -456,7 +456,7 @@ struct QuestionScreen: View {
                     if navigationState.votedQuestionId == id {
                         navigationState.votedQuestionId = nil
                     }
-                case .failure(let error):
+                case let .failure(error):
                     if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
                         // Show a localized message and offer to answer
                         self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
@@ -471,13 +471,13 @@ struct QuestionScreen: View {
                 }
             }
         } else {
-            ApiService.shared.getLastQuestion() { result in
+            ApiService.shared.getLastQuestion { result in
                 switch result {
-                case .success(let question):
+                case let .success(question):
                     self.question = question
                     // Persist this question in the display state for later retrieval
                     self.displayState.setDisplayedQuestion(id: question.id, question: question)
-                case .failure(let error):
+                case let .failure(error):
                     if let apiError = error as? ApiError, apiError.code == "NOT_VOTED" {
                         self.loadErrorMessage = LocalizedStrings.Question.notVotedMessage
                         // also set errorMessage so the ProgressView stops showing
@@ -502,7 +502,7 @@ struct QuestionScreen: View {
                 case .success:
                     question.isFollowing = false
                     self.question = question
-                case .failure(let error):
+                case let .failure(error):
                     self.errorMessage = error.localizedDescription
                 }
             }
@@ -512,7 +512,7 @@ struct QuestionScreen: View {
                 case .success:
                     question.isFollowing = true
                     self.question = question
-                case .failure(let error):
+                case let .failure(error):
                     self.errorMessage = error.localizedDescription
                 }
             }
@@ -523,13 +523,13 @@ struct QuestionScreen: View {
         guard let question = question else { return }
         ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "like") { result in
             switch result {
-            case .success(let response):
+            case let .success(response):
                 if let response = response {
                     self.question?.likes = response.likes
                     self.question?.dislikes = response.dislikes
                     self.question?.reaction = "like"
                 }
-            case .failure(let error):
+            case let .failure(error):
                 self.errorMessage = error.localizedDescription
             }
         }
@@ -539,13 +539,13 @@ struct QuestionScreen: View {
         guard let question = question else { return }
         ApiService.shared.createReaction(type: "question", parent: question.id, reaction: "dislike") { result in
             switch result {
-            case .success(let response):
+            case let .success(response):
                 if let response = response {
                     self.question?.likes = response.likes
                     self.question?.dislikes = response.dislikes
                     self.question?.reaction = "dislike"
                 }
-            case .failure(let error):
+            case let .failure(error):
                 self.errorMessage = error.localizedDescription
             }
         }
@@ -568,7 +568,7 @@ struct QuestionScreen: View {
                     .padding(.vertical, 2)
 
                 Spacer()
-                
+
                 if (choice.votes ?? 0) > 0 {
                     VStack(alignment: .trailing, spacing: 4) {
                         Text(String(format: "%.1f%%", percentage))
@@ -583,7 +583,7 @@ struct QuestionScreen: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            
+
             if (choice.votes ?? 0) > 0 {
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
@@ -591,7 +591,7 @@ struct QuestionScreen: View {
                         RoundedRectangle(cornerRadius: 2)
                             .fill(Color.gray.opacity(0.15))
                             .frame(height: 6)
-                        
+
                         // Progress bar with gradient
                         RoundedRectangle(cornerRadius: 2)
                             .fill(isWinning ? Color.green : Color.blue)
@@ -608,18 +608,18 @@ struct QuestionScreen: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(
-                    isWinning 
+                    isWinning
                         ? Color.green.opacity(0.12)
-                        : (isUserChoice 
+                        : (isUserChoice
                             ? Color.pink.opacity(0.12)
                             : Color(.secondarySystemBackground))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(
-                            isWinning 
+                            isWinning
                                 ? Color.green.opacity(0.4)
-                                : (isUserChoice 
+                                : (isUserChoice
                                     ? Color.pink.opacity(0.4)
                                     : Color.clear),
                             lineWidth: 2

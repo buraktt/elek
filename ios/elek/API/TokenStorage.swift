@@ -15,14 +15,14 @@ class TokenStorage {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: "accessToken",
-            kSecValueData as String: accessTokenData
+            kSecValueData as String: accessTokenData,
         ]
 
         let refreshTokenQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: "refreshToken",
-            kSecValueData as String: refreshTokenData
+            kSecValueData as String: refreshTokenData,
         ]
 
         SecItemDelete(accessTokenQuery as CFDictionary)
@@ -38,7 +38,7 @@ class TokenStorage {
             kSecAttrService as String: service,
             kSecAttrAccount as String: "accessToken",
             kSecReturnData as String: kCFBooleanTrue!,
-            kSecMatchLimit as String: kSecMatchLimitOne
+            kSecMatchLimit as String: kSecMatchLimitOne,
         ]
 
         var dataTypeRef: AnyObject?
@@ -57,7 +57,7 @@ class TokenStorage {
             kSecAttrService as String: service,
             kSecAttrAccount as String: "refreshToken",
             kSecReturnData as String: kCFBooleanTrue!,
-            kSecMatchLimit as String: kSecMatchLimitOne
+            kSecMatchLimit as String: kSecMatchLimitOne,
         ]
 
         var dataTypeRef: AnyObject?
@@ -74,13 +74,13 @@ class TokenStorage {
         let accessTokenQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: "accessToken"
+            kSecAttrAccount as String: "accessToken",
         ]
 
         let refreshTokenQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: "refreshToken"
+            kSecAttrAccount as String: "refreshToken",
         ]
 
         SecItemDelete(accessTokenQuery as CFDictionary)

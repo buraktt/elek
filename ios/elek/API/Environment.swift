@@ -4,7 +4,8 @@ public enum AppEnvironment {
     public static func variable(named: String) -> String? {
         let processInfo = ProcessInfo.processInfo
         guard let envFileUrl = Bundle.main.url(forResource: ".env", withExtension: nil),
-              let envFileContent = try? String(contentsOf: envFileUrl, encoding: .utf8) else {
+              let envFileContent = try? String(contentsOf: envFileUrl, encoding: .utf8)
+        else {
             return processInfo.environment[named]
         }
 

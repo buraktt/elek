@@ -61,10 +61,10 @@ struct BadgesScreen: View {
         ApiService.shared.fetchBadges(userId: userId) { result in
             isLoading = false
             switch result {
-            case .success(let badges):
+            case let .success(badges):
                 self.expiringBadges = badges.filter { $0.expiresAt != nil }
                 self.permanentBadges = badges.filter { $0.expiresAt == nil }
-            case .failure(let error):
+            case let .failure(error):
                 self.error = error
             }
         }

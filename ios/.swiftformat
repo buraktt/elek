@@ -1,0 +1,4 @@
+--indent 4
+--swiftversion 5.0
+--maxwidth 160
+--exclude .build
