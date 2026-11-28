@@ -44,7 +44,16 @@ out=.agents/docs/licenses/summary.md
   echo
   echo "## Android"
   echo
-  echo "See \`android.csv\` / \`android.html\` for the Gradle license plugin output."
+  echo '```'
+  if [[ -f .agents/docs/licenses/android.txt ]]; then
+    grep -E ' - (The Apache|Apache 2|MIT|BSD|ISC|Mozilla)' .agents/docs/licenses/android.txt \
+      | sed 's/.* - //' | sort | uniq -c | sort -rn
+  else
+    echo "report missing"
+  fi
+  echo '```'
+  echo
+  echo "Raw output: \`android.csv\`, \`android.html\`, \`android.txt\`."
   echo
   echo "## iOS"
   echo
