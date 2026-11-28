@@ -15,5 +15,5 @@ func (h *QuestionHandler) GetLastQuestion(w http.ResponseWriter, r *http.Request
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, question)
+	_ = json.MarshalWrite(w, question)
 }

@@ -47,7 +47,7 @@ func (s *FollowingService) Follow(ctx context.Context, userId, parent string, aT
 	// Clear cache for the user in background
 	cacheKey := fmt.Sprintf(model.UserFollowedIdsCacheKey, userId)
 	go func() {
-		s.svc.Cache().Delete(context.Background(), cacheKey)
+		_ = s.svc.Cache().Delete(context.Background(), cacheKey)
 	}()
 
 	go func() {
@@ -84,7 +84,7 @@ func (s *FollowingService) Unfollow(ctx context.Context, user, parent string) er
 	// Clear cache for the user in background
 	cacheKey := fmt.Sprintf(model.UserFollowedIdsCacheKey, user)
 	go func() {
-		s.svc.Cache().Delete(context.Background(), cacheKey)
+		_ = s.svc.Cache().Delete(context.Background(), cacheKey)
 	}()
 
 	return nil
@@ -116,7 +116,7 @@ func (s *FollowingService) GetFollowedIds(ctx context.Context, userId string) ([
 	// Cache for 5 hours in background
 	go func() {
 		data, _ := json.Marshal(ids)
-		s.svc.Cache().Set(context.Background(), cacheKey, string(data), 5*time.Hour)
+		_ = s.svc.Cache().Set(context.Background(), cacheKey, string(data), 5*time.Hour)
 	}()
 
 	return ids, nil

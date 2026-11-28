@@ -8,15 +8,14 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"math/rand"
+	"math/rand/v2"
 	"os"
-	"time"
 
 	"github.com/joho/godotenv"
 )
 
 func main() {
-	godotenv.Load("../../.env")
+	_ = godotenv.Load("../../.env")
 	email := flag.String("email", "", "User's email address")
 	votes := flag.Int("votes", 0, "Number of votes to create")
 	flag.Parse()
@@ -59,7 +58,6 @@ func main() {
 	fmt.Printf("Activated %d categories for user %s\n", len(categories), userId)
 
 	// Create votes
-	rand.Seed(time.Now().UnixNano())
 	for i := 0; i < *votes; i++ {
 		question, err := svc.Question().GetNextQuestion(context.Background(), userId)
 		if err != nil {
@@ -77,7 +75,7 @@ func main() {
 			continue
 		}
 
-		choiceId := question.Choices[rand.Intn(len(question.Choices))].ID
+		choiceId := question.Choices[rand.IntN(len(question.Choices))].ID
 		err = svc.Vote().SaveVote(context.Background(), userId, question.ID, choiceId)
 		if err != nil {
 			log.Printf("Error saving vote: %v", err)

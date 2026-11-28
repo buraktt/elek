@@ -41,5 +41,5 @@ func (h *QuestionHandler) GetNextQuestion(w http.ResponseWriter, r *http.Request
 	nextQuestion.Category = question.Category
 
 	w.Header().Set("Content-Type", "application/json")
-	json.MarshalWrite(w, nextQuestion)
+	_ = json.MarshalWrite(w, nextQuestion)
 }

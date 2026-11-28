@@ -25,5 +25,5 @@ func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.MarshalWrite(w, map[string]string{"id": id})
+	_ = json.MarshalWrite(w, map[string]string{"id": id})
 }

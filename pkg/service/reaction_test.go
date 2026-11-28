@@ -13,13 +13,13 @@ import (
 
 type ReactionServiceTestSuite struct {
 	suite.Suite
-	reactionService    ReactionServiceInterface
-	mockData           *datamocks.MockData
-	mockReactionRepo   *datamocks.MockReactionRepository
-	mockQuestionSvc    *MockQuestionService
-	mockUserSvc        *MockUserService
-	mockCommentSvc     *MockCommentService
-	mockService        *MockService
+	reactionService  ReactionServiceInterface
+	mockData         *datamocks.MockData
+	mockReactionRepo *datamocks.MockReactionRepository
+	mockQuestionSvc  *MockQuestionService
+	mockUserSvc      *MockUserService
+	mockCommentSvc   *MockCommentService
+	mockService      *MockService
 }
 
 func (suite *ReactionServiceTestSuite) SetupTest() {

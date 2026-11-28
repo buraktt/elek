@@ -14,5 +14,5 @@ func (h *CategoryHandler) ListAllActive(w http.ResponseWriter, r *http.Request) 
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.MarshalWrite(w, categories)
+	_ = json.MarshalWrite(w, categories)
 }

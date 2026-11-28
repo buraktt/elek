@@ -14,7 +14,7 @@ type ErrorResponse struct {
 func Write(w http.ResponseWriter, statusCode int, code string, message string, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
-	json.MarshalWrite(w, ErrorResponse{
+	_ = json.MarshalWrite(w, ErrorResponse{
 		Code:    code,
 		Message: message,
 		Data:    data,

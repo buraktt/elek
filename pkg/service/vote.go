@@ -86,7 +86,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 		}
 
 		if newCount == 1 {
-			s.svc.Cache().Expire(ctx, cacheKey, 24*time.Hour)
+			_ = s.svc.Cache().Expire(ctx, cacheKey, 24*time.Hour)
 		}
 		log.Printf("User %s has voted %d times in the last 24 hours", userId, newCount)
 
@@ -110,7 +110,7 @@ func (s *VoteService) SaveVote(ctx context.Context, userId string, questionId st
 	if choiceId != "" {
 		go func() {
 			ctx := context.Background()
-			s.svc.Feed().Create(ctx, model.FeedItemDB{
+			_ = s.svc.Feed().Create(ctx, model.FeedItemDB{
 				Type:      "vote",
 				Entities:  []string{questionId, userId},
 				Users:     []string{userId},
