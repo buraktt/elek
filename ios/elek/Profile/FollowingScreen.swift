@@ -1,0 +1,53 @@
+import SwiftUI
+
+struct FollowingScreen: View {
+    @StateObject private var viewModel = FollowingViewModel()
+
+    var body: some View {
+        List {
+            ForEach(viewModel.users) { user in
+                NavigationLink(destination: ProfileView(userId: user.userId)) {
+                    HStack {
+                        ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
+                        VStack(alignment: .leading) {
+                            Text(user.name)
+                                .font(.headline)
+                            Text(String(format: LocalizedStrings.Account.age, user.age))
+                                .font(.subheadline)
+                        }
+                        Spacer()
+                    }
+                    .padding(.vertical, 8)
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) {
+                        viewModel.unfollowUser(userId: user.userId)
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                }
+                .onAppear {
+                    if self.viewModel.users.last?.id == user.id {
+                        self.viewModel.fetchFollowingUsers(before: user.id)
+                    }
+                }
+            }
+        }
+        .navigationTitle(LocalizedStrings.Following.followingTitle)
+        .onAppear {
+            if viewModel.users.isEmpty {
+                viewModel.fetchFollowingUsers()
+            }
+        }
+        .refreshable {
+            await viewModel.refreshFollowingUsers()
+        }
+    }
+}
+
+
+struct FollowingScreen_Previews: PreviewProvider {
+    static var previews: some View {
+        FollowingScreen()
+    }
+}

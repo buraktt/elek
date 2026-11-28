@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.204749555551-let5qjduslbadnrq27gcrin4edoovrdt</string>
+				<string>com.googleusercontent.apps.96160476762-fahhl0p5210068vu7andqbt99k38kt55</string>
+				<string>com.googleusercontent.apps.753584996511-755lef5tfeksr7oci5k0d8rqj7ta13kn</string>
+			</array>
+		</dict>
+	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>HelvetiHand.ttf</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera to let you take photos for your profile and to attach images to posts.</string>
+</dict>
+</plist>

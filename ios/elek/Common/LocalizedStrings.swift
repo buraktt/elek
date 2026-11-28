@@ -1,0 +1,152 @@
+import Foundation
+
+struct LocalizedStrings {
+    struct Login {
+        static let welcome = "elek"
+        static let emailPlaceholder = "e-posta"
+        static let loginRegisterButton = "gir / katıl"
+        static let emptyEmailError = "e-posta boş olamaz."
+        static let invalidResponseError = "sunucudan beklenmeyen bır yanıt geldi."
+        static let unknownError = "bilinmeyen yanlışlık oluştu."
+    }
+
+    struct Home {
+        static let homeTab = "olaylar"
+        static let chatTab = "fiskos"
+        static let questionTab = "soru"
+        static let welcomeUser = "hoşgeldin, %@"
+        static let loggedIn = "oturum açıldı"
+    }
+
+    struct Account {
+        static let age = "Age: %d"
+        static let changePassword = "parolayı değiştir"
+        static let deleteAccount = "üyeliği sonlandır"
+        static let logoutConfirmationTitle = "emin misin?"
+        static let logoutConfirmationMessage = "oturumun sonlanacak."
+        static let logoutConfirm = "çık"
+        static let logoutCancel = "vazgeç"
+        static let selectPhoto = "fotoğraf seç"
+        static let takePhoto = "fotoğraf çek"
+        static let selectFromLibrary = "arşivden seç"
+        static let removePhoto = "bunu sil"
+        static let imageResolutionTooLow = "çok küçük bir fotoğraf seçtin."
+    }
+
+    struct CategorySelection {
+    }
+
+    struct ChangePassword {
+        static let changePasswordScreenTitle = "Change Password Screen"
+    }
+
+    struct DeleteAccount {
+        static let deleteAccountScreenTitle = "Delete Account Screen"
+        static let deleteWarning = "This action cannot be undone. All your data will be deleted."
+        static let deleteButton = "Delete Account"
+        static let confirmTitle = "Confirm Deletion"
+        static let confirmMessage = "Are you sure you want to delete your account? This action is irreversible."
+        static let confirmDelete = "Delete"
+    }
+
+    struct RegistrationDetail {
+        static let completeRegistration = "kayıt"
+        static let nameLabel = "kullanıcı adı"
+        static let birthdayLabel = "doğum tarihi"
+    }
+
+    struct MyQuestions {
+        static let myVotedQuestionsTitle = "yanıtlarım"
+    }
+
+    struct Question {
+    static let votes = "%d oy"
+    static let showAllChoices = "burun kıvırılmış seçenekler"
+    static let mis = "mis"
+    static let pis = "pis"
+    static let notVotedMessage = "bu soruyu yanitlamadin"
+    static let answerButton = "yanitla"
+    }
+
+    struct Comments {
+        static let send = "gönder"
+        static let enterComment = "yorum yaz"
+    }
+
+    struct Vote {
+        static let skip = "ötele"
+        static let noQuestionAvailable = "soru kalmadı."
+    }
+
+    struct Chat {
+        static let unknownUser = "hayalet"
+        static let chatsTitle = "fiskos"
+    }
+
+    struct ChatDetail {
+        static let noMessagesYet = "Henüz mesaj yok"
+        static let enterMessage = "mesaj yaz"
+        static let send = "yolla"
+        static let chatTitle = "fiskos et"
+        static let you = "Sen"
+        static let user = "Kullanıcı"
+        static let close = "kapat"
+    }
+
+    struct Profile {
+        static let follow = "takip et"
+        static let viewBadges = "rozetleri gör"
+        static let openChat = "sohbeti aç"
+        static let sendMessage = "mesaj gönder"
+    }
+
+    struct Feed {
+        static let earnedNewBadge = "fiş"
+        static let feedTitle = "olaylar"
+    }
+
+    struct Warnings {
+        static let noFeedItems = "henüz bir hareket yok"
+        static let noLastQuestion = "hiç soru yanıtlamadın"
+    }
+
+    struct BlockedUsers {
+        static let blockedUsersTitle = "engellenenler"
+        static let block = "engelle"
+        static let unblock = "kaldır"
+    }
+
+    struct Following {
+        static let followingTitle = "takip"
+    }
+
+    struct FollowedQuestions {
+        static let title = "takipteki sorular"
+    }
+
+    struct Common {
+        static let submit = "peki"
+        static let submitting = "çabalıyor"
+        static let account = "ben"
+        static let logout = "çıkış"
+        static let categories = "soru kategorileri"
+        static let comment = "yorum"
+        static let answer = "yanıt"
+        static let unfollow = "bırak"
+        static let stalk = "dikiz"
+        static let noItemsYet = "buralar şu anda dutluk"
+        static let people = "onlar"
+        static let retry = "yeniden dene"
+    }
+
+    struct Communication {
+        static let screenTitle = "iletisim tercihleri"
+        static let chatThresholdHeader = "kafa denkligi eşiği"
+        static let notificationsHeader = "bildirimler"
+        static let notifyOnPublish = "sorum onaylanınca bildir"
+        static let notifyOnFollow = "takip edildiğimde bildir"
+        static let notifyOnReply = "cevap geldiğinde bildir"
+        static let notificationsPermissionDeniedMessage = "bildirim izni reddedildi. Ayarlardan bildirimlere izin vererek etkinleştirebilirsin."
+        static let save = "kaydet"
+    }
+}
