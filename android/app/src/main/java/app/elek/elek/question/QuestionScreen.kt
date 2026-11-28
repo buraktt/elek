@@ -22,10 +22,7 @@ import androidx.compose.ui.unit.dp
 import app.elek.elek.answer.Question
 
 @Composable
-fun QuestionScreen(
-    viewModel: QuestionViewModel,
-    questionId: String
-) {
+fun QuestionScreen(viewModel: QuestionViewModel, questionId: String) {
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(questionId) {
@@ -37,6 +34,7 @@ fun QuestionScreen(
             is QuestionUiState.Loading -> {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
+
             is QuestionUiState.Success -> {
                 QuestionContent(
                     question = state.question,
@@ -44,6 +42,7 @@ fun QuestionScreen(
                     questionId = questionId
                 )
             }
+
             is QuestionUiState.Error -> {
                 Text(
                     text = state.message,
@@ -118,7 +117,9 @@ fun QuestionContent(question: Question, viewModel: QuestionViewModel, questionId
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(text = choice.label)
-                    Text(text = "${choice.votes ?: 0} votes (${String.format("%.1f", percentage)}%)")
+                    Text(
+                        text = "${choice.votes ?: 0} votes (${String.format("%.1f", percentage)}%)"
+                    )
                 }
 
                 // Progress bar

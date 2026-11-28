@@ -23,11 +23,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PasswordScreen(
-    viewModel: PasswordViewModel,
-    email: String,
-    onLoginSuccess: () -> Unit
-) {
+fun PasswordScreen(viewModel: PasswordViewModel, email: String, onLoginSuccess: () -> Unit) {
     var password by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
 

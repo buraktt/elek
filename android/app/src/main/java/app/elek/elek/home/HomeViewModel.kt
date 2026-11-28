@@ -28,10 +28,7 @@ data class User(
 )
 
 @Serializable
-data class Category(
-    val id: String,
-    val isActive: Boolean,
-)
+data class Category(val id: String, val isActive: Boolean)
 
 class HomeViewModel(
     private val userRepository: UserRepository,

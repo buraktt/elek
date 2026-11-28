@@ -17,11 +17,11 @@ import io.ktor.client.request.get
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "user_preferences"
+)
 
-class UserRepositoryImpl(
-    private val context: Context,
-) : UserRepository {
+class UserRepositoryImpl(private val context: Context) : UserRepository {
     private val apiService: ApiService by lazy {
         ApiService(this)
     }
@@ -33,16 +33,12 @@ class UserRepositoryImpl(
         }
     }
 
-    override fun getAccessToken(): Flow<String?> {
-        return context.dataStore.data.map { preferences ->
-            preferences[ACCESS_TOKEN]
-        }
+    override fun getAccessToken(): Flow<String?> = context.dataStore.data.map { preferences ->
+        preferences[ACCESS_TOKEN]
     }
 
-    override fun getRefreshToken(): Flow<String?> {
-        return context.dataStore.data.map { preferences ->
-            preferences[REFRESH_TOKEN]
-        }
+    override fun getRefreshToken(): Flow<String?> = context.dataStore.data.map { preferences ->
+        preferences[REFRESH_TOKEN]
     }
 
     override suspend fun clearTokens() {
@@ -56,12 +52,10 @@ class UserRepositoryImpl(
         // No-op
     }
 
-    override suspend fun getMe(): User? {
-        return try {
-            apiService.client.get("/user/me").body()
-        } catch (e: Exception) {
-            null
-        }
+    override suspend fun getMe(): User? = try {
+        apiService.client.get("/user/me").body()
+    } catch (e: Exception) {
+        null
     }
 
     override suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {

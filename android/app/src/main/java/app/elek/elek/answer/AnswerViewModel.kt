@@ -57,11 +57,13 @@ class AnswerViewModel(private val apiService: ApiService) : ViewModel() {
             val choice = selectedChoice
             if (question != null) {
                 try {
-                    apiService.saveVote(SaveVoteRequest(
-                        questionId = question.id,
-                        categoryId = question.category,
-                        choiceId = choice?.id
-                    ))
+                    apiService.saveVote(
+                        SaveVoteRequest(
+                            questionId = question.id,
+                            categoryId = question.category,
+                            choiceId = choice?.id
+                        )
+                    )
                     // After successful submission, emit success event with the question ID
                     _uiState.value = AnswerUiState.Submitted(question.id)
                 } catch (e: Exception) {
@@ -77,11 +79,13 @@ class AnswerViewModel(private val apiService: ApiService) : ViewModel() {
             val question = currentQuestion
             if (question != null) {
                 try {
-                    apiService.saveVote(SaveVoteRequest(
-                        questionId = question.id,
-                        categoryId = question.category,
-                        choiceId = null
-                    ))
+                    apiService.saveVote(
+                        SaveVoteRequest(
+                            questionId = question.id,
+                            categoryId = question.category,
+                            choiceId = null
+                        )
+                    )
                     getNextQuestion()
                 } catch (e: Exception) {
                     android.util.Log.e("AnswerViewModel", "Error skipping question", e)

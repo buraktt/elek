@@ -2,8 +2,6 @@ package app.elek.elek.answer
 
 import kotlinx.serialization.Serializable
 
-
-
 // {
 //   "id": "001u7COu01bFo44WbmuB",
 //   "label": "Bir kadında ilk nereye bakarsın?",
@@ -28,7 +26,6 @@ import kotlinx.serialization.Serializable
 //   "category": "relationships"
 // }
 
-
 @Serializable
 data class Question(
     val id: String,
@@ -46,8 +43,4 @@ data class Question(
 )
 
 @Serializable
-data class Choice(
-    val id: String,
-    val label: String,
-    val votes: Int? = 0
-)
+data class Choice(val id: String, val label: String, val votes: Int? = 0)

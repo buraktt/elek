@@ -1,12 +1,15 @@
 package app.elek.elek.api
 
 import app.elek.elek.BuildConfig
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import app.elek.elek.api.dto.ReactionResponse
+import app.elek.elek.api.dto.SaveVoteRequest
+import app.elek.elek.user.domain.repository.UserRepository
 import app.elek.elek.user.dto.Category
 import app.elek.elek.user.dto.UpdateCategoriesDto
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -15,24 +18,22 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.json.Json
-import app.elek.elek.api.dto.ReactionResponse
-
-import app.elek.elek.user.domain.repository.UserRepository
-import app.elek.elek.api.dto.SaveVoteRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 class ApiService(private val userRepository: UserRepository) {
 
     val client = HttpClient(CIO) {
         install(ContentNegotiation) {
-            json(Json {
-                prettyPrint = true
-                isLenient = true
-                ignoreUnknownKeys = true
-            })
+            json(
+                Json {
+                    prettyPrint = true
+                    isLenient = true
+                    ignoreUnknownKeys = true
+                }
+            )
         }
         defaultRequest {
             url(BuildConfig.API_URL)
@@ -44,9 +45,7 @@ class ApiService(private val userRepository: UserRepository) {
         }
     }
 
-    suspend fun listCategories(): List<Category> {
-        return client.get("/category/listCategories").body()
-    }
+    suspend fun listCategories(): List<Category> = client.get("/category/listCategories").body()
 
     suspend fun updateCategories(updateCategoriesDto: UpdateCategoriesDto) {
         client.post("/user/updateCategories") {
@@ -67,24 +66,20 @@ class ApiService(private val userRepository: UserRepository) {
         }
     }
 
-    suspend fun getQuestion(id: String): app.elek.elek.answer.Question {
-        return client.get("/question/$id").body()
-    }
+    suspend fun getQuestion(id: String): app.elek.elek.answer.Question = client.get("/question/$id").body()
 
-    suspend fun createReaction(request: app.elek.elek.api.dto.CreateReactionRequest): ReactionResponse? {
-        return client.post("/reaction/create") {
-            contentType(ContentType.Application.Json)
-            setBody(request)
-        }.body()
-    }
+    suspend fun createReaction(
+        request: app.elek.elek.api.dto.CreateReactionRequest
+    ): ReactionResponse? = client.post("/reaction/create") {
+        contentType(ContentType.Application.Json)
+        setBody(request)
+    }.body()
 
-    suspend fun getMyVotes(before: String? = null): List<app.elek.elek.bottom_nav.MyVote> {
-        return client.get("/vote/getMyVotes") {
-            if (before != null) {
-                url {
-                    parameters.append("before", before)
-                }
+    suspend fun getMyVotes(before: String? = null): List<app.elek.elek.bottom_nav.MyVote> = client.get("/vote/getMyVotes") {
+        if (before != null) {
+            url {
+                parameters.append("before", before)
             }
-        }.body()
-    }
+        }
+    }.body()
 }

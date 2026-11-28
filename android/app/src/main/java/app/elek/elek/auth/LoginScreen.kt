@@ -22,10 +22,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(
-    viewModel: LoginViewModel,
-    onEmailSubmitSuccess: (String) -> Unit
-) {
+fun LoginScreen(viewModel: LoginViewModel, onEmailSubmitSuccess: (String) -> Unit) {
     var email by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
 

@@ -55,11 +55,13 @@ fun UpdateInfoScreen(viewModel: UpdateInfoViewModel, onUpdateSuccess: () -> Unit
             modifier = Modifier.fillMaxWidth()
         )
         Button(onClick = { showDatePicker = true }) {
-            Text(text = birthdate?.let {
-                SimpleDateFormat("YYYY-MM-dd", Locale.getDefault()).format(
-                    Date(it)
-                )
-            } ?: "Select Birthdate")
+            Text(
+                text = birthdate?.let {
+                    SimpleDateFormat("YYYY-MM-dd", Locale.getDefault()).format(
+                        Date(it)
+                    )
+                } ?: "Select Birthdate"
+            )
         }
         if (showDatePicker) {
             val datePickerState = rememberDatePickerState()
@@ -131,9 +133,11 @@ fun UpdateInfoScreen(viewModel: UpdateInfoViewModel, onUpdateSuccess: () -> Unit
             is UpdateInfoUiState.Success -> {
                 onUpdateSuccess()
             }
+
             is UpdateInfoUiState.Error -> {
                 Text(text = state.message)
             }
+
             else -> {}
         }
     }

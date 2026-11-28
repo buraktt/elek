@@ -6,19 +6,22 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.NavType
+import app.elek.elek.answer.AnswerScreen
+import app.elek.elek.answer.AnswerUiState
+import app.elek.elek.answer.AnswerViewModel
 import app.elek.elek.auth.LoginScreen
 import app.elek.elek.auth.LoginViewModel
 import app.elek.elek.auth.PasswordScreen
@@ -32,12 +35,9 @@ import app.elek.elek.common.ViewModelFactory
 import app.elek.elek.home.HomeScreen
 import app.elek.elek.home.HomeUiState
 import app.elek.elek.home.HomeViewModel
-import app.elek.elek.ui.components.BottomNavigationBar
 import app.elek.elek.question.QuestionScreen
 import app.elek.elek.question.QuestionViewModel
-import app.elek.elek.answer.AnswerScreen
-import app.elek.elek.answer.AnswerUiState
-import app.elek.elek.answer.AnswerViewModel
+import app.elek.elek.ui.components.BottomNavigationBar
 import app.elek.elek.user.update_info.UpdateInfoScreen
 import app.elek.elek.user.update_info.UpdateInfoViewModel
 import kotlinx.coroutines.flow.first
@@ -147,7 +147,7 @@ fun ElekApp(appContainer: app.elek.elek.common.AppContainer) {
                 }
             }
         }
-        
+
         composable(
             route = "question/{questionId}",
             arguments = listOf(navArgument("questionId") { type = NavType.StringType })
@@ -191,7 +191,9 @@ fun BottomNavGraph(
         composable("home") {
             val homeViewModel: HomeViewModel = viewModel(factory = viewModelFactory)
             val state by homeViewModel.uiState.collectAsState()
-            if (state is HomeUiState.Success && !(state as HomeUiState.Success).user.registrationCompleted) {
+            if (state is HomeUiState.Success &&
+                !(state as HomeUiState.Success).user.registrationCompleted
+            ) {
                 LaunchedEffect(Unit) {
                     navController.navigate("update_info") {
                         popUpTo("home") { inclusive = true }

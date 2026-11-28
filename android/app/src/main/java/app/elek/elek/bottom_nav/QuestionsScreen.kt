@@ -24,10 +24,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.filter
 
 @Composable
-fun QuestionsScreen(
-    viewModel: QuestionsViewModel,
-    onQuestionClick: (String) -> Unit
-) {
+fun QuestionsScreen(viewModel: QuestionsViewModel, onQuestionClick: (String) -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
     val listState = rememberLazyListState()
 
@@ -46,9 +43,11 @@ fun QuestionsScreen(
 
                 if (uiState.isLoading) {
                     item {
-                        Box(modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
                             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                         }
                     }
@@ -58,7 +57,8 @@ fun QuestionsScreen(
             LaunchedEffect(listState) {
                 snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
                     .filter { index ->
-                        index != null && index >= uiState.votes.size - 5 && !uiState.isLoading && uiState.canLoadMore
+                        index != null && index >= uiState.votes.size - 5 && !uiState.isLoading &&
+                            uiState.canLoadMore
                     }
                     .collect {
                         viewModel.loadMoreVotes()
