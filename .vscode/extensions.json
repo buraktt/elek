@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "golang.go",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "bradlc.vscode-tailwindcss",
+    "vknabel.vscode-swiftformat",
+    "fwcd.kotlin",
+    "redhat.vscode-yaml",
+    "timonwong.shellcheck"
+  ]
+}
