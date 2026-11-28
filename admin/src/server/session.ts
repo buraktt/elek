@@ -27,9 +27,7 @@ export async function createSession(userId: string): Promise<string> {
   return sessionId;
 }
 
-export async function validateSession(
-  sessionId: string
-): Promise<string | null> {
+export async function validateSession(sessionId: string): Promise<string | null> {
   try {
     const session = (await db.collection("sessions").findOne({
       _id: sessionId,
@@ -42,11 +40,9 @@ export async function validateSession(
 
     // Update session expiry on access (sliding expiration)
     const newExpiresAt = new Date(Date.now() + SESSION_DURATION);
-    await db
-      .collection("sessions")
-      .updateOne({ _id: sessionId } as any, {
-        $set: { expiresAt: newExpiresAt },
-      });
+    await db.collection("sessions").updateOne({ _id: sessionId } as any, {
+      $set: { expiresAt: newExpiresAt },
+    });
 
     return session.userId;
   } catch (error) {

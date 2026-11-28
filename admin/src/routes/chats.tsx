@@ -1,11 +1,5 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
@@ -59,9 +53,15 @@ function ChatsContent() {
   const page = searchParams.page || 1;
   const search = searchParams.search || "";
   const messageSearch = searchParams.messageSearch || "";
-  const participants = useMemo(() => 
-    searchParams.participants ? searchParams.participants.split(",").map(id => id.trim()).filter(id => id.length > 0) : [],
-    [searchParams.participants]
+  const participants = useMemo(
+    () =>
+      searchParams.participants
+        ? searchParams.participants
+            .split(",")
+            .map((id) => id.trim())
+            .filter((id) => id.length > 0)
+        : [],
+    [searchParams.participants],
   );
 
   // Local state for immediate input responsiveness
@@ -99,13 +99,13 @@ function ChatsContent() {
   useEffect(() => {
     const fetchParticipantNames = async () => {
       if (participants.length > 0) {
-        const missingNames = participants.filter(id => !userNamesMap[id]);
+        const missingNames = participants.filter((id) => !userNamesMap[id]);
         if (missingNames.length > 0) {
           try {
             // For now, we'll just set them to their IDs since we don't have a batch API
             // In a real app, you'd want a batch API to get multiple user names
             const newNamesMap = { ...userNamesMap };
-            missingNames.forEach(id => {
+            missingNames.forEach((id) => {
               newNamesMap[id] = id; // Fallback to ID
             });
             setUserNamesMap(newNamesMap);
@@ -115,7 +115,7 @@ function ChatsContent() {
         }
       }
     };
-    
+
     fetchParticipantNames();
   }, [participants, userNamesMap]);
 
@@ -138,8 +138,7 @@ function ChatsContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load chats";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load chats";
         setError(errorMessage);
         console.error("Error fetching chats:", err);
       } finally {
@@ -205,7 +204,7 @@ function ChatsContent() {
         }, 0);
       }, 1000);
     },
-    [navigate, searchParams.participants]
+    [navigate, searchParams.participants],
   );
 
   // Immediate input change handler
@@ -240,7 +239,7 @@ function ChatsContent() {
         }, 0);
       }, 1000);
     },
-    [navigate, searchParams.search, searchParams.participants]
+    [navigate, searchParams.search, searchParams.participants],
   );
 
   // Immediate message search input change handler
@@ -273,7 +272,7 @@ function ChatsContent() {
         }, 0);
       }, 1000);
     },
-    [navigate, searchParams.search]
+    [navigate, searchParams.search],
   );
 
   // Immediate participants input change handler
@@ -283,30 +282,36 @@ function ChatsContent() {
   };
 
   // Participants search handler
-  const handleParticipantsSearch = useCallback(async (query: string) => {
-    try {
-      const users = await searchUsers(query);
-      // Store user names in the map
-      const newNamesMap = { ...userNamesMap };
-      users.forEach(user => {
-        newNamesMap[user._id] = user.name || user._id;
-      });
-      setUserNamesMap(newNamesMap);
-      
-      return users.map(user => ({
-        id: user._id,
-        label: user.name || user._id
-      }));
-    } catch (error) {
-      console.error("Error searching users:", error);
-      return [];
-    }
-  }, [userNamesMap]);
+  const handleParticipantsSearch = useCallback(
+    async (query: string) => {
+      try {
+        const users = await searchUsers(query);
+        // Store user names in the map
+        const newNamesMap = { ...userNamesMap };
+        users.forEach((user) => {
+          newNamesMap[user._id] = user.name || user._id;
+        });
+        setUserNamesMap(newNamesMap);
+
+        return users.map((user) => ({
+          id: user._id,
+          label: user.name || user._id,
+        }));
+      } catch (error) {
+        console.error("Error searching users:", error);
+        return [];
+      }
+    },
+    [userNamesMap],
+  );
 
   // Get label for participant ID
-  const getParticipantsLabel = useCallback((id: string) => {
-    return userNamesMap[id] || id;
-  }, [userNamesMap]);
+  const getParticipantsLabel = useCallback(
+    (id: string) => {
+      return userNamesMap[id] || id;
+    },
+    [userNamesMap],
+  );
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -363,9 +368,7 @@ function ChatsContent() {
             </div>
           ) : chats.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">
-                No chats found matching your criteria
-              </p>
+              <p className="text-gray-400">No chats found matching your criteria</p>
             </div>
           ) : (
             <>
@@ -457,7 +460,7 @@ function ChatsContent() {
 function ChatsPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <ChatsContent />
       </div>
     </ProtectedRoute>

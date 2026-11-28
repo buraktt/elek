@@ -10,11 +10,7 @@ interface ErrorCardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const ErrorCard = React.forwardRef<HTMLDivElement, ErrorCardProps>(
   ({ className, error, ...props }, ref) => (
-    <Card
-      ref={ref}
-      className={cn("border-red-200 dark:border-red-800", className)}
-      {...props}
-    >
+    <Card ref={ref} className={cn("border-red-200 dark:border-red-800", className)} {...props}>
       <CardContent className="pt-6">
         <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -22,7 +18,7 @@ const ErrorCard = React.forwardRef<HTMLDivElement, ErrorCardProps>(
         </div>
       </CardContent>
     </Card>
-  )
+  ),
 );
 ErrorCard.displayName = "ErrorCard";
 

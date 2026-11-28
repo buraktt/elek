@@ -1,20 +1,11 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
-import {
-    fetchIdentity,
-    updateIdentity,
-} from "@/lib/api/identities";
+import { fetchIdentity, updateIdentity } from "@/lib/api/identities";
 import { Identity } from "@/lib/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save } from "lucide-react";
@@ -51,8 +42,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
         setUserId(identityData.user);
         setData(JSON.stringify(identityData.data || {}, null, 2));
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load identity";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load identity";
         setError(errorMessage);
         console.error("Error loading identity:", err);
       } finally {
@@ -97,8 +87,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
         updatedAt: new Date().toISOString(),
       });
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to update identity";
+      const errorMessage = err instanceof Error ? err.message : "Failed to update identity";
       setError(errorMessage);
       console.error("Error updating identity:", err);
     } finally {
@@ -150,7 +139,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
 
       {/* Title */}
       <div>
-  <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">Edit Identity</h1>
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">Edit Identity</h1>
         <p className="text-gray-400 mt-2">Identity ID: {identityId}</p>
       </div>
 
@@ -308,7 +297,7 @@ function IdentityEditPage() {
   const { identityId } = Route.useParams();
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <IdentityEditContent identityId={identityId} />
       </div>
     </ProtectedRoute>

@@ -1,27 +1,15 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
-import {
-    createFileRoute,
-    useNavigate,
-    useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { Heart, Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Heading from "@/components/ui/heading";
-import {
-    fetchFollowingsList,
-} from "@/lib/api/followings";
+import { fetchFollowingsList } from "@/lib/api/followings";
 import { searchUsers } from "@/lib/api/users";
 
 interface FollowingListFilters {
@@ -100,8 +88,7 @@ function FollowingsContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load followings";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load followings";
         setError(errorMessage);
         console.error("Error fetching followings:", err);
       } finally {
@@ -156,7 +143,7 @@ function FollowingsContent() {
         });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   // Immediate input change handler
@@ -198,20 +185,26 @@ function FollowingsContent() {
     });
   };
 
-  const handleUserSearch = useCallback(async (query: string) => {
-    try {
-      const users = await searchUsers(query, 10);
-      const newNamesMap = { ...userNamesMap };
-      users.forEach(u => (newNamesMap[u._id] = u.name || u._id));
-      setUserNamesMap(newNamesMap);
-      return users.map(user => ({ id: user._id, label: user.name }));
-    } catch (error) {
-      console.error("Error searching users:", error);
-      return [];
-    }
-  }, [userNamesMap]);
+  const handleUserSearch = useCallback(
+    async (query: string) => {
+      try {
+        const users = await searchUsers(query, 10);
+        const newNamesMap = { ...userNamesMap };
+        users.forEach((u) => (newNamesMap[u._id] = u.name || u._id));
+        setUserNamesMap(newNamesMap);
+        return users.map((user) => ({ id: user._id, label: user.name }));
+      } catch (error) {
+        console.error("Error searching users:", error);
+        return [];
+      }
+    },
+    [userNamesMap],
+  );
 
-  const getUserLabel = useCallback((userId: string) => userNamesMap[userId] || userId, [userNamesMap]);
+  const getUserLabel = useCallback(
+    (userId: string) => userNamesMap[userId] || userId,
+    [userNamesMap],
+  );
 
   return (
     <div className="space-y-6">
@@ -221,9 +214,7 @@ function FollowingsContent() {
           <Heart className="w-8 h-8 text-cyan-600" />
           <Heading>Followings Management</Heading>
         </div>
-        <p className="text-gray-400">
-          Manage and view all followings in the system
-        </p>
+        <p className="text-gray-400">Manage and view all followings in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -262,9 +253,7 @@ function FollowingsContent() {
             </div>
           ) : followings.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">
-                No followings found matching your criteria
-              </p>
+              <p className="text-gray-400">No followings found matching your criteria</p>
             </div>
           ) : (
             <>
@@ -301,11 +290,13 @@ function FollowingsContent() {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className={`inline-block px-2 py-1 text-xs font-medium rounded ${
-                            following.type === 'question'
-                              ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
-                              : 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300'
-                          }`}>
+                          <span
+                            className={`inline-block px-2 py-1 text-xs font-medium rounded ${
+                              following.type === "question"
+                                ? "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300"
+                                : "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300"
+                            }`}
+                          >
                             {following.type}
                           </span>
                         </td>
@@ -349,7 +340,7 @@ function FollowingsContent() {
 function FollowingsPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <FollowingsContent />
       </div>
     </ProtectedRoute>

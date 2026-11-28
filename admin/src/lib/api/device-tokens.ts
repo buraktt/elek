@@ -37,7 +37,7 @@ export interface DeviceToken {
 export async function fetchDeviceTokensList(
   page = 1,
   pageSize = 20,
-  filters?: DeviceTokenListFilters
+  filters?: DeviceTokenListFilters,
 ): Promise<DeviceTokenListResponse> {
   const res = await fetchWithAuth("/api/device-tokens", {
     method: "POST",

@@ -20,12 +20,9 @@ export const Route = createFileRoute("/api/device-token/$deviceTokenId")({
           console.error("Error in GET /api/device-token/$deviceTokenId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -45,12 +42,9 @@ export const Route = createFileRoute("/api/device-token/$deviceTokenId")({
           console.error("Error in PUT /api/device-token/$deviceTokenId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -65,12 +59,9 @@ export const Route = createFileRoute("/api/device-token/$deviceTokenId")({
           console.error("Error in DELETE /api/device-token/$deviceTokenId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

@@ -18,7 +18,7 @@ export interface IdentityFilters {
 export async function fetchIdentities(
   page: number = 1,
   pageSize: number = 20,
-  filters: IdentityFilters = {}
+  filters: IdentityFilters = {},
 ): Promise<IdentityListResponse> {
   const params = new URLSearchParams({
     page: page.toString(),
@@ -64,7 +64,7 @@ export async function updateIdentity(
     identity?: string;
     user?: string;
     data?: any;
-  }
+  },
 ): Promise<Identity> {
   const res = await fetchWithAuth(`/api/identity/${identityId}`, {
     method: "PUT",

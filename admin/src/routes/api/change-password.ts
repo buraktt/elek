@@ -35,17 +35,16 @@ export const Route = createFileRoute("/api/change-password")({
 
           const newHash = await hashPassword(newPassword);
 
-          await db.collection("identities").updateOne(
-            { _id: identity._id } as any,
-            { $set: { password: newHash, updatedAt: new Date() } }
-          );
+          await db.collection("identities").updateOne({ _id: identity._id } as any, {
+            $set: { password: newHash, updatedAt: new Date() },
+          });
 
           return json({ success: true });
         } catch (error) {
           console.error("Error in POST /api/change-password:", error);
           return json(
             { error: error instanceof Error ? error.message : "Internal server error" },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

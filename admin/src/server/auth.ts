@@ -24,7 +24,7 @@ export interface AuthResult {
 
 export async function verifyPassword(
   plainPassword: string,
-  hashedPassword: string
+  hashedPassword: string,
 ): Promise<boolean> {
   return bcrypt.compare(plainPassword, hashedPassword);
 }
@@ -34,7 +34,7 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function findUserByEmail(
-  email: string
+  email: string,
 ): Promise<{ user: User; identity: Identity } | null> {
   try {
     // Query identities collection for the email
@@ -51,7 +51,7 @@ export async function findUserByEmail(
     console.log("Found identity, user ID:", identity.user);
 
     // Try to find user by the string ID first (in case it's stored as string)
-    let user = (await db.collection("users").findOne({
+    const user = (await db.collection("users").findOne({
       _id: identity.user as any,
     })) as User | null;
 
@@ -68,10 +68,7 @@ export async function findUserByEmail(
   }
 }
 
-export async function authenticateUser(
-  email: string,
-  password: string
-): Promise<AuthResult> {
+export async function authenticateUser(email: string, password: string): Promise<AuthResult> {
   try {
     const result = await findUserByEmail(email);
 

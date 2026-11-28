@@ -16,12 +16,9 @@ export const Route = createFileRoute("/api/identities/create")({
           console.error("Error in POST /api/identities/create:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

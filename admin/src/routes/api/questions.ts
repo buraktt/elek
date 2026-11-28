@@ -10,23 +10,16 @@ export const Route = createFileRoute("/api/questions")({
         try {
           const { page = 1, pageSize = 20, filters } = await request.json();
 
-          const result = await getQuestionsList(
-            page,
-            pageSize,
-            filters as QuestionListFilters
-          );
+          const result = await getQuestionsList(page, pageSize, filters as QuestionListFilters);
 
           return json(result);
         } catch (error) {
           console.error("Error in /api/questions:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

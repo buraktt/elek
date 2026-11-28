@@ -14,12 +14,9 @@ export const Route = createFileRoute("/api/users/roles")({
           console.error("Error in /api/users/roles:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

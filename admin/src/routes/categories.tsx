@@ -1,19 +1,9 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
-import {
-  createFileRoute,
-  useNavigate,
-  useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { FolderOpen, Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -100,8 +90,7 @@ function CategoriesContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load categories";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load categories";
         setError(errorMessage);
         console.error("Error fetching categories:", err);
       } finally {
@@ -155,7 +144,7 @@ function CategoriesContent() {
         });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   // Immediate input change handler
@@ -192,13 +181,11 @@ function CategoriesContent() {
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
             <FolderOpen className="w-8 h-8 text-cyan-600" />
-              <Heading>Categories Management</Heading>
+            <Heading>Categories Management</Heading>
           </div>
           <CreateButton text="Create Category" to="/category-create" />
         </div>
-        <p className="text-gray-400">
-          Manage and view all categories in the system
-        </p>
+        <p className="text-gray-400">Manage and view all categories in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -231,9 +218,7 @@ function CategoriesContent() {
             </div>
           ) : categories.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">
-                No categories found matching your criteria
-              </p>
+              <p className="text-gray-400">No categories found matching your criteria</p>
             </div>
           ) : (
             <>
@@ -290,14 +275,10 @@ function CategoriesContent() {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">
-                            {category.votes}
-                          </span>
+                          <span className="text-gray-600 dark:text-gray-400">{category.votes}</span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">
-                            {category.skips}
-                          </span>
+                          <span className="text-gray-600 dark:text-gray-400">{category.skips}</span>
                         </td>
                         <td className="py-3 px-4">
                           {category.isActive ? (
@@ -340,7 +321,7 @@ function CategoriesContent() {
 function CategoriesPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <CategoriesContent />
       </div>
     </ProtectedRoute>

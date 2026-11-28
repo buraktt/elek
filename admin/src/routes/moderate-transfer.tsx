@@ -1,12 +1,6 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { useAuth } from "@/contexts/AuthContext";
@@ -42,13 +36,7 @@ interface Choice {
   label?: string;
 }
 
-type ModerationLabel =
-  | "later"
-  | "delete"
-  | "redact"
-  | "enrich"
-  | "rephrase"
-  | "label";
+type ModerationLabel = "later" | "delete" | "redact" | "enrich" | "rephrase" | "label";
 
 function ModerateTransferContent() {
   const navigate = useNavigate();
@@ -62,7 +50,9 @@ function ModerateTransferContent() {
   const [unmoderatedCount, setUnmoderatedCount] = useState<number | null>(null);
   const [categories, setCategories] = useState<CategoryListItem[]>([]);
   const [similarQuestions, setSimilarQuestions] = useState<SimilarQuestion[]>([]);
-  const [selectedLabelsSimilar, setSelectedLabelsSimilar] = useState<Map<string, ModerationLabel[]>>(new Map());
+  const [selectedLabelsSimilar, setSelectedLabelsSimilar] = useState<
+    Map<string, ModerationLabel[]>
+  >(new Map());
   const [savedSimilar, setSavedSimilar] = useState<Set<string>>(new Set());
 
   // Fetch next unmoderated question
@@ -87,7 +77,14 @@ function ModerateTransferContent() {
           const similar = await fetchSimilarQuestions(question._id);
           setSimilarQuestions(similar);
           // Initialize selected labels for similar questions
-          setSelectedLabelsSimilar(new Map(similar.map(s => [s.payload.questionId, s.payload.moderationLabels as ModerationLabel[] || []])));
+          setSelectedLabelsSimilar(
+            new Map(
+              similar.map((s) => [
+                s.payload.questionId,
+                (s.payload.moderationLabels as ModerationLabel[]) || [],
+              ]),
+            ),
+          );
         } catch (similarError) {
           console.error("Error fetching similar questions:", similarError);
           setSimilarQuestions([]);
@@ -95,8 +92,7 @@ function ModerateTransferContent() {
         }
       }
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to load question";
+      const errorMessage = err instanceof Error ? err.message : "Failed to load question";
       setError(errorMessage);
       console.error("Error fetching question:", err);
     } finally {
@@ -134,7 +130,7 @@ function ModerateTransferContent() {
 
   const handleLabelToggle = (label: ModerationLabel) => {
     setSelectedLabels((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]
+      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label],
     );
   };
 
@@ -156,8 +152,7 @@ function ModerateTransferContent() {
       fetchNextQuestion();
       fetchCount();
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to save moderation";
+      const errorMessage = err instanceof Error ? err.message : "Failed to save moderation";
       setError(errorMessage);
       console.error("Error saving moderation:", err);
     } finally {
@@ -175,10 +170,12 @@ function ModerateTransferContent() {
   };
 
   const handleLabelToggleSimilar = (questionId: string, label: ModerationLabel) => {
-    setSelectedLabelsSimilar(prev => {
+    setSelectedLabelsSimilar((prev) => {
       const newMap = new Map(prev);
       const current = newMap.get(questionId) || [];
-      const updated = current.includes(label) ? current.filter(l => l !== label) : [...current, label];
+      const updated = current.includes(label)
+        ? current.filter((l) => l !== label)
+        : [...current, label];
       newMap.set(questionId, updated);
       return newMap;
     });
@@ -196,7 +193,7 @@ function ModerateTransferContent() {
         transferModeratedBy: user._id,
       });
       // Mark as saved
-      setSavedSimilar(prev => new Set(prev).add(questionId));
+      setSavedSimilar((prev) => new Set(prev).add(questionId));
     } catch (err) {
       console.error("Error saving similar question moderation:", err);
     }
@@ -208,11 +205,7 @@ function ModerateTransferContent() {
       <div>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <Button
-              onClick={handleBack}
-              variant="ghost"
-              className="p-2 hover:bg-gray-700"
-            >
+            <Button onClick={handleBack} variant="ghost" className="p-2 hover:bg-gray-700">
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <Shield className="w-8 h-8 text-orange-600" />
@@ -225,9 +218,7 @@ function ModerateTransferContent() {
             </div>
           )}
         </div>
-        <p className="text-gray-400">
-          Review and moderate questions for transfer
-        </p>
+        <p className="text-gray-400">Review and moderate questions for transfer</p>
       </div>
 
       {/* Error Messages */}
@@ -259,9 +250,7 @@ function ModerateTransferContent() {
           ) : (
             <div className="py-12 text-center">
               <Shield className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-400">
-                No questions available for moderation
-              </p>
+              <p className="text-gray-400">No questions available for moderation</p>
               <Button
                 onClick={handleBack}
                 className="mt-4 bg-gray-600 hover:bg-gray-700 text-white"
@@ -291,7 +280,9 @@ function ModerateTransferContent() {
                   choices={similar.payload.choices}
                   category={similar.payload.category}
                   selectedLabels={selectedLabelsSimilar.get(similar.payload.questionId) || []}
-                  onLabelToggle={(label) => handleLabelToggleSimilar(similar.payload.questionId, label)}
+                  onLabelToggle={(label) =>
+                    handleLabelToggleSimilar(similar.payload.questionId, label)
+                  }
                   onSave={() => handleSaveSimilar(similar.payload.questionId)}
                   score={similar.score}
                   saved={savedSimilar.has(similar.payload.questionId)}
@@ -321,7 +312,7 @@ function ModerateTransferContent() {
 function ModerateTransferPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <ModerateTransferContent />
       </div>
     </ProtectedRoute>
@@ -351,26 +342,23 @@ function QuestionModerationCard({
   saving,
   score,
   saved,
-  getCategoryLabel
+  getCategoryLabel,
 }: QuestionModerationCardProps) {
   return (
     <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
       <div className="space-y-4">
         <div>
           <div className="flex items-start justify-between mb-2">
-            <h4 className="font-semibold text-gray-900 dark:text-gray-100">
-              {text}
-            </h4>
+            <h4 className="font-semibold text-gray-900 dark:text-gray-100">{text}</h4>
             <span>
-
-            {score !== undefined && (
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                Score: {(score * 100).toFixed(1)}%
+              {score !== undefined && (
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  Score: {(score * 100).toFixed(1)}%
+                </span>
+              )}
+              <span className="ml-6 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                {getCategoryLabel(category)}
               </span>
-            )}
-                      <span className="ml-6 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-            {getCategoryLabel(category)}
-          </span>
             </span>
           </div>
           {choices && choices.length > 0 && (
@@ -380,34 +368,22 @@ function QuestionModerationCard({
                   <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
                     {String.fromCharCode(65 + index)}.
                   </span>
-                  <span className="text-gray-700 dark:text-gray-300">
-                    {choice.text}
-                  </span>
+                  <span className="text-gray-700 dark:text-gray-300">{choice.text}</span>
                 </div>
               ))}
             </div>
           )}
-
         </div>
 
         <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
           <div className="flex gap-3 flex-wrap">
             {(
-              [
-                "later",
-                "delete",
-                "redact",
-                "enrich",
-                "rephrase",
-                "label",
-              ] as ModerationLabel[]
+              ["later", "delete", "redact", "enrich", "rephrase", "label"] as ModerationLabel[]
             ).map((label) => (
               <Button
                 key={label}
                 onClick={() => onLabelToggle(label)}
-                variant={
-                  selectedLabels.includes(label) ? "default" : "outline"
-                }
+                variant={selectedLabels.includes(label) ? "default" : "outline"}
                 className={`capitalize ${
                   selectedLabels.includes(label)
                     ? "bg-orange-600 hover:bg-orange-700 text-white"

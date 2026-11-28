@@ -40,7 +40,7 @@ export interface Category {
 export async function fetchCategoriesList(
   page = 1,
   pageSize = 20,
-  filters?: CategoryListFilters
+  filters?: CategoryListFilters,
 ): Promise<CategoryListResponse> {
   const res = await fetchWithAuth("/api/categories", {
     method: "POST",
@@ -58,10 +58,7 @@ export async function fetchCategory(categoryId: string): Promise<Category> {
   return res.json();
 }
 
-export async function updateCategory(
-  categoryId: string,
-  payload: any
-): Promise<Category> {
+export async function updateCategory(categoryId: string, payload: any): Promise<Category> {
   const res = await fetchWithAuth(`/api/category/${categoryId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -88,7 +85,7 @@ export async function deleteCategory(categoryId: string): Promise<void> {
 }
 
 export async function createCategory(
-  payload: Partial<Category> & { _id: string }
+  payload: Partial<Category> & { _id: string },
 ): Promise<Category> {
   const res = await fetchWithAuth("/api/categories", {
     method: "POST",

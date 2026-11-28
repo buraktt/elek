@@ -43,7 +43,7 @@ export const Route = createFileRoute("/api/logout")({
               headers: {
                 "Set-Cookie": cookieOptions,
               },
-            }
+            },
           );
 
           return response;
@@ -51,12 +51,9 @@ export const Route = createFileRoute("/api/logout")({
           console.error("Error in logout:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       },

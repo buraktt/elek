@@ -1,22 +1,11 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
-import {
-    createFileRoute,
-    Link,
-    useNavigate,
-    useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -101,7 +90,11 @@ function RefreshTokensContent() {
   }, [page, pageSize, user, userAgent]);
 
   const handleClearFilters = () => {
-    navigate({ to: "/refresh-tokens", search: { page: 1, user: undefined, userAgent: "" }, replace: true });
+    navigate({
+      to: "/refresh-tokens",
+      search: { page: 1, user: undefined, userAgent: "" },
+      replace: true,
+    });
   };
 
   const handlePageChange = (newPage: number) => {
@@ -114,10 +107,14 @@ function RefreshTokensContent() {
     (newUser: string) => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
-        navigate({ to: "/refresh-tokens", search: { ...searchParams, user: newUser || undefined, page: 1 }, replace: true });
+        navigate({
+          to: "/refresh-tokens",
+          search: { ...searchParams, user: newUser || undefined, page: 1 },
+          replace: true,
+        });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   const handleUserInputChange = (newUser: string) => {
@@ -129,10 +126,14 @@ function RefreshTokensContent() {
     (newSearch: string) => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
-        navigate({ to: "/refresh-tokens", search: { ...searchParams, userAgent: newSearch || "", page: 1 }, replace: true });
+        navigate({
+          to: "/refresh-tokens",
+          search: { ...searchParams, userAgent: newSearch || "", page: 1 },
+          replace: true,
+        });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   const handleSearchInputChange = (newSearch: string) => {
@@ -146,18 +147,21 @@ function RefreshTokensContent() {
     };
   }, []);
 
-  const handleUserSearch = useCallback(async (query: string) => {
-    try {
-      const users = await searchUsers(query);
-      const newNamesMap = { ...userNamesMap };
-      users.forEach(u => (newNamesMap[u._id] = u.name || u._id));
-      setUserNamesMap(newNamesMap);
-      return users.map(u => ({ id: u._id, label: u.name || u._id }));
-    } catch (err) {
-      console.error("Error searching users:", err);
-      return [];
-    }
-  }, [userNamesMap]);
+  const handleUserSearch = useCallback(
+    async (query: string) => {
+      try {
+        const users = await searchUsers(query);
+        const newNamesMap = { ...userNamesMap };
+        users.forEach((u) => (newNamesMap[u._id] = u.name || u._id));
+        setUserNamesMap(newNamesMap);
+        return users.map((u) => ({ id: u._id, label: u.name || u._id }));
+      } catch (err) {
+        console.error("Error searching users:", err);
+        return [];
+      }
+    },
+    [userNamesMap],
+  );
 
   const getUserLabel = useCallback((id: string) => userNamesMap[id] || id, [userNamesMap]);
 
@@ -208,24 +212,41 @@ function RefreshTokensContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">User</th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">User Agent</th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Created</th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        User
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        User Agent
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Created
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        Actions
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {refreshTokens.map(rt => (
-                      <tr key={rt._id} className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors">
+                    {refreshTokens.map((rt) => (
+                      <tr
+                        key={rt._id}
+                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                      >
                         <td className="py-3 px-4">
-                          <Link to="/user/$userId" params={{ userId: rt.user }} className="font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 transition-colors">
+                          <Link
+                            to="/user/$userId"
+                            params={{ userId: rt.user }}
+                            className="font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 transition-colors"
+                          >
                             {rt.userName || rt.user}
                           </Link>
                         </td>
                         <td className="py-3 px-4">
                           <span className="text-gray-600 dark:text-gray-400">{rt.userAgent}</span>
                         </td>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{new Date(rt.createdAt).toLocaleDateString()}</td>
+                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                          {new Date(rt.createdAt).toLocaleDateString()}
+                        </td>
                         <td className="py-3 px-4">
                           <EditButton to={`/refresh-token/${rt._id}`} />
                         </td>
@@ -236,7 +257,13 @@ function RefreshTokensContent() {
               </div>
 
               <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                <Pagination currentPage={page} totalPages={totalPages} onPageChange={handlePageChange} itemsPerPage={pageSize} totalItems={total} />
+                <Pagination
+                  currentPage={page}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  itemsPerPage={pageSize}
+                  totalItems={total}
+                />
               </div>
             </>
           )}
@@ -249,10 +276,9 @@ function RefreshTokensContent() {
 function RefreshTokensPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <RefreshTokensContent />
       </div>
     </ProtectedRoute>
   );
 }
-

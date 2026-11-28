@@ -1,8 +1,4 @@
-import {
-  deleteQuestion,
-  getQuestion,
-  updateQuestion,
-} from "@/server/questions";
+import { deleteQuestion, getQuestion, updateQuestion } from "@/server/questions";
 import { withAuth } from "@/server/requireAuthMiddleware";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
@@ -24,12 +20,9 @@ export const Route = createFileRoute("/api/question/$questionId")({
           console.error("Error in GET /api/question/$questionId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -49,12 +42,9 @@ export const Route = createFileRoute("/api/question/$questionId")({
           console.error("Error in PUT /api/question/$questionId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -72,12 +62,9 @@ export const Route = createFileRoute("/api/question/$questionId")({
           console.error("Error in DELETE /api/question/$questionId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

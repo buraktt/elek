@@ -1,21 +1,11 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
-import {
-    createFileRoute,
-    useNavigate,
-    useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, Shield } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -135,8 +125,7 @@ function IdentitiesContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load identities";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load identities";
         setError(errorMessage);
         console.error("Error fetching identities:", err);
       } finally {
@@ -194,7 +183,7 @@ function IdentitiesContent() {
         });
       }, 300);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   const handleProviderChange = (newProvider: string) => {
@@ -232,30 +221,36 @@ function IdentitiesContent() {
   };
 
   // User search handler
-  const handleUserSearch = useCallback(async (query: string) => {
-    try {
-      const users = await searchUsers(query);
-      // Store user names in the map
-      const newNamesMap = { ...userNamesMap };
-      users.forEach(u => {
-        newNamesMap[u._id] = u.name || u._id;
-      });
-      setUserNamesMap(newNamesMap);
-      
-      return users.map(u => ({
-        id: u._id,
-        label: u.name || u._id
-      }));
-    } catch (error) {
-      console.error("Error searching users:", error);
-      return [];
-    }
-  }, [userNamesMap]);
+  const handleUserSearch = useCallback(
+    async (query: string) => {
+      try {
+        const users = await searchUsers(query);
+        // Store user names in the map
+        const newNamesMap = { ...userNamesMap };
+        users.forEach((u) => {
+          newNamesMap[u._id] = u.name || u._id;
+        });
+        setUserNamesMap(newNamesMap);
+
+        return users.map((u) => ({
+          id: u._id,
+          label: u.name || u._id,
+        }));
+      } catch (error) {
+        console.error("Error searching users:", error);
+        return [];
+      }
+    },
+    [userNamesMap],
+  );
 
   // Get label for user ID
-  const getUserLabel = useCallback((id: string) => {
-    return userNamesMap[id] || id;
-  }, [userNamesMap]);
+  const getUserLabel = useCallback(
+    (id: string) => {
+      return userNamesMap[id] || id;
+    },
+    [userNamesMap],
+  );
 
   return (
     <div className="space-y-6">
@@ -265,9 +260,7 @@ function IdentitiesContent() {
           <Shield className="w-8 h-8 text-cyan-600" />
           <Heading>Identities Management</Heading>
         </div>
-        <p className="text-gray-400">
-          Manage user identities and authentication providers
-        </p>
+        <p className="text-gray-400">Manage user identities and authentication providers</p>
       </div>
 
       {/* Filter Bar */}
@@ -306,9 +299,7 @@ function IdentitiesContent() {
             </div>
           ) : identities.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">
-                No identities found matching your criteria
-              </p>
+              <p className="text-gray-400">No identities found matching your criteria</p>
             </div>
           ) : (
             <>
@@ -352,9 +343,7 @@ function IdentitiesContent() {
                         <td className="py-3 px-4">
                           {identity.userName ? (
                             <button
-                              onClick={() =>
-                                navigate({ to: `/user/${identity.user}` })
-                              }
+                              onClick={() => navigate({ to: `/user/${identity.user}` })}
                               className="text-sm text-cyan-400 hover:underline"
                             >
                               {identity.userName}
@@ -401,7 +390,7 @@ function IdentitiesContent() {
 function IdentitiesPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <IdentitiesContent />
       </div>
     </ProtectedRoute>

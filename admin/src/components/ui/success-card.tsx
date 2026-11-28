@@ -14,7 +14,7 @@ const SuccessCard = React.forwardRef<HTMLDivElement, SuccessCardProps>(
       ref={ref}
       className={cn(
         "border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950",
-        className
+        className,
       )}
       {...props}
     >
@@ -25,7 +25,7 @@ const SuccessCard = React.forwardRef<HTMLDivElement, SuccessCardProps>(
         </div>
       </CardContent>
     </Card>
-  )
+  ),
 );
 SuccessCard.displayName = "SuccessCard";
 

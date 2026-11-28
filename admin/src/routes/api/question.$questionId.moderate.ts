@@ -14,10 +14,7 @@ export const Route = createFileRoute("/api/question/$questionId/moderate")({
           const question = await updateQuestionModeration(questionId, moderationData);
 
           if (!question) {
-            return json(
-              { error: "Question not found" },
-              { status: 404 }
-            );
+            return json({ error: "Question not found" }, { status: 404 });
           }
 
           return json(question);
@@ -25,12 +22,9 @@ export const Route = createFileRoute("/api/question/$questionId/moderate")({
           console.error("Error in /api/question/$questionId/moderate:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

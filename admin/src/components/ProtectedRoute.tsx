@@ -11,11 +11,12 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     if (!isInitializing && !user) {
       // Use the browser's location to build the current path (handles both string and parsed search shapes)
       // and don't pre-encode - the router will encode search params for us.
-      const currentPath = typeof window !== 'undefined'
-        ? `${window.location.pathname || '/'}${window.location.search || ''}${window.location.hash || ''}`
-        : `${location.pathname || '/'}${typeof location.search === 'string' ? location.search : ''}${location.hash || ''}`;
+      const currentPath =
+        typeof window !== "undefined"
+          ? `${window.location.pathname || "/"}${window.location.search || ""}${window.location.hash || ""}`
+          : `${location.pathname || "/"}${typeof location.search === "string" ? location.search : ""}${location.hash || ""}`;
 
-      navigate({ to: '/login', search: { redirectTo: currentPath } } as any);
+      navigate({ to: "/login", search: { redirectTo: currentPath } } as any);
     }
   }, [user, isInitializing, navigate, location]);
 

@@ -51,7 +51,7 @@ export interface QuestionListItem {
 export async function getQuestionsList(
   page: number = 1,
   pageSize: number = 20,
-  filters?: QuestionListFilters
+  filters?: QuestionListFilters,
 ): Promise<QuestionListResponse> {
   try {
     // Build filter query
@@ -93,17 +93,15 @@ export async function getQuestionsList(
       .toArray();
 
     // Format questions for response
-    const formattedQuestions: QuestionListItem[] = questions.map(
-      (question: any) => ({
-        _id: question._id?.toString() || "",
-        text: question.text || "",
-        category: question.category || "",
-        isActive: question.isActive ?? true,
-        votes: question.votes || 0,
-        createdAt: question.createdAt?.toISOString?.() || undefined,
-        createdBy: question.createdBy || "",
-      })
-    );
+    const formattedQuestions: QuestionListItem[] = questions.map((question: any) => ({
+      _id: question._id?.toString() || "",
+      text: question.text || "",
+      category: question.category || "",
+      isActive: question.isActive ?? true,
+      votes: question.votes || 0,
+      createdAt: question.createdAt?.toISOString?.() || undefined,
+      createdBy: question.createdBy || "",
+    }));
 
     return {
       questions: formattedQuestions,
@@ -118,9 +116,7 @@ export async function getQuestionsList(
   }
 }
 
-export async function getQuestion(
-  questionId: string
-): Promise<Question | null> {
+export async function getQuestion(questionId: string): Promise<Question | null> {
   try {
     const question = await db.collection("questions").findOne({
       _id: questionId,
@@ -141,11 +137,9 @@ export async function getQuestion(
       skips: question.skips || 0,
       likes: question.likes || 0,
       dislikes: question.dislikes || 0,
-      createdAt:
-        question.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: question.createdAt?.toISOString?.() || new Date().toISOString(),
       createdBy: question.createdBy || "",
-      updatedAt:
-        question.updatedAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: question.updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   } catch (error) {
     console.error("Error fetching question:", error);
@@ -153,9 +147,7 @@ export async function getQuestion(
   }
 }
 
-export async function createQuestion(
-  data: Partial<Question>
-): Promise<Question> {
+export async function createQuestion(data: Partial<Question>): Promise<Question> {
   try {
     const now = new Date();
     const questionData = {
@@ -188,7 +180,7 @@ export async function createQuestion(
 
 export async function updateQuestion(
   questionId: string,
-  data: Partial<Question>
+  data: Partial<Question>,
 ): Promise<Question | null> {
   try {
     // Only allow updating specific fields
@@ -233,7 +225,7 @@ export async function updateQuestion(
       .findOneAndUpdate(
         { _id: questionId } as any,
         { $set: updateData },
-        { returnDocument: "after" }
+        { returnDocument: "after" },
       );
 
     if (!question) {
@@ -251,11 +243,9 @@ export async function updateQuestion(
       skips: question.skips || 0,
       likes: question.likes || 0,
       dislikes: question.dislikes || 0,
-      createdAt:
-        question.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: question.createdAt?.toISOString?.() || new Date().toISOString(),
       createdBy: question.createdBy || "",
-      updatedAt:
-        question.updatedAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: question.updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   } catch (error) {
     console.error("Error updating question:", error);
@@ -290,10 +280,7 @@ export async function getUnmoderatedQuestion(): Promise<Question | null> {
     // Find one question where isTransferModerated does not exist, sorted by _id ascending
     const question = await db
       .collection("questions")
-      .findOne(
-        { isTransferModerated: { $exists: false } },
-        { sort: { _id: 1 } }
-      );
+      .findOne({ isTransferModerated: { $exists: false } }, { sort: { _id: 1 } });
 
     if (!question) {
       return null;
@@ -310,11 +297,9 @@ export async function getUnmoderatedQuestion(): Promise<Question | null> {
       skips: question.skips || 0,
       likes: question.likes || 0,
       dislikes: question.dislikes || 0,
-      createdAt:
-        question.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: question.createdAt?.toISOString?.() || new Date().toISOString(),
       createdBy: question.createdBy || "",
-      updatedAt:
-        question.updatedAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: question.updatedAt?.toISOString?.() || new Date().toISOString(),
       moderationLabels: question.moderationLabels || [],
     };
   } catch (error) {
@@ -330,7 +315,7 @@ export async function updateQuestionModeration(
     moderationLabels: string[];
     transferModeratedAt: string;
     transferModeratedBy: string;
-  }
+  },
 ): Promise<Question | null> {
   try {
     const updateData = {
@@ -343,7 +328,7 @@ export async function updateQuestionModeration(
       .findOneAndUpdate(
         { _id: questionId } as any,
         { $set: updateData },
-        { returnDocument: "after" }
+        { returnDocument: "after" },
       );
 
     if (!result) {
@@ -409,11 +394,9 @@ export async function getRandomQuestion(): Promise<Question | null> {
       skips: question.skips || 0,
       likes: question.likes || 0,
       dislikes: question.dislikes || 0,
-      createdAt:
-        question.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: question.createdAt?.toISOString?.() || new Date().toISOString(),
       createdBy: question.createdBy || "",
-      updatedAt:
-        question.updatedAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: question.updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   } catch (error) {
     console.error("Error fetching random question:", error);

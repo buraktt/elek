@@ -31,7 +31,7 @@ export interface ChatListResponse {
 export async function fetchChatsList(
   page = 1,
   pageSize = 20,
-  filters?: ChatListFilters
+  filters?: ChatListFilters,
 ): Promise<ChatListResponse> {
   const res = await fetchWithAuth("/api/chats", {
     method: "POST",
@@ -47,11 +47,7 @@ export interface ChatWithMessages extends Chat {
   messages: Message[];
 }
 
-export async function fetchChat(
-  chatId: string,
-  limit = 20,
-  offset = 0
-): Promise<ChatWithMessages> {
+export async function fetchChat(chatId: string, limit = 20, offset = 0): Promise<ChatWithMessages> {
   const params = new URLSearchParams();
   params.append("limit", limit.toString());
   params.append("offset", offset.toString());
@@ -64,7 +60,7 @@ export async function fetchChat(
 export async function fetchChatMessages(
   chatId: string,
   limit = 20,
-  offset = 0
+  offset = 0,
 ): Promise<Message[]> {
   const params = new URLSearchParams();
   params.append("limit", limit.toString());

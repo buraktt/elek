@@ -16,12 +16,9 @@ export const Route = createFileRoute("/api/user/$userId/identities")({
           console.error("Error in GET /api/user/$userId/identities:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

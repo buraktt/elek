@@ -1,13 +1,7 @@
 "use client";
 
 import { User } from "@/server/auth";
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 interface AuthContextType {
   user: User | null;
@@ -49,8 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     window.addEventListener("auth:session-expired", handleSessionExpired);
-    return () =>
-      window.removeEventListener("auth:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("auth:session-expired", handleSessionExpired);
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

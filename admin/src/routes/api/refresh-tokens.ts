@@ -13,13 +13,16 @@ export const Route = createFileRoute("/api/refresh-tokens")({
           const result = await getRefreshTokensList(
             page,
             pageSize,
-            filters as RefreshTokenListFilters
+            filters as RefreshTokenListFilters,
           );
 
           return json(result);
         } catch (error) {
           console.error("Error in /api/refresh-tokens:", error);
-          return json({ error: error instanceof Error ? error.message : "Internal server error" }, { status: 500 });
+          return json(
+            { error: error instanceof Error ? error.message : "Internal server error" },
+            { status: 500 },
+          );
         }
       }),
     },

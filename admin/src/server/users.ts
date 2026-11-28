@@ -26,7 +26,7 @@ export interface UserListItem {
 export async function getUsersList(
   page: number = 1,
   pageSize: number = 20,
-  filters?: UserListFilters
+  filters?: UserListFilters,
 ): Promise<UserListResponse> {
   try {
     // Build filter query
@@ -126,9 +126,7 @@ export async function getUser(userId: string): Promise<any> {
     return {
       _id: user._id?.toString?.() || user._id,
       name: user.name || "",
-      birthdate: user.birthdate
-        ? new Date(user.birthdate).toISOString()
-        : undefined,
+      birthdate: user.birthdate ? new Date(user.birthdate).toISOString() : undefined,
       isActive: user.isActive ?? true,
       isProfileImageSafe: user.isProfileImageSafe ?? true,
       profileImage: user.profileImage || undefined,
@@ -146,10 +144,7 @@ export async function getUser(userId: string): Promise<any> {
   }
 }
 
-export async function updateUser(
-  userId: string,
-  data: Partial<any>
-): Promise<any> {
+export async function updateUser(userId: string, data: Partial<any>): Promise<any> {
   try {
     // Only allow updating specific fields
     const updateData: Record<string, any> = {};
@@ -175,11 +170,7 @@ export async function updateUser(
 
     const user = await db
       .collection("users")
-      .findOneAndUpdate(
-        { _id: userId } as any,
-        { $set: updateData },
-        { returnDocument: "after" }
-      );
+      .findOneAndUpdate({ _id: userId } as any, { $set: updateData }, { returnDocument: "after" });
 
     if (!user) {
       return null;
@@ -208,10 +199,8 @@ export async function getUserIdentities(userId: string): Promise<any[]> {
       identity: identity.identity,
       user: identity.user,
       data: identity.data || undefined,
-      createdAt:
-        identity.createdAt?.toISOString?.() || new Date().toISOString(),
-      updatedAt:
-        identity.updatedAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: identity.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: identity.updatedAt?.toISOString?.() || new Date().toISOString(),
     }));
   } catch (error) {
     console.error("Error fetching user identities:", error);
@@ -249,7 +238,7 @@ export async function getIdentities(
     search?: string;
     provider?: string;
     user?: string;
-  } = {}
+  } = {},
 ): Promise<{
   identities: any[];
   total: number;
@@ -322,10 +311,8 @@ export async function getIdentities(
         user: identity.user,
         userName: identity.userName || undefined,
         data: identity.data || undefined,
-        createdAt:
-          identity.createdAt?.toISOString?.() || new Date().toISOString(),
-        updatedAt:
-          identity.updatedAt?.toISOString?.() || new Date().toISOString(),
+        createdAt: identity.createdAt?.toISOString?.() || new Date().toISOString(),
+        updatedAt: identity.updatedAt?.toISOString?.() || new Date().toISOString(),
       })),
       total,
       totalPages,
@@ -358,10 +345,8 @@ export async function getIdentity(identityId: string): Promise<any> {
       identity: identity.identity,
       user: identity.user,
       data: identity.data || undefined,
-      createdAt:
-        identity.createdAt?.toISOString?.() || new Date().toISOString(),
-      updatedAt:
-        identity.updatedAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: identity.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: identity.updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   } catch (error) {
     console.error("Error fetching identity:", error);
@@ -412,7 +397,7 @@ export async function updateIdentity(
     identity?: string;
     user?: string;
     data?: any;
-  }
+  },
 ): Promise<any> {
   try {
     if (!identityId) {
@@ -427,7 +412,7 @@ export async function updateIdentity(
           updatedAt: new Date(),
         },
       },
-      { returnDocument: "after" }
+      { returnDocument: "after" },
     );
 
     if (!result) {
@@ -440,10 +425,8 @@ export async function updateIdentity(
       identity: result.identity,
       user: result.user,
       data: result.data || undefined,
-      createdAt:
-        result.createdAt?.toISOString?.() || new Date().toISOString(),
-      updatedAt:
-        result.updatedAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: result.createdAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: result.updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   } catch (error) {
     console.error("Error updating identity:", error);
@@ -472,9 +455,7 @@ export async function deleteIdentity(identityId: string): Promise<void> {
 
 export async function getAvailableProviders(): Promise<string[]> {
   try {
-    const providers = await db
-      .collection("identities")
-      .distinct("provider");
+    const providers = await db.collection("identities").distinct("provider");
     return providers.sort();
   } catch (error) {
     console.error("Error fetching available providers:", error);
@@ -494,19 +475,20 @@ export async function searchUsers(query: string, limit = 10): Promise<UserSearch
     if (query) {
       filterQuery.$or = [
         { name: { $regex: query, $options: "i" } },
-        { _id: { $regex: query, $options: "i" } }
+        { _id: { $regex: query, $options: "i" } },
       ];
     }
 
-    const users = await db.collection("users")
+    const users = await db
+      .collection("users")
       .find(filterQuery)
       .project({ _id: 1, name: 1 })
       .limit(limit)
       .toArray();
 
-    return users.map(user => ({
+    return users.map((user) => ({
       _id: user._id.toString(),
-      name: user.name || user._id.toString()
+      name: user.name || user._id.toString(),
     }));
   } catch (error) {
     console.error("Error searching users:", error);

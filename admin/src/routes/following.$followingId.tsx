@@ -1,13 +1,7 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
@@ -52,8 +46,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
           parent: followingData.parent,
         });
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load following";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load following";
         setError(errorMessage);
         console.error("Error fetching following:", err);
       } finally {
@@ -88,8 +81,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
       setFollowing(updatedFollowing);
       setSuccess("Following updated successfully");
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to update following";
+      const errorMessage = err instanceof Error ? err.message : "Failed to update following";
       setError(errorMessage);
       console.error("Error updating following:", err);
     } finally {
@@ -97,10 +89,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
     }
   };
 
-  const handleInputChange = (
-    field: keyof Following,
-    value: string
-  ) => {
+  const handleInputChange = (field: keyof Following, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -117,7 +106,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
 
   if (error && !following) {
     return (
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <ErrorCard error={error} />
       </div>
     );
@@ -134,7 +123,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
       <div>
         <div className="flex items-center gap-3">
           <Heart className="w-8 h-8 text-cyan-600" />
-            <Heading>Edit Following</Heading>
+          <Heading>Edit Following</Heading>
         </div>
         <p className="text-gray-400 mt-2">Following ID: {followingId}</p>
       </div>
@@ -147,9 +136,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
       <Card>
         <CardHeader>
           <CardTitle>Following Details</CardTitle>
-          <CardDescription>
-            Edit the following relationship
-          </CardDescription>
+          <CardDescription>Edit the following relationship</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -160,13 +147,9 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Created At
-                  </p>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
                   <p className="text-gray-900 dark:text-gray-100 mt-1">
-                    {following
-                      ? new Date(following.createdAt).toLocaleString()
-                      : ""}
+                    {following ? new Date(following.createdAt).toLocaleString() : ""}
                   </p>
                 </div>
               </div>
@@ -248,7 +231,7 @@ function FollowingEditPage() {
   const { followingId } = Route.useParams();
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <FollowingEditContent followingId={followingId} />
       </div>
     </ProtectedRoute>

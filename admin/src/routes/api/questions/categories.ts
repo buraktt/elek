@@ -9,20 +9,15 @@ export const Route = createFileRoute("/api/questions/categories")({
       GET: withAuth(async () => {
         try {
           const categoriesResponse = await getCategoriesList(1, 1000); // Get all categories
-          const categories = categoriesResponse.categories.map(
-            (cat) => cat.label
-          );
+          const categories = categoriesResponse.categories.map((cat) => cat.label);
           return json(categories);
         } catch (error) {
           console.error("Error in /api/questions/categories:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

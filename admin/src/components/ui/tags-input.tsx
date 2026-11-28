@@ -32,7 +32,7 @@ export function TagsInput({
   const suggestionsRef = useRef<HTMLDivElement>(null);
 
   // Convert value array to tags with labels
-  const tags: Tag[] = value.map(id => ({ id, label: getLabel ? getLabel(id) : id }));
+  const tags: Tag[] = value.map((id) => ({ id, label: getLabel ? getLabel(id) : id }));
 
   const handleInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value;
@@ -65,12 +65,10 @@ export function TagsInput({
       }
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelectedIndex(prev =>
-        prev < suggestions.length - 1 ? prev + 1 : prev
-      );
+      setSelectedIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : prev));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedIndex(prev => prev > 0 ? prev - 1 : -1);
+      setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
     } else if (e.key === "Escape") {
       setShowSuggestions(false);
       setSelectedIndex(-1);
@@ -91,7 +89,7 @@ export function TagsInput({
   };
 
   const removeTag = (tagId: string) => {
-    onChange(value.filter(id => id !== tagId));
+    onChange(value.filter((id) => id !== tagId));
   };
 
   const handleSuggestionClick = (tag: Tag) => {

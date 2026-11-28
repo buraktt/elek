@@ -10,23 +10,16 @@ export const Route = createFileRoute("/api/chats")({
         try {
           const { page = 1, pageSize = 20, filters } = await request.json();
 
-          const result = await getChatsList(
-            page,
-            pageSize,
-            filters as ChatListFilters
-          );
+          const result = await getChatsList(page, pageSize, filters as ChatListFilters);
 
           return json(result);
         } catch (error) {
           console.error("Error in /api/chats:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

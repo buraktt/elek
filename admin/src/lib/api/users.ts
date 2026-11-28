@@ -27,7 +27,7 @@ export interface UserListResponse {
 export async function fetchUsersList(
   page = 1,
   pageSize = 20,
-  filters?: UserListFilters
+  filters?: UserListFilters,
 ): Promise<UserListResponse> {
   const res = await fetchWithAuth("/api/users", {
     method: "POST",
@@ -60,7 +60,7 @@ export async function searchUsers(query: string, limit = 10): Promise<UserSearch
     {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-    }
+    },
   );
 
   if (!res.ok) throw new Error("Failed to search users");

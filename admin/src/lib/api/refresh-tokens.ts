@@ -31,7 +31,7 @@ export interface RefreshToken {
 export async function fetchRefreshTokensList(
   page = 1,
   pageSize = 20,
-  filters?: RefreshTokenListFilters
+  filters?: RefreshTokenListFilters,
 ): Promise<RefreshTokenListResponse> {
   const res = await fetchWithAuth("/api/refresh-tokens", {
     method: "POST",

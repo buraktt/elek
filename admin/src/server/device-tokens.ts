@@ -37,7 +37,7 @@ export interface DeviceToken {
 export async function getDeviceTokensList(
   page: number = 1,
   pageSize: number = 20,
-  filters?: DeviceTokenListFilters
+  filters?: DeviceTokenListFilters,
 ): Promise<DeviceTokenListResponse> {
   try {
     // Build filter query
@@ -148,7 +148,10 @@ export async function getDeviceToken(deviceTokenId: string): Promise<DeviceToken
   }
 }
 
-export async function updateDeviceToken(deviceTokenId: string, updates: Partial<DeviceToken>): Promise<DeviceToken> {
+export async function updateDeviceToken(
+  deviceTokenId: string,
+  updates: Partial<DeviceToken>,
+): Promise<DeviceToken> {
   try {
     const updateData: Record<string, any> = {
       updatedAt: new Date(),
@@ -157,11 +160,13 @@ export async function updateDeviceToken(deviceTokenId: string, updates: Partial<
     if (updates.platform !== undefined) updateData.platform = updates.platform;
     if (updates.token !== undefined) updateData.token = updates.token;
 
-    const result = await db.collection("device_tokens").findOneAndUpdate(
-      { _id: deviceTokenId } as any,
-      { $set: updateData },
-      { returnDocument: "after" }
-    );
+    const result = await db
+      .collection("device_tokens")
+      .findOneAndUpdate(
+        { _id: deviceTokenId } as any,
+        { $set: updateData },
+        { returnDocument: "after" },
+      );
 
     if (!result) {
       throw new Error("Device token not found");

@@ -1,21 +1,11 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
-import {
-  createFileRoute,
-  useNavigate,
-  useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, Users } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -118,8 +108,7 @@ function UsersContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load users";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load users";
         setError(errorMessage);
         console.error("Error fetching users:", err);
       } finally {
@@ -174,7 +163,7 @@ function UsersContent() {
         });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   // Immediate input change handler
@@ -260,9 +249,7 @@ function UsersContent() {
             </div>
           ) : users.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">
-                No users found matching your criteria
-              </p>
+              <p className="text-gray-400">No users found matching your criteria</p>
             </div>
           ) : (
             <>
@@ -380,7 +367,7 @@ function UsersContent() {
 function UsersPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <UsersContent />
       </div>
     </ProtectedRoute>

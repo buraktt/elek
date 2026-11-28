@@ -1,12 +1,6 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { fetchChat, fetchChatMessages } from "@/lib/api/chats";
@@ -33,7 +27,7 @@ function getParticipantColor(senderId: string): string {
   // Use a simple hash of the senderId to get consistent colors
   let hash = 0;
   for (let i = 0; i < senderId.length; i++) {
-    hash = ((hash << 5) - hash) + senderId.charCodeAt(i);
+    hash = (hash << 5) - hash + senderId.charCodeAt(i);
     hash = hash & hash; // Convert to 32-bit integer
   }
   return PARTICIPANT_COLORS[Math.abs(hash) % PARTICIPANT_COLORS.length];
@@ -63,8 +57,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
         setMessages(chatData.messages);
         setHasMoreMessages(chatData.messages.length === 20);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load chat";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load chat";
         setError(errorMessage);
         console.error("Error fetching chat:", err);
       } finally {
@@ -80,12 +73,10 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
     if (loadingMore || !hasMoreMessages) return;
 
     setLoadingMore(true);
-    
-
 
     try {
       const moreMessages = await fetchChatMessages(chatId, 20, messages.length);
-      
+
       if (moreMessages.length === 0) {
         setHasMoreMessages(false);
       } else {
@@ -127,7 +118,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
 
       {/* Title */}
       <div>
-  <Heading>Chat Details</Heading>
+        <Heading>Chat Details</Heading>
         <p className="text-gray-400 mt-2">Chat ID: {chat._id}</p>
       </div>
 
@@ -176,14 +167,14 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                 <div
                   key={index}
                   className={`flex items-center gap-3 p-3 rounded-lg ${getParticipantColor(
-                    participant.userId
+                    participant.userId,
                   )}`}
                 >
                   <div className="flex-shrink-0">
                     {participant.profileImage ? (
                       <img
                         src={getProfileImageUrl(participant.profileImage, true)}
-                        alt={`${participant.userName || 'User'}'s profile`}
+                        alt={`${participant.userName || "User"}'s profile`}
                         className="w-8 h-8 rounded-full object-cover"
                       />
                     ) : (
@@ -194,9 +185,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                   </div>
                   <div className="flex-1">
                     <button
-                      onClick={() =>
-                        navigate({ to: `/user/${participant.userId}` })
-                      }
+                      onClick={() => navigate({ to: `/user/${participant.userId}` })}
                       className="text-sm text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors font-medium"
                       title={participant.userId}
                     >
@@ -204,8 +193,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                     </button>
                     {participant.lastViewedAt && (
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Last viewed:{" "}
-                        {new Date(participant.lastViewedAt).toLocaleString()}
+                        Last viewed: {new Date(participant.lastViewedAt).toLocaleString()}
                       </p>
                     )}
                   </div>
@@ -219,7 +207,10 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
       {/* Messages */}
       <Card>
         <CardHeader>
-          <CardTitle>Messages ({messages.length}{hasMoreMessages ? '+' : ''})</CardTitle>
+          <CardTitle>
+            Messages ({messages.length}
+            {hasMoreMessages ? "+" : ""})
+          </CardTitle>
           <CardDescription>All messages in this chat</CardDescription>
         </CardHeader>
         <CardContent>
@@ -242,7 +233,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                         Loading...
                       </>
                     ) : (
-                      'Load Previous Messages'
+                      "Load Previous Messages"
                     )}
                   </button>
                 </div>
@@ -257,7 +248,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                       {message.senderProfileImage ? (
                         <img
                           src={getProfileImageUrl(message.senderProfileImage, true)}
-                          alt={`${message.senderName || 'User'}'s profile`}
+                          alt={`${message.senderName || "User"}'s profile`}
                           className="w-8 h-8 rounded-full object-cover"
                         />
                       ) : (
@@ -298,7 +289,6 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
               ))}
             </div>
           )}
-
         </CardContent>
       </Card>
     </div>
@@ -310,7 +300,7 @@ function ChatDetailPage() {
 
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <ChatDetailContent chatId={chatId} />
       </div>
     </ProtectedRoute>

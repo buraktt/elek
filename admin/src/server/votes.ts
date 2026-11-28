@@ -18,7 +18,7 @@ export interface VoteListResponse {
 export async function getVotesList(
   page: number = 1,
   pageSize: number = 20,
-  filters: VoteListFilters = {}
+  filters: VoteListFilters = {},
 ): Promise<VoteListResponse> {
   try {
     const match: any = {};
@@ -72,7 +72,7 @@ export async function getVotesList(
       },
       {
         $unwind: { path: "$questionDoc", preserveNullAndEmptyArrays: true },
-      }
+      },
     );
 
     // lookup user
@@ -87,7 +87,7 @@ export async function getVotesList(
       },
       {
         $unwind: { path: "$userDoc", preserveNullAndEmptyArrays: true },
-      }
+      },
     );
 
     // lookup choice within question's choices by matching _id
@@ -119,7 +119,7 @@ export async function getVotesList(
             },
           },
         },
-      }
+      },
     );
 
     // project fields
@@ -134,10 +134,7 @@ export async function getVotesList(
     });
 
     // run count and aggregation
-    const countResult = await db
-      .collection("votes")
-      .aggregate(countPipeline)
-      .toArray();
+    const countResult = await db.collection("votes").aggregate(countPipeline).toArray();
 
     const total = countResult[0]?.count || 0;
     const totalPages = Math.ceil(total / pageSize);

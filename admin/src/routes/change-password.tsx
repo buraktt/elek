@@ -74,7 +74,7 @@ function ChangePasswordContent() {
       </div>
 
       <div>
-  <Heading>Change Password</Heading>
+        <Heading>Change Password</Heading>
         <p className="text-gray-400 mt-2">Update your account password</p>
       </div>
 
@@ -168,7 +168,7 @@ function ChangePasswordContent() {
 function ChangePasswordPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <ChangePasswordContent />
       </div>
     </ProtectedRoute>

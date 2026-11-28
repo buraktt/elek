@@ -31,7 +31,7 @@ export interface ChatListResponse {
 export async function getChatsList(
   page: number = 1,
   pageSize: number = 20,
-  filters?: ChatListFilters
+  filters?: ChatListFilters,
 ): Promise<ChatListResponse> {
   try {
     // Build filter query
@@ -67,8 +67,8 @@ export async function getChatsList(
             from: "messages",
             localField: "_id",
             foreignField: "chatId",
-            as: "messages"
-          }
+            as: "messages",
+          },
         },
         {
           $match: {
@@ -76,13 +76,13 @@ export async function getChatsList(
               $elemMatch: {
                 content: {
                   $regex: filters!.messageSearch!,
-                  $options: "i"
-                }
-              }
-            }
-          }
+                  $options: "i",
+                },
+              },
+            },
+          },
         },
-        { $count: "total" }
+        { $count: "total" },
       ];
       const countResult = await db.collection("chats").aggregate(countPipeline).toArray();
       total = countResult.length > 0 ? countResult[0].total : 0;
@@ -106,8 +106,8 @@ export async function getChatsList(
             from: "messages",
             localField: "_id",
             foreignField: "chatId",
-            as: "messages"
-          }
+            as: "messages",
+          },
         },
         // Filter chats that have at least one message matching the search
         {
@@ -116,14 +116,14 @@ export async function getChatsList(
               $elemMatch: {
                 content: {
                   $regex: filters!.messageSearch!,
-                  $options: "i"
-                }
-              }
-            }
-          }
+                  $options: "i",
+                },
+              },
+            },
+          },
         },
         // Remove messages array to avoid including it in final result
-        { $project: { messages: 0 } }
+        { $project: { messages: 0 } },
       );
     }
 
@@ -137,22 +137,19 @@ export async function getChatsList(
           from: "users",
           localField: "participants.userId",
           foreignField: "_id",
-          as: "user"
-        }
+          as: "user",
+        },
       },
       // Add userName and profileImage fields
       {
         $addFields: {
           "participants.userName": {
-            $ifNull: [
-              { $arrayElemAt: ["$user.name", 0] },
-              "Unknown User"
-            ]
+            $ifNull: [{ $arrayElemAt: ["$user.name", 0] }, "Unknown User"],
           },
           "participants.profileImage": {
-            $arrayElemAt: ["$user.profileImage", 0]
-          }
-        }
+            $arrayElemAt: ["$user.profileImage", 0],
+          },
+        },
       },
       // Remove the temporary user lookup array
       { $project: { user: 0 } },
@@ -163,20 +160,17 @@ export async function getChatsList(
           participants: { $push: "$participants" },
           createdAt: { $first: "$createdAt" },
           updatedAt: { $first: "$updatedAt" },
-          lastMessageId: { $first: "$lastMessageId" }
-        }
+          lastMessageId: { $first: "$lastMessageId" },
+        },
       },
       // Sort by updatedAt descending
       { $sort: { updatedAt: -1 } },
       // Pagination
       { $skip: skip },
-      { $limit: pageSize }
+      { $limit: pageSize },
     );
 
-    const chats = await db
-      .collection("chats")
-      .aggregate(aggregationPipeline)
-      .toArray();
+    const chats = await db.collection("chats").aggregate(aggregationPipeline).toArray();
 
     const formattedChats: ChatListItem[] = chats.map((chat: any) => ({
       _id: chat._id?.toString?.() || chat._id,
@@ -214,22 +208,19 @@ export async function getChat(chatId: string): Promise<Chat | null> {
             from: "users",
             localField: "participants.userId",
             foreignField: "_id",
-            as: "user"
-          }
+            as: "user",
+          },
         },
         // Add userName and profileImage fields
         {
           $addFields: {
             "participants.userName": {
-              $ifNull: [
-                { $arrayElemAt: ["$user.name", 0] },
-                "Unknown User"
-              ]
+              $ifNull: [{ $arrayElemAt: ["$user.name", 0] }, "Unknown User"],
             },
             "participants.profileImage": {
-              $arrayElemAt: ["$user.profileImage", 0]
-            }
-          }
+              $arrayElemAt: ["$user.profileImage", 0],
+            },
+          },
         },
         // Remove the temporary user lookup array
         { $project: { user: 0 } },
@@ -240,9 +231,9 @@ export async function getChat(chatId: string): Promise<Chat | null> {
             participants: { $push: "$participants" },
             createdAt: { $first: "$createdAt" },
             updatedAt: { $first: "$updatedAt" },
-            lastMessageId: { $first: "$lastMessageId" }
-          }
-        }
+            lastMessageId: { $first: "$lastMessageId" },
+          },
+        },
       ])
       .toArray();
 
@@ -266,7 +257,11 @@ export async function getChat(chatId: string): Promise<Chat | null> {
   }
 }
 
-export async function getChatMessages(chatId: string, limit?: number, offset?: number): Promise<Message[]> {
+export async function getChatMessages(
+  chatId: string,
+  limit?: number,
+  offset?: number,
+): Promise<Message[]> {
   try {
     const messages = await db
       .collection("messages")
@@ -279,22 +274,19 @@ export async function getChatMessages(chatId: string, limit?: number, offset?: n
             from: "users",
             localField: "senderId",
             foreignField: "_id",
-            as: "sender"
-          }
+            as: "sender",
+          },
         },
         // Add senderName and senderProfileImage fields
         {
           $addFields: {
             senderName: {
-              $ifNull: [
-                { $arrayElemAt: ["$sender.name", 0] },
-                "Unknown User"
-              ]
+              $ifNull: [{ $arrayElemAt: ["$sender.name", 0] }, "Unknown User"],
             },
             senderProfileImage: {
-              $arrayElemAt: ["$sender.profileImage", 0]
-            }
-          }
+              $arrayElemAt: ["$sender.profileImage", 0],
+            },
+          },
         },
         // Remove the temporary sender lookup array
         { $project: { sender: 0 } },
@@ -304,7 +296,7 @@ export async function getChatMessages(chatId: string, limit?: number, offset?: n
         ...(offset ? [{ $skip: offset }] : []),
         ...(limit ? [{ $limit: limit }] : []),
         // Re-sort by createdAt ascending (oldest first) for display
-        { $sort: { createdAt: 1 } }
+        { $sort: { createdAt: 1 } },
       ])
       .toArray();
 

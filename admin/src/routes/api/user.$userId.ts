@@ -20,12 +20,9 @@ export const Route = createFileRoute("/api/user/$userId")({
           console.error("Error in GET /api/users/$userId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -45,12 +42,9 @@ export const Route = createFileRoute("/api/user/$userId")({
           console.error("Error in PUT /api/users/$userId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

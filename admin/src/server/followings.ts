@@ -34,7 +34,7 @@ export interface FollowingListItem {
 export async function getFollowingsList(
   page: number = 1,
   pageSize: number = 20,
-  filters?: FollowingListFilters
+  filters?: FollowingListFilters,
 ): Promise<FollowingListResponse> {
   try {
     // Build match query for aggregation
@@ -43,7 +43,7 @@ export async function getFollowingsList(
     if (filters?.search) {
       matchQuery.$or = [
         { user: { $regex: filters.search, $options: "i" } },
-        { parent: { $regex: filters.search, $options: "i" } }
+        { parent: { $regex: filters.search, $options: "i" } },
       ];
     }
 
@@ -64,18 +64,19 @@ export async function getFollowingsList(
     if (filters?.search) {
       // If searching, we need to search both in followings fields and user names
       // First get users that match the search
-      const matchingUsers = await db.collection("users")
+      const matchingUsers = await db
+        .collection("users")
         .find({ name: { $regex: filters.search, $options: "i" } })
         .project({ _id: 1 })
         .toArray();
-      
-      const userIds = matchingUsers.map(u => u._id.toString());
-      
+
+      const userIds = matchingUsers.map((u) => u._id.toString());
+
       // Update match query to include user IDs that match by name
       matchQuery.$or = [
         { user: { $regex: filters.search, $options: "i" } },
         { parent: { $regex: filters.search, $options: "i" } },
-        { user: { $in: userIds } }
+        { user: { $in: userIds } },
       ];
     }
 
@@ -91,8 +92,8 @@ export async function getFollowingsList(
           from: "users",
           localField: "user",
           foreignField: "_id",
-          as: "userInfo"
-        }
+          as: "userInfo",
+        },
       },
       { $unwind: { path: "$userInfo", preserveNullAndEmptyArrays: true } },
       {
@@ -102,28 +103,26 @@ export async function getFollowingsList(
           userName: { $ifNull: ["$userInfo.name", "$user"] }, // Fallback to user ID if name not found
           type: 1,
           parent: 1,
-          createdAt: 1
-        }
+          createdAt: 1,
+        },
       },
       { $sort: { _id: -1 } },
       { $skip: skip },
-      { $limit: pageSize }
+      { $limit: pageSize },
     ];
 
     // Execute aggregation
     const followings = await db.collection("followings").aggregate(pipeline).toArray();
 
     // Format followings for response
-    const formattedFollowings: FollowingListItem[] = followings.map(
-      (following: any) => ({
-        _id: following._id?.toString() || "",
-        user: following.user || "",
-        userName: following.userName || following.user || "", // Fallback to user ID
-        type: following.type || "question",
-        parent: following.parent || "",
-        createdAt: following.createdAt?.toISOString?.() || new Date().toISOString(),
-      })
-    );
+    const formattedFollowings: FollowingListItem[] = followings.map((following: any) => ({
+      _id: following._id?.toString() || "",
+      user: following.user || "",
+      userName: following.userName || following.user || "", // Fallback to user ID
+      type: following.type || "question",
+      parent: following.parent || "",
+      createdAt: following.createdAt?.toISOString?.() || new Date().toISOString(),
+    }));
 
     return {
       followings: formattedFollowings,
@@ -138,9 +137,7 @@ export async function getFollowingsList(
   }
 }
 
-export async function getFollowing(
-  followingId: string
-): Promise<Following | null> {
+export async function getFollowing(followingId: string): Promise<Following | null> {
   try {
     const following = await db.collection("followings").findOne({
       _id: followingId,
@@ -166,7 +163,7 @@ export async function getFollowing(
 
 export async function updateFollowing(
   followingId: string,
-  updateData: Partial<Following>
+  updateData: Partial<Following>,
 ): Promise<Following> {
   try {
     const result = await db.collection("followings").findOneAndUpdate(
@@ -177,7 +174,7 @@ export async function updateFollowing(
           updatedAt: new Date(),
         },
       },
-      { returnDocument: "after" }
+      { returnDocument: "after" },
     );
 
     if (!result) {
@@ -213,7 +210,7 @@ export async function deleteFollowing(followingId: string): Promise<void> {
 }
 
 export async function createFollowing(
-  followingData: Omit<Following, "_id" | "createdAt">
+  followingData: Omit<Following, "_id" | "createdAt">,
 ): Promise<Following> {
   try {
     const now = new Date();

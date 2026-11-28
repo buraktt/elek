@@ -1,9 +1,6 @@
 import { getActiveQuestionsCount } from "@/server/questions";
 import { withAuth } from "@/server/requireAuthMiddleware";
-import {
-  getActiveUsersCount,
-  getUsersCreatedLastWeekCount,
-} from "@/server/users";
+import { getActiveUsersCount, getUsersCreatedLastWeekCount } from "@/server/users";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
 
@@ -13,12 +10,11 @@ export const Route = createFileRoute("/api/statistics")({
       GET: withAuth(async () => {
         try {
           // Get all statistics in parallel
-          const [activeUsers, activeQuestions, usersLastWeek] =
-            await Promise.all([
-              getActiveUsersCount(),
-              getActiveQuestionsCount(),
-              getUsersCreatedLastWeekCount(),
-            ]);
+          const [activeUsers, activeQuestions, usersLastWeek] = await Promise.all([
+            getActiveUsersCount(),
+            getActiveQuestionsCount(),
+            getUsersCreatedLastWeekCount(),
+          ]);
 
           return json({
             activeUsers,

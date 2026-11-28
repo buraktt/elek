@@ -1,11 +1,5 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
@@ -80,48 +74,60 @@ function VotesContent() {
   const userTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // User search handler: uses searchUsers and caches names
-  const handleUserSearch = useCallback(async (query: string) => {
-    try {
-      const results = await searchUsers(query, 10);
-      const newMap = { ...userNamesMap };
-      results.forEach((u) => {
-        newMap[u._id] = u.name || u._id;
-      });
-      setUserNamesMap(newMap);
+  const handleUserSearch = useCallback(
+    async (query: string) => {
+      try {
+        const results = await searchUsers(query, 10);
+        const newMap = { ...userNamesMap };
+        results.forEach((u) => {
+          newMap[u._id] = u.name || u._id;
+        });
+        setUserNamesMap(newMap);
 
-      return results.map((r) => ({ id: r._id, label: r.name || r._id }));
-    } catch (err) {
-      console.error("User search failed:", err);
-      return [];
-    }
-  }, [userNamesMap]);
+        return results.map((r) => ({ id: r._id, label: r.name || r._id }));
+      } catch (err) {
+        console.error("User search failed:", err);
+        return [];
+      }
+    },
+    [userNamesMap],
+  );
 
-  const getUserLabel = useCallback((id: string) => {
-    return userNamesMap[id] || id;
-  }, [userNamesMap]);
+  const getUserLabel = useCallback(
+    (id: string) => {
+      return userNamesMap[id] || id;
+    },
+    [userNamesMap],
+  );
 
   // Question search handler: uses fetchQuestionsList and caches labels
-  const handleQuestionSearch = useCallback(async (query: string) => {
-    try {
-      // Use questions list endpoint to search
-      const res = await fetchQuestionsList(1, 10, { search: query });
-      const results = res.questions || [];
-      const newMap = { ...questionNamesMap };
-      results.forEach((q) => {
-        newMap[q._id] = q.text || q._id;
-      });
-      setQuestionNamesMap(newMap);
+  const handleQuestionSearch = useCallback(
+    async (query: string) => {
+      try {
+        // Use questions list endpoint to search
+        const res = await fetchQuestionsList(1, 10, { search: query });
+        const results = res.questions || [];
+        const newMap = { ...questionNamesMap };
+        results.forEach((q) => {
+          newMap[q._id] = q.text || q._id;
+        });
+        setQuestionNamesMap(newMap);
 
-      return results.map((r) => ({ id: r._id, label: r.text || r._id }));
-    } catch (err) {
-      console.error("Question search failed:", err);
-      return [];
-    }
-  }, [questionNamesMap]);
+        return results.map((r) => ({ id: r._id, label: r.text || r._id }));
+      } catch (err) {
+        console.error("Question search failed:", err);
+        return [];
+      }
+    },
+    [questionNamesMap],
+  );
 
-  const getQuestionLabel = useCallback((id: string) => {
-    return questionNamesMap[id] || id;
-  }, [questionNamesMap]);
+  const getQuestionLabel = useCallback(
+    (id: string) => {
+      return questionNamesMap[id] || id;
+    },
+    [questionNamesMap],
+  );
 
   const handleQuestionChange = (newQuestion: string) => {
     setQuestionInput(newQuestion);
@@ -133,7 +139,11 @@ function VotesContent() {
 
     // Debounce navigation to avoid too many URL updates
     userTimeoutRef.current = setTimeout(() => {
-      navigate({ to: "/votes", search: { ...searchParams, question: newQuestion, page: 1 }, replace: true } as any);
+      navigate({
+        to: "/votes",
+        search: { ...searchParams, question: newQuestion, page: 1 },
+        replace: true,
+      } as any);
     }, 1000);
   };
 
@@ -147,7 +157,11 @@ function VotesContent() {
 
     // Debounce navigation to avoid too many URL updates
     userTimeoutRef.current = setTimeout(() => {
-      navigate({ to: "/votes", search: { ...searchParams, user: newUser, page: 1 }, replace: true } as any);
+      navigate({
+        to: "/votes",
+        search: { ...searchParams, user: newUser, page: 1 },
+        replace: true,
+      } as any);
     }, 1000);
   };
 
@@ -182,7 +196,11 @@ function VotesContent() {
   }, [page, pageSize, search, user, question, category]);
 
   const handleClearFilters = () => {
-    navigate({ to: "/votes", search: { page: 1, search: "", user: "", question: "", category: "" }, replace: true } as any);
+    navigate({
+      to: "/votes",
+      search: { page: 1, search: "", user: "", question: "", category: "" },
+      replace: true,
+    } as any);
   };
 
   const handlePageChange = (newPage: number) => {
@@ -197,10 +215,14 @@ function VotesContent() {
         clearTimeout(debounceRef.current);
       }
       debounceRef.current = setTimeout(() => {
-        navigate({ to: "/votes", search: { ...searchParams, search: newSearch, page: 1 }, replace: true } as any);
+        navigate({
+          to: "/votes",
+          search: { ...searchParams, search: newSearch, page: 1 },
+          replace: true,
+        } as any);
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   const handleSearchInputChange = (newSearch: string) => {
@@ -221,7 +243,7 @@ function VotesContent() {
       <div>
         <div className="flex items-center gap-3 mb-2">
           <Vote className="w-8 h-8 text-cyan-600" />
-            <Heading>Votes</Heading>
+          <Heading>Votes</Heading>
         </div>
         <p className="text-gray-400">View and manage user votes on questions.</p>
       </div>
@@ -269,9 +291,13 @@ function VotesContent() {
                           <span className="font-medium">{vote.category}</span>
                         </div>
 
-                        <p className="text-sm text-gray-600 mb-2">Question: {vote.question?.text}</p>
+                        <p className="text-sm text-gray-600 mb-2">
+                          Question: {vote.question?.text}
+                        </p>
                         <p className="text-sm text-gray-600 mb-2">Choice: {vote.choice?.text}</p>
-                        <p className="text-xs text-gray-400">{new Date(vote.createdAt).toLocaleString()}</p>
+                        <p className="text-xs text-gray-400">
+                          {new Date(vote.createdAt).toLocaleString()}
+                        </p>
                       </div>
                     </div>
                   </Card>
@@ -283,7 +309,13 @@ function VotesContent() {
 
                 {totalPages > 1 && (
                   <div className="mt-6">
-                    <Pagination currentPage={page} totalPages={totalPages} onPageChange={handlePageChange} itemsPerPage={pageSize} totalItems={total} />
+                    <Pagination
+                      currentPage={page}
+                      totalPages={totalPages}
+                      onPageChange={handlePageChange}
+                      itemsPerPage={pageSize}
+                      totalItems={total}
+                    />
                   </div>
                 )}
               </div>
@@ -298,7 +330,7 @@ function VotesContent() {
 function VotesPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <VotesContent />
       </div>
     </ProtectedRoute>

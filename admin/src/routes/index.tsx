@@ -1,11 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { createFileRoute } from "@tanstack/react-router";
 import { HelpCircle, Loader2, UserPlus, Users } from "lucide-react";
@@ -75,11 +69,10 @@ function App() {
               elek admin
             </span>
           </h1>
-
         </div>
       </section>
 
-  <section className="py-16 px-6 max-w-7xl mx-auto">
+      <section className="py-16 px-6 max-w-7xl mx-auto">
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
@@ -88,17 +81,11 @@ function App() {
         ) : error ? (
           <Card className="bg-white/90 border-slate-200 shadow-md dark:bg-slate-800/50 dark:border-slate-700 max-w-2xl mx-auto">
             <CardHeader>
-              <CardTitle className="text-red-400">
-                Error Loading Statistics
-              </CardTitle>
+              <CardTitle className="text-red-400">Error Loading Statistics</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 dark:text-gray-400">{error}</p>
-              <Button
-                onClick={() => window.location.reload()}
-                className="mt-4"
-                variant="outline"
-              >
+              <Button onClick={() => window.location.reload()} className="mt-4" variant="outline">
                 Retry
               </Button>
             </CardContent>

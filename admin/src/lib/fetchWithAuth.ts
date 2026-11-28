@@ -6,9 +6,7 @@ export async function fetchWithAuth(input: RequestInfo, init?: RequestInit) {
     if (init.headers instanceof Headers) {
       init.headers.forEach((v, k) => (headers[k] = v));
     } else if (Array.isArray(init.headers)) {
-      (init.headers as [string, string][]).forEach(
-        ([k, v]) => (headers[k] = v)
-      );
+      (init.headers as [string, string][]).forEach(([k, v]) => (headers[k] = v));
     } else {
       Object.assign(headers, init.headers as Record<string, string>);
     }

@@ -1,30 +1,17 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
-import {
-    createFileRoute,
-    useNavigate,
-    useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { HelpCircle, Loader, Shield } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CategoryListItem } from "@/lib/api/categories";
-import {
-    fetchAvailableCategories,
-    fetchQuestionsList,
-} from "@/lib/api/questions";
+import { fetchAvailableCategories, fetchQuestionsList } from "@/lib/api/questions";
 
 interface QuestionListFilters {
   search?: string;
@@ -81,9 +68,7 @@ function QuestionsContent() {
   const [questions, setQuestions] = useState<QuestionListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [availableCategories, setAvailableCategories] = useState<
-    CategoryListItem[]
-  >([]);
+  const [availableCategories, setAvailableCategories] = useState<CategoryListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -125,8 +110,7 @@ function QuestionsContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load questions";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load questions";
         setError(errorMessage);
         console.error("Error fetching questions:", err);
       } finally {
@@ -181,7 +165,7 @@ function QuestionsContent() {
         });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   // Immediate input change handler
@@ -235,7 +219,7 @@ function QuestionsContent() {
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
             <HelpCircle className="w-8 h-8 text-cyan-600" />
-              <Heading>Questions Management</Heading>
+            <Heading>Questions Management</Heading>
           </div>
           <Button
             onClick={() => navigate({ to: "/moderate-transfer" })}
@@ -245,9 +229,7 @@ function QuestionsContent() {
             Moderate
           </Button>
         </div>
-        <p className="text-gray-400">
-          Manage and view all questions in the system
-        </p>
+        <p className="text-gray-400">Manage and view all questions in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -283,9 +265,7 @@ function QuestionsContent() {
             </div>
           ) : questions.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">
-                No questions found matching your criteria
-              </p>
+              <p className="text-gray-400">No questions found matching your criteria</p>
             </div>
           ) : (
             <>
@@ -329,9 +309,7 @@ function QuestionsContent() {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">
-                            {question.votes}
-                          </span>
+                          <span className="text-gray-600 dark:text-gray-400">{question.votes}</span>
                         </td>
                         <td className="py-3 px-4">
                           {question.isActive ? (
@@ -374,7 +352,7 @@ function QuestionsContent() {
 function QuestionsPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <QuestionsContent />
       </div>
     </ProtectedRoute>

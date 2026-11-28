@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/login")({
           console.log(
             "Authentication result:",
             result.success ? "SUCCESS" : "FAILED",
-            result.error
+            result.error,
           );
 
           if (!result.success) {
@@ -30,27 +30,27 @@ export const Route = createFileRoute("/api/login")({
           const sessionId = await createSession(result.user!._id);
 
           // Set HTTP-only cookie
-          const isProduction = process.env.NODE_ENV === 'production'
-          const cookieOptions = `session=${sessionId}; HttpOnly; ${isProduction ? 'Secure; ' : ''}SameSite=Strict; Path=/; Max-Age=${24 * 60 * 60}`
-          
-          const response = json({ success: true, user: result.user }, {
-            status: 200,
-            headers: {
-              "Set-Cookie": cookieOptions,
+          const isProduction = process.env.NODE_ENV === "production";
+          const cookieOptions = `session=${sessionId}; HttpOnly; ${isProduction ? "Secure; " : ""}SameSite=Strict; Path=/; Max-Age=${24 * 60 * 60}`;
+
+          const response = json(
+            { success: true, user: result.user },
+            {
+              status: 200,
+              headers: {
+                "Set-Cookie": cookieOptions,
+              },
             },
-          });
+          );
 
           return response;
         } catch (error) {
           console.error("Error in login:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       },

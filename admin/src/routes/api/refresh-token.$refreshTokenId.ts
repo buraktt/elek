@@ -14,7 +14,10 @@ export const Route = createFileRoute("/api/refresh-token/$refreshTokenId")({
           return json(rt);
         } catch (error) {
           console.error("Error in /api/refresh-token GET:", error);
-          return json({ error: error instanceof Error ? error.message : "Internal server error" }, { status: 500 });
+          return json(
+            { error: error instanceof Error ? error.message : "Internal server error" },
+            { status: 500 },
+          );
         }
       }),
       DELETE: withAuth(async ({ params }) => {
@@ -24,7 +27,10 @@ export const Route = createFileRoute("/api/refresh-token/$refreshTokenId")({
           return json({ success: true });
         } catch (error) {
           console.error("Error in /api/refresh-token DELETE:", error);
-          return json({ error: error instanceof Error ? error.message : "Internal server error" }, { status: 500 });
+          return json(
+            { error: error instanceof Error ? error.message : "Internal server error" },
+            { status: 500 },
+          );
         }
       }),
     },

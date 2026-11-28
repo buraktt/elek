@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/device-tokens")({
           const result = await getDeviceTokensList(
             page,
             pageSize,
-            filters as DeviceTokenListFilters
+            filters as DeviceTokenListFilters,
           );
 
           return json(result);
@@ -21,12 +21,9 @@ export const Route = createFileRoute("/api/device-tokens")({
           console.error("Error in /api/device-tokens:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

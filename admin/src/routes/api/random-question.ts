@@ -10,10 +10,7 @@ export const Route = createFileRoute("/api/random-question")({
         try {
           const question = await getRandomQuestion();
           if (!question) {
-            return json(
-              { error: "No questions available" },
-              { status: 404 }
-            );
+            return json({ error: "No questions available" }, { status: 404 });
           }
 
           return json(question);
@@ -21,12 +18,9 @@ export const Route = createFileRoute("/api/random-question")({
           console.error("Error in /api/random-question:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

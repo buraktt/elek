@@ -1,13 +1,13 @@
-import { QdrantClient } from '@qdrant/js-client-rest';
-import { randomUUID } from 'crypto';
-import 'dotenv/config';
-import { MongoClient } from 'mongodb';
+import { QdrantClient } from "@qdrant/js-client-rest";
+import { randomUUID } from "crypto";
+import "dotenv/config";
+import { MongoClient } from "mongodb";
 
 // Configurable constants
-const COLLECTION_NAME = 'questions_bgem3';
+const COLLECTION_NAME = "questions_bgem3";
 const VECTOR_SIZE = 1024;
-const DISTANCE = 'Cosine';
-const EMBEDDING_MODEL = 'bge-m3:latest';
+const DISTANCE = "Cosine";
+const EMBEDDING_MODEL = "bge-m3:latest";
 
 async function processAllQuestions() {
   // Connect to MongoDB
@@ -18,15 +18,27 @@ async function processAllQuestions() {
   const qdrantApiKey = process.env.QDRANT_API_KEY;
   const qdrantTlsEnabled = process.env.QDRANT_TLS_ENABLED;
 
-  if (!mongoUri || !dbName || !ollamaUrl || !qdrantHostname || !qdrantApiKey || qdrantTlsEnabled === undefined) {
-    throw new Error('MONGO_URI, DB_NAME, OLLAMA_URL, QDRANT_HOSTNAME, QDRANT_API_KEY, and QDRANT_TLS_ENABLED environment variables are required');
+  if (
+    !mongoUri ||
+    !dbName ||
+    !ollamaUrl ||
+    !qdrantHostname ||
+    !qdrantApiKey ||
+    qdrantTlsEnabled === undefined
+  ) {
+    throw new Error(
+      "MONGO_URI, DB_NAME, OLLAMA_URL, QDRANT_HOSTNAME, QDRANT_API_KEY, and QDRANT_TLS_ENABLED environment variables are required",
+    );
   }
 
   const client = new MongoClient(mongoUri);
   await client.connect();
   const db = client.db(dbName);
 
-  const qdrantUrl = qdrantTlsEnabled === 'true' ? `https://${qdrantHostname}:6333` : `http://${qdrantHostname}:6333`;
+  const qdrantUrl =
+    qdrantTlsEnabled === "true"
+      ? `https://${qdrantHostname}:6333`
+      : `http://${qdrantHostname}:6333`;
   const qdrantClient = new QdrantClient({
     url: qdrantUrl,
     apiKey: qdrantApiKey,
@@ -40,8 +52,8 @@ async function processAllQuestions() {
       await qdrantClient.createCollection(COLLECTION_NAME, {
         vectors: {
           size: VECTOR_SIZE,
-          distance: DISTANCE
-        }
+          distance: DISTANCE,
+        },
       });
       console.log(`Created Qdrant collection "${COLLECTION_NAME}"`);
     } else {
@@ -51,7 +63,7 @@ async function processAllQuestions() {
 
   try {
     // Get all questions
-    const questions = await db.collection('questions').find({}).toArray();
+    const questions = await db.collection("questions").find({}).toArray();
     console.log(`Found ${questions.length} questions to process`);
 
     let processedCount = 0;
@@ -59,16 +71,16 @@ async function processAllQuestions() {
       try {
         const questionId = question._id;
         const questionText = question.text;
-        const choicesText = question.choices.map(choice => choice.text).join(', ');
+        const choicesText = question.choices.map((choice) => choice.text).join(", ");
         const categoryText = question.category;
 
         const prompt = `Question: ${questionText}\nChoices: ${choicesText}\nCategory: ${categoryText}`;
 
         // Call Ollama API for embeddings
         const response = await fetch(`${ollamaUrl}/api/embeddings`, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             model: EMBEDDING_MODEL,
@@ -95,9 +107,9 @@ async function processAllQuestions() {
                 text: questionText,
                 choices: choicesText,
                 category: categoryText,
-              }
-            }
-          ]
+              },
+            },
+          ],
         });
 
         processedCount++;
@@ -107,7 +119,7 @@ async function processAllQuestions() {
       }
     }
 
-    console.log('All questions processed');
+    console.log("All questions processed");
   } finally {
     await client.close();
   }

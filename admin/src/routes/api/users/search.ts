@@ -19,12 +19,9 @@ export const Route = createFileRoute("/api/users/search")({
           console.error("Error in /api/users/search:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

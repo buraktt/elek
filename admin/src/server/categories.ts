@@ -40,7 +40,7 @@ export interface CategoryListItem {
 export async function getCategoriesList(
   page: number = 1,
   pageSize: number = 20,
-  filters?: CategoryListFilters
+  filters?: CategoryListFilters,
 ): Promise<CategoryListResponse> {
   try {
     // Build filter query
@@ -78,18 +78,16 @@ export async function getCategoriesList(
       .toArray();
 
     // Format categories for response
-    const formattedCategories: CategoryListItem[] = categories.map(
-      (category: any) => ({
-        _id: category._id?.toString() || "",
-        label: category.label || "",
-        questions: category.questions || 0,
-        votes: category.votes || 0,
-        skips: category.skips || 0,
-        isActive: category.isActive ?? true,
-        createdAt: category.createdAt?.toISOString?.() || undefined,
-        createdBy: category.createdBy || "",
-      })
-    );
+    const formattedCategories: CategoryListItem[] = categories.map((category: any) => ({
+      _id: category._id?.toString() || "",
+      label: category.label || "",
+      questions: category.questions || 0,
+      votes: category.votes || 0,
+      skips: category.skips || 0,
+      isActive: category.isActive ?? true,
+      createdAt: category.createdAt?.toISOString?.() || undefined,
+      createdBy: category.createdBy || "",
+    }));
 
     return {
       categories: formattedCategories,
@@ -104,9 +102,7 @@ export async function getCategoriesList(
   }
 }
 
-export async function getCategory(
-  categoryId: string
-): Promise<Category | null> {
+export async function getCategory(categoryId: string): Promise<Category | null> {
   try {
     const category = await db.collection("categories").findOne({
       _id: categoryId,
@@ -124,11 +120,9 @@ export async function getCategory(
       votes: category.votes || 0,
       skips: category.skips || 0,
       createdBy: category.createdBy || "",
-      createdAt:
-        category.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: category.createdAt?.toISOString?.() || new Date().toISOString(),
       isActive: category.isActive ?? true,
-      updatedAt:
-        category.updatedAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: category.updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   } catch (error) {
     console.error("Error fetching category:", error);
@@ -136,9 +130,7 @@ export async function getCategory(
   }
 }
 
-export async function createCategory(
-  data: Partial<Category> & { _id: string }
-): Promise<Category> {
+export async function createCategory(data: Partial<Category> & { _id: string }): Promise<Category> {
   try {
     // Validate _id
     if (!data._id) {
@@ -184,7 +176,7 @@ export async function createCategory(
 
 export async function updateCategory(
   categoryId: string,
-  data: Partial<Category>
+  data: Partial<Category>,
 ): Promise<Category | null> {
   try {
     // Only allow updating specific fields
@@ -217,7 +209,7 @@ export async function updateCategory(
       .findOneAndUpdate(
         { _id: categoryId } as any,
         { $set: updateData },
-        { returnDocument: "after" }
+        { returnDocument: "after" },
       );
 
     if (!category) {
@@ -232,11 +224,9 @@ export async function updateCategory(
       votes: category.votes || 0,
       skips: category.skips || 0,
       createdBy: category.createdBy || "",
-      createdAt:
-        category.createdAt?.toISOString?.() || new Date().toISOString(),
+      createdAt: category.createdAt?.toISOString?.() || new Date().toISOString(),
       isActive: category.isActive ?? true,
-      updatedAt:
-        category.updatedAt?.toISOString?.() || new Date().toISOString(),
+      updatedAt: category.updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   } catch (error) {
     console.error("Error updating category:", error);

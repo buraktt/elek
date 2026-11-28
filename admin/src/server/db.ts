@@ -26,10 +26,7 @@ export async function connectToDatabase(): Promise<{
   cachedClient = client;
 
   // Create TTL index on sessions collection for automatic cleanup
-  await db.collection("sessions").createIndex(
-    { expiresAt: 1 },
-    { expireAfterSeconds: 0 }
-  );
+  await db.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
   return { db, client };
 }

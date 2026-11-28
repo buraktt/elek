@@ -1,8 +1,8 @@
-import { QdrantClient } from '@qdrant/js-client-rest';
+import { QdrantClient } from "@qdrant/js-client-rest";
 
 let qdrantClient: QdrantClient | null = null;
 
-const COLLECTION = 'questions_bgem3';
+const COLLECTION = "questions_bgem3";
 
 function getQdrantClient(): QdrantClient {
   if (!qdrantClient) {
@@ -14,7 +14,10 @@ function getQdrantClient(): QdrantClient {
       throw new Error("Qdrant configuration missing");
     }
 
-    const qdrantUrl = qdrantTlsEnabled === 'true' ? `https://${qdrantHostname}:6333` : `http://${qdrantHostname}:6333`;
+    const qdrantUrl =
+      qdrantTlsEnabled === "true"
+        ? `https://${qdrantHostname}:6333`
+        : `http://${qdrantHostname}:6333`;
     qdrantClient = new QdrantClient({
       url: qdrantUrl,
       apiKey: qdrantApiKey,
@@ -45,14 +48,14 @@ export async function findSimilarQuestions(questionId: string): Promise<SimilarQ
         {
           key: "questionId",
           match: {
-            value: questionId
-          }
-        }
-      ]
+            value: questionId,
+          },
+        },
+      ],
     },
     limit: 1,
     with_payload: true,
-    with_vector: true
+    with_vector: true,
   });
 
   if (searchResult.points.length === 0) {
@@ -72,8 +75,8 @@ export async function findSimilarQuestions(questionId: string): Promise<SimilarQ
 
   // Filter out the original question
   const similarQuestions = similarResult
-    .filter(result => result.payload?.questionId !== questionId)
-    .map(result => ({
+    .filter((result) => result.payload?.questionId !== questionId)
+    .map((result) => ({
       id: result.id.toString(),
       score: result.score,
       payload: result.payload as {
@@ -81,7 +84,7 @@ export async function findSimilarQuestions(questionId: string): Promise<SimilarQ
         text: string;
         choices: string;
         category: string;
-      }
+      },
     }));
 
   return similarQuestions;

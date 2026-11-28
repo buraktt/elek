@@ -1,13 +1,7 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
@@ -22,7 +16,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export const Route = createFileRoute('/device-token/$deviceTokenId')({
+export const Route = createFileRoute("/device-token/$deviceTokenId")({
   component: DeviceTokenEditPage,
 });
 
@@ -49,8 +43,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
           token: deviceTokenData.token,
         });
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load device token";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load device token";
         setError(errorMessage);
         console.error("Error fetching device token:", err);
       } finally {
@@ -72,9 +65,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
     fetchPlatformsData();
   }, [deviceTokenId]);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -100,8 +91,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
         setSuccess(null);
       }, 3000);
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to update device token";
+      const errorMessage = err instanceof Error ? err.message : "Failed to update device token";
       setError(errorMessage);
       console.error("Error updating device token:", err);
     } finally {
@@ -153,7 +143,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
 
       {/* Title */}
       <div>
-  <Heading>Edit Device Token</Heading>
+        <Heading>Edit Device Token</Heading>
         <p className="text-gray-400 mt-2">Device Token ID: {deviceTokenId}</p>
       </div>
 
@@ -161,9 +151,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
       <Card>
         <CardHeader>
           <CardTitle>Device Token Information</CardTitle>
-          <CardDescription>
-            Edit device token details. Some fields are read-only.
-          </CardDescription>
+          <CardDescription>Edit device token details. Some fields are read-only.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -171,17 +159,13 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
             <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Created At
-                  </p>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
                   <p className="text-gray-900 dark:text-gray-100 mt-1">
                     {new Date(deviceToken.createdAt).toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">
-                    Last Updated
-                  </p>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Last Updated</p>
                   <p className="text-gray-900 dark:text-gray-100 mt-1">
                     {new Date(deviceToken.updatedAt).toLocaleString()}
                   </p>
@@ -197,18 +181,14 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                    User ID
-                  </p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">User ID</p>
                   <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
                     {deviceToken.user}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                    Device
-                  </p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Device</p>
                   <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
                     {deviceToken.device}
                   </p>
@@ -301,7 +281,7 @@ function DeviceTokenEditPage() {
 
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <DeviceTokenEditContent deviceTokenId={deviceTokenId} />
       </div>
     </ProtectedRoute>

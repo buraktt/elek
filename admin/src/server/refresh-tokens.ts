@@ -23,8 +23,14 @@ export interface RefreshToken {
 export async function getRefreshTokensList(
   page: number = 1,
   pageSize: number = 20,
-  filters?: RefreshTokenListFilters
-): Promise<{ refreshTokens: RefreshTokenListItem[]; total: number; page: number; pageSize: number; totalPages: number }> {
+  filters?: RefreshTokenListFilters,
+): Promise<{
+  refreshTokens: RefreshTokenListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}> {
   try {
     const filterQuery: Record<string, any> = {};
 

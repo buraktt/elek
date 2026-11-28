@@ -5,10 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function getProfileImageUrl(
-  profileImage: string | undefined,
-  isThumbnail: boolean = false
-) {
+export function getProfileImageUrl(profileImage: string | undefined, isThumbnail: boolean = false) {
   if (!profileImage) return "";
   let filename = profileImage;
   if (isThumbnail) {

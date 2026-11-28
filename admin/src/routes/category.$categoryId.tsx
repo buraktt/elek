@@ -1,22 +1,12 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
-import {
-  deleteCategory,
-  fetchCategory,
-  updateCategory,
-} from "@/lib/api/categories";
+import { deleteCategory, fetchCategory, updateCategory } from "@/lib/api/categories";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -59,8 +49,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           isActive: categoryData.isActive,
         });
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load category";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load category";
         setError(errorMessage);
         console.error("Error fetching category:", err);
       } finally {
@@ -86,8 +75,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
       setCategory(updatedCategory);
       setSuccess("Category updated successfully");
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to update category";
+      const errorMessage = err instanceof Error ? err.message : "Failed to update category";
       setError(errorMessage);
       console.error("Error updating category:", err);
     } finally {
@@ -99,7 +87,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     if (!category) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to delete the category "${category.label}"? This action cannot be undone.`
+      `Are you sure you want to delete the category "${category.label}"? This action cannot be undone.`,
     );
 
     if (!confirmed) return;
@@ -112,8 +100,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
       await deleteCategory(categoryId);
       navigate({ to: "/categories" });
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to delete category";
+      const errorMessage = err instanceof Error ? err.message : "Failed to delete category";
       setError(errorMessage);
       console.error("Error deleting category:", err);
     } finally {
@@ -121,12 +108,9 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     }
   };
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    const newValue =
-      type === "checkbox" ? (e.target as HTMLInputElement).checked : value;
+    const newValue = type === "checkbox" ? (e.target as HTMLInputElement).checked : value;
     setFormData((prev) => ({ ...prev, [name]: newValue }));
   };
 
@@ -197,26 +181,20 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
       <Card>
         <CardHeader>
           <CardTitle>Category Details</CardTitle>
-          <CardDescription>
-            Modify the category information below
-          </CardDescription>
+          <CardDescription>Modify the category information below</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Timestamps */}
           <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-gray-600 dark:text-gray-400 font-medium">
-                  Created At
-                </p>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
                 <p className="text-gray-900 dark:text-gray-100 mt-1">
                   {new Date(category.createdAt).toLocaleString()}
                 </p>
               </div>
               <div>
-                <p className="text-gray-600 dark:text-gray-400 font-medium">
-                  Last Updated
-                </p>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">Last Updated</p>
                 <p className="text-gray-900 dark:text-gray-100 mt-1">
                   {new Date(category.updatedAt).toLocaleString()}
                 </p>
@@ -232,27 +210,21 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                  Questions
-                </p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Questions</p>
                 <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
                   {category.questions}
                 </p>
               </div>
 
               <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                  Votes
-                </p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Votes</p>
                 <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
                   {category.votes}
                 </p>
               </div>
 
               <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                  Skips
-                </p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Skips</p>
                 <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
                   {category.skips}
                 </p>
@@ -290,10 +262,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
                   onChange={(e) => handleStatusChange(e.target.checked)}
                   className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                 />
-                <label
-                  htmlFor="isActive"
-                  className="text-sm text-gray-700 dark:text-gray-300"
-                >
+                <label htmlFor="isActive" className="text-sm text-gray-700 dark:text-gray-300">
                   Active
                 </label>
               </div>
@@ -335,7 +304,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 function CategoryEditPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <CategoryEditContent categoryId={Route.useParams().categoryId} />
       </div>
     </ProtectedRoute>

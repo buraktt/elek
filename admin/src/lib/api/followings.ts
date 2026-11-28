@@ -34,7 +34,7 @@ export interface Following {
 export async function fetchFollowingsList(
   page = 1,
   pageSize = 20,
-  filters?: FollowingListFilters
+  filters?: FollowingListFilters,
 ): Promise<FollowingListResponse> {
   const res = await fetchWithAuth("/api/followings", {
     method: "POST",
@@ -52,10 +52,7 @@ export async function fetchFollowing(followingId: string): Promise<Following> {
   return res.json();
 }
 
-export async function updateFollowing(
-  followingId: string,
-  payload: any
-): Promise<Following> {
+export async function updateFollowing(followingId: string, payload: any): Promise<Following> {
   const res = await fetchWithAuth(`/api/following/${followingId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -81,9 +78,7 @@ export async function deleteFollowing(followingId: string): Promise<void> {
   }
 }
 
-export async function createFollowing(
-  payload: Partial<Following>
-): Promise<Following> {
+export async function createFollowing(payload: Partial<Following>): Promise<Following> {
   const res = await fetchWithAuth("/api/followings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

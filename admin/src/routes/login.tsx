@@ -1,67 +1,67 @@
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { useAuth } from '@/contexts/AuthContext'
-import { createFileRoute, useLocation, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/contexts/AuthContext";
+import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 
-export const Route = createFileRoute('/login')({
+export const Route = createFileRoute("/login")({
   component: LoginPage,
-})
+});
 
 function LoginPage() {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const { login, isLoading, error, clearError } = useAuth()
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login, isLoading, error, clearError } = useAuth();
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [localError, setLocalError] = useState<string | null>(null)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setLocalError(null)
-    clearError()
+    e.preventDefault();
+    setLocalError(null);
+    clearError();
 
     if (!email || !password) {
-      setLocalError('Email and password are required')
-      return
+      setLocalError("Email and password are required");
+      return;
     }
 
     try {
-      await login(email, password)
+      await login(email, password);
       // If a redirectTo query param exists, decode and navigate there.
-      let redirectToParam: string | null = null
+      let redirectToParam: string | null = null;
 
       // location.search may be a string (raw ?a=b) or a parsed object depending on router usage
-      if (typeof location.search === 'string') {
-        const params = new URLSearchParams(location.search || "")
-        redirectToParam = params.get('redirectTo')
-      } else if (location.search && typeof (location.search as any).redirectTo !== 'undefined') {
-        redirectToParam = String((location.search as any).redirectTo)
+      if (typeof location.search === "string") {
+        const params = new URLSearchParams(location.search || "");
+        redirectToParam = params.get("redirectTo");
+      } else if (location.search && typeof (location.search as any).redirectTo !== "undefined") {
+        redirectToParam = String((location.search as any).redirectTo);
       }
 
       if (redirectToParam) {
         try {
-          const decoded = decodeURIComponent(redirectToParam)
+          const decoded = decodeURIComponent(redirectToParam);
           // Only allow internal app paths to avoid open redirect vulnerabilities
-          if (decoded && decoded.startsWith('/')) {
-            navigate({ to: decoded })
-            return
+          if (decoded && decoded.startsWith("/")) {
+            navigate({ to: decoded });
+            return;
           }
         } catch (e) {
           // If decoding fails, fall back to root
         }
       }
 
-      navigate({ to: '/' })
+      navigate({ to: "/" });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Login failed'
-      setLocalError(message)
+      const message = err instanceof Error ? err.message : "Login failed";
+      setLocalError(message);
     }
-  }
+  };
 
-  const displayError = error || localError
+  const displayError = error || localError;
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-zinc-900 to-black p-4">
@@ -109,11 +109,11 @@ function LoginPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Signing in...' : 'Sign In'}
+              {isLoading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

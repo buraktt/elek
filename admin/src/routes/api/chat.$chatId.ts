@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/chat/$chatId")({
           const messages = await getChatMessages(
             chatId,
             limit ? parseInt(limit) : undefined,
-            offset ? parseInt(offset) : undefined
+            offset ? parseInt(offset) : undefined,
           );
 
           return json({
@@ -33,12 +33,9 @@ export const Route = createFileRoute("/api/chat/$chatId")({
           console.error("Error in GET /api/chat/$chatId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

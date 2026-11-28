@@ -1,13 +1,7 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { SuccessCard } from "@/components/ui/success-card";
@@ -104,7 +98,7 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
       </div>
 
       <div>
-  <Heading>Refresh Token</Heading>
+        <Heading>Refresh Token</Heading>
         <p className="text-gray-400 mt-2">Refresh Token ID: {refreshTokenId}</p>
       </div>
 
@@ -128,7 +122,9 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
 
               <div>
                 <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
-                <p className="text-gray-900 dark:text-gray-100 mt-1">{new Date(rt.createdAt).toLocaleString()}</p>
+                <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  {new Date(rt.createdAt).toLocaleString()}
+                </p>
               </div>
             </div>
           </div>
@@ -137,7 +133,9 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
           {error && <ErrorCard error={error} />}
 
           <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-            <Button onClick={() => navigate({ to: "/refresh-tokens" })} variant="outline">Cancel</Button>
+            <Button onClick={() => navigate({ to: "/refresh-tokens" })} variant="outline">
+              Cancel
+            </Button>
             <Button onClick={handleDelete} className="flex items-center gap-2" disabled={deleting}>
               <Trash className="w-4 h-4" />
               {deleting ? "Deleting..." : "Delete Refresh Token"}
@@ -154,7 +152,7 @@ function RefreshTokenPage() {
 
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <RefreshTokenContent refreshTokenId={refreshTokenId} />
       </div>
     </ProtectedRoute>

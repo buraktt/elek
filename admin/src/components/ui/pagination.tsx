@@ -1,9 +1,4 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { Button } from "./button";
 
 interface PaginationProps {
@@ -107,15 +102,9 @@ export function Pagination({
                 key={idx}
                 variant={page === currentPage ? "default" : "outline"}
                 size="sm"
-                onClick={() =>
-                  typeof page === "number" && handlePageChange(page)
-                }
+                onClick={() => typeof page === "number" && handlePageChange(page)}
                 disabled={page === "..."}
-                className={
-                  page === currentPage
-                    ? "bg-cyan-600 hover:bg-cyan-700"
-                    : ""
-                }
+                className={page === currentPage ? "bg-cyan-600 hover:bg-cyan-700" : ""}
               >
                 {page}
               </Button>

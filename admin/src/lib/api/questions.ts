@@ -52,7 +52,7 @@ export interface Question {
 export async function fetchQuestionsList(
   page = 1,
   pageSize = 20,
-  filters?: QuestionListFilters
+  filters?: QuestionListFilters,
 ): Promise<QuestionListResponse> {
   const res = await fetchWithAuth("/api/questions", {
     method: "POST",
@@ -82,10 +82,7 @@ export async function fetchQuestion(questionId: string): Promise<Question> {
   return res.json();
 }
 
-export async function updateQuestion(
-  questionId: string,
-  payload: any
-): Promise<Question> {
+export async function updateQuestion(questionId: string, payload: any): Promise<Question> {
   const res = await fetchWithAuth(`/api/question/${questionId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -111,9 +108,7 @@ export async function deleteQuestion(questionId: string): Promise<void> {
   }
 }
 
-export async function createQuestion(
-  payload: Partial<Question>
-): Promise<Question> {
+export async function createQuestion(payload: Partial<Question>): Promise<Question> {
   const res = await fetchWithAuth("/api/questions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -144,7 +139,7 @@ export async function updateQuestionModeration(
     moderationLabels: string[];
     transferModeratedAt: string;
     transferModeratedBy: string;
-  }
+  },
 ): Promise<Question> {
   const res = await fetchWithAuth(`/api/question/${questionId}/moderate`, {
     method: "PUT",

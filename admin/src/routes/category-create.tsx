@@ -1,13 +1,7 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
@@ -58,8 +52,7 @@ function CategoryCreateContent() {
         navigate({ to: "/categories" });
       }, 1500);
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to create category";
+      const errorMessage = err instanceof Error ? err.message : "Failed to create category";
       setError(errorMessage);
       console.error("Error creating category:", err);
     } finally {
@@ -67,12 +60,9 @@ function CategoryCreateContent() {
     }
   };
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    const newValue =
-      type === "checkbox" ? (e.target as HTMLInputElement).checked : value;
+    const newValue = type === "checkbox" ? (e.target as HTMLInputElement).checked : value;
     setFormData((prev) => ({ ...prev, [name]: newValue }));
   };
 
@@ -89,7 +79,7 @@ function CategoryCreateContent() {
 
       {/* Title */}
       <div>
-  <Heading>Create Category</Heading>
+        <Heading>Create Category</Heading>
         <p className="text-gray-400 mt-2">Add a new category to the system</p>
       </div>
 
@@ -97,9 +87,7 @@ function CategoryCreateContent() {
       <Card>
         <CardHeader>
           <CardTitle>Category Details</CardTitle>
-          <CardDescription>
-            Enter the category information below
-          </CardDescription>
+          <CardDescription>Enter the category information below</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Editable Fields */}
@@ -150,10 +138,7 @@ function CategoryCreateContent() {
                   onChange={(e) => handleStatusChange(e.target.checked)}
                   className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                 />
-                <label
-                  htmlFor="isActive"
-                  className="text-sm text-gray-700 dark:text-gray-300"
-                >
+                <label htmlFor="isActive" className="text-sm text-gray-700 dark:text-gray-300">
                   Active
                 </label>
               </div>
@@ -202,7 +187,7 @@ function CategoryCreateContent() {
 function CategoryCreatePage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <CategoryCreateContent />
       </div>
     </ProtectedRoute>

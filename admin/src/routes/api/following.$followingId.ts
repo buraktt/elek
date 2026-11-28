@@ -1,8 +1,4 @@
-import {
-  deleteFollowing,
-  getFollowing,
-  updateFollowing,
-} from "@/server/followings";
+import { deleteFollowing, getFollowing, updateFollowing } from "@/server/followings";
 import { withAuth } from "@/server/requireAuthMiddleware";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
@@ -24,12 +20,9 @@ export const Route = createFileRoute("/api/following/$followingId")({
           console.error("Error in GET /api/following/$followingId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -49,12 +42,9 @@ export const Route = createFileRoute("/api/following/$followingId")({
           console.error("Error in PUT /api/following/$followingId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -68,12 +58,9 @@ export const Route = createFileRoute("/api/following/$followingId")({
           console.error("Error in DELETE /api/following/$followingId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

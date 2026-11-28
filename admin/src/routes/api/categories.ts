@@ -1,8 +1,4 @@
-import {
-  CategoryListFilters,
-  createCategory,
-  getCategoriesList,
-} from "@/server/categories";
+import { CategoryListFilters, createCategory, getCategoriesList } from "@/server/categories";
 import { withAuth } from "@/server/requireAuthMiddleware";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
@@ -15,18 +11,11 @@ export const Route = createFileRoute("/api/categories")({
           const requestBody = await request.json();
 
           // Check if this is a list request (has page/pageSize) or create request
-          if (
-            requestBody.page !== undefined ||
-            requestBody.pageSize !== undefined
-          ) {
+          if (requestBody.page !== undefined || requestBody.pageSize !== undefined) {
             // Handle list request
             const { page = 1, pageSize = 20, filters } = requestBody;
 
-            const result = await getCategoriesList(
-              page,
-              pageSize,
-              filters as CategoryListFilters
-            );
+            const result = await getCategoriesList(page, pageSize, filters as CategoryListFilters);
 
             return json(result);
           } else {
@@ -41,12 +30,9 @@ export const Route = createFileRoute("/api/categories")({
           console.error("Error in /api/categories:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

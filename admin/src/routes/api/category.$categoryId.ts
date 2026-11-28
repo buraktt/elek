@@ -1,8 +1,4 @@
-import {
-  deleteCategory,
-  getCategory,
-  updateCategory,
-} from "@/server/categories";
+import { deleteCategory, getCategory, updateCategory } from "@/server/categories";
 import { withAuth } from "@/server/requireAuthMiddleware";
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
@@ -24,12 +20,9 @@ export const Route = createFileRoute("/api/category/$categoryId")({
           console.error("Error in GET /api/category/$categoryId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -49,12 +42,9 @@ export const Route = createFileRoute("/api/category/$categoryId")({
           console.error("Error in PUT /api/category/$categoryId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),
@@ -73,12 +63,9 @@ export const Route = createFileRoute("/api/category/$categoryId")({
           console.error("Error in DELETE /api/category/$categoryId:", error);
           return json(
             {
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Internal server error",
+              error: error instanceof Error ? error.message : "Internal server error",
             },
-            { status: 500 }
+            { status: 500 },
           );
         }
       }),

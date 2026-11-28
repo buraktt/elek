@@ -1,10 +1,5 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import {
-  HeadContent,
-  Scripts,
-  createRootRoute,
-  useLocation,
-} from "@tanstack/react-router";
+import { HeadContent, Scripts, createRootRoute, useLocation } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
 import Header from "../components/Header";
@@ -17,10 +12,7 @@ import appCss from "../styles.css?url";
 // Initialize Sentry
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
-  integrations: [
-    Sentry.browserTracingIntegration(),
-    Sentry.replayIntegration(),
-  ],
+  integrations: [Sentry.browserTracingIntegration(), Sentry.replayIntegration()],
   // Performance Monitoring
   tracesSampleRate: 1.0, // Capture 100% of the transactions
   // Session Replay
@@ -88,9 +80,7 @@ function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!isLoginPage && <Header />}
-      <main className={`${!isLoginPage ? 'lg:ml-80' : ''}`}>
-        {children}
-      </main>
+      <main className={`${!isLoginPage ? "lg:ml-80" : ""}`}>{children}</main>
       <TanStackDevtools
         config={{
           position: "bottom-right",

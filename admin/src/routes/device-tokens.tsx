@@ -1,22 +1,11 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
 import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
-import {
-    createFileRoute,
-    Link,
-    useNavigate,
-    useSearch,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -120,8 +109,7 @@ function DeviceTokensContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load device tokens";
+        const errorMessage = err instanceof Error ? err.message : "Failed to load device tokens";
         setError(errorMessage);
         console.error("Error fetching device tokens:", err);
       } finally {
@@ -176,7 +164,7 @@ function DeviceTokensContent() {
         });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   // Immediate input change handler
@@ -195,30 +183,36 @@ function DeviceTokensContent() {
   }, []);
 
   // User search handler
-  const handleUserSearch = useCallback(async (query: string) => {
-    try {
-      const users = await searchUsers(query);
-      // Store user names in the map
-      const newNamesMap = { ...userNamesMap };
-      users.forEach(u => {
-        newNamesMap[u._id] = u.name || u._id;
-      });
-      setUserNamesMap(newNamesMap);
-      
-      return users.map(u => ({
-        id: u._id,
-        label: u.name || u._id
-      }));
-    } catch (error) {
-      console.error("Error searching users:", error);
-      return [];
-    }
-  }, [userNamesMap]);
+  const handleUserSearch = useCallback(
+    async (query: string) => {
+      try {
+        const users = await searchUsers(query);
+        // Store user names in the map
+        const newNamesMap = { ...userNamesMap };
+        users.forEach((u) => {
+          newNamesMap[u._id] = u.name || u._id;
+        });
+        setUserNamesMap(newNamesMap);
+
+        return users.map((u) => ({
+          id: u._id,
+          label: u.name || u._id,
+        }));
+      } catch (error) {
+        console.error("Error searching users:", error);
+        return [];
+      }
+    },
+    [userNamesMap],
+  );
 
   // Get label for user ID
-  const getUserLabel = useCallback((id: string) => {
-    return userNamesMap[id] || id;
-  }, [userNamesMap]);
+  const getUserLabel = useCallback(
+    (id: string) => {
+      return userNamesMap[id] || id;
+    },
+    [userNamesMap],
+  );
 
   const handlePlatformChange = (newPlatform: string) => {
     navigate({
@@ -250,7 +244,7 @@ function DeviceTokensContent() {
         });
       }, 1000);
     },
-    [navigate, searchParams]
+    [navigate, searchParams],
   );
 
   // Immediate user input change handler
@@ -306,9 +300,7 @@ function DeviceTokensContent() {
             </div>
           ) : deviceTokens.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">
-                No device tokens found matching your criteria
-              </p>
+              <p className="text-gray-400">No device tokens found matching your criteria</p>
             </div>
           ) : (
             <>
@@ -391,7 +383,7 @@ function DeviceTokensContent() {
 function DeviceTokensPage() {
   return (
     <ProtectedRoute>
-  <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
         <DeviceTokensContent />
       </div>
     </ProtectedRoute>
