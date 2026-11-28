@@ -1,0 +1,7 @@
+[allowlist]
+description = "Templates and documentation contain variable names, never values"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''\.example$''',
+  '''^\.agents/docs/''',
+]

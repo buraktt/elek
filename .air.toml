@@ -1,0 +1,15 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./bin/api ./cmd/api"
+  bin = "./bin/api"
+  include_ext = ["go"]
+  exclude_dir = ["bin", "build", "ios", "android", "admin", "node_modules", ".git", "tmp"]
+  delay = 500
+
+[log]
+  time = true
+
+[misc]
+  clean_on_exit = true

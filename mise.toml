@@ -1,0 +1,194 @@
+[settings]
+env_file = ".env"
+
+[env]
+# Code in cmd/ and pkg/ imports encoding/json/v2, which requires this experiment.
+GOEXPERIMENT = "jsonv2"
+API_URL = "http://localhost:8080"
+ADMIN_PORT = "3000"
+IOS_SCHEME = "development"
+IOS_DESTINATION = "platform=iOS Simulator,name=iPhone 16"
+IOS_BUILD_DIR = "build/ios"
+
+[tools]
+go = "1.25.0"
+node = "24.11.0"
+java = "17.0.13+11"
+golangci-lint = "2.15.0"
+gitleaks = "8.30.1"
+ktlint = "1.8.0"
+swiftformat = "0.64.7"
+air = "1.67.4"
+"npm:license-checker" = "25.0.1"
+
+# ---------------------------------------------------------------------------
+# Aggregate tasks
+# ---------------------------------------------------------------------------
+
+[tasks.build]
+description = "Build every product"
+run = "scripts/build.sh"
+
+[tasks.test]
+description = "Run every unit test (--brief prints only a PASS/FAIL summary)"
+run = "scripts/test.sh"
+
+[tasks.lint]
+description = "Run every linter and formatter check without changing files"
+run = "scripts/lint.sh"
+
+[tasks.fmt]
+description = "Apply every formatter"
+run = "scripts/fmt.sh"
+
+[tasks.check]
+description = "Run lint and test for every product (CI entry point)"
+depends = ["lint", "test"]
+
+[tasks.dev]
+description = "Start the API and the admin app together"
+run = "scripts/dev.sh"
+
+[tasks.clean]
+description = "Remove build outputs of every product"
+run = "scripts/clean.sh"
+
+[tasks.licenses]
+description = "Write dependency license reports for every product"
+run = "scripts/licenses.sh"
+
+[tasks.secrets-check]
+description = "Scan the working tree and full git history for secrets"
+run = "scripts/secrets-check.sh"
+
+[tasks.hooks-install]
+description = "Point git at the versioned hooks in .githooks"
+run = "scripts/hooks-install.sh"
+
+# ---------------------------------------------------------------------------
+# API (Go, repository root)
+# ---------------------------------------------------------------------------
+
+[tasks.api-build]
+description = "Build ./cmd/api into bin/"
+run = "scripts/api-build.sh"
+
+[tasks.api-run]
+description = "Run the API locally"
+run = "scripts/api-run.sh"
+
+[tasks.api-dev]
+description = "Run the API with live reload (air)"
+run = "scripts/api-dev.sh"
+
+[tasks.api-test]
+description = "Run Go unit tests (GOFLAGS defaults to -count=1)"
+run = "scripts/api-test.sh"
+
+[tasks.api-lint]
+description = "Run golangci-lint and the gofmt check"
+run = "scripts/api-lint.sh"
+
+[tasks.api-fmt]
+description = "Format Go code with gofmt"
+run = "scripts/api-fmt.sh"
+
+[tasks.api-docker-build]
+description = "Build the API container image from the root Dockerfile"
+run = "scripts/api-docker-build.sh"
+
+# ---------------------------------------------------------------------------
+# iOS (ios/). xcodebuild only exists on macOS.
+# ---------------------------------------------------------------------------
+
+[tasks.ios-build]
+description = "Build the iOS app for the simulator"
+run = "scripts/ios-build.sh"
+
+[tasks.ios-test]
+description = "Run the elekTests unit tests"
+run = "scripts/ios-test.sh"
+
+[tasks.ios-uitest]
+description = "Run the elekUITests UI tests"
+run = "scripts/ios-uitest.sh"
+
+[tasks.ios-lint]
+description = "Check Swift formatting with swiftformat"
+run = "scripts/ios-lint.sh"
+
+[tasks.ios-fmt]
+description = "Apply Swift formatting with swiftformat"
+run = "scripts/ios-fmt.sh"
+
+[tasks.ios-open]
+description = "Open the Xcode project"
+run = "scripts/ios-open.sh"
+
+# ---------------------------------------------------------------------------
+# Android (android/)
+# ---------------------------------------------------------------------------
+
+[tasks.android-build]
+description = "Assemble the debug APK"
+run = "scripts/android.sh build"
+
+[tasks.android-test]
+description = "Run JVM unit tests (testDebugUnitTest)"
+run = "scripts/android.sh test"
+
+[tasks.android-itest]
+description = "Run instrumented tests on a connected device (connectedAndroidTest)"
+run = "scripts/android.sh itest"
+
+[tasks.android-lint]
+description = "Run Android Lint and the ktlint check"
+run = "scripts/android.sh lint"
+
+[tasks.android-fmt]
+description = "Format Kotlin sources with ktlint"
+run = "scripts/android.sh fmt"
+
+[tasks.android-release]
+description = "Build the release AAB (bundleRelease)"
+run = "scripts/android.sh release"
+
+# ---------------------------------------------------------------------------
+# Admin (admin/)
+# ---------------------------------------------------------------------------
+
+[tasks.admin-install]
+description = "Install admin dependencies from package-lock.json with npm ci"
+run = "scripts/admin-install.sh"
+
+[tasks.admin-dev]
+description = "Run the admin dev server on port 3000"
+run = "scripts/admin-dev.sh"
+
+[tasks.admin-build]
+description = "Build the admin app for production"
+run = "scripts/admin-build.sh"
+
+[tasks.admin-serve]
+description = "Preview the built admin app"
+run = "scripts/admin-serve.sh"
+
+[tasks.admin-test]
+description = "Run admin unit tests with Vitest"
+run = "scripts/admin-test.sh"
+
+[tasks.admin-lint]
+description = "Run ESLint, Prettier check and tsc --noEmit"
+run = "scripts/admin-lint.sh"
+
+[tasks.admin-fmt]
+description = "Format admin sources with Prettier"
+run = "scripts/admin-fmt.sh"
+
+[tasks.admin-generate-embeddings]
+description = "Generate question embeddings"
+run = "scripts/admin-generate-embeddings.sh"
+
+[tasks.admin-docker-build]
+description = "Build the admin container image from admin/Dockerfile"
+run = "scripts/admin-docker-build.sh"
