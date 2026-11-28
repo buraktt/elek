@@ -1,36 +1,77 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Credentials, signing material and Firebase config
+GoogleService-Info.plist
+keys/
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.provisionprofile
+
+# Go
 *.exe
 *.exe~
 *.dll
 *.so
 *.dylib
-
-
-# Test binary, built with `go test -c`
 *.test
-
-# Code coverage profiles and other test artifacts
 *.out
 coverage.*
 *.coverprofile
 profile.cov
-
-# Dependency directories (remove the comment below to include it)
-# vendor/
-
-# Go workspace file
 go.work
 go.work.sum
+bin/
 
+# Xcode / Swift
+xcuserdata/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+timeline.xctimeline
+playground.xcworkspace
+.build/
+ios/build/
+DerivedData/
 
-# Editor/IDE
-# .idea/
-# .vscode/
-.env
+# Gradle / Android
+*.iml
+.gradle/
+local.properties
+captures/
+.externalNativeBuild
+.cxx
+android/.kotlin/
+android/build/
+android/app/build/
 
-keys/
+# Node
+node_modules/
+admin/.output/
+admin/.nitro/
+admin/.tanstack/
+admin/.vinxi/
+admin/.wrangler/
+admin/dist/
+admin/dist-ssr/
+admin/count.txt
+admin/todos.json
 
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .DS_Store
+
+# Local build output
+build/
+tmp/
