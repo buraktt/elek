@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors iOS LocalizedStrings.Comments / Chat / ChatDetail. -->
+    <string name="comments_enter_comment">yorum yaz</string>
+    <string name="comments_not_voted_message">bu soruyu yanitlamadin</string>
+    <string name="comments_answer_button">yanitla</string>
+    <string name="chat_send_description">gönder</string>
+    <string name="chat_reply">yanıtla</string>
+    <string name="chat_title">fiskos</string>
+    <string name="chat_unknown_user">hayalet</string>
+    <string name="chat_empty_title">henüz sohbet yok</string>
+    <string name="chat_empty_subtitle">biriyle sohbet başlat</string>
+    <string name="chat_no_messages">mesaj yok</string>
+    <string name="chat_yesterday">dün</string>
+    <string name="chat_enter_message">mesaj yaz</string>
+    <string name="chat_you">Sen</string>
+    <string name="chat_user">Kullanıcı</string>
+    <string name="chat_close_reply">kapat</string>
+</resources>

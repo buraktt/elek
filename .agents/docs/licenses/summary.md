@@ -35,8 +35,8 @@ Copyleft (GPL, AGPL, LGPL), source-available and non-commercial licenses are not
 ## Android
 
 ```
-    111 The Apache Software License, Version 2.0
-      5 The Apache License, Version 2.0
+    135 The Apache Software License, Version 2.0
+      9 The Apache License, Version 2.0
       1 MIT License
       1 Apache 2.0
 ```

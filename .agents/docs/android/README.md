@@ -2,16 +2,45 @@
 
 [Back to the docs map](../index.md).
 
-Kotlin + Jetpack Compose app in `android/`; Gradle root is `android/`, module
-`:app`.
+Kotlin + Jetpack Compose (Material3) app in `android/`; Gradle root is `android/`,
+module `:app`. It is a native re-implementation of the iOS app: every iOS screen has
+an Android counterpart. There is no Kotlin Multiplatform shared module, so a feature
+change in one client must be mirrored in the other by hand.
 
-- `app/src/main/java/app/elek/elek/`: screens and ViewModels by feature
-  (`home/`, `question/`, `bottom_nav/`, `answer/`, `auth/`, `user/`).
-- Networking: `api/ApiService.kt` (Ktor).
-- Dependency container and ViewModel factory: `common/`.
-- API base URL: `BuildConfig.API_URL`, set in `android/app/build.gradle.kts`
-  from `ANDROID_API_URL` (process environment, then the root `.env`, then
-  `http://10.0.2.2:8080`).
+Start in `app/src/main/java/app/elek/elek/`:
+
+- `app/`: root composable `ElekApp` (routing by login state and the server-provided
+  `user.state`, like iOS `ContentView`), `HomeScreen` (tabs + vote button), NavHost.
+- `data/`: wire models (`Models.kt`, mirror of the iOS structs), `ApiService`
+  (Ktor; one token refresh + retry on 401), `TokenStorage` (encrypted prefs),
+  `UserStore`, `CategoryStore`, `NavigationState`, `AppEvents`.
+- `common/`: `AppContainer` (manual DI), `appViewModel { }` factory, date and
+  image-url helpers.
+- `navigation/AppNavigator.kt`: route patterns and typed push navigation.
+- `ui/`: theme (`ElekColors` = iOS system colors, `HelvetiHand` font), shared
+  components, bubble list used by comments and chat.
+- Feature packages, one per iOS folder: `auth/`, `onboarding/`, `people/`,
+  `splash/`, `feed/`, `question/`, `comments/`, `chat/`, `profile/`.
+- `notifications/`: FCM service and `NotificationManager`.
+
+Contracts and traps:
+
+- UI copy is Turkish and mirrors `ios/elek/Common/LocalizedStrings.swift`; strings
+  live in `res/values/strings_<area>.xml` with an area prefix.
+- iOS-only: Sign in with Apple and the notification service extension have no
+  Android counterpart. Email and Google login work on both.
+- API base URL: `BuildConfig.API_URL` from `ANDROID_API_URL` (environment, then the
+  root `.env`, then `http://10.0.2.2:9980`). Google sign-in needs
+  `ANDROID_GOOGLE_WEB_CLIENT_ID` (the web OAuth client the API verifies); without it
+  the Google button shows an error.
+- Push needs `android/app/google-services.json` (gitignored). It is applied only
+  when the file exists; without it the app builds and push is off.
+- Compose BOM is 2023.08 (Compose 1.5): no `Icons.AutoMirrored`, `@OptIn` for
+  experimental Material3 APIs.
+- The debug build allows cleartext HTTP (`src/debug/AndroidManifest.xml`) for the
+  emulator URL; release builds do not.
+- `allowBackup` is off: tokens are encrypted with a device-bound key and cannot be
+  restored on another device.
 - Versions: `versionCode`/`versionName` in `android/app/build.gradle.kts`;
   dependency versions in `android/gradle/libs.versions.toml`.
 

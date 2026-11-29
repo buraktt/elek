@@ -1,0 +1,151 @@
+package app.elek.elek.comments
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.elek.elek.R
+import app.elek.elek.common.LocalAppContainer
+import app.elek.elek.common.appViewModel
+import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.question.VoteSheet
+import app.elek.elek.ui.bubbles.BubbleList
+import app.elek.elek.ui.bubbles.InputBar
+import app.elek.elek.ui.bubbles.shouldShowChoice
+import app.elek.elek.ui.components.ElekTopBar
+import app.elek.elek.ui.components.RaisedButton
+import app.elek.elek.ui.theme.ElekColors
+
+/** Comments of a question (iOS `CommentsScreen`). */
+@Composable
+fun CommentsScreen(type: String, parent: String, openedFromQuestionScreen: Boolean, nav: AppNavigator) {
+    val container = LocalAppContainer.current
+    val viewModel = appViewModel { CommentsViewModel(it.api, type, parent) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val user by container.userStore.user.collectAsStateWithLifecycle()
+    var showVoteSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { container.userStore.refresh() }
+
+    val items = remember(state.comments, state.question) { state.comments.toBubbleItems(type, state.question) }
+
+    Scaffold(topBar = { ElekTopBar(title = stringResource(R.string.common_comment), onBack = nav::back) }) { padding ->
+        Box(modifier = Modifier.padding(padding).fillMaxSize().imePadding()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                val question = state.question
+                QuestionPreview(
+                    text = question?.text.orEmpty(),
+                    onClick = question?.takeIf { !openedFromQuestionScreen }?.let { { nav.toQuestion(it.id) } }
+                )
+                if (!state.isNotVoted) {
+                    state.errorMessage?.let {
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                        )
+                    }
+                    BubbleList(
+                        items = items,
+                        currentUserId = user?.id,
+                        isLoading = state.isLoading,
+                        canLoadMore = state.canLoadMore,
+                        onLoadMore = viewModel::loadComments,
+                        onAvatarClick = nav::toProfile,
+                        showHighlight = ::shouldShowChoice,
+                        modifier = Modifier.weight(1f)
+                    )
+                    InputBar(
+                        placeholder = stringResource(R.string.comments_enter_comment),
+                        text = state.newCommentText,
+                        onTextChange = viewModel::onTextChange,
+                        onSend = viewModel::sendComment
+                    )
+                }
+            }
+            state.loadError?.let { error ->
+                LoadErrorOverlay(
+                    message = when (error) {
+                        CommentsLoadError.NotVoted -> stringResource(R.string.comments_not_voted_message)
+                        is CommentsLoadError.Failure -> error.message
+                    },
+                    onAnswer = if (state.isNotVoted) ({ showVoteSheet = true }) else null
+                )
+            }
+        }
+    }
+
+    if (showVoteSheet) {
+        VoteSheet(
+            questionId = parent,
+            onDismiss = { showVoteSheet = false },
+            onVoted = {
+                showVoteSheet = false
+                viewModel.onVoted()
+            },
+            nav = nav
+        )
+    }
+}
+
+/** Question text strip above the comments (iOS `QuestionPreview`); tappable when [onClick] is given. */
+@Composable
+private fun QuestionPreview(text: String, onClick: (() -> Unit)?) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(8.dp)
+    ) {
+        Text(
+            text = text,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.background, RoundedCornerShape(8.dp))
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(8.dp)
+        )
+    }
+}
+
+@Composable
+private fun LoadErrorOverlay(message: String, onAnswer: (() -> Unit)?) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+    ) {
+        Image(painter = painterResource(R.drawable.img_wind), contentDescription = null, modifier = Modifier.size(100.dp))
+        Text(text = message, color = ElekColors.Gray, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        if (onAnswer != null) {
+            RaisedButton(title = stringResource(R.string.comments_answer_button), backgroundColor = ElekColors.Blue, onClick = onAnswer)
+        }
+    }
+}
