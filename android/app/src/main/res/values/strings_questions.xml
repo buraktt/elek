@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors iOS LocalizedStrings.Question / Vote / MyQuestions / FollowedQuestions / Feed and the hardcoded strings of those screens. -->
+    <string name="questions_votes">%1$d oy</string>
+    <string name="questions_mis">mis</string>
+    <string name="questions_pis">pis</string>
+    <string name="questions_follow">takip et</string>
+    <string name="questions_not_voted">bu soruyu yanitlamadin</string>
+    <string name="questions_answer_button">yanitla</string>
+    <string name="questions_asked_by">Sorulayan</string>
+    <string name="questions_stat_votes">Votes</string>
+    <string name="questions_stat_skips">Skips</string>
+    <string name="questions_stat_comments">Comments</string>
+    <string name="questions_my_votes">yanıtlarım</string>
+    <string name="questions_my_voted_title">yanıtlarım</string>
+    <string name="questions_followed_title">takipteki sorular</string>
+    <string name="questions_skip">ötele</string>
+    <string name="questions_no_question_available">soru kalmadı.</string>
+    <string name="questions_voters_title">Voters</string>
+    <string name="questions_age">Age: %1$d</string>
+    <string name="questions_badges_not_met">Badges are not met</string>
+    <string name="questions_must_have">Must Have</string>
+    <string name="questions_must_not_have">Must Not Have</string>
+    <string name="feed_title">olaylar</string>
+    <string name="feed_empty">henüz bir hareket yok</string>
+    <string name="feed_earned_badge">fiş</string>
+    <string name="feed_new_items">%1$d new items</string>
+    <string name="feed_older_items">eskiler</string>
+    <string name="feed_unknown_type">Unknown item type</string>
+</resources>

@@ -76,3 +76,6 @@ admin/todos.json
 # Local build output
 build/
 tmp/
+
+# Android Firebase config
+android/app/google-services.json

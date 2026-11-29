@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors iOS LocalizedStrings.Common / Home. Area-specific strings live in strings_<area>.xml. -->
+    <string name="common_back">geri</string>
+    <string name="common_submit">peki</string>
+    <string name="common_submitting">çabalıyor</string>
+    <string name="common_account">ben</string>
+    <string name="common_logout">çıkış</string>
+    <string name="common_categories">soru kategorileri</string>
+    <string name="common_comment">yorum</string>
+    <string name="common_answer">yanıt</string>
+    <string name="common_unfollow">bırak</string>
+    <string name="common_stalk">dikiz</string>
+    <string name="common_no_items_yet">buralar şu anda dutluk</string>
+    <string name="common_people">onlar</string>
+    <string name="common_retry">yeniden dene</string>
+    <string name="common_cancel">vazgeç</string>
+    <string name="common_close">kapat</string>
+    <string name="common_unknown_error">bilinmeyen yanlışlık oluştu.</string>
+    <string name="home_tab_feed">olaylar</string>
+    <string name="home_tab_question">soru</string>
+    <string name="home_tab_chat">fiskos</string>
+</resources>
