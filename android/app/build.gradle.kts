@@ -5,6 +5,24 @@ plugins {
     id("com.jaredsburrows.license")
 }
 
+// Read ANDROID_API_URL from the repository root .env (gitignored, see .env.example).
+// Precedence: process environment, then .env, then the emulator default.
+val rootEnv: Map<String, String> = run {
+    val file = rootProject.projectDir.parentFile.resolve(".env")
+    if (!file.isFile) return@run emptyMap()
+    file.readLines()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+        .associate { line ->
+            val key = line.substringBefore("=").trim()
+            val value = line.substringAfter("=").trim().removeSurrounding("\"").removeSurrounding("'")
+            key to value
+        }
+}
+val apiUrl: String = listOf(System.getenv("ANDROID_API_URL"), rootEnv["ANDROID_API_URL"])
+    .firstOrNull { !it.isNullOrBlank() }
+    ?: "http://10.0.2.2:9980"
+
 android {
     namespace = "app.elek.elek"
     compileSdk = 34
@@ -16,7 +34,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "API_URL", "\"http://10.0.2.2:8080\"")
+        buildConfigField("String", "API_URL", "\"$apiUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

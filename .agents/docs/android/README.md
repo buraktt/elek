@@ -9,8 +9,9 @@ Kotlin + Jetpack Compose app in `android/`; Gradle root is `android/`, module
   (`home/`, `question/`, `bottom_nav/`, `answer/`, `auth/`, `user/`).
 - Networking: `api/ApiService.kt` (Ktor).
 - Dependency container and ViewModel factory: `common/`.
-- API base URL: `BuildConfig.API_URL` in `android/app/build.gradle.kts`
-  (currently `http://10.0.2.2:8080`).
+- API base URL: `BuildConfig.API_URL`, set in `android/app/build.gradle.kts`
+  from `ANDROID_API_URL` (process environment, then the root `.env`, then
+  `http://10.0.2.2:8080`).
 - Versions: `versionCode`/`versionName` in `android/app/build.gradle.kts`;
   dependency versions in `android/gradle/libs.versions.toml`.
 
