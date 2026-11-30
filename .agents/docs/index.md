@@ -12,6 +12,8 @@ Cross-cutting docs:
 - [`testing.md`](testing.md): test levels, commands and the test rule.
 - [`releases.md`](releases.md): build, release, versioning and deploy.
 - [`licenses/`](licenses/): generated dependency license reports.
+- [`design.md`](design.md): the shared pastel design tokens, components and tab
+  order both clients implement.
 
 ## Documentation rules
 

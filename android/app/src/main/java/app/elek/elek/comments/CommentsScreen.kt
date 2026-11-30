@@ -1,17 +1,16 @@
 package app.elek.elek.comments
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -23,11 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.common.LocalAppContainer
@@ -38,8 +37,10 @@ import app.elek.elek.ui.bubbles.BubbleList
 import app.elek.elek.ui.bubbles.InputBar
 import app.elek.elek.ui.bubbles.shouldShowChoice
 import app.elek.elek.ui.components.ElekTopBar
+import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.RaisedButton
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekSpacing
 
 /** Comments of a question (iOS `CommentsScreen`). */
 @Composable
@@ -54,7 +55,10 @@ fun CommentsScreen(type: String, parent: String, openedFromQuestionScreen: Boole
 
     val items = remember(state.comments, state.question) { state.comments.toBubbleItems(type, state.question) }
 
-    Scaffold(topBar = { ElekTopBar(title = stringResource(R.string.common_comment), onBack = nav::back) }) { padding ->
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = { ElekTopBar(title = stringResource(R.string.common_comment), onBack = nav::back) }
+    ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize().imePadding()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 val question = state.question
@@ -66,8 +70,9 @@ fun CommentsScreen(type: String, parent: String, openedFromQuestionScreen: Boole
                     state.errorMessage?.let {
                         Text(
                             text = it,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ElekColors.Error,
+                            modifier = Modifier.padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Xs)
                         )
                     }
                     BubbleList(
@@ -116,36 +121,47 @@ fun CommentsScreen(type: String, parent: String, openedFromQuestionScreen: Boole
 /** Question text strip above the comments (iOS `QuestionPreview`); tappable when [onClick] is given. */
 @Composable
 private fun QuestionPreview(text: String, onClick: (() -> Unit)?) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(8.dp)
-    ) {
-        Text(
-            text = text,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
+    Box(modifier = Modifier.padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm)) {
+        PastelCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background, RoundedCornerShape(8.dp))
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(8.dp)
-        )
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            tone = ElekColors.BlueMist,
+            padding = PaddingValues(ElekSpacing.Md)
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = ElekColors.Ink
+            )
+        }
     }
 }
 
 @Composable
 private fun LoadErrorOverlay(message: String, onAnswer: (() -> Unit)?) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(ElekSpacing.Lg),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md, Alignment.CenterVertically)
     ) {
-        Image(painter = painterResource(R.drawable.img_wind), contentDescription = null, modifier = Modifier.size(100.dp))
-        Text(text = message, color = ElekColors.Gray, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Image(
+            painter = painterResource(R.drawable.img_wind),
+            contentDescription = null,
+            modifier = Modifier.size(100.dp)
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = ElekColors.InkSoft
+        )
         if (onAnswer != null) {
-            RaisedButton(title = stringResource(R.string.comments_answer_button), backgroundColor = ElekColors.Blue, onClick = onAnswer)
+            RaisedButton(
+                title = stringResource(R.string.comments_answer_button),
+                backgroundColor = ElekColors.Pink,
+                onClick = onAnswer
+            )
         }
     }
 }

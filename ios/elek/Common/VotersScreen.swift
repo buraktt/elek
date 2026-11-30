@@ -15,29 +15,34 @@ struct VotersScreen: View {
             QuestionPreview(questionText: question, choiceText: choice)
             if isLoading {
                 ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
             } else if let errorMessage = errorMessage {
                 Text(errorMessage)
-                    .foregroundColor(.red)
+                    .font(.elekBody)
+                    .foregroundColor(ElekColor.error)
             } else {
                 List(voters) { voter in
                     NavigationLink(destination: ProfileView(userId: voter.id)) {
-                        HStack {
-                            ProfileImageView(imageUrl: voter.profileImage, size: 40, useThumbnail: true)
-                            VStack(alignment: .leading) {
+                        HStack(spacing: ElekSpacing.md) {
+                            ProfileImageView(imageUrl: voter.profileImage, size: 40, useThumbnail: true, ring: true)
+                            VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                                 Text(voter.name)
-                                    .font(.headline)
+                                    .font(.elekBody)
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(ElekColor.ink)
                                 Text("Age: \(voter.age)")
-                                    .font(.subheadline)
+                                    .font(.elekCaption)
+                                    .foregroundColor(ElekColor.inkSoft)
                             }
                         }
                     }
-                    .listRowBackground(Color(UIColor.secondarySystemBackground))
+                    .listRowBackground(ElekColor.surface)
                 }
                 // .listStyle(.plain)
                 .scrollContentBackground(.hidden)
-                .background(Color(UIColor.systemBackground))
             }
         }
+        .elekCanvas()
         .onAppear(perform: loadVoters)
         .navigationTitle("Voters")
     }

@@ -14,24 +14,25 @@ struct QuestionPreview: View {
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                 Text(questionText)
-                    .font(.headline)
-                    .foregroundColor(.primary)
+                    .font(.elekBody)
+                    .fontWeight(.semibold)
+                    .foregroundColor(ElekColor.ink)
 
                 if let choice = choiceText, !choice.isEmpty {
                     Text(choice)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .font(.elekCaption)
+                        .foregroundColor(ElekColor.inkSoft)
                 }
             }
-            .padding(8)
-            .background(Color(UIColor.systemBackground))
-            .cornerRadius(8)
-            .frame(maxWidth: .infinity)
+            .padding(ElekSpacing.md)
+            .background(ElekColor.surface)
+            .cornerRadius(ElekRadius.button)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(8)
-        .background(Color(UIColor.secondarySystemBackground))
+        .padding(ElekSpacing.sm)
+        .background(ElekColor.blueMist)
     }
 }
 

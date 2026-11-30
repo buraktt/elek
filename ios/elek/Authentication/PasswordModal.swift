@@ -9,35 +9,50 @@ struct PasswordModal: View {
     var email: String
 
     var body: some View {
-        VStack {
+        VStack(spacing: ElekSpacing.lg) {
+            PastelIconBadge(systemImage: "lock.fill", tone: ElekColor.pink)
+
             Text("Enter Your Password")
-                .font(.headline)
-                .padding()
+                .font(.elekHeadline)
+                .foregroundColor(ElekColor.ink)
+                .multilineTextAlignment(.center)
 
             Text(email).hidden()
+
             SecureField("Password", text: $password)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding(.horizontal)
+                .font(.elekBody)
+                .foregroundColor(ElekColor.ink)
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.vertical, ElekSpacing.md)
+                .background(
+                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                        .fill(ElekColor.surfaceMuted)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                        .stroke(ElekColor.hairline, lineWidth: 1)
+                )
 
             if let errorMessage = errorMessage {
                 Text(errorMessage)
-                    .foregroundColor(.red)
-                    .padding(.horizontal)
+                    .font(.elekCaption)
+                    .foregroundColor(ElekColor.error)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Button(action: {
+            RaisedButton(title: LocalizedStrings.Common.submit, backgroundColor: ElekColor.pink) {
                 login()
-            }) {
-                Text("Submit")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.blue)
-                    .cornerRadius(10)
-                    .padding()
             }
         }
+        .padding(ElekSpacing.xl)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: ElekRadius.sheet)
+                .fill(ElekColor.surface)
+        )
+        .padding(ElekSpacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .elekCanvas()
     }
 
     func login() {

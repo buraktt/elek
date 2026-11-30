@@ -136,6 +136,11 @@ enum LocalizedStrings {
         static let noItemsYet = "buralar şu anda dutluk"
         static let people = "onlar"
         static let retry = "yeniden dene"
+        static let vote = "oyla"
+    }
+
+    enum ApiDown {
+        static let message = "sunucuya ulaşılamadı."
     }
 
     enum Communication {

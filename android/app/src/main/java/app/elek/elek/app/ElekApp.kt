@@ -2,7 +2,6 @@ package app.elek.elek.app
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,13 +38,15 @@ import app.elek.elek.splash.ApiDownScreen
 import app.elek.elek.splash.SplashScreen
 import app.elek.elek.ui.components.LoadingView
 import app.elek.elek.ui.theme.ElekTheme
+import app.elek.elek.ui.theme.elekCanvas
 
 /** Root composable: picks the screen from the login state and the server-provided `user.state`. */
 @Composable
 fun ElekApp(container: AppContainer) {
     ElekTheme {
         androidx.compose.runtime.CompositionLocalProvider(LocalAppContainer provides container) {
-            Surface(modifier = Modifier.fillMaxSize()) { AppRoot() }
+            // Screens keep their scaffolds transparent so this pastel canvas shows through.
+            Box(modifier = Modifier.fillMaxSize().elekCanvas()) { AppRoot() }
         }
     }
 }

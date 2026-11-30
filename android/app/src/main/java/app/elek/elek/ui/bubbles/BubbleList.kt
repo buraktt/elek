@@ -1,5 +1,6 @@
 package app.elek.elek.ui.bubbles
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,16 +38,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.elek.elek.R
 import app.elek.elek.common.timeAgoDisplay
 import app.elek.elek.common.toHourAndMinute
 import app.elek.elek.ui.components.ProfileImage
+import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -158,12 +162,17 @@ private fun LoadMoreEffect(listState: LazyListState, count: Int, canLoadMore: Bo
 private fun EmptyState(isLoading: Boolean) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (isLoading) {
-            CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+            CircularProgressIndicator(
+                color = ElekColors.PinkDeep,
+                strokeWidth = 3.dp,
+                modifier = Modifier.padding(ElekSpacing.Lg)
+            )
         } else {
             Text(
                 text = stringResource(R.string.common_no_items_yet),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp)
+                style = MaterialTheme.typography.bodyMedium,
+                color = ElekColors.InkSoft,
+                modifier = Modifier.padding(ElekSpacing.Lg)
             )
         }
     }
@@ -171,23 +180,28 @@ private fun EmptyState(isLoading: Boolean) {
 
 @Composable
 private fun LoadingRow() {
-    Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(modifier = Modifier.size(28.dp))
+    Box(modifier = Modifier.fillMaxWidth().padding(ElekSpacing.Lg), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(
+            color = ElekColors.PinkDeep,
+            strokeWidth = 3.dp,
+            modifier = Modifier.size(28.dp)
+        )
     }
 }
 
-/** Rounded day pill (iOS `HeaderView`). */
+/** Rounded pastel day pill (iOS `HeaderView`). */
 @Composable
 fun DateHeader(text: String, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Text(
             text = text,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = ElekColors.InkSoft,
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(ElekRadius.Pill))
+                .background(ElekColors.BlueMist)
+                .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Sm)
         )
     }
 }
@@ -197,12 +211,14 @@ private fun ScrollToBottomButton(onClick: () -> Unit, modifier: Modifier = Modif
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shadowElevation = 4.dp,
+        color = ElekColors.Surface,
+        contentColor = ElekColors.Ink,
+        border = BorderStroke(1.dp, ElekColors.Hairline),
+        shadowElevation = 2.dp,
         modifier = modifier.size(40.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null)
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = ElekColors.InkSoft)
         }
     }
 }

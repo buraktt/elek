@@ -1,6 +1,7 @@
 package app.elek.elek.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -28,18 +29,24 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 import app.elek.elek.ui.theme.HelvetiHand
 
-/** Darkens a color the way iOS `RaisedButton` computes its shadow (brightness - 0.2). */
+/**
+ * The tinted, slightly transparent shadow under raised elements: the fill color with its
+ * brightness lowered, never a grey (iOS `RaisedButton.shadowColor`).
+ */
 fun Color.raisedShadow(): Color {
     val hsv = FloatArray(3)
     android.graphics.Color.colorToHSV(toArgb(), hsv)
-    hsv[2] = (hsv[2] - 0.2f).coerceAtLeast(0f)
-    return Color(android.graphics.Color.HSVToColor((alpha * 255).toInt(), hsv))
+    hsv[2] = (hsv[2] - 0.18f).coerceIn(0.08f, 1f)
+    return Color(android.graphics.Color.HSVToColor(((alpha * 0.7f) * 255).toInt(), hsv))
 }
 
-/** Black or white, whichever reads better on this color (iOS luminance rule). */
-fun Color.readableForeground(): Color = if (luminance() > 0.5f) Color.Black else Color.White
+/** Ink on pastel fills, white only on deep tones (iOS luminance rule). */
+fun Color.readableForeground(): Color = if (luminance() > 0.35f) ElekColors.Ink else Color.White
 
 /** A solid, slightly raised button with a hard bottom shadow (iOS `RaisedButton`). */
 @Composable
@@ -53,7 +60,7 @@ fun RaisedButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val shadowOffset = if (pressed) 0.dp else 2.dp
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(ElekRadius.Button)
     val shadow = backgroundColor.raisedShadow()
     Box(
         modifier = modifier
@@ -64,7 +71,7 @@ fun RaisedButton(
                     color = shadow,
                     topLeft = Offset(0f, shadowOffset.toPx()),
                     size = Size(size.width, size.height),
-                    cornerRadius = CornerRadius(16.dp.toPx())
+                    cornerRadius = CornerRadius(ElekRadius.Button.toPx())
                 )
             }
             .clip(shape)
@@ -76,8 +83,8 @@ fun RaisedButton(
             text = title,
             color = backgroundColor.readableForeground(),
             fontFamily = HelvetiHand,
-            fontSize = 16.sp,
-            modifier = Modifier.padding(horizontal = 40.dp, vertical = 16.dp)
+            fontSize = 17.sp,
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 14.dp)
         )
     }
 }
@@ -85,18 +92,18 @@ fun RaisedButton(
 /** Non-interactive look-alike of [RaisedButton] (iOS `RaisedButtonLabel`). */
 @Composable
 fun RaisedButtonLabel(title: String, backgroundColor: Color, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.clip(RoundedCornerShape(16.dp)).background(backgroundColor)) {
+    Box(modifier = modifier.clip(RoundedCornerShape(ElekRadius.Button)).background(backgroundColor)) {
         Text(
             text = title,
             color = backgroundColor.readableForeground(),
             fontFamily = HelvetiHand,
-            fontSize = 16.sp,
-            modifier = Modifier.padding(horizontal = 40.dp, vertical = 16.dp)
+            fontSize = 17.sp,
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 14.dp)
         )
     }
 }
 
-/** Full-width rounded box with a hard 4dp bottom shadow (iOS `RaisedBox`). */
+/** Full-width rounded card with a hairline border and a tinted 4dp bottom shadow (iOS `RaisedBox`). */
 @Composable
 fun RaisedBox(
     boxColor: Color,
@@ -113,12 +120,13 @@ fun RaisedBox(
                     color = shadow,
                     topLeft = Offset(0f, 4.dp.toPx()),
                     size = Size(size.width, size.height),
-                    cornerRadius = CornerRadius(12.dp.toPx())
+                    cornerRadius = CornerRadius(ElekRadius.Card.toPx())
                 )
             }
-            .clip(RoundedCornerShape(12.dp))
-            .background(boxColor),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .clip(RoundedCornerShape(ElekRadius.Card))
+            .background(boxColor)
+            .border(1.dp, ElekColors.Hairline, RoundedCornerShape(ElekRadius.Card)),
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm),
         content = content
     )
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Small centered chip used as a date/placeholder header inside the inverted bubble list.
 struct HeaderView: View {
     let text: String
     var isFlipped: Bool = true
@@ -7,13 +8,18 @@ struct HeaderView: View {
 
     var body: some View {
         Text(text)
-            .font(.caption)
+            .font(.elekMonoSmall)
             .bold()
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .foregroundColor(ElekColor.inkSoft)
+            .padding(.horizontal, ElekSpacing.md)
+            .padding(.vertical, ElekSpacing.xs)
             .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(.secondarySystemBackground).opacity(0.8))
+                Capsule()
+                    .fill(ElekColor.surface)
+                    .overlay(
+                        Capsule()
+                            .stroke(ElekColor.hairline, lineWidth: 1)
+                    )
             )
             .rotationEffect(.degrees(isFlipped ? 180 : 0))
             .scaleEffect(x: isFlipped ? -1 : 1, y: 1, anchor: .center)

@@ -5,33 +5,42 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -51,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -58,10 +68,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.common.appViewModel
+import app.elek.elek.data.User
 import app.elek.elek.navigation.AppNavigator
-import app.elek.elek.ui.components.ElekTopBar
+import app.elek.elek.ui.components.ElekScreenHeader
+import app.elek.elek.ui.components.PastelCard
+import app.elek.elek.ui.components.PastelDivider
+import app.elek.elek.ui.components.PastelIconBadge
 import app.elek.elek.ui.components.ProfileImage
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekSpacing
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,12 +114,23 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
     }
 
     Scaffold(
-        topBar = { ElekTopBar(title = stringResource(R.string.common_account), onBack = null) },
+        containerColor = Color.Transparent,
+        topBar = {
+            ElekScreenHeader(
+                title = stringResource(R.string.common_account),
+                modifier = Modifier.statusBarsPadding(),
+                accent = ElekColors.Pink
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHost) }
     ) { padding ->
         Column(
-            modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
         ) {
             user?.let { current ->
                 AccountHeader(
@@ -114,17 +140,77 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                     onEditPhoto = { showPhotoSheet = true }
                 )
             }
-            MenuRow(stringResource(R.string.profile_account_following), nav::toFollowing)
-            MenuRow(stringResource(R.string.profile_account_followed_questions), nav::toFollowedQuestions)
-            user?.let { current ->
-                MenuRow(stringResource(R.string.profile_account_badges), { nav.toBadges(current.id) })
+            PastelCard(modifier = Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+                Column {
+                    MenuRow(
+                        icon = Icons.Filled.People,
+                        title = stringResource(R.string.profile_account_following),
+                        tone = ElekColors.Blue,
+                        onClick = nav::toFollowing
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Filled.HelpOutline,
+                        title = stringResource(R.string.profile_account_followed_questions),
+                        tone = ElekColors.Lilac,
+                        onClick = nav::toFollowedQuestions
+                    )
+                    user?.let { current ->
+                        MenuDivider()
+                        MenuRow(
+                            icon = Icons.Filled.MilitaryTech,
+                            title = stringResource(R.string.profile_account_badges),
+                            tone = ElekColors.Lemon,
+                            onClick = { nav.toBadges(current.id) }
+                        )
+                    }
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Filled.Category,
+                        title = stringResource(R.string.common_categories),
+                        tone = ElekColors.Mint,
+                        onClick = nav::toCategories
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Filled.Tune,
+                        title = stringResource(R.string.profile_account_communication),
+                        tone = ElekColors.Blue,
+                        onClick = nav::toCommunicationSettings
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Filled.Block,
+                        title = stringResource(R.string.profile_account_blocked_users),
+                        tone = ElekColors.Peach,
+                        onClick = nav::toBlockedUsers
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Filled.Lock,
+                        title = stringResource(R.string.profile_account_change_password),
+                        tone = ElekColors.Lilac,
+                        onClick = nav::toChangePassword
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Filled.DeleteForever,
+                        title = stringResource(R.string.profile_account_delete_account),
+                        tone = ElekColors.Pink,
+                        labelColor = ElekColors.Error,
+                        onClick = nav::toDeleteAccount
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Filled.Logout,
+                        title = stringResource(R.string.common_logout),
+                        tone = ElekColors.Peach,
+                        labelColor = ElekColors.Error,
+                        showChevron = false,
+                        onClick = { showLogoutDialog = true }
+                    )
+                }
             }
-            MenuRow(stringResource(R.string.common_categories), nav::toCategories)
-            MenuRow(stringResource(R.string.profile_account_communication), nav::toCommunicationSettings)
-            MenuRow(stringResource(R.string.profile_account_blocked_users), nav::toBlockedUsers)
-            MenuRow(stringResource(R.string.profile_account_change_password), nav::toChangePassword)
-            MenuRow(stringResource(R.string.profile_account_delete_account), nav::toDeleteAccount)
-            MenuRow(stringResource(R.string.common_logout), { showLogoutDialog = true }, color = MaterialTheme.colorScheme.error)
         }
     }
 
@@ -147,61 +233,129 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text(stringResource(R.string.profile_logout_title)) },
-            text = { Text(stringResource(R.string.profile_logout_message)) },
+            containerColor = ElekColors.Surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.profile_logout_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ElekColors.Ink
+                )
+            },
+            text = {
+                Text(text = stringResource(R.string.profile_logout_message), color = ElekColors.InkSoft)
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showLogoutDialog = false
                     viewModel.logout(onLoggedOut)
-                }) { Text(stringResource(R.string.profile_logout_confirm), color = MaterialTheme.colorScheme.error) }
+                }) { Text(text = stringResource(R.string.profile_logout_confirm), color = ElekColors.Error) }
             },
             dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) { Text(stringResource(R.string.profile_logout_cancel)) }
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text(text = stringResource(R.string.profile_logout_cancel), color = ElekColors.InkSoft)
+                }
             }
         )
     }
 }
 
+/** The signed-in person on a pink mist card: ringed avatar with an edit button, name and age. */
 @Composable
 private fun AccountHeader(
-    user: app.elek.elek.data.User,
+    user: User,
     isUploading: Boolean,
     onOpenProfile: () -> Unit,
     onEditPhoto: () -> Unit
 ) {
-    Box(modifier = Modifier.padding(16.dp)) {
-        ProfileImage(user.profileImage, size = 200.dp, modifier = Modifier.clip(CircleShape).clickable(onClick = onOpenProfile))
-        if (isUploading) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        }
-        IconButton(
-            onClick = onEditPhoto,
-            modifier = Modifier.align(Alignment.BottomEnd).size(40.dp).background(Color.White, CircleShape)
+    PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.PinkMist) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
         ) {
-            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.profile_photo_edit), tint = MaterialTheme.colorScheme.primary)
+            Box {
+                ProfileImage(
+                    imageUrl = user.profileImage,
+                    size = 96.dp,
+                    ring = true,
+                    modifier = Modifier.clip(CircleShape).clickable(onClick = onOpenProfile)
+                )
+                if (isUploading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                        color = ElekColors.PinkDeep,
+                        strokeWidth = 3.dp
+                    )
+                }
+                IconButton(
+                    onClick = onEditPhoto,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(ElekColors.Surface)
+                        .border(1.dp, ElekColors.Hairline, CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Edit,
+                        contentDescription = stringResource(R.string.profile_photo_edit),
+                        tint = ElekColors.PinkDeep,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+            Text(
+                text = user.name,
+                style = MaterialTheme.typography.headlineMedium,
+                color = ElekColors.Ink,
+                textAlign = TextAlign.Center
+            )
+            user.birthday?.let(::calculateAge)?.let { age ->
+                Text(
+                    text = stringResource(R.string.profile_account_age, age),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.InkSoft
+                )
+            }
         }
     }
-    Text(text = user.name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-    user.birthday?.let(::calculateAge)?.let { age ->
-        Text(text = stringResource(R.string.profile_account_age, age), style = MaterialTheme.typography.bodyMedium)
-    }
-    Divider(modifier = Modifier.padding(top = 16.dp))
 }
 
+/** One setting of the account list: pastel icon badge, ink label and a faint chevron. */
 @Composable
-private fun MenuRow(title: String, onClick: () -> Unit, color: Color = Color.Unspecified) {
-    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        ListItem(
-            headlineContent = { Text(title, color = color) },
-            trailingContent = {
-                if (color == Color.Unspecified) {
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = ElekColors.Gray2)
-                }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+private fun MenuRow(
+    icon: ImageVector,
+    title: String,
+    tone: Color,
+    onClick: () -> Unit,
+    labelColor: Color = ElekColors.Ink,
+    showChevron: Boolean = true
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+    ) {
+        PastelIconBadge(icon = icon, tone = tone)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = labelColor,
+            modifier = Modifier.weight(1f)
         )
-        Divider()
+        if (showChevron) {
+            Icon(imageVector = Icons.Filled.ChevronRight, contentDescription = null, tint = ElekColors.InkFaint)
+        }
     }
+}
+
+/** Hairline between two settings rows, inset to the label. */
+@Composable
+private fun MenuDivider() {
+    PastelDivider(modifier = Modifier.padding(start = 68.dp, end = ElekSpacing.Lg))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -222,17 +376,22 @@ private fun PhotoSourceSheet(
         }
         Unit
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(modifier = Modifier.navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = ElekColors.Surface
+    ) {
+        Column(modifier = Modifier.navigationBarsPadding()) {
             Text(
                 text = stringResource(R.string.profile_photo_select),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                color = ElekColors.Ink,
+                modifier = Modifier.padding(horizontal = ElekSpacing.Xl, vertical = ElekSpacing.Sm)
             )
             SheetAction(Icons.Filled.PhotoCamera, stringResource(R.string.profile_photo_take)) { choose(onTake) }
             SheetAction(Icons.Filled.PhotoLibrary, stringResource(R.string.profile_photo_from_library)) { choose(onPick) }
             if (canRemove) {
-                SheetAction(Icons.Filled.Delete, stringResource(R.string.profile_photo_remove), MaterialTheme.colorScheme.error) {
+                SheetAction(Icons.Filled.Delete, stringResource(R.string.profile_photo_remove), destructive = true) {
                     choose(onRemove)
                 }
             }
@@ -241,18 +400,20 @@ private fun PhotoSourceSheet(
 }
 
 @Composable
-private fun SheetAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    color: Color = Color.Unspecified,
-    onClick: () -> Unit
-) {
+private fun SheetAction(icon: ImageVector, title: String, destructive: Boolean = false, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = ElekSpacing.Xl, vertical = ElekSpacing.Md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
     ) {
-        Icon(icon, contentDescription = null, tint = color.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.onSurface)
-        Text(title, color = color)
+        PastelIconBadge(icon = icon, tone = if (destructive) ElekColors.Pink else ElekColors.Blue)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = if (destructive) ElekColors.Error else ElekColors.Ink
+        )
     }
 }

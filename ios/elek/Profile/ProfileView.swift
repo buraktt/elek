@@ -14,59 +14,40 @@ struct ProfileView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(spacing: 12) {
+                VStack(spacing: ElekSpacing.md) {
                     if isLoading {
                         ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
+                            .scaleEffect(1.5)
+                            .padding(.top, ElekSpacing.xxl)
                     } else if isUserNotFound {
                         ErrorView(imageName: "wind", message: "User not found.")
                     } else if let errorMessage = errorMessage {
                         ErrorView(imageName: "wind", message: errorMessage)
                     } else if let profile = profile {
-                        ProfileImageView(imageUrl: profile.profileImage, size: 150)
-
-                        Text("\(profile.name), \(profile.age)")
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(Color.primary)
+                        profileHeader(profile)
 
                         if let similarity = profile.similarity, similarity > 0 {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Similarity Score")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundColor(Color.primary)
-
-                                ProgressView(value: similarity)
-                                    .accentColor(Color.purple)
-                                    .tint(Color.purple)
-                            }
-                            .padding(.horizontal, 16)
+                            similarityCard(similarity)
                         }
 
-                        // Stats Grid
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 16) {
-                            StatCard(number: profile.votes, label: "Votes")
-                            StatCard(number: profile.likes, label: "Likes")
-                            StatCard(number: profile.dislikes, label: "Dislikes")
-                            StatCard(number: profile.comments, label: "Comments")
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
+                        statsCard(profile)
 
                         NavigationLink(destination: BadgesScreen(userId: userId)) {
-                            RaisedButtonLabel(title: LocalizedStrings.Profile.viewBadges, backgroundColor: Color.blue)
+                            RaisedButtonLabel(title: LocalizedStrings.Profile.viewBadges, backgroundColor: ElekColor.pink)
                         }
-                        .padding(.horizontal, 24)
 
                         RaisedButton(
                             title: profile.isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow,
-                            backgroundColor: Color.purple
+                            backgroundColor: ElekColor.blue
                         ) {
                             toggleFollow()
                         }
-                        .padding(.horizontal, 24)
                     }
                 }
-                .padding(.top, 16)
-                .padding(.bottom, 8)
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.top, ElekSpacing.lg)
+                .padding(.bottom, ElekSpacing.sm)
             }
 
             // Bottom area: nothing for self-profile; if chat exists show Open Chat button; otherwise show Send Message button and optionally the input
@@ -76,12 +57,12 @@ struct ProfileView: View {
                     if userStore.user?.id == userId {
                         EmptyView()
                     } else if let chatId = profile.chatId, !chatId.isEmpty {
-                        RaisedButton(title: LocalizedStrings.Profile.openChat, backgroundColor: Color.blue) {
+                        RaisedButton(title: LocalizedStrings.Profile.openChat, backgroundColor: ElekColor.blue) {
                             navigationState.chatIdToNavigate = chatId
                             navigationState.navigateToChat = true
                         }
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 8)
+                        .padding(.horizontal, ElekSpacing.xl)
+                        .padding(.bottom, ElekSpacing.sm)
                     } else {
                         if showMessageInput {
                             InputBarView(
@@ -90,7 +71,7 @@ struct ProfileView: View {
                                 maxLength: 500,
                                 lineLimit: 5,
                                 filled: true,
-                                strokeColor: Color(.separator),
+                                strokeColor: ElekColor.hairline,
                                 onSend: {
                                     let text = messageContent.trimmingCharacters(in: .whitespacesAndNewlines)
                                     guard !text.isEmpty else { return }
@@ -111,24 +92,69 @@ struct ProfileView: View {
                                     }
                                 }
                             )
-                            .padding(.bottom, 8)
+                            .padding(.horizontal, ElekSpacing.lg)
+                            .padding(.bottom, ElekSpacing.sm)
                         } else {
-                            RaisedButton(title: LocalizedStrings.Profile.sendMessage, backgroundColor: Color.purple) {
+                            RaisedButton(title: LocalizedStrings.Profile.sendMessage, backgroundColor: ElekColor.pink) {
                                 withAnimation {
                                     showMessageInput = true
                                 }
                             }
-                            .padding(.horizontal, 24)
-                            .padding(.bottom, 8)
+                            .padding(.horizontal, ElekSpacing.xl)
+                            .padding(.bottom, ElekSpacing.sm)
                         }
                     }
                 }
             }
         }
-        .background(Color(UIColor.systemBackground))
+        .elekCanvas()
         .onAppear(perform: fetchProfile)
         .navigationTitle("Profile")
         .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+
+    /// Ringed avatar on a pink mist card with the name in the hand font and the age underneath.
+    private func profileHeader(_ profile: Profile) -> some View {
+        PastelCard(tone: ElekColor.pinkMist) {
+            VStack(spacing: ElekSpacing.sm) {
+                ProfileImageView(imageUrl: profile.profileImage, size: 96, ring: true)
+                Text(profile.name)
+                    .font(.elekTitle)
+                    .foregroundColor(ElekColor.ink)
+                    .multilineTextAlignment(.center)
+                Text(String(format: LocalizedStrings.Account.age, profile.age))
+                    .font(.elekBody)
+                    .foregroundColor(ElekColor.inkSoft)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// How alike the viewer and this person vote: a pink bar on the muted card.
+    private func similarityCard(_ similarity: Double) -> some View {
+        PastelCard {
+            VStack(alignment: .leading, spacing: ElekSpacing.sm) {
+                Text("Similarity Score")
+                    .font(.elekBody)
+                    .fontWeight(.semibold)
+                    .foregroundColor(ElekColor.ink)
+
+                ProgressView(value: similarity)
+                    .tint(ElekColor.pink)
+            }
+        }
+    }
+
+    /// The four counters of the profile as muted chips inside one card.
+    private func statsCard(_ profile: Profile) -> some View {
+        PastelCard {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: ElekSpacing.sm), count: 3), spacing: ElekSpacing.sm) {
+                StatCard(number: profile.votes, label: "Votes")
+                StatCard(number: profile.likes, label: "Likes")
+                StatCard(number: profile.dislikes, label: "Dislikes")
+                StatCard(number: profile.comments, label: "Comments")
+            }
+        }
     }
 
     private func fetchProfile() {
@@ -181,26 +207,32 @@ struct ProfileView: View {
     }
 }
 
+/// One counter of the profile: hand-font number on a muted chip, label in the deep blue.
 struct StatCard: View {
     var number: Int
     var label: String
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: ElekSpacing.xs) {
             Text("\(number)")
-                .font(Font.custom("HelvetiHand", size: 20))
-                .foregroundColor(Color.primary)
+                .font(.elekHeadline)
+                .foregroundColor(ElekColor.ink)
+                .lineLimit(1)
             Text(label)
-                .font(Font.custom("HelvetiHand", size: 14))
-                .foregroundColor(Color.purple.opacity(0.8))
+                .font(.elekCaption)
+                .foregroundColor(ElekColor.blueDeep)
+                .lineLimit(1)
         }
         .frame(maxWidth: .infinity)
-        .padding()
-        .background(Color(UIColor.systemBackground))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+        .padding(.vertical, ElekSpacing.md)
+        .padding(.horizontal, ElekSpacing.sm)
+        .background(
+            RoundedRectangle(cornerRadius: ElekRadius.button)
+                .fill(ElekColor.surfaceMuted)
         )
-        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: ElekRadius.button)
+                .stroke(ElekColor.hairline, lineWidth: 1)
+        )
     }
 }

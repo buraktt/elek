@@ -6,12 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -34,7 +36,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.common.appViewModel
@@ -42,8 +43,10 @@ import app.elek.elek.data.HomeTab
 import app.elek.elek.navigation.AppNavigator
 import app.elek.elek.question.OnScreenAppear
 import app.elek.elek.question.RefreshBox
-import app.elek.elek.ui.components.ElekTopBar
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 
 /** The feed tab: activity of followed people, newest first, loads older items while scrolling. */
 @Composable
@@ -57,10 +60,24 @@ fun FeedScreen(nav: AppNavigator) {
         if (state.scrollToTopTick > 0) listState.animateScrollToItem(0)
     }
 
-    Scaffold(topBar = { ElekTopBar(title = stringResource(R.string.feed_title), onBack = null) }) { padding ->
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            ElekScreenHeader(
+                title = stringResource(R.string.feed_title),
+                modifier = Modifier.statusBarsPadding(),
+                accent = ElekColors.Blue
+            )
+        }
+    ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             RefreshBox(isRefreshing = state.isRefreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
-                LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
+                    verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+                ) {
                     if (state.items.isEmpty()) {
                         item { EmptyFeed(isLoading = state.isLoading, modifier = Modifier.fillParentMaxSize()) }
                     }
@@ -76,14 +93,15 @@ fun FeedScreen(nav: AppNavigator) {
             if (state.newItemsCount > 0) {
                 Text(
                     text = stringResource(R.string.feed_new_items, state.newItemsCount),
-                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ElekColors.Ink,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(16.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(ElekColors.Blue)
+                        .padding(ElekSpacing.Lg)
+                        .clip(RoundedCornerShape(ElekRadius.Pill))
+                        .background(ElekColors.Pink)
                         .clickable(onClick = vm::refresh)
-                        .padding(16.dp)
+                        .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md)
                 )
             }
         }
@@ -95,18 +113,22 @@ private fun EmptyFeed(isLoading: Boolean, modifier: Modifier) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md, Alignment.CenterVertically)
     ) {
         if (isLoading) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
         } else {
             Image(
                 painter = painterResource(R.drawable.img_wind),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(ElekColors.Gray),
+                colorFilter = ColorFilter.tint(ElekColors.InkFaint),
                 modifier = Modifier.size(100.dp)
             )
-            Text(text = stringResource(R.string.feed_empty), fontSize = 17.sp, color = ElekColors.Gray)
+            Text(
+                text = stringResource(R.string.feed_empty),
+                style = MaterialTheme.typography.bodyLarge,
+                color = ElekColors.InkSoft
+            )
         }
     }
 }
@@ -114,16 +136,28 @@ private fun EmptyFeed(isLoading: Boolean, modifier: Modifier) {
 /** Divider between the freshly refreshed items and the older ones. */
 @Composable
 private fun OlderItemsSeparator() {
-    val line = ElekColors.Gray.copy(alpha = 0.3f)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = ElekSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.weight(1f).height(1.dp).background(line))
-        Row(modifier = Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text = stringResource(R.string.feed_older_items), fontSize = 12.sp, color = ElekColors.Gray)
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = ElekColors.Gray, modifier = Modifier.size(16.dp))
+        Box(modifier = Modifier.weight(1f).height(1.dp).background(ElekColors.Hairline))
+        Row(
+            modifier = Modifier.padding(horizontal = ElekSpacing.Sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
+        ) {
+            Text(
+                text = stringResource(R.string.feed_older_items),
+                style = MaterialTheme.typography.bodySmall,
+                color = ElekColors.InkSoft
+            )
+            Icon(
+                imageVector = Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                tint = ElekColors.InkSoft,
+                modifier = Modifier.size(16.dp)
+            )
         }
-        Box(modifier = Modifier.weight(1f).height(1.dp).background(line))
+        Box(modifier = Modifier.weight(1f).height(1.dp).background(ElekColors.Hairline))
     }
 }

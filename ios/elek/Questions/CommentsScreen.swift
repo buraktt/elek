@@ -27,7 +27,9 @@ private struct CommentsContentView: View {
         VStack(spacing: 0) {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
-                    .foregroundColor(.red)
+                    .font(.elekBody)
+                    .foregroundColor(ElekColor.error)
+                    .padding(ElekSpacing.lg)
             }
 
             // Delegate list rendering and inversion behavior to BubbleListView
@@ -52,7 +54,7 @@ private struct CommentsContentView: View {
                 maxLength: 500,
                 lineLimit: 5,
                 filled: true,
-                strokeColor: Color(.separator),
+                strokeColor: ElekColor.hairline,
                 onSend: onSendComment
             )
         }
@@ -129,16 +131,12 @@ struct CommentsScreen: View {
                         if type == "question", let choiceId = item.choiceId, let text = question?.choices.first(where: { $0.id == choiceId })?.text {
                             return AnyView(
                                 Text(text)
-                                    .font(.caption)
-                                    .padding(4)
+                                    .font(.elekCaption)
+                                    .foregroundColor(ElekColor.ink)
+                                    .padding(ElekSpacing.xs)
                                     .fixedSize(horizontal: false, vertical: true)
-                                    .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(
-                                        red: 0.4,
-                                        green: 0.4,
-                                        blue: 0.8
-                                    ))
-                                    .foregroundColor(.white)
-                                    .cornerRadius(8)
+                                    .background(item.authorId == userStore.user?.id ? ElekColor.mintMist : ElekColor.peachMist)
+                                    .cornerRadius(ElekRadius.button)
                             )
                         }
                         return nil
@@ -153,26 +151,26 @@ struct CommentsScreen: View {
                 if let msg = loadErrorMessage {
                     VStack {
                         Spacer()
-                        VStack(spacing: 12) {
+                        VStack(spacing: ElekSpacing.md) {
                             Image(systemName: "wind")
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 100, height: 100)
-                                .foregroundColor(Color(.systemGray))
+                                .foregroundColor(ElekColor.inkFaint)
                             Text(msg)
-                                .font(.headline)
-                                .foregroundColor(Color(.systemGray))
+                                .font(.elekHeadline)
+                                .foregroundColor(ElekColor.inkSoft)
                             if let id = notVotedQuestionId {
                                 Button(action: {
                                     self.showVoteScreenForNotVoted = true
                                 }) {
                                     Text(LocalizedStrings.Question.answerButton)
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .padding(.horizontal, 16)
-                                        .padding(.vertical, 8)
-                                        .foregroundColor(.white)
-                                        .background(Color(.systemBlue))
-                                        .cornerRadius(12)
+                                        .font(.elekButton)
+                                        .padding(.horizontal, ElekSpacing.lg)
+                                        .padding(.vertical, ElekSpacing.md)
+                                        .foregroundColor(ElekColor.ink)
+                                        .background(ElekColor.pink)
+                                        .cornerRadius(ElekRadius.button)
                                 }
                             }
                         }
@@ -190,6 +188,7 @@ struct CommentsScreen: View {
                 self.loadComments()
             })
         }
+        .elekCanvas()
         .navigationTitle(LocalizedStrings.Common.comment)
     }
 
@@ -451,12 +450,12 @@ struct PreviewCommentsScreen: View {
                 if let choiceId = item.choiceId, let text = question?.choices.first(where: { $0.id == choiceId })?.text {
                     return AnyView(
                         Text(text)
-                            .font(.caption)
-                            .padding(4)
+                            .font(.elekCaption)
+                            .foregroundColor(ElekColor.ink)
+                            .padding(ElekSpacing.xs)
                             .fixedSize(horizontal: false, vertical: true)
-                            .background(item.authorId == userStore.user?.id ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
-                            .foregroundColor(.white)
-                            .cornerRadius(8)
+                            .background(item.authorId == userStore.user?.id ? ElekColor.mintMist : ElekColor.peachMist)
+                            .cornerRadius(ElekRadius.button)
                     )
                 }
                 return nil

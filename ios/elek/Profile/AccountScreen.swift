@@ -11,82 +11,105 @@ struct AccountScreen: View {
 
     var body: some View {
         NavigationView {
-            VStack {
-                if let user = userStore.user {
-                    NavigationLink(destination: ProfileView(userId: user.id)) {
-                        ZStack(alignment: .bottomTrailing) {
-                            ProfileImageView(imageUrl: user.profileImage, size: 200)
+            VStack(spacing: 0) {
+                ElekScreenHeader(title: LocalizedStrings.Common.account, accent: ElekColor.pink)
 
-                            Button(action: {
-                                showingActionSheet = true
-                            }) {
-                                Image(systemName: "pencil.circle.fill")
-                                    .resizable()
-                                    .frame(width: 30, height: 30)
-                                    .foregroundColor(.accentColor)
+                ScrollView {
+                    VStack(spacing: ElekSpacing.lg) {
+                        if let user = userStore.user {
+                            accountHeader(user)
+                        }
+
+                        VStack(spacing: ElekSpacing.sm) {
+                            menuLink(
+                                FollowingScreen(),
+                                icon: "person.2.fill",
+                                title: LocalizedStrings.Following.followingTitle,
+                                tone: ElekColor.blue
+                            )
+                            menuLink(
+                                FollowedQuestionsScreen(),
+                                icon: "questionmark.bubble.fill",
+                                title: LocalizedStrings.FollowedQuestions.title,
+                                tone: ElekColor.lilac
+                            )
+                            if let userId = userStore.user?.id {
+                                menuLink(
+                                    BadgesScreen(userId: userId),
+                                    icon: "rosette",
+                                    title: "Badges",
+                                    tone: ElekColor.lemon
+                                )
                             }
-                            .background(Color.white)
-                            .clipShape(Circle())
                         }
-                        .padding()
-                    }
-                    Text(user.name)
-                        .font(.title)
-                    if let birthday = user.birthday, let age = calculateAge(from: birthday) {
-                        Text(String(format: LocalizedStrings.Account.age, age))
-                            .font(.subheadline)
-                    }
-                }
 
-                List {
-                    NavigationLink(destination: FollowingScreen()) {
-                        Text(LocalizedStrings.Following.followingTitle)
-                    }
-                    NavigationLink(destination: FollowedQuestionsScreen()) {
-                        Text(LocalizedStrings.FollowedQuestions.title)
-                    }
-                    if let userId = userStore.user?.id {
-                        NavigationLink(destination: BadgesScreen(userId: userId)) {
-                            Text("Badges")
+                        VStack(spacing: ElekSpacing.sm) {
+                            menuLink(
+                                CategorySelectionScreen(),
+                                icon: "square.grid.2x2.fill",
+                                title: LocalizedStrings.Common.categories,
+                                tone: ElekColor.mint
+                            )
+                            menuLink(
+                                CommunicationSettingsScreen(),
+                                icon: "bubble.left.and.bubble.right.fill",
+                                title: LocalizedStrings.Communication.screenTitle,
+                                tone: ElekColor.blue
+                            )
+                            menuLink(
+                                BlockedUsersScreen(),
+                                icon: "hand.raised.fill",
+                                title: LocalizedStrings.BlockedUsers.blockedUsersTitle,
+                                tone: ElekColor.peach
+                            )
+                            menuLink(
+                                ChangePasswordScreen(),
+                                icon: "lock.fill",
+                                title: LocalizedStrings.Account.changePassword,
+                                tone: ElekColor.lilac
+                            )
+                            menuLink(
+                                DeleteAccountScreen(onLogout: {
+                                    navigationState.popToRoot = true
+                                }),
+                                icon: "trash.fill",
+                                title: LocalizedStrings.Account.deleteAccount,
+                                tone: ElekColor.peach,
+                                labelColor: ElekColor.error
+                            )
+                        }
+
+                        Button(action: {
+                            showingLogoutAlert = true
+                        }) {
+                            menuRowLabel(
+                                icon: "rectangle.portrait.and.arrow.right",
+                                title: LocalizedStrings.Common.logout,
+                                tone: ElekColor.peach,
+                                labelColor: ElekColor.error,
+                                showsChevron: false
+                            )
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .alert(isPresented: $showingLogoutAlert) {
+                            Alert(
+                                title: Text(LocalizedStrings.Account.logoutConfirmationTitle),
+                                message: Text(LocalizedStrings.Account.logoutConfirmationMessage),
+                                primaryButton: .destructive(Text(LocalizedStrings.Account.logoutConfirm)) {
+                                    userStore.logout {
+                                        isLoggedIn = false
+                                    }
+                                },
+                                secondaryButton: .cancel(Text(LocalizedStrings.Account.logoutCancel))
+                            )
                         }
                     }
-                    NavigationLink(destination: CategorySelectionScreen()) {
-                        Text(LocalizedStrings.Common.categories)
-                    }
-                    NavigationLink(destination: CommunicationSettingsScreen()) {
-                        Text(LocalizedStrings.Communication.screenTitle)
-                    }
-                    NavigationLink(destination: BlockedUsersScreen()) {
-                        Text(LocalizedStrings.BlockedUsers.blockedUsersTitle)
-                    }
-                    NavigationLink(destination: ChangePasswordScreen()) {
-                        Text(LocalizedStrings.Account.changePassword)
-                    }
-                    NavigationLink(destination: DeleteAccountScreen(onLogout: {
-                        navigationState.popToRoot = true
-                    })) {
-                        Text(LocalizedStrings.Account.deleteAccount)
-                    }
-                    Button(action: {
-                        showingLogoutAlert = true
-                    }) {
-                        Text(LocalizedStrings.Common.logout)
-                            .foregroundColor(.red)
-                    }
-                    .alert(isPresented: $showingLogoutAlert) {
-                        Alert(
-                            title: Text(LocalizedStrings.Account.logoutConfirmationTitle),
-                            message: Text(LocalizedStrings.Account.logoutConfirmationMessage),
-                            primaryButton: .destructive(Text(LocalizedStrings.Account.logoutConfirm)) {
-                                userStore.logout {
-                                    isLoggedIn = false
-                                }
-                            },
-                            secondaryButton: .cancel(Text(LocalizedStrings.Account.logoutCancel))
-                        )
-                    }
+                    .padding(.horizontal, ElekSpacing.lg)
+                    .padding(.top, ElekSpacing.sm)
+                    .padding(.bottom, ElekSpacing.xl)
                 }
             }
+            .elekCanvas()
             .navigationTitle(LocalizedStrings.Common.account)
             .actionSheet(isPresented: $showingActionSheet) {
                 var buttons: [ActionSheet.Button] = [
@@ -113,6 +136,82 @@ struct AccountScreen: View {
             .sheet(isPresented: $showingImagePicker) {
                 ImagePicker(sourceType: self.sourceType) { image in
                     self.uploadImage(image)
+                }
+            }
+        }
+    }
+
+    /// The signed-in person on a pink mist card: ringed avatar with an edit button, name and age.
+    private func accountHeader(_ user: User) -> some View {
+        PastelCard(tone: ElekColor.pinkMist) {
+            VStack(spacing: ElekSpacing.sm) {
+                ZStack(alignment: .bottomTrailing) {
+                    NavigationLink(destination: ProfileView(userId: user.id)) {
+                        ProfileImageView(imageUrl: user.profileImage, size: 96, ring: true)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+
+                    Button(action: {
+                        showingActionSheet = true
+                    }) {
+                        Image(systemName: "pencil")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(ElekColor.pinkDeep)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(ElekColor.surface))
+                            .overlay(Circle().stroke(ElekColor.hairline, lineWidth: 1))
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+                Text(user.name)
+                    .font(.elekTitle)
+                    .foregroundColor(ElekColor.ink)
+                    .multilineTextAlignment(.center)
+                if let birthday = user.birthday, let age = calculateAge(from: birthday) {
+                    Text(String(format: LocalizedStrings.Account.age, age))
+                        .font(.elekBody)
+                        .foregroundColor(ElekColor.inkSoft)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// One setting of the account list as a tappable card row.
+    private func menuLink<Destination: View>(
+        _ destination: Destination,
+        icon: String,
+        title: String,
+        tone: Color,
+        labelColor: Color = ElekColor.ink
+    ) -> some View {
+        NavigationLink(destination: destination) {
+            menuRowLabel(icon: icon, title: title, tone: tone, labelColor: labelColor, showsChevron: true)
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+
+    /// Pastel icon badge, ink label and a faint chevron on a white card.
+    private func menuRowLabel(
+        icon: String,
+        title: String,
+        tone: Color,
+        labelColor: Color,
+        showsChevron: Bool
+    ) -> some View {
+        PastelCard(tone: ElekColor.surface, padding: ElekSpacing.md) {
+            HStack(spacing: ElekSpacing.md) {
+                PastelIconBadge(systemImage: icon, tone: tone)
+                Text(title)
+                    .font(.elekBody)
+                    .fontWeight(.semibold)
+                    .foregroundColor(labelColor)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: ElekSpacing.sm)
+                if showsChevron {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(ElekColor.inkFaint)
                 }
             }
         }

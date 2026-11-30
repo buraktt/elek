@@ -8,13 +8,12 @@ struct SplashScreen: View {
                 .scaledToFit()
                 .frame(width: 200, height: 200)
 
-            Text("Elek")
-                .font(.largeTitle)
-                .fontWeight(.bold)
+            Text(LocalizedStrings.Login.welcome)
+                .font(.elekHand(40))
+                .foregroundColor(ElekColor.ink)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white)
-        .edgesIgnoringSafeArea(.all)
+        .elekCanvas()
     }
 }
 

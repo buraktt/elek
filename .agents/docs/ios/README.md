@@ -6,9 +6,16 @@ SwiftUI app in `ios/`; Xcode project `ios/elek.xcodeproj`, schemes
 `development`, `staging`, `production`. Unit target `elekTests`, UI target
 `elekUITests`.
 
-- App entry and navigation: `ios/elek/Main/`.
+- App entry and navigation: `ios/elek/Main/`. `NavigationState.selectedTab` is a
+  `HomeTab` case, never a raw index.
 - Networking and auth: `ios/elek/API/` (`ApiService`, `TokenStorage`).
 - Stores and shared models: `ios/elek/Common/`.
+- Design tokens and shared view components: `ios/elek/Common/DesignSystem.swift`
+  (`ElekColor`, `ElekGradient`, `ElekRadius`, `ElekSpacing`, `Font.elek*`,
+  `.elekCanvas()`, `ElekScreenHeader`, `PastelCard`, `PastelPill`). Screens take
+  colors only from there; see [`../design.md`](../design.md). The palette is
+  light-only (`UIUserInterfaceStyle` = Light) and the system bars are styled in
+  `ElekAppearance.configure()` from `elekApp.init`.
 - Screens by domain: `Authentication/`, `Feed/`, `Questions/`, `Chat/`,
   `Profile/`.
 - Environment files and Firebase plist: [`environments.md`](environments.md).

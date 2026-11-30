@@ -11,14 +11,21 @@ Start in `app/src/main/java/app/elek/elek/`:
 
 - `app/`: root composable `ElekApp` (routing by login state and the server-provided
   `user.state`, like iOS `ContentView`), `HomeScreen` (tabs + vote button), NavHost.
+  `HomeTab` in `data/NavigationState.kt` defines the tab order; never use an index.
 - `data/`: wire models (`Models.kt`, mirror of the iOS structs), `ApiService`
   (Ktor; one token refresh + retry on 401), `TokenStorage` (encrypted prefs),
   `UserStore`, `CategoryStore`, `NavigationState`, `AppEvents`.
 - `common/`: `AppContainer` (manual DI), `appViewModel { }` factory, date and
   image-url helpers.
 - `navigation/AppNavigator.kt`: route patterns and typed push navigation.
-- `ui/`: theme (`ElekColors` = iOS system colors, `HelvetiHand` font), shared
-  components, bubble list used by comments and chat.
+- `ui/`: design system and shared components. `ui/theme/Theme.kt` holds the pastel
+  `ElekColors` palette, `ui/theme/Pastel.kt` the gradients/radii/spacing and
+  `Modifier.elekCanvas()`, `ui/components/Pastel.kt` the shared
+  `ElekScreenHeader`, `PastelCard`, `PastelPill` and `ElekTopBar`. Screens take
+  colors only from the tokens; see [`../design.md`](../design.md). The palette is
+  light-only (`ElekTheme` ignores the system dark setting, `forceDarkAllowed=false`,
+  light system bars in `MainActivity`), and the canvas is painted once by
+  `ElekApp`, so screens keep their scaffolds transparent.
 - Feature packages, one per iOS folder: `auth/`, `onboarding/`, `people/`,
   `splash/`, `feed/`, `question/`, `comments/`, `chat/`, `profile/`.
 - `notifications/`: FCM service and `NotificationManager`.

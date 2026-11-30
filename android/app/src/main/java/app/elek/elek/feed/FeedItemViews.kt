@@ -3,7 +3,10 @@ package app.elek.elek.feed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,37 +30,59 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.elek.elek.R
 import app.elek.elek.common.parseIsoDate
 import app.elek.elek.common.timeAgoDisplay
 import app.elek.elek.data.FeedItem
 import app.elek.elek.data.FeedUser
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.ProfileImage
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
+import app.elek.elek.ui.theme.mist
 
 /** One feed row by type; unknown types render a plain label like iOS. */
 @Composable
 fun FeedItemRow(item: FeedItem, nav: AppNavigator) {
     when (item.type) {
         "vote" -> VoteFeedItem(item, nav)
+
         "following" -> FollowingFeedItem(item, nav)
+
         "badge" -> BadgeFeedItem(item)
+
         "comment" -> CommentFeedItem(item, nav)
-        else -> Text(stringResource(R.string.feed_unknown_type), modifier = Modifier.padding(16.dp))
+
+        else -> Text(
+            text = stringResource(R.string.feed_unknown_type),
+            style = MaterialTheme.typography.bodyMedium,
+            color = ElekColors.InkSoft,
+            modifier = Modifier.padding(ElekSpacing.Lg)
+        )
     }
 }
 
 @Composable
 private fun VoteFeedItem(item: FeedItem, nav: AppNavigator) {
     val questionId = item.question
-    FeedItemLayout(item, stringResource(R.string.common_answer), Icons.Filled.HowToVote, ElekColors.Blue.copy(alpha = 0.3f)) {
+    FeedItemLayout(item, stringResource(R.string.common_answer), Icons.Filled.HowToVote, ElekColors.Blue) {
         if (item.data != null && questionId != null) {
             LinkColumn(onClick = { nav.toQuestion(questionId) }) {
-                Text(item.data.question.orEmpty(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Text(item.data.choice.orEmpty(), fontSize = 15.sp)
+                Text(
+                    text = item.data.question.orEmpty(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ElekColors.Ink
+                )
+                Text(
+                    text = item.data.choice.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.InkSoft
+                )
             }
         }
     }
@@ -67,17 +92,27 @@ private fun VoteFeedItem(item: FeedItem, nav: AppNavigator) {
 private fun FollowingFeedItem(item: FeedItem, nav: AppNavigator) {
     val questionId = item.question
     val icon = if (questionId != null) Icons.Filled.Search else Icons.Filled.PersonSearch
-    FeedItemLayout(item, stringResource(R.string.common_stalk), icon, ElekColors.Red.copy(alpha = 0.5f)) {
+    FeedItemLayout(item, stringResource(R.string.common_stalk), icon, ElekColors.Pink) {
         if (questionId != null) {
             if (item.data != null) {
                 LinkColumn(onClick = { nav.toQuestion(questionId) }) {
-                    Text(item.data.question.orEmpty(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = item.data.question.orEmpty(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ElekColors.Ink
+                    )
                 }
             }
         } else {
             item.users.lastOrNull()?.let { user ->
                 LinkColumn(onClick = { nav.toProfile(user.id) }) {
-                    Text(user.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = user.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ElekColors.Ink
+                    )
                 }
             }
         }
@@ -86,9 +121,14 @@ private fun FollowingFeedItem(item: FeedItem, nav: AppNavigator) {
 
 @Composable
 private fun BadgeFeedItem(item: FeedItem) {
-    FeedItemLayout(item, stringResource(R.string.feed_earned_badge), Icons.Filled.Verified, ElekColors.Purple.copy(alpha = 0.5f)) {
+    FeedItemLayout(item, stringResource(R.string.feed_earned_badge), Icons.Filled.Verified, ElekColors.Lemon) {
         if (item.meta != null) {
-            Text(item.meta.badge.orEmpty(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = item.meta.badge.orEmpty(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = ElekColors.Ink
+            )
         }
     }
 }
@@ -96,35 +136,46 @@ private fun BadgeFeedItem(item: FeedItem) {
 @Composable
 private fun CommentFeedItem(item: FeedItem, nav: AppNavigator) {
     val questionId = item.question
-    FeedItemLayout(item, stringResource(R.string.common_comment), Icons.Filled.ChatBubble, ElekColors.Gray.copy(alpha = 0.5f)) {
+    FeedItemLayout(item, stringResource(R.string.common_comment), Icons.Filled.ChatBubble, ElekColors.Mint) {
         if (item.data != null && questionId != null) {
             LinkColumn(onClick = { nav.toComments("question", questionId, false) }) {
-                Text(item.data.question.orEmpty(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Text(item.data.comment.orEmpty(), fontSize = 15.sp)
+                Text(
+                    text = item.data.question.orEmpty(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ElekColors.Ink
+                )
+                Text(
+                    text = item.data.comment.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.InkSoft
+                )
             }
         }
     }
 }
 
-/** User and type tag on top, item specific [body] indented under the avatar. */
+/** User and type tag on top, item specific [body] below them, on a pastel card. */
 @Composable
 private fun FeedItemLayout(
     item: FeedItem,
     tagText: String,
     tagIcon: ImageVector,
-    tagColor: Color,
-    body: @Composable () -> Unit
+    tagTone: Color,
+    body: @Composable ColumnScope.() -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+    PastelCard(modifier = Modifier.fillMaxWidth(), padding = PaddingValues(ElekSpacing.Md)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
         ) {
-            item.users.firstOrNull()?.let { FeedUserInfo(it, item.createdAt) }
-            FeedTypeTag(tagText, tagIcon, tagColor)
+            Box(modifier = Modifier.weight(1f)) {
+                item.users.firstOrNull()?.let { FeedUserInfo(it, item.createdAt) }
+            }
+            FeedTypeTag(tagText, tagIcon, tagTone)
         }
-        Column(modifier = Modifier.padding(start = 65.dp, end = 16.dp, bottom = 16.dp)) { body() }
+        Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)) { body() }
     }
 }
 
@@ -135,31 +186,43 @@ private fun LinkColumn(onClick: () -> Unit, content: @Composable () -> Unit) {
 
 @Composable
 private fun FeedUserInfo(user: FeedUser, createdAt: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)) {
         ProfileImage(imageUrl = user.profileImage, size = 40.dp, useThumbnail = true)
         Column {
-            Text(user.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = user.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = ElekColors.Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(
                 text = createdAt.parseIsoDate()?.timeAgoDisplay() ?: createdAt,
-                fontSize = 12.sp,
-                color = ElekColors.Gray
+                style = MaterialTheme.typography.bodySmall,
+                color = ElekColors.InkSoft
             )
         }
     }
 }
 
-/** Small colored pill naming the item type (iOS `FeedTypeTagView`). */
+/** Small pastel pill naming the item type (iOS `FeedTypeTagView`). */
 @Composable
-fun FeedTypeTag(text: String, icon: ImageVector? = null, backgroundColor: Color, modifier: Modifier = Modifier) {
+fun FeedTypeTag(text: String, icon: ImageVector? = null, tone: Color, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(backgroundColor)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .clip(RoundedCornerShape(ElekRadius.Pill))
+            .background(tone.mist())
+            .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
     ) {
-        Icon(icon ?: Icons.Filled.Star, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-        Text(text, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+        Icon(
+            imageVector = icon ?: Icons.Filled.Star,
+            contentDescription = null,
+            tint = ElekColors.Ink,
+            modifier = Modifier.size(14.dp)
+        )
+        Text(text = text, style = MaterialTheme.typography.bodySmall, color = ElekColors.Ink)
     }
 }

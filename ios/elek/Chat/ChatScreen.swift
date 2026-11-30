@@ -8,33 +8,14 @@ struct ChatScreen: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                // Header
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(LocalizedStrings.Chat.chatsTitle)
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundColor(.primary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 16)
+                ElekScreenHeader(title: LocalizedStrings.Home.chatTab, accent: ElekColor.pink)
 
                 // Chat List
                 if viewModel.chats.isEmpty && !viewModel.isLoading {
-                    VStack(spacing: 12) {
-                        Image(systemName: "message.circle")
-                            .font(.system(size: 48))
-                            .foregroundColor(.gray)
-                        Text("No conversations yet")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.primary)
-                        Text("Start a conversation with someone")
-                            .font(.system(size: 14))
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    emptyState
                 } else {
                     ScrollView {
-                        VStack(spacing: 12) {
+                        VStack(spacing: ElekSpacing.md) {
                             ForEach(viewModel.chats) { chat in
                                 ChatListItemView(
                                     chat: chat,
@@ -52,21 +33,40 @@ struct ChatScreen: View {
                                 HStack {
                                     Spacer()
                                     ProgressView()
+                                        .tint(ElekColor.pinkDeep)
                                     Spacer()
                                 }
-                                .padding(.vertical, 20)
+                                .padding(.vertical, ElekSpacing.lg)
                             }
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
+                        .padding(.horizontal, ElekSpacing.lg)
+                        .padding(.vertical, ElekSpacing.md)
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .elekCanvas()
+            .navigationTitle(LocalizedStrings.Home.chatTab)
             .onAppear {
                 viewModel.fetchChats()
             }
         }
+    }
+
+    /// Empty chat list: faint bubble on the canvas, no card.
+    private var emptyState: some View {
+        VStack(spacing: ElekSpacing.md) {
+            Image(systemName: "message.circle")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 90, height: 90)
+                .foregroundColor(ElekColor.inkFaint)
+            Text(LocalizedStrings.Common.noItemsYet)
+                .font(.elekHeadline)
+                .foregroundColor(ElekColor.inkSoft)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, ElekSpacing.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     private func isUnread(chat: Chat) -> Bool {
@@ -122,62 +122,52 @@ struct ChatListItemView: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                // Profile Image
-                ProfileImageView(
-                    imageUrl: participant?.profileImage,
-                    size: 48,
-                    useThumbnail: true
-                )
+            RaisedBox(boxColor: isUnread ? ElekColor.pinkMist : ElekColor.surface) {
+                HStack(spacing: ElekSpacing.md) {
+                    // Profile Image
+                    ProfileImageView(
+                        imageUrl: participant?.profileImage,
+                        size: 48,
+                        useThumbnail: true,
+                        ring: isUnread
+                    )
 
-                // Content
-                VStack(alignment: .leading, spacing: 6) {
-                    // Name and Date Row
-                    HStack(alignment: .center, spacing: 8) {
-                        Text(participant?.name ?? LocalizedStrings.Chat.unknownUser)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.primary)
-                            .lineLimit(1)
+                    // Content
+                    VStack(alignment: .leading, spacing: ElekSpacing.xs) {
+                        // Name and Date Row
+                        HStack(alignment: .center, spacing: ElekSpacing.sm) {
+                            Text(participant?.name ?? LocalizedStrings.Chat.unknownUser)
+                                .font(.elekBody.weight(.semibold))
+                                .foregroundColor(ElekColor.ink)
+                                .lineLimit(1)
 
-                        Spacer()
+                            Spacer()
 
-                        Text(formatDate(chat.updatedAt))
-                            .font(.system(size: 13, weight: .regular))
-                            .foregroundColor(.secondary)
-                    }
+                            Text(formatDate(chat.updatedAt))
+                                .font(.elekMonoSmall)
+                                .foregroundColor(ElekColor.inkSoft)
+                        }
 
-                    // Last Message
-                    HStack(spacing: 8) {
-                        Text(chat.lastMessageContent ?? "No messages")
-                            .font(.system(size: 14, weight: .regular))
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
+                        // Last Message
+                        HStack(spacing: ElekSpacing.sm) {
+                            Text(chat.lastMessageContent ?? LocalizedStrings.ChatDetail.noMessagesYet)
+                                .font(.elekBody)
+                                .foregroundColor(isUnread ? ElekColor.inkSoft : ElekColor.inkFaint)
+                                .lineLimit(1)
 
-                        Spacer()
+                            Spacer()
 
-                        // Unread Indicator
-                        if isUnread {
-                            Circle()
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [.blue, .cyan]),
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                                .frame(width: 8, height: 8)
+                            // Unread Indicator
+                            if isUnread {
+                                Circle()
+                                    .fill(ElekColor.pinkDeep)
+                                    .frame(width: 8, height: 8)
+                            }
                         }
                     }
                 }
-
-                Spacer()
+                .padding(ElekSpacing.md)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(isUnread ? Color.blue.opacity(0.08) : Color(.secondarySystemBackground))
-            )
         }
         .buttonStyle(PlainButtonStyle())
     }

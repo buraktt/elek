@@ -7,18 +7,23 @@ struct FollowingScreen: View {
         List {
             ForEach(viewModel.users) { user in
                 NavigationLink(destination: ProfileView(userId: user.userId)) {
-                    HStack {
-                        ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
-                        VStack(alignment: .leading) {
-                            Text(user.name)
-                                .font(.headline)
-                            Text(String(format: LocalizedStrings.Account.age, user.age))
-                                .font(.subheadline)
+                    PastelCard(padding: ElekSpacing.md) {
+                        HStack(spacing: ElekSpacing.md) {
+                            ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true, ring: true)
+                            VStack(alignment: .leading, spacing: ElekSpacing.xs) {
+                                Text(user.name)
+                                    .font(.elekBody)
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(ElekColor.ink)
+                                Text(String(format: LocalizedStrings.Account.age, user.age))
+                                    .font(.elekCaption)
+                                    .foregroundColor(ElekColor.inkSoft)
+                            }
+                            Spacer(minLength: ElekSpacing.sm)
                         }
-                        Spacer()
                     }
-                    .padding(.vertical, 8)
                 }
+                .buttonStyle(PlainButtonStyle())
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) {
                         viewModel.unfollowUser(userId: user.userId)
@@ -31,8 +36,14 @@ struct FollowingScreen: View {
                         self.viewModel.fetchFollowingUsers(before: user.id)
                     }
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: ElekSpacing.xs, leading: ElekSpacing.lg, bottom: ElekSpacing.xs, trailing: ElekSpacing.lg))
             }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .elekCanvas()
         .navigationTitle(LocalizedStrings.Following.followingTitle)
         .onAppear {
             if viewModel.users.isEmpty {

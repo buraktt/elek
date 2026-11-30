@@ -1,6 +1,5 @@
 package app.elek.elek.profile
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -42,6 +42,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -57,10 +59,12 @@ import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.ErrorView
 import app.elek.elek.ui.components.ErrorWithRetry
 import app.elek.elek.ui.components.LoadingView
+import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.ProfileImage
 import app.elek.elek.ui.components.RaisedButton
 import app.elek.elek.ui.theme.ElekColors
-import app.elek.elek.ui.theme.HelvetiHand
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 
 @Composable
 fun ProfileScreen(userId: String, nav: AppNavigator) {
@@ -88,6 +92,7 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             ElekTopBar(
                 title = stringResource(R.string.profile_title),
@@ -99,7 +104,13 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
                         }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.profile_block), color = MaterialTheme.colorScheme.error) },
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.profile_block),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = ElekColors.Error
+                                    )
+                                },
                                 onClick = {
                                     showMenu = false
                                     showBlockDialog = true
@@ -139,16 +150,27 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
     if (showBlockDialog) {
         AlertDialog(
             onDismissRequest = { showBlockDialog = false },
-            title = { Text(stringResource(R.string.profile_block_title)) },
-            text = { Text(stringResource(R.string.profile_block_message)) },
+            containerColor = ElekColors.Surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.profile_block_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ElekColors.Ink
+                )
+            },
+            text = {
+                Text(text = stringResource(R.string.profile_block_message), color = ElekColors.InkSoft)
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showBlockDialog = false
                     viewModel.block()
-                }) { Text(stringResource(R.string.profile_block), color = MaterialTheme.colorScheme.error) }
+                }) { Text(text = stringResource(R.string.profile_block), color = ElekColors.Error) }
             },
             dismissButton = {
-                TextButton(onClick = { showBlockDialog = false }) { Text(stringResource(R.string.common_cancel)) }
+                TextButton(onClick = { showBlockDialog = false }) {
+                    Text(text = stringResource(R.string.common_cancel), color = ElekColors.InkSoft)
+                }
             }
         )
     }
@@ -157,32 +179,25 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
 @Composable
 private fun ProfileContent(profile: Profile, isOwnProfile: Boolean, nav: AppNavigator, onToggleFollow: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 16.dp, bottom = 8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
     ) {
-        ProfileImage(profile.profileImage, size = 150.dp)
-        Text(
-            text = stringResource(R.string.profile_name_age, profile.name, profile.age),
-            fontSize = 24.sp,
-            style = MaterialTheme.typography.titleLarge
-        )
-        profile.similarity?.takeIf { it > 0 }?.let { similarity ->
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.profile_similarity_score), style = MaterialTheme.typography.bodyLarge)
-                LinearProgressIndicator(progress = similarity.toFloat().coerceIn(0f, 1f), color = ElekColors.Purple, modifier = Modifier.fillMaxWidth())
-            }
-        }
+        ProfileHeader(profile)
+        profile.similarity?.takeIf { it > 0 }?.let { similarity -> SimilarityCard(similarity) }
         val stats = listOf(
             profile.votes to R.string.profile_stat_votes,
             profile.likes to R.string.profile_stat_likes,
             profile.dislikes to R.string.profile_stat_dislikes,
             profile.comments to R.string.profile_stat_comments
         )
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        PastelCard(modifier = Modifier.fillMaxWidth()) {
             stats.chunked(STAT_COLUMNS).forEach { rowStats ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    rowStats.forEach { (number, label) -> StatCard(number, stringResource(label), Modifier.weight(1f)) }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)) {
+                    rowStats.forEach { (number, label) -> StatCell(number, stringResource(label), Modifier.weight(1f)) }
                     repeat(STAT_COLUMNS - rowStats.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -191,30 +206,88 @@ private fun ProfileContent(profile: Profile, isOwnProfile: Boolean, nav: AppNavi
             title = stringResource(R.string.profile_view_badges),
             backgroundColor = ElekColors.Blue,
             onClick = { nav.toBadges(profile.id) },
-            modifier = Modifier.padding(horizontal = 24.dp)
+            modifier = Modifier.padding(horizontal = ElekSpacing.Xl)
         )
         if (!isOwnProfile) {
             RaisedButton(
                 title = stringResource(if (profile.isFollowing) R.string.profile_unfollow else R.string.profile_follow),
-                backgroundColor = ElekColors.Purple,
+                backgroundColor = ElekColors.Mint,
                 onClick = onToggleFollow,
-                modifier = Modifier.padding(horizontal = 24.dp)
+                modifier = Modifier.padding(horizontal = ElekSpacing.Xl)
             )
         }
     }
 }
 
+/** Ringed avatar on a pink mist card with the name in the hand font and the age underneath. */
 @Composable
-private fun StatCard(number: Int, label: String, modifier: Modifier = Modifier) {
+private fun ProfileHeader(profile: Profile) {
+    PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.PinkMist) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
+        ) {
+            ProfileImage(imageUrl = profile.profileImage, size = 120.dp, ring = true)
+            Text(
+                text = profile.name,
+                style = MaterialTheme.typography.headlineMedium,
+                color = ElekColors.Ink,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = stringResource(R.string.profile_account_age, profile.age),
+                style = MaterialTheme.typography.bodyMedium,
+                color = ElekColors.InkSoft
+            )
+        }
+    }
+}
+
+/** How alike the viewer and this person vote: pink bar on a pink mist track. */
+@Composable
+private fun SimilarityCard(similarity: Double) {
+    PastelCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.profile_similarity_score),
+            style = MaterialTheme.typography.titleSmall,
+            color = ElekColors.Ink
+        )
+        LinearProgressIndicator(
+            progress = similarity.toFloat().coerceIn(0f, 1f),
+            color = ElekColors.Pink,
+            trackColor = ElekColors.PinkMist,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(ElekRadius.Pill))
+        )
+    }
+}
+
+/** One counter of the profile: hand-font number on a muted chip, muted label in the deep blue. */
+@Composable
+private fun StatCell(number: Int, label: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)), RoundedCornerShape(12.dp))
-            .padding(16.dp),
+            .clip(RoundedCornerShape(ElekRadius.Button))
+            .background(ElekColors.SurfaceMuted)
+            .padding(horizontal = ElekSpacing.Sm, vertical = ElekSpacing.Md),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
     ) {
-        Text(number.toString(), fontFamily = HelvetiHand, fontSize = 20.sp)
-        Text(label, fontFamily = HelvetiHand, fontSize = 14.sp, color = ElekColors.Purple.copy(alpha = 0.8f), maxLines = 1)
+        Text(
+            text = number.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            color = ElekColors.Ink,
+            maxLines = 1
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = ElekColors.BlueDeep,
+            maxLines = 1
+        )
     }
 }
 
@@ -227,16 +300,33 @@ private fun MessageArea(
     onChange: (String) -> Unit,
     onSend: () -> Unit
 ) {
-    Column(modifier = Modifier.navigationBarsPadding().imePadding().padding(bottom = 8.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ElekColors.Surface)
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md)
+    ) {
         when {
             !profile.chatId.isNullOrEmpty() ->
-                RaisedButton(stringResource(R.string.profile_open_chat), ElekColors.Blue, onOpenChat, Modifier.padding(horizontal = 24.dp))
+                RaisedButton(
+                    title = stringResource(R.string.profile_open_chat),
+                    backgroundColor = ElekColors.Pink,
+                    onClick = onOpenChat,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
             state.showMessageInput ->
                 MessageInputBar(state.messageContent, state.isSending, onChange, onSend)
 
             else ->
-                RaisedButton(stringResource(R.string.profile_send_message), ElekColors.Purple, onShowInput, Modifier.padding(horizontal = 24.dp))
+                RaisedButton(
+                    title = stringResource(R.string.profile_send_message),
+                    backgroundColor = ElekColors.Pink,
+                    onClick = onShowInput,
+                    modifier = Modifier.fillMaxWidth()
+                )
         }
     }
 }
@@ -245,30 +335,33 @@ private fun MessageArea(
 @Composable
 private fun MessageInputBar(text: String, isSending: Boolean, onChange: (String) -> Unit, onSend: () -> Unit) {
     val canSend = text.isNotBlank() && !isSending
+    val shape = RoundedCornerShape(ElekRadius.Button)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
     ) {
         Box(
             modifier = Modifier
                 .weight(1f)
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .clip(shape)
+                .background(ElekColors.SurfaceMuted)
+                .border(1.dp, ElekColors.Hairline, shape)
+                .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Md)
         ) {
             if (text.isEmpty()) {
-                Text(stringResource(R.string.profile_enter_message), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                Text(
+                    text = stringResource(R.string.profile_enter_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.InkFaint
+                )
             }
             BasicTextField(
                 value = text,
                 onValueChange = onChange,
                 maxLines = MAX_INPUT_LINES,
-                textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, textAlign = TextAlign.Start),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                textStyle = TextStyle(color = ElekColors.Ink, fontSize = 16.sp, textAlign = TextAlign.Start),
+                cursorBrush = SolidColor(ElekColors.PinkDeep),
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -276,13 +369,14 @@ private fun MessageInputBar(text: String, isSending: Boolean, onChange: (String)
             onClick = onSend,
             enabled = canSend,
             modifier = Modifier
-                .size(40.dp)
-                .background(if (canSend) MaterialTheme.colorScheme.primary else ElekColors.Gray4, CircleShape)
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(if (canSend) ElekColors.Pink else ElekColors.SurfaceMuted)
         ) {
             Icon(
-                Icons.Filled.Send,
+                imageVector = Icons.Filled.Send,
                 contentDescription = stringResource(R.string.profile_send),
-                tint = if (canSend) MaterialTheme.colorScheme.onPrimary else ElekColors.Gray2,
+                tint = if (canSend) ElekColors.Ink else ElekColors.InkFaint,
                 modifier = Modifier.size(20.dp)
             )
         }

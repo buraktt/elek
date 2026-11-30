@@ -6,19 +6,21 @@ struct UserInfoView: View {
 
     var body: some View {
         // NavigationLink(destination: ProfileView(userId: user.id)) {
-        HStack {
-            ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true)
-            VStack(alignment: .leading) {
+        HStack(spacing: ElekSpacing.sm) {
+            ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true, ring: true)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(user.name)
-                    .font(.headline)
+                    .font(.elekBody)
+                    .fontWeight(.semibold)
+                    .foregroundColor(ElekColor.ink)
                 if let date = createdAt?.iso8601withFractionalSeconds {
                     Text(date.timeAgoDisplay())
-                        .font(.caption)
-                        .foregroundColor(.gray)
+                        .font(.elekMonoSmall)
+                        .foregroundColor(ElekColor.inkSoft)
                 } else {
                     Text(createdAt ?? "")
-                        .font(.caption)
-                        .foregroundColor(.gray)
+                        .font(.elekMonoSmall)
+                        .foregroundColor(ElekColor.inkSoft)
                 }
             }
         }

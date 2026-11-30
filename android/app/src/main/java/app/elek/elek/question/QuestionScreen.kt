@@ -2,27 +2,26 @@ package app.elek.elek.question
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -36,29 +35,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.common.LocalAppContainer
 import app.elek.elek.common.appViewModel
 import app.elek.elek.data.HomeTab
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
+import app.elek.elek.ui.components.ElekTopBar
+import app.elek.elek.ui.components.RaisedButton
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 
 /**
  * A question with its answers, reactions and stats. In the tab ([embeddedInTab]) it shows the question chosen after
  * voting, the one shown before or the last answered question; otherwise it is a pushed screen with a back button.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigator) {
     val container = LocalAppContainer.current
@@ -82,30 +81,39 @@ fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigato
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { state.question?.let { CategoryTag(it.category) } },
-                navigationIcon = {
-                    if (!embeddedInTab) {
-                        IconButton(onClick = nav::back) {
-                            Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
+            if (embeddedInTab) {
+                ElekScreenHeader(
+                    title = stringResource(R.string.home_tab_question),
+                    modifier = Modifier.statusBarsPadding(),
+                    accent = ElekColors.Pink,
+                    trailing = {
+                        if (selectedTab == HomeTab.QUESTION) {
+                            IconButton(onClick = { showMyQuestions = true }) {
+                                Icon(
+                                    imageVector = Icons.Filled.History,
+                                    contentDescription = stringResource(R.string.questions_my_votes),
+                                    tint = ElekColors.PinkDeep
+                                )
+                            }
                         }
                     }
-                },
-                actions = {
-                    if (embeddedInTab && selectedTab == HomeTab.QUESTION) {
-                        IconButton(onClick = { showMyQuestions = true }) {
-                            Icon(
-                                Icons.Filled.History,
-                                contentDescription = stringResource(R.string.questions_my_votes),
-                                tint = ElekColors.Blue
-                            )
-                        }
-                    }
-                }
-            )
+                )
+            } else {
+                ElekTopBar(title = stringResource(R.string.home_tab_question), onBack = nav::back)
+            }
         },
-        snackbarHost = { SnackbarHost(snackbar) }
+        snackbarHost = {
+            SnackbarHost(snackbar) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = ElekColors.PinkMist,
+                    contentColor = ElekColors.Ink,
+                    shape = RoundedCornerShape(ElekRadius.Card)
+                )
+            }
+        }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             QuestionBody(
@@ -149,67 +157,66 @@ private fun QuestionBody(
     onToggleFollow: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
     ) {
         val question = state.question
         if (question != null) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CategoryTag(question.category)
+            }
             QuestionContent(question, nav, onLike, onDislike, onToggleFollow)
         } else if (!state.hasLoadError) {
-            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+            Box(modifier = Modifier.fillMaxWidth().padding(ElekSpacing.Xxl), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
             }
         }
     }
 }
 
-/** Card over the whole screen when the question cannot be shown (iOS error overlay). */
+/** Pastel sheet over the whole screen when the question cannot be shown (iOS error overlay). */
 @Composable
 private fun LoadErrorOverlay(message: String, onAnswer: (() -> Unit)?, onRetry: (() -> Unit)?) {
     Box(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.95f)),
+        modifier = Modifier.fillMaxSize().background(ElekColors.CanvasTop.copy(alpha = 0.96f)),
         contentAlignment = Alignment.Center
     ) {
-        val shape = RoundedCornerShape(24.dp)
         Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .shadow(8.dp, shape)
-                .background(MaterialTheme.colorScheme.surfaceVariant, shape)
-                .padding(32.dp),
+            modifier = Modifier.padding(PaddingValues(horizontal = ElekSpacing.Xl)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
         ) {
             Image(
                 painter = painterResource(R.drawable.img_wind),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(ElekColors.Gray3),
+                colorFilter = ColorFilter.tint(ElekColors.InkFaint),
                 modifier = Modifier.size(80.dp)
             )
             Text(
                 text = message,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                style = MaterialTheme.typography.bodyLarge,
+                color = ElekColors.InkSoft,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 32.dp)
+                modifier = Modifier.padding(horizontal = ElekSpacing.Xl)
             )
             if (onAnswer != null) {
-                Text(
-                    text = stringResource(R.string.questions_answer_button),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .shadow(8.dp, RoundedCornerShape(16.dp), ambientColor = ElekColors.Blue, spotColor = ElekColors.Blue)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(ElekColors.Blue)
-                        .clickable(onClick = onAnswer)
-                        .padding(horizontal = 32.dp, vertical = 14.dp)
+                RaisedButton(
+                    title = stringResource(R.string.questions_answer_button),
+                    backgroundColor = ElekColors.Pink,
+                    onClick = onAnswer
                 )
             }
             if (onRetry != null) {
-                TextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
+                TextButton(onClick = onRetry) {
+                    Text(
+                        text = stringResource(R.string.common_retry),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ElekColors.PinkDeep
+                    )
+                }
             }
         }
     }

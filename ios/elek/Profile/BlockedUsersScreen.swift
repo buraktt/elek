@@ -6,14 +6,25 @@ struct BlockedUsersScreen: View {
     var body: some View {
         NavigationView {
             List(viewModel.users) { user in
-                HStack {
-                    Text(user.name)
-                    Spacer()
-                    Button(action: {
-                        viewModel.unblockUser(user)
-                    }) {
-                        Text(LocalizedStrings.BlockedUsers.unblock)
-                            .foregroundColor(.red)
+                PastelCard(padding: ElekSpacing.md) {
+                    HStack(spacing: ElekSpacing.md) {
+                        ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true, ring: true)
+                        Text(user.name)
+                            .font(.elekBody)
+                            .fontWeight(.semibold)
+                            .foregroundColor(ElekColor.ink)
+                        Spacer(minLength: ElekSpacing.sm)
+                        Button(action: {
+                            viewModel.unblockUser(user)
+                        }) {
+                            Text(LocalizedStrings.BlockedUsers.unblock)
+                                .font(.elekButton)
+                                .foregroundColor(ElekColor.error)
+                                .padding(.horizontal, ElekSpacing.md)
+                                .padding(.vertical, ElekSpacing.xs)
+                                .background(Capsule().fill(ElekColor.peachMist))
+                        }
+                        .buttonStyle(PlainButtonStyle())
                     }
                 }
                 .onAppear {
@@ -21,7 +32,13 @@ struct BlockedUsersScreen: View {
                         self.viewModel.fetchBlockedUsers(before: user.id)
                     }
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: ElekSpacing.xs, leading: ElekSpacing.lg, bottom: ElekSpacing.xs, trailing: ElekSpacing.lg))
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .elekCanvas()
             .navigationTitle(LocalizedStrings.BlockedUsers.blockedUsersTitle)
             .onAppear {
                 if viewModel.users.isEmpty {

@@ -15,26 +15,28 @@ struct RegistrationDetailScreen: View {
     }
 
     var body: some View {
-        ZStack {
-            Color(.systemGroupedBackground).edgesIgnoringSafeArea(.all)
-            VStack(spacing: 20) {
+        ScrollView {
+            VStack(spacing: ElekSpacing.lg) {
                 Text(LocalizedStrings.RegistrationDetail.completeRegistration)
-                    .font(.title)
-                    .foregroundColor(.primary)
+                    .font(.elekTitle)
+                    .foregroundColor(ElekColor.ink)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 50)
+                    .padding(.top, ElekSpacing.xl)
 
-                VStack(alignment: .leading, spacing: 15) {
-                    Text(LocalizedStrings.RegistrationDetail.nameLabel)
-                        .font(.headline)
-                        .foregroundColor(.secondary)
+                PastelCard(tone: ElekColor.surface) {
+                    fieldLabel(LocalizedStrings.RegistrationDetail.nameLabel)
                     TextField("", text: $name)
-                        .padding()
-                        .background(Color(.secondarySystemBackground))
-                        .cornerRadius(10)
+                        .font(.elekBody)
+                        .foregroundColor(ElekColor.ink)
+                        .padding(.horizontal, ElekSpacing.lg)
+                        .padding(.vertical, ElekSpacing.md)
+                        .background(
+                            RoundedRectangle(cornerRadius: ElekRadius.button)
+                                .fill(ElekColor.surfaceMuted)
+                        )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(Color(.separator), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: ElekRadius.button)
+                                .stroke(ElekColor.hairline, lineWidth: 1)
                         )
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
@@ -42,53 +44,54 @@ struct RegistrationDetailScreen: View {
                             validateForm()
                         }
                 }
-                .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: 15) {
-                    Text(LocalizedStrings.RegistrationDetail.birthdayLabel)
-                        .font(.headline)
-                        .foregroundColor(.secondary)
+                PastelCard(tone: ElekColor.surface) {
+                    fieldLabel(LocalizedStrings.RegistrationDetail.birthdayLabel)
                     DatePicker("", selection: $birthday, displayedComponents: .date)
                         .datePickerStyle(GraphicalDatePickerStyle())
-                        .padding()
-                        .background(Color(.secondarySystemBackground))
-                        .cornerRadius(10)
+                        .tint(ElekColor.pinkDeep)
+                        .padding(ElekSpacing.sm)
+                        .background(
+                            RoundedRectangle(cornerRadius: ElekRadius.button)
+                                .fill(ElekColor.surfaceMuted)
+                        )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(Color(.separator), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: ElekRadius.button)
+                                .stroke(ElekColor.hairline, lineWidth: 1)
                         )
                         .onChange(of: birthday) {
                             validateForm()
                         }
                 }
-                .padding(.horizontal)
 
                 if let errorMessage = errorMessage {
                     Text(errorMessage)
-                        .foregroundColor(.red)
-                        .font(.caption)
-                        .padding(.horizontal)
+                        .font(.elekCaption)
+                        .foregroundColor(ElekColor.error)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Button(action: {
+                RaisedButton(
+                    title: isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit,
+                    backgroundColor: ElekColor.blue
+                ) {
                     submit()
-                }) {
-                    Text(isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit)
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(Color.blue)
-                        .cornerRadius(15)
-                        .shadow(radius: 5)
                 }
-                .padding(.horizontal)
                 .disabled(!isFormValid || isLoading)
-
-                Spacer()
+                .opacity(isFormValid && !isLoading ? 1 : 0.6)
             }
-            .padding()
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.bottom, ElekSpacing.xl)
         }
+        .elekCanvas()
+    }
+
+    /// Field caption above an input: soft ink, small caps weight.
+    private func fieldLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.elekBody)
+            .fontWeight(.semibold)
+            .foregroundColor(ElekColor.inkSoft)
     }
 
     func validateForm() {

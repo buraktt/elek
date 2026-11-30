@@ -11,21 +11,25 @@ struct MyQuestionsScreen: View {
                 Button(action: {
                     onSelectQuestion(vote.questionId)
                 }) {
-                    VStack(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                         Text(vote.question)
-                            .font(.headline)
-                            .foregroundColor(.primary)
+                            .font(.elekBody)
+                            .fontWeight(.semibold)
+                            .foregroundColor(ElekColor.ink)
                         Text(vote.choice)
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .font(.elekCaption)
+                            .foregroundColor(ElekColor.inkSoft)
                     }
                 }
+                .listRowBackground(ElekColor.surface)
                 .onAppear {
                     if self.viewModel.votes.last?.id == vote.id {
                         self.viewModel.fetchMyVotedQuestions(before: vote.id)
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .elekCanvas()
             .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
             .navigationBarItems(trailing: Button(action: {
                 presentationMode.wrappedValue.dismiss()
@@ -36,7 +40,7 @@ struct MyQuestionsScreen: View {
                     //     .frame(width: 30, height: 30)
                     Image(systemName: "xmark")
                         .font(.system(size: 12))
-                        .foregroundColor(.gray)
+                        .foregroundColor(ElekColor.inkSoft)
                 }
             })
             .onAppear {

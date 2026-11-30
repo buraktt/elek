@@ -69,10 +69,12 @@ struct BubbleListView<Item: BubbleListItem>: View {
                     LazyVStack {
                         if isLoading && sortedItems.isEmpty {
                             ProgressView()
+                                .tint(ElekColor.pinkDeep)
                                 .padding()
                         } else if sortedItems.isEmpty {
                             Text(LocalizedStrings.Common.noItemsYet)
-                                .foregroundColor(.gray)
+                                .font(.elekBody)
+                                .foregroundColor(ElekColor.inkFaint)
                                 .padding()
                                 // counter the parent inverted ScrollView so the text is upright
                                 .rotationEffect(.degrees(180))
@@ -90,6 +92,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
 
                     if isLoading {
                         ProgressView()
+                            .tint(ElekColor.pinkDeep)
                             .padding()
                             .rotationEffect(.degrees(180))
                             .scaleEffect(x: -1, y: 1, anchor: .center)
@@ -117,19 +120,26 @@ struct BubbleListView<Item: BubbleListItem>: View {
                             .fill(.ultraThinMaterial)
                             .ignoresSafeArea()
 
-                        Color.black.opacity(0.25)
+                        ElekColor.ink.opacity(0.25)
                             .ignoresSafeArea()
 
                         // Render a focused copy of the selected item (untransformed)
-                        VStack(spacing: 16) {
+                        VStack(spacing: ElekSpacing.lg) {
                             // Reuse the rowView rendering for the selected item but keep
                             // it unrotated so it appears upright and highlighted.
                             rowViewForOverlay(item: overlayItem)
-                                .padding()
-                                .background(RoundedRectangle(cornerRadius: 12).fill(Color(UIColor.systemBackground)))
-                                .shadow(radius: 10)
+                                .padding(ElekSpacing.lg)
+                                .background(
+                                    RoundedRectangle(cornerRadius: ElekRadius.card)
+                                        .fill(ElekColor.surface)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: ElekRadius.card)
+                                                .stroke(ElekColor.hairline, lineWidth: 1)
+                                        )
+                                )
+                                .shadow(color: ElekColor.ink.opacity(0.15), radius: 10)
 
-                            HStack(spacing: 16) {
+                            HStack(spacing: ElekSpacing.lg) {
                                 if onReply != nil {
                                     Button(action: {
                                         onReply?(overlayItem)
@@ -139,9 +149,14 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                         }
                                     }) {
                                         Label("Reply", systemImage: "arrowshape.turn.up.left")
+                                            .font(.elekButton)
+                                            .foregroundColor(ElekColor.ink)
                                             .frame(minWidth: 88)
-                                            .padding(.vertical, 8)
-                                            .background(RoundedRectangle(cornerRadius: 8).fill(Color(UIColor.secondarySystemBackground)))
+                                            .padding(.vertical, ElekSpacing.sm)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: ElekRadius.button)
+                                                    .fill(ElekColor.pink)
+                                            )
                                     }
                                     .buttonStyle(PlainButtonStyle())
                                 }
@@ -153,14 +168,23 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                     }
                                 }) {
                                     Text("Cancel")
+                                        .font(.elekButton)
+                                        .foregroundColor(ElekColor.ink)
                                         .frame(minWidth: 88)
-                                        .padding(.vertical, 8)
-                                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(UIColor.tertiarySystemBackground)))
+                                        .padding(.vertical, ElekSpacing.sm)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: ElekRadius.button)
+                                                .fill(ElekColor.surfaceMuted)
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                                                        .stroke(ElekColor.hairline, lineWidth: 1)
+                                                )
+                                        )
                                 }
                                 .buttonStyle(PlainButtonStyle())
                             }
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, ElekSpacing.lg)
                     }
                     .transition(.opacity)
                     .onTapGesture {
@@ -226,12 +250,15 @@ extension BubbleListView {
         {
             return AnyView(
                 Text(text)
-                    .font(.caption)
-                    .padding(4)
+                    .font(.elekCaption.weight(.semibold))
+                    .foregroundColor(ElekColor.ink)
+                    .padding(.horizontal, ElekSpacing.sm)
+                    .padding(.vertical, ElekSpacing.xs)
                     .fixedSize(horizontal: false, vertical: true)
-                    .background(isCurrentUser ? Color(red: 0.4, green: 0.8, blue: 0.4) : Color(red: 0.4, green: 0.4, blue: 0.8))
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
+                    .background(
+                        Capsule()
+                            .fill(isCurrentUser ? ElekColor.pinkSoft : ElekColor.blueMist)
+                    )
             )
         }
 
@@ -269,10 +296,12 @@ extension BubbleListView {
                     highlightView: highlightView,
                     text: item.textContent,
                     isCurrentUser: isCurrentUser,
-                    font: .body,
+                    font: .elekBody,
                     time: bubbleListTimeFormatter.string(from: item.getCreationDate()),
                     showTail: showAvatarAndTail,
-                    showHighlight: showHighlight
+                    showHighlight: showHighlight,
+                    currentUserColor: ElekColor.pink,
+                    otherUserColor: ElekColor.blueSoft
                 )
 
                 if isCurrentUser {
@@ -371,10 +400,12 @@ extension BubbleListView {
                 highlightView: highlightView,
                 text: item.textContent,
                 isCurrentUser: isCurrentUser,
-                font: .body,
+                font: .elekBody,
                 time: bubbleListTimeFormatter.string(from: item.getCreationDate()),
                 showTail: showAvatarAndTail,
-                showHighlight: shouldShowHighlight(sortedItems.firstIndex(where: { $0.id == item.id }) ?? 0, sortedItems)
+                showHighlight: shouldShowHighlight(sortedItems.firstIndex(where: { $0.id == item.id }) ?? 0, sortedItems),
+                currentUserColor: ElekColor.pink,
+                otherUserColor: ElekColor.blueSoft
             )
 
             if isCurrentUser {

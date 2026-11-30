@@ -8,38 +8,86 @@ struct PeopleView: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
+            VStack(spacing: 0) {
+                ElekScreenHeader(title: LocalizedStrings.Common.people, accent: ElekColor.blue)
+
                 if isLoading {
+                    Spacer()
                     ProgressView()
+                        .tint(ElekColor.pinkDeep)
+                    Spacer()
                 } else if let errorMessage = errorMessage {
+                    Spacer()
                     Text(errorMessage)
-                        .foregroundColor(.red)
+                        .font(.elekBody)
+                        .foregroundColor(ElekColor.error)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, ElekSpacing.xl)
+                    Spacer()
+                } else if users.isEmpty && hasLoaded {
+                    emptyState
                 } else {
-                    List(users) { user in
-                        NavigationLink(destination: ProfileView(userId: user.id)) {
-                            HStack {
-                                ProfileImageView(imageUrl: nil, size: 40, useThumbnail: true)
-                                VStack(alignment: .leading) {
-                                    Text(user.name)
-                                        .font(.headline)
-                                    Text("Age: \(user.age)")
-                                        .font(.subheadline)
+                    ScrollView {
+                        VStack(spacing: ElekSpacing.md) {
+                            ForEach(users) { user in
+                                NavigationLink(destination: ProfileView(userId: user.id)) {
+                                    personRow(user)
                                 }
+                                .buttonStyle(PlainButtonStyle())
                             }
                         }
-                        .listRowBackground(Color(UIColor.secondarySystemBackground))
+                        .padding(.horizontal, ElekSpacing.lg)
+                        .padding(.vertical, ElekSpacing.md)
                     }
-                    // .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                    .background(Color(UIColor.systemBackground))
                 }
             }
+            .elekCanvas()
             .navigationTitle(LocalizedStrings.Common.people)
             .onAppear(perform: loadIfNeeded)
             .refreshable {
                 await refreshUsers()
             }
         }
+    }
+
+    /// One person: avatar with the pastel ring, name in ink and age in the soft tone.
+    private func personRow(_ user: SimilarUser) -> some View {
+        RaisedBox(boxColor: ElekColor.surface) {
+            HStack(spacing: ElekSpacing.md) {
+                ProfileImageView(imageUrl: nil, size: 44, useThumbnail: true, ring: true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(user.name)
+                        .font(.elekBody.weight(.semibold))
+                        .foregroundColor(ElekColor.ink)
+                        .lineLimit(1)
+                    Text(String(format: LocalizedStrings.Account.age, user.age))
+                        .font(.elekCaption)
+                        .foregroundColor(ElekColor.inkSoft)
+                }
+
+                Spacer(minLength: ElekSpacing.sm)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(ElekColor.inkFaint)
+            }
+            .padding(ElekSpacing.md)
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: ElekSpacing.md) {
+            Image(systemName: "person.3")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 90, height: 90)
+                .foregroundColor(ElekColor.inkFaint)
+            Text(LocalizedStrings.Common.noItemsYet)
+                .font(.elekHeadline)
+                .foregroundColor(ElekColor.inkSoft)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func loadIfNeeded() {

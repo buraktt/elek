@@ -7,73 +7,13 @@ struct FeedScreen: View {
     var body: some View {
         NavigationView {
             ZStack {
-                if viewModel.feedItems.isEmpty {
-                    VStack {
-                        Image(systemName: "wind")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 100, height: 100)
-                            .foregroundColor(.gray)
-                        Text(LocalizedStrings.Warnings.noFeedItems)
-                            .font(.headline)
-                            .foregroundColor(.gray)
-                    }
-                } else {
-                    ScrollViewReader { proxy in
-                        ScrollView {
-                            LazyVStack {
-                                ForEach(viewModel.feedItems) { item in
-                                    Group {
-                                        switch item.type {
-                                        case "vote":
-                                            VoteFeedItemView(item: item)
-                                        case "following":
-                                            FollowingFeedItemView(item: item)
-                                        case "badge":
-                                            BadgeFeedItemView(item: item)
-                                        case "comment":
-                                            CommentFeedItemView(item: item)
-                                        default:
-                                            Text("Unknown item type")
-                                        }
-                                    }
-                                    .id(item.id)
-                                    .onAppear {
-                                        if self.viewModel.feedItems.last?.id == item.id {
-                                            self.viewModel.fetchFeed(before: item.id)
-                                        }
-                                    }
+                VStack(spacing: 0) {
+                    ElekScreenHeader(title: LocalizedStrings.Home.homeTab, accent: ElekColor.pink)
 
-                                    if item.id == viewModel.separatorId {
-                                        HStack {
-                                            Rectangle()
-                                                .fill(Color.gray.opacity(0.3))
-                                                .frame(height: 1)
-                                                .frame(maxWidth: .infinity)
-                                            HStack(spacing: 4) {
-                                                Text("eskiler")
-                                                Image(systemName: "chevron.down")
-                                            }
-                                            .font(.caption)
-                                            .foregroundColor(.gray)
-                                            .padding(.horizontal, 8)
-                                            Rectangle()
-                                                .fill(Color.gray.opacity(0.3))
-                                                .frame(height: 1)
-                                                .frame(maxWidth: .infinity)
-                                        }
-                                        .padding(.horizontal)
-                                    }
-                                }
-                            }
-                        }
-                        .scrollContentBackground(.hidden)
-                        .onChange(of: viewModel.scrollToId) { _, newValue in
-                            if let id = newValue {
-                                proxy.scrollTo(id, anchor: .top)
-                                viewModel.scrollToId = nil
-                            }
-                        }
+                    if viewModel.feedItems.isEmpty {
+                        emptyFeed
+                    } else {
+                        feedList
                     }
                 }
 
@@ -88,10 +28,11 @@ struct FeedScreen: View {
                                 }
                             }) {
                                 Text("\(viewModel.newItemsCount) new items")
-                                    .padding()
-                                    .background(Color.blue)
-                                    .foregroundColor(.white)
-                                    .cornerRadius(8)
+                                    .font(.elekButton)
+                                    .foregroundColor(ElekColor.ink)
+                                    .padding(.horizontal, ElekSpacing.lg)
+                                    .padding(.vertical, ElekSpacing.md)
+                                    .background(Capsule().fill(ElekColor.pink))
                             }
                             .padding()
                         }
@@ -99,7 +40,7 @@ struct FeedScreen: View {
                     }
                 }
             }
-            .background(Color(UIColor.systemBackground))
+            .elekCanvas()
             .navigationTitle(LocalizedStrings.Feed.feedTitle)
             .onAppear {
                 if viewModel.feedItems.isEmpty {
@@ -115,6 +56,89 @@ struct FeedScreen: View {
                 viewModel.newItemsCount = 0
             }
         }
+    }
+
+    /// Empty feed: faint illustration on the canvas, no card.
+    private var emptyFeed: some View {
+        VStack(spacing: ElekSpacing.md) {
+            Image(systemName: "wind")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 100, height: 100)
+                .foregroundColor(ElekColor.inkFaint)
+            Text(LocalizedStrings.Warnings.noFeedItems)
+                .font(.elekHeadline)
+                .foregroundColor(ElekColor.inkSoft)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var feedList: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: ElekSpacing.md) {
+                    ForEach(viewModel.feedItems) { item in
+                        Group {
+                            switch item.type {
+                            case "vote":
+                                VoteFeedItemView(item: item)
+                            case "following":
+                                FollowingFeedItemView(item: item)
+                            case "badge":
+                                BadgeFeedItemView(item: item)
+                            case "comment":
+                                CommentFeedItemView(item: item)
+                            default:
+                                Text("Unknown item type")
+                                    .font(.elekBody)
+                                    .foregroundColor(ElekColor.inkSoft)
+                            }
+                        }
+                        .id(item.id)
+                        .onAppear {
+                            if self.viewModel.feedItems.last?.id == item.id {
+                                self.viewModel.fetchFeed(before: item.id)
+                            }
+                        }
+
+                        if item.id == viewModel.separatorId {
+                            olderItemsSeparator
+                        }
+                    }
+                }
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.vertical, ElekSpacing.sm)
+            }
+            .scrollContentBackground(.hidden)
+            .onChange(of: viewModel.scrollToId) { _, newValue in
+                if let id = newValue {
+                    proxy.scrollTo(id, anchor: .top)
+                    viewModel.scrollToId = nil
+                }
+            }
+        }
+    }
+
+    /// Divider between the freshly refreshed items and the older ones.
+    private var olderItemsSeparator: some View {
+        HStack {
+            Rectangle()
+                .fill(ElekColor.hairline)
+                .frame(height: 1)
+                .frame(maxWidth: .infinity)
+            HStack(spacing: ElekSpacing.xs) {
+                Text("eskiler")
+                Image(systemName: "chevron.down")
+            }
+            .font(.elekCaption)
+            .foregroundColor(ElekColor.inkSoft)
+            .padding(.horizontal, ElekSpacing.sm)
+            Rectangle()
+                .fill(ElekColor.hairline)
+                .frame(height: 1)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, ElekSpacing.lg)
     }
 }
 

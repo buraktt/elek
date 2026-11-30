@@ -89,6 +89,7 @@
 		63EE9B8A2E464C350056D954 /* QuestionText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B892E464C2A0056D954 /* QuestionText.swift */; };
 		63EE9B8E2E4855F10056D954 /* RaisedBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B8D2E4855EC0056D954 /* RaisedBox.swift */; };
 		63EE9B902E485C360056D954 /* RaisedButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B8F2E485C360056D954 /* RaisedButton.swift */; };
+		AA00DEC0DE00000000000001 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00DEC0DE00000000000002 /* DesignSystem.swift */; };
 		63EE9B922E4866A10056D954 /* BadgesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B912E4866A10056D954 /* BadgesScreen.swift */; };
 		63EE9B942E4866B80056D954 /* Badge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9B932E4866B80056D954 /* Badge.swift */; };
 		63EE9BAE2E49C1300056D954 /* BadgeDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63EE9BAD2E49C1300056D954 /* BadgeDetailScreen.swift */; };
@@ -197,6 +198,7 @@
 		63EE9B892E464C2A0056D954 /* QuestionText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionText.swift; sourceTree = "<group>"; };
 		63EE9B8D2E4855EC0056D954 /* RaisedBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedBox.swift; sourceTree = "<group>"; };
 		63EE9B8F2E485C360056D954 /* RaisedButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedButton.swift; sourceTree = "<group>"; };
+		AA00DEC0DE00000000000002 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		63EE9B912E4866A10056D954 /* BadgesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgesScreen.swift; sourceTree = "<group>"; };
 		63EE9B932E4866B80056D954 /* Badge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Badge.swift; sourceTree = "<group>"; };
 		63EE9BAD2E49C1300056D954 /* BadgeDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeDetailScreen.swift; sourceTree = "<group>"; };
@@ -280,6 +282,7 @@
 				63EE9BAF2E49C15B0056D954 /* BadgeErrorView.swift */,
 				63EE9BB02E49C15B0056D954 /* BadgeInfo.swift */,
 				63EE9B932E4866B80056D954 /* Badge.swift */,
+				AA00DEC0DE00000000000002 /* DesignSystem.swift */,
 				63EE9B8F2E485C360056D954 /* RaisedButton.swift */,
 				63EE9B8D2E4855EC0056D954 /* RaisedBox.swift */,
 				638AFAD42E431B940092F9A2 /* ProfileImageView.swift */,
@@ -554,6 +557,7 @@
 				052F34472E7BC0E80055C24F /* Category.swift in Sources */,
 				0B3738472E73DE6700491928 /* BubbleListView.swift in Sources */,
 				052F345B2E7BC0E80055C24F /* FeedViewModel.swift in Sources */,
+				AA00DEC0DE00000000000001 /* DesignSystem.swift in Sources */,
 				63EE9B902E485C360056D954 /* RaisedButton.swift in Sources */,
 				052F34592E7BC0E80055C24F /* FeedTypeTagView.swift in Sources */,
 				052F34572E7BC0E80055C24F /* FeedScreen.swift in Sources */,

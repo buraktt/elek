@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
@@ -42,12 +42,14 @@ import app.elek.elek.R
 import app.elek.elek.data.Choice
 import app.elek.elek.data.Question
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.ProfileImage
+import app.elek.elek.ui.components.RaisedBox
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
+import app.elek.elek.ui.theme.mist
 import java.util.Locale
-
-@Composable
-private fun secondaryTextColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
 
 @Composable
 internal fun QuestionContent(
@@ -64,13 +66,13 @@ internal fun QuestionContent(
     }
     Text(
         text = question.text,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.headlineSmall,
         lineHeight = 32.sp,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 4.dp, end = 4.dp)
+        color = ElekColors.Ink,
+        modifier = Modifier.fillMaxWidth().padding(top = ElekSpacing.Sm, start = ElekSpacing.Xs, end = ElekSpacing.Xs)
     )
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md), modifier = Modifier.padding(top = ElekSpacing.Sm)) {
         question.choices.sortedByDescending { it.votes ?: 0 }.forEach { choice ->
             val onClick = if ((choice.votes ?: 0) > 0) {
                 { nav.toVoters(choice.id, question.text, choice.text) }
@@ -87,33 +89,38 @@ internal fun QuestionContent(
 
 @Composable
 private fun CreatorRow(name: String, imageUrl: String?, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    PastelCard(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        tone = ElekColors.BlueMist,
+        padding = PaddingValues(ElekSpacing.Md)
     ) {
-        ProfileImage(imageUrl = imageUrl, size = 40.dp)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(R.string.questions_asked_by),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = secondaryTextColor()
-            )
-            Text(
-                text = name,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+        ) {
+            ProfileImage(imageUrl = imageUrl, size = 40.dp)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)) {
+                Text(
+                    text = stringResource(R.string.questions_asked_by),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ElekColors.InkSoft
+                )
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ElekColors.Ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = ElekColors.InkFaint
             )
         }
-        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = secondaryTextColor())
     }
 }
 
@@ -124,46 +131,49 @@ private fun ChoiceCard(choice: Choice, question: Question, onClick: (() -> Unit)
     val percentage = votes.toFloat() / maxOf(question.votes ?: 0, 1) * 100
     val isWinning = votes == maxVotes && maxVotes > 0
     val isUserChoice = question.choice == choice.id
-    val highlight = when {
-        isWinning -> ElekColors.Green
+    val tone = when {
+        isWinning -> ElekColors.Mint
         isUserChoice -> ElekColors.Pink
         else -> null
     }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(ElekRadius.Card)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(2.dp, shape)
             .clip(shape)
-            .background(highlight?.copy(alpha = 0.12f) ?: MaterialTheme.colorScheme.surfaceVariant)
-            .border(2.dp, highlight?.copy(alpha = 0.4f) ?: Color.Transparent, shape)
+            .background(tone?.mist() ?: ElekColors.SurfaceMuted)
+            .border(
+                width = if (tone != null) 2.dp else 1.dp,
+                color = tone ?: ElekColors.Hairline,
+                shape = shape
+            )
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
         ) {
             Text(
                 text = choice.text,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isWinning) FontWeight.SemiBold else FontWeight.Normal,
+                color = ElekColors.Ink,
                 modifier = Modifier.weight(1f).padding(vertical = 2.dp)
             )
             if (votes > 0) {
                 Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(min = 65.dp)) {
                     Text(
                         text = String.format(Locale.US, "%.1f%%", percentage),
-                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (isWinning) ElekColors.Green else MaterialTheme.colorScheme.onSurface
+                        color = if (isWinning) ElekColors.MintDeep else ElekColors.Ink
                     )
                     Text(
                         text = stringResource(R.string.questions_votes, votes),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = secondaryTextColor(),
-                        modifier = Modifier.padding(top = 4.dp)
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ElekColors.InkSoft,
+                        modifier = Modifier.padding(top = ElekSpacing.Xs)
                     )
                 }
             }
@@ -172,17 +182,23 @@ private fun ChoiceCard(choice: Choice, question: Question, onClick: (() -> Unit)
             val fraction by animateFloatAsState(percentage / 100f, tween(500), label = "choiceProgress")
             Box(
                 modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                    .padding(start = ElekSpacing.Lg, end = ElekSpacing.Lg, bottom = ElekSpacing.Md)
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(ElekColors.Gray.copy(alpha = 0.15f))
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(ElekColors.Hairline)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(fraction.coerceIn(0f, 1f))
                         .height(6.dp)
-                        .background(if (isWinning) ElekColors.Green else ElekColors.Blue)
+                        .background(
+                            when {
+                                isWinning -> ElekColors.Mint
+                                isUserChoice -> ElekColors.Pink
+                                else -> ElekColors.Blue
+                            }
+                        )
                 )
             }
         }
@@ -193,27 +209,27 @@ private fun ChoiceCard(choice: Choice, question: Question, onClick: (() -> Unit)
 private fun ReactionRow(question: Question, onLike: () -> Unit, onDislike: () -> Unit, onToggleFollow: () -> Unit) {
     val following = question.isFollowing ?: false
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+        modifier = Modifier.fillMaxWidth().padding(vertical = ElekSpacing.Xs),
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md, Alignment.CenterHorizontally)
     ) {
         PillButton(
             label = stringResource(R.string.questions_mis),
             icon = R.drawable.img_fire,
-            color = if (question.reaction == "like") ElekColors.Orange else ElekColors.Gray4,
+            tone = if (question.reaction == "like") ElekColors.Mint else null,
             count = question.likes ?: 0,
             onClick = onLike
         )
         PillButton(
             label = stringResource(R.string.questions_pis),
             icon = R.drawable.img_poop,
-            color = if (question.reaction == "dislike") ElekColors.Blue else ElekColors.Gray4,
+            tone = if (question.reaction == "dislike") ElekColors.Blue else null,
             count = question.dislikes ?: 0,
             onClick = onDislike
         )
         PillButton(
             label = stringResource(if (following) R.string.common_unfollow else R.string.questions_follow),
             icon = R.drawable.img_footsteps,
-            color = if (following) ElekColors.Red else ElekColors.Blue,
+            tone = if (following) ElekColors.Pink else null,
             count = 0,
             onClick = onToggleFollow
         )
@@ -221,34 +237,39 @@ private fun ReactionRow(question: Question, onLike: () -> Unit, onDislike: () ->
 }
 
 @Composable
-private fun PillButton(label: String, icon: Int, color: Color, count: Int, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+private fun PillButton(label: String, icon: Int, tone: Color?, count: Int, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(ElekRadius.Pill)
+    val active = tone != null
+    val foreground = if (active) ElekColors.Ink else ElekColors.InkSoft
     Row(
         modifier = Modifier
-            .shadow(2.dp, shape)
             .clip(shape)
-            .background(color)
+            .background(tone?.mist() ?: ElekColors.SurfaceMuted)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
     ) {
         Image(
             painter = painterResource(icon),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(Color.White),
+            colorFilter = ColorFilter.tint(foreground),
             modifier = Modifier.size(18.dp)
         )
-        Text(text = label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            color = foreground
+        )
         if (count > 0) {
             Text(
                 text = count.toString(),
-                color = Color.White,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
+                color = ElekColors.Ink,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.3f))
+                    .background(ElekColors.Ink.copy(alpha = 0.08f))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
         }
@@ -257,55 +278,56 @@ private fun PillButton(label: String, icon: Int, color: Color, count: Int, onCli
 
 @Composable
 private fun StatsRow(question: Question) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatCard(question.votes ?: 0, stringResource(R.string.questions_stat_votes), Modifier.weight(1f))
-        StatCard(question.skips ?: 0, stringResource(R.string.questions_stat_skips), Modifier.weight(1f))
-        StatCard(question.comments ?: 0, stringResource(R.string.questions_stat_comments), Modifier.weight(1f))
+    Row(horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)) {
+        StatCard(question.votes ?: 0, stringResource(R.string.questions_stat_votes), ElekColors.Pink, Modifier.weight(1f))
+        StatCard(question.skips ?: 0, stringResource(R.string.questions_stat_skips), ElekColors.Blue, Modifier.weight(1f))
+        StatCard(question.comments ?: 0, stringResource(R.string.questions_stat_comments), ElekColors.Lilac, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StatCard(value: Int, label: String, modifier: Modifier) {
-    val shape = RoundedCornerShape(16.dp)
+private fun StatCard(value: Int, label: String, tone: Color, modifier: Modifier) {
+    val shape = RoundedCornerShape(ElekRadius.Card)
     Column(
         modifier = modifier
-            .shadow(2.dp, shape)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(vertical = 16.dp),
+            .background(tone.mist())
+            .padding(vertical = ElekSpacing.Lg),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
     ) {
-        Text(text = value.toString(), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(
+            text = value.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            color = ElekColors.Ink
+        )
         Text(
             text = label.uppercase(),
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            color = secondaryTextColor()
+            style = MaterialTheme.typography.labelSmall,
+            color = ElekColors.InkSoft
         )
     }
 }
 
 @Composable
 private fun CommentsButton(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(6.dp, shape, ambientColor = ElekColors.Blue, spotColor = ElekColors.Blue)
-            .clip(shape)
-            .background(ElekColors.Blue)
-            .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(Icons.Filled.ChatBubble, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-        Text(
-            text = stringResource(R.string.questions_stat_comments),
-            color = Color.White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+    RaisedBox(boxColor = ElekColors.Pink, modifier = Modifier.clickable(onClick = onClick)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = ElekSpacing.Md),
+            horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ChatBubble,
+                contentDescription = null,
+                tint = ElekColors.Ink,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = stringResource(R.string.questions_stat_comments),
+                style = MaterialTheme.typography.titleMedium,
+                color = ElekColors.Ink
+            )
+        }
     }
 }

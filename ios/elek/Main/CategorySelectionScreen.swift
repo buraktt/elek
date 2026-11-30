@@ -10,51 +10,47 @@ struct CategorySelectionScreen: View {
     @State private var isLoading = false
 
     var body: some View {
-        VStack {
-            if categoryStore.isLoading {
-                ProgressView()
-            } else if let errorMessage = errorMessage ?? categoryStore.errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
-            } else {
-                List {
-                    ForEach(categoryStore.categories, id: \.id) { category in
-                        Toggle(isOn: Binding(
-                            get: { selectedCategories.contains(category.id) },
-                            set: { isSelected in
-                                if isSelected {
-                                    selectedCategories.insert(category.id)
-                                } else {
-                                    selectedCategories.remove(category.id)
-                                }
-                            }
-                        )) {
-                            Text(category.label)
-                        }
-                        .toggleStyle(SwitchToggleStyle())
+        ScrollView {
+            VStack(spacing: ElekSpacing.sm) {
+                ElekScreenHeader(title: LocalizedStrings.Common.categories, accent: ElekColor.pink)
+
+                if categoryStore.isLoading {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
+                        .scaleEffect(1.5)
+                        .padding(.top, ElekSpacing.xxl)
+                        .frame(maxWidth: .infinity)
+                } else if let errorMessage = errorMessage ?? categoryStore.errorMessage {
+                    Text(errorMessage)
+                        .font(.elekBody)
+                        .foregroundColor(ElekColor.error)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, ElekSpacing.xxl)
+                } else {
+                    ForEach(Array(categoryStore.categories.enumerated()), id: \.element.id) { entry in
+                        categoryChoice(
+                            entry.element,
+                            selected: selectedCategories.contains(entry.element.id),
+                            accent: entry.offset % 2 == 0 ? ElekColor.pink : ElekColor.blue
+                        )
                     }
 
-                    Section {
-                        Button(action: {
-                            submitSelection()
-                        }) {
-                            Text(isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit)
-                                .font(.headline)
-                                .foregroundColor(.white)
-                                .padding()
-                                .frame(maxWidth: .infinity)
-                                .background(Color.blue)
-                                .cornerRadius(15)
-                                .shadow(radius: 5)
-                        }
-                        .padding(.horizontal)
-                        .disabled(isLoading)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                    RaisedButton(
+                        title: isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit,
+                        backgroundColor: ElekColor.pink
+                    ) {
+                        submitSelection()
                     }
+                    .disabled(isLoading)
+                    .opacity(isLoading ? 0.6 : 1)
+                    .padding(.top, ElekSpacing.lg)
                 }
             }
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.bottom, ElekSpacing.xl)
         }
+        .elekCanvas()
         .navigationTitle(LocalizedStrings.Common.categories)
         .onAppear {
             loadData()
@@ -80,6 +76,59 @@ struct CategorySelectionScreen: View {
                 }
             }
         }
+    }
+
+    /// One category as a pastel chip row: a pink fill with ink text while selected, otherwise the
+    /// plain surface with a hairline border and the alternating pink / blue accent of the list.
+    private func categoryChoice(_ category: Category, selected: Bool, accent: Color) -> some View {
+        Button(action: {
+            if selected {
+                selectedCategories.remove(category.id)
+            } else {
+                selectedCategories.insert(category.id)
+            }
+        }) {
+            HStack(spacing: ElekSpacing.md) {
+                PastelIconBadge(
+                    systemImage: "square.grid.2x2.fill",
+                    tone: selected ? ElekColor.pinkSoft : accent
+                )
+                Text(category.label)
+                    .font(.elekBody)
+                    .fontWeight(.semibold)
+                    .foregroundColor(ElekColor.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: ElekSpacing.sm)
+                selectionMark(selected: selected, accent: accent)
+            }
+            .padding(.horizontal, ElekSpacing.md)
+            .padding(.vertical, ElekSpacing.md)
+            .background(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .fill(selected ? ElekColor.pink : ElekColor.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .stroke(selected ? ElekColor.pinkSoft : ElekColor.hairline, lineWidth: 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+
+    /// Filled ink check on the pink selection, an accent outline while the category is unselected.
+    private func selectionMark(selected: Bool, accent: Color) -> some View {
+        ZStack {
+            Circle()
+                .fill(selected ? ElekColor.surface : Color.clear)
+            Circle()
+                .stroke(selected ? ElekColor.pinkDeep : accent, lineWidth: 1.5)
+            if selected {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(ElekColor.pinkDeep)
+            }
+        }
+        .frame(width: 24, height: 24)
     }
 
     private func loadData() {

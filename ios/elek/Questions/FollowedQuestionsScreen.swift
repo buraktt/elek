@@ -9,9 +9,12 @@ struct FollowedQuestionsScreen: View {
                 NavigationLink(destination: QuestionScreen(questionId: question.questionId, embeddedInTab: false)) {
                     HStack {
                         Text(question.text)
+                            .font(.elekBody)
+                            .foregroundColor(ElekColor.ink)
                         Spacer()
                     }
                 }
+                .listRowBackground(ElekColor.surface)
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) {
                         viewModel.unfollowQuestion(questionId: question.questionId)
@@ -26,6 +29,8 @@ struct FollowedQuestionsScreen: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .elekCanvas()
         .navigationTitle(LocalizedStrings.FollowedQuestions.title)
         .onAppear {
             if viewModel.questions.isEmpty {
