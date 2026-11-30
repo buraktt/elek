@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import app.elek.elek.R
 import app.elek.elek.data.BadgeInfo
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.PastelPill
@@ -39,7 +40,8 @@ fun BadgeDetailScreen(badge: String, nav: AppNavigator) {
     val info = remember(badge) { BadgeInfo.forBadge(badge) }
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = { ElekTopBar(title = stringResource(R.string.profile_badge_detail_title), onBack = nav::back) }
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        topBar = { ElekTopBar(title = "", onBack = nav::back) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -50,6 +52,10 @@ fun BadgeDetailScreen(badge: String, nav: AppNavigator) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
         ) {
+            ElekScreenHeader(
+                title = stringResource(R.string.profile_badge_detail_title),
+                accent = ElekColors.Lemon
+            )
             PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.LemonMist) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -63,10 +69,10 @@ fun BadgeDetailScreen(badge: String, nav: AppNavigator) {
                         color = ElekColors.Ink,
                         textAlign = TextAlign.Center
                     )
-                    PastelPill(text = info.type, tone = ElekColors.Lilac)
+                    PastelPill(text = info.type, tone = ElekColors.LilacMist)
                     Text(
                         text = info.description,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = ElekColors.InkSoft,
                         textAlign = TextAlign.Center
                     )
@@ -75,12 +81,12 @@ fun BadgeDetailScreen(badge: String, nav: AppNavigator) {
             PastelCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.profile_badge_how_to_get),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = ElekColors.Ink
                 )
                 Text(
                     text = info.howToGet,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.InkSoft
                 )
             }

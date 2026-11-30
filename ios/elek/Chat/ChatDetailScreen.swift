@@ -38,16 +38,14 @@ struct MessageBubbleView: View {
             if let repliedMessage = message.replyToMessage, let senderName = repliedMessageSenderName {
                 VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                     // Enhanced sender name with better visual hierarchy
-                    Text(senderName)
-                        .font(.elekCaption.weight(.semibold))
-                        .foregroundColor(ElekColor.inkSoft)
-                        .textCase(.uppercase)
-                        .tracking(0.5)
+                    Text(senderName.uppercased())
+                        .font(.elekMonoSmall)
+                        .tracking(1.2)
+                        .foregroundColor(ElekColor.inkFaint)
 
                     // Enhanced replied message content with intelligent truncation
                     Text(repliedMessage.content)
-                        .font(.elekCaption)
-                        .fontWeight(.regular)
+                        .font(.elekBodySmall)
                         .foregroundColor(ElekColor.inkSoft)
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
@@ -56,14 +54,13 @@ struct MessageBubbleView: View {
                 .padding(ElekSpacing.sm)
                 .frame(maxWidth: 240, alignment: .leading)
                 .background(
-                    RoundedRectangle(cornerRadius: ElekSpacing.md)
-                        .fill(ElekColor.surface.opacity(0.65))
+                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                        .fill(ElekColor.surfaceMuted)
                 )
             }
 
             Text(message.content)
                 .font(.elekBody)
-                .fontWeight(.regular)
                 .padding(.horizontal, ElekSpacing.md)
                 .padding(.vertical, ElekSpacing.sm)
                 .foregroundColor(ElekColor.ink)
@@ -110,12 +107,12 @@ struct ReplyPreviewView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     // Only show the sender name (localized)
                     Text(senderName)
-                        .font(.elekCaption.weight(.semibold))
+                        .font(.elekRowTitle)
                         .foregroundColor(ElekColor.pinkDeep)
                         .lineLimit(1)
 
                     Text(message.content)
-                        .font(.elekCaption)
+                        .font(.elekBodySmall)
                         .foregroundColor(ElekColor.inkSoft)
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
@@ -170,6 +167,15 @@ struct ChatDetailScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            ElekScreenHeader(title: viewModel.participant?.name ?? LocalizedStrings.ChatDetail.chatTitle, accent: ElekColor.pink) {
+                if let participant = viewModel.participant {
+                    NavigationLink(destination: ProfileView(userId: participant.id)) {
+                        ProfileImageView(imageUrl: participant.profileImage, size: 36, useThumbnail: true)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+            }
+
             // Use the shared BubbleListView for rendering the inverted bubble list.
             // Bind directly to the view model messages and loading state. BubbleListView
             // handles inversion and load-more detection internally.
@@ -202,13 +208,13 @@ struct ChatDetailScreen: View {
 
                                    return AnyView(
                                        VStack(alignment: .leading, spacing: ElekSpacing.xs) {
-                                           Text(senderName)
-                                               .font(.elekCaption.weight(.semibold))
-                                               .foregroundColor(ElekColor.inkSoft)
-                                           //    .textCase(.uppercase)
+                                           Text(senderName.uppercased())
+                                               .font(.elekMonoSmall)
+                                               .tracking(1.2)
+                                               .foregroundColor(ElekColor.inkFaint)
 
                                            Text(replied.content)
-                                               .font(.elekCaption)
+                                               .font(.elekBodySmall)
                                                .foregroundColor(ElekColor.inkSoft)
                                                .lineLimit(2)
                                                .multilineTextAlignment(.leading)
@@ -218,8 +224,8 @@ struct ChatDetailScreen: View {
                                        .fixedSize(horizontal: false, vertical: true)
                                        .padding(ElekSpacing.sm)
                                        .background(
-                                           RoundedRectangle(cornerRadius: ElekSpacing.md)
-                                               .fill(ElekColor.surface.opacity(0.65))
+                                           RoundedRectangle(cornerRadius: ElekRadius.button)
+                                               .fill(ElekColor.surfaceMuted)
                                        )
                                    )
                                }
@@ -264,28 +270,9 @@ struct ChatDetailScreen: View {
             )
         }
         .elekCanvas()
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack {
-                    if let participant = viewModel.participant {
-                        NavigationLink(destination: ProfileView(userId: participant.id)) {
-                            HStack(spacing: ElekSpacing.sm) {
-                                ProfileImageView(imageUrl: participant.profileImage, size: 30, useThumbnail: true, ring: true)
-                                Text(participant.name)
-                                    .font(.elekHeadline)
-                                    .foregroundColor(ElekColor.ink)
-                                    .lineLimit(1)
-                            }
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                    } else {
-                        ProgressView()
-                            .tint(ElekColor.pinkDeep)
-                    }
-                }
-            }
-        }
         .onAppear {
             // Set current chat ID when entering this screen
             navigationState.currentChatId = chatId

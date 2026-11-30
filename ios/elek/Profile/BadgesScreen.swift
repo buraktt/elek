@@ -8,55 +8,57 @@ struct BadgesScreen: View {
     @State private var error: Error?
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: ElekSpacing.md) {
-                if isLoading {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
-                        .scaleEffect(1.5)
-                        .padding(.top, ElekSpacing.xxl)
-                } else if let error = error {
-                    Text("Error: \(error.localizedDescription)")
-                        .font(.elekBody)
-                        .foregroundColor(ElekColor.error)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, ElekSpacing.xxl)
-                } else {
-                    if !expiringBadges.isEmpty {
-                        sectionHeader("Expiring")
-                        ForEach(expiringBadges) { badge in
-                            badgeRow(badge, tone: ElekColor.lemonMist, showsExpiry: true)
+        VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Profile.badgesTitle, accent: ElekColor.lemon)
+
+            ScrollView {
+                LazyVStack(spacing: ElekSpacing.md) {
+                    if isLoading {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
+                            .scaleEffect(1.5)
+                            .padding(.top, ElekSpacing.xxl)
+                    } else if let error = error {
+                        Text("Error: \(error.localizedDescription)")
+                            .font(.elekBody)
+                            .foregroundColor(ElekColor.error)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, ElekSpacing.xxl)
+                    } else {
+                        if !expiringBadges.isEmpty {
+                            sectionHeader("Expiring")
+                            ForEach(expiringBadges) { badge in
+                                badgeRow(badge, tone: ElekColor.lemonMist, showsExpiry: true)
+                            }
                         }
-                    }
-                    if !permanentBadges.isEmpty {
-                        sectionHeader("Permanent")
-                        ForEach(permanentBadges) { badge in
-                            badgeRow(badge, tone: ElekColor.lilacMist, showsExpiry: false)
+                        if !permanentBadges.isEmpty {
+                            sectionHeader("Permanent")
+                            ForEach(permanentBadges) { badge in
+                                badgeRow(badge, tone: ElekColor.lilacMist, showsExpiry: false)
+                            }
                         }
                     }
                 }
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.vertical, ElekSpacing.md)
             }
-            .padding(.horizontal, ElekSpacing.lg)
-            .padding(.vertical, ElekSpacing.sm)
         }
         .elekCanvas()
         .onAppear(perform: fetchBadges)
-        .navigationTitle("Badges")
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Section label between the badge groups: hand font in the soft ink tone.
+    /// Uppercase section label between the badge groups.
     private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.elekHeadline)
-            .foregroundColor(ElekColor.inkSoft)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, ElekSpacing.xs)
+        SectionLabel(title)
     }
 
     /// One badge as a tinted card: the artwork on a white circle, name and expiry, faint chevron.
     private func badgeRow(_ badge: Badge, tone: Color, showsExpiry: Bool) -> some View {
         NavigationLink(destination: BadgeDetailScreen(badgeInfo: badge.info)) {
-            PastelCard(tone: tone, padding: ElekSpacing.md) {
+            PastelCard(tone: tone, padding: ElekSpacing.lg) {
                 HStack(spacing: ElekSpacing.md) {
                     Image(badge.info.image)
                         .resizable()
@@ -66,13 +68,12 @@ struct BadgesScreen: View {
                         .background(Circle().fill(ElekColor.surface))
                     VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                         Text(badge.badge)
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
+                            .font(.elekRowTitle)
                             .foregroundColor(ElekColor.ink)
                         if showsExpiry, let expiresAt = badge.expiresAt {
                             Text("Expires: \(formattedDate(from: expiresAt))")
-                                .font(.elekMonoSmall)
-                                .foregroundColor(ElekColor.inkSoft)
+                                .font(.elekBodySmall)
+                                .foregroundColor(ElekColor.inkFaint)
                         }
                     }
                     Spacer(minLength: ElekSpacing.sm)

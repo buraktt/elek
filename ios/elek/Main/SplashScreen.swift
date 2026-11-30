@@ -9,7 +9,8 @@ struct SplashScreen: View {
                 .frame(width: 200, height: 200)
 
             Text(LocalizedStrings.Login.welcome)
-                .font(.elekHand(40))
+                .font(.elekDisplay)
+                .tracking(-0.8)
                 .foregroundColor(ElekColor.ink)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

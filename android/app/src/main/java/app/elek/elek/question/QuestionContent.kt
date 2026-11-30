@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,11 +65,11 @@ internal fun QuestionContent(
     }
     Text(
         text = question.text,
-        style = MaterialTheme.typography.headlineSmall,
-        lineHeight = 32.sp,
-        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.headlineLarge,
+        lineHeight = 40.sp,
+        textAlign = TextAlign.Start,
         color = ElekColors.Ink,
-        modifier = Modifier.fillMaxWidth().padding(top = ElekSpacing.Sm, start = ElekSpacing.Xs, end = ElekSpacing.Xs)
+        modifier = Modifier.fillMaxWidth().padding(top = ElekSpacing.Sm)
     )
     Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md), modifier = Modifier.padding(top = ElekSpacing.Sm)) {
         question.choices.sortedByDescending { it.votes ?: 0 }.forEach { choice ->
@@ -92,7 +91,7 @@ private fun CreatorRow(name: String, imageUrl: String?, onClick: () -> Unit) {
     PastelCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         tone = ElekColors.BlueMist,
-        padding = PaddingValues(ElekSpacing.Md)
+        padding = PaddingValues(ElekSpacing.Lg)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -104,12 +103,11 @@ private fun CreatorRow(name: String, imageUrl: String?, onClick: () -> Unit) {
                 Text(
                     text = stringResource(R.string.questions_asked_by),
                     style = MaterialTheme.typography.labelSmall,
-                    color = ElekColors.InkSoft
+                    color = ElekColors.InkFaint
                 )
                 Text(
                     text = name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     color = ElekColors.Ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -156,8 +154,7 @@ private fun ChoiceCard(choice: Choice, question: Question, onClick: (() -> Unit)
         ) {
             Text(
                 text = choice.text,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isWinning) FontWeight.SemiBold else FontWeight.Normal,
+                style = MaterialTheme.typography.titleMedium,
                 color = ElekColors.Ink,
                 modifier = Modifier.weight(1f).padding(vertical = 2.dp)
             )
@@ -166,13 +163,12 @@ private fun ChoiceCard(choice: Choice, question: Question, onClick: (() -> Unit)
                     Text(
                         text = String.format(Locale.US, "%.1f%%", percentage),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
                         color = if (isWinning) ElekColors.MintDeep else ElekColors.Ink
                     )
                     Text(
                         text = stringResource(R.string.questions_votes, votes),
                         style = MaterialTheme.typography.labelSmall,
-                        color = ElekColors.InkSoft,
+                        color = ElekColors.InkFaint,
                         modifier = Modifier.padding(top = ElekSpacing.Xs)
                     )
                 }
@@ -215,21 +211,21 @@ private fun ReactionRow(question: Question, onLike: () -> Unit, onDislike: () ->
         PillButton(
             label = stringResource(R.string.questions_mis),
             icon = R.drawable.img_fire,
-            tone = if (question.reaction == "like") ElekColors.Mint else null,
+            tone = if (question.reaction == "like") ElekColors.MintMist else null,
             count = question.likes ?: 0,
             onClick = onLike
         )
         PillButton(
             label = stringResource(R.string.questions_pis),
             icon = R.drawable.img_poop,
-            tone = if (question.reaction == "dislike") ElekColors.Blue else null,
+            tone = if (question.reaction == "dislike") ElekColors.BlueSoft else null,
             count = question.dislikes ?: 0,
             onClick = onDislike
         )
         PillButton(
             label = stringResource(if (following) R.string.common_unfollow else R.string.questions_follow),
             icon = R.drawable.img_footsteps,
-            tone = if (following) ElekColors.Pink else null,
+            tone = if (following) ElekColors.PinkSoft else null,
             count = 0,
             onClick = onToggleFollow
         )
@@ -244,7 +240,8 @@ private fun PillButton(label: String, icon: Int, tone: Color?, count: Int, onCli
     Row(
         modifier = Modifier
             .clip(shape)
-            .background(tone?.mist() ?: ElekColors.SurfaceMuted)
+            .background(tone ?: ElekColors.SurfaceMuted)
+            .border(1.dp, ElekColors.Hairline, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Md),
         verticalAlignment = Alignment.CenterVertically,
@@ -265,11 +262,10 @@ private fun PillButton(label: String, icon: Int, tone: Color?, count: Int, onCli
             Text(
                 text = count.toString(),
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
                 color = ElekColors.Ink,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(ElekColors.Ink.copy(alpha = 0.08f))
+                    .background(ElekColors.Surface.copy(alpha = 0.75f))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
         }
@@ -292,26 +288,27 @@ private fun StatCard(value: Int, label: String, tone: Color, modifier: Modifier)
         modifier = modifier
             .clip(shape)
             .background(tone.mist())
+            .border(1.dp, ElekColors.Hairline, shape)
             .padding(vertical = ElekSpacing.Lg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
     ) {
         Text(
             text = value.toString(),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineMedium,
             color = ElekColors.Ink
         )
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = ElekColors.InkSoft
+            color = ElekColors.InkFaint
         )
     }
 }
 
 @Composable
 private fun CommentsButton(onClick: () -> Unit) {
-    RaisedBox(boxColor = ElekColors.Pink, modifier = Modifier.clickable(onClick = onClick)) {
+    RaisedBox(boxColor = ElekColors.BlueSoft, modifier = Modifier.clickable(onClick = onClick)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = ElekSpacing.Md),
             horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm, Alignment.CenterHorizontally),

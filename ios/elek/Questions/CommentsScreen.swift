@@ -27,9 +27,11 @@ private struct CommentsContentView: View {
         VStack(spacing: 0) {
             if let errorMessage = errorMessage {
                 Text(errorMessage)
-                    .font(.elekBody)
+                    .font(.elekBodySmall)
                     .foregroundColor(ElekColor.error)
-                    .padding(ElekSpacing.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, ElekSpacing.lg)
+                    .padding(.vertical, ElekSpacing.sm)
             }
 
             // Delegate list rendering and inversion behavior to BubbleListView
@@ -85,6 +87,9 @@ struct CommentsScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // The oversized title replaces the navigation bar title; the bar keeps the back arrow.
+            ElekScreenHeader(title: LocalizedStrings.Common.comment, accent: ElekColor.mint)
+
             // Always show the question preview at the top. If we have a
             // NOT_VOTED condition we hide the comments list and input below,
             // but still show the question so the user knows what they're
@@ -92,14 +97,22 @@ struct CommentsScreen: View {
             // Make the preview pressable and push a QuestionScreen onto the
             // navigation stack (same behavior as feed items). If there's no
             // question id yet, render the preview without navigation.
-            if let id = question?.id, !openedFromQuestionScreen {
-                NavigationLink(destination: QuestionScreen(questionId: id, embeddedInTab: false)) {
+            Group {
+                if let id = question?.id, !openedFromQuestionScreen {
+                    NavigationLink(destination: QuestionScreen(questionId: id, embeddedInTab: false)) {
+                        QuestionPreview(questionText: question?.text ?? "", choiceText: nil)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                } else {
                     QuestionPreview(questionText: question?.text ?? "", choiceText: nil)
                 }
-                .buttonStyle(PlainButtonStyle())
-            } else {
-                QuestionPreview(questionText: question?.text ?? "", choiceText: nil)
             }
+            .background(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .fill(ElekColor.blueMist)
+            )
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.bottom, ElekSpacing.md)
 
             // If we have a NOT_VOTED condition (loadErrorMessage set and we
             // remembered notVotedQuestionId), don't render the comments list or
@@ -151,29 +164,25 @@ struct CommentsScreen: View {
                 if let msg = loadErrorMessage {
                     VStack {
                         Spacer()
-                        VStack(spacing: ElekSpacing.md) {
+                        PastelCard(padding: ElekSpacing.xl) {
                             Image(systemName: "wind")
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: 100, height: 100)
+                                .frame(width: 56, height: 56)
                                 .foregroundColor(ElekColor.inkFaint)
+                                .padding(.bottom, ElekSpacing.xs)
                             Text(msg)
                                 .font(.elekHeadline)
-                                .foregroundColor(ElekColor.inkSoft)
-                            if let id = notVotedQuestionId {
-                                Button(action: {
+                                .foregroundColor(ElekColor.ink)
+                                .multilineTextAlignment(.leading)
+                            if let _ = notVotedQuestionId {
+                                RaisedButton(title: LocalizedStrings.Question.answerButton, backgroundColor: ElekColor.pink) {
                                     self.showVoteScreenForNotVoted = true
-                                }) {
-                                    Text(LocalizedStrings.Question.answerButton)
-                                        .font(.elekButton)
-                                        .padding(.horizontal, ElekSpacing.lg)
-                                        .padding(.vertical, ElekSpacing.md)
-                                        .foregroundColor(ElekColor.ink)
-                                        .background(ElekColor.pink)
-                                        .cornerRadius(ElekRadius.button)
                                 }
+                                .padding(.top, ElekSpacing.sm)
                             }
                         }
+                        .padding(.horizontal, ElekSpacing.xl)
                         Spacer()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -189,7 +198,9 @@ struct CommentsScreen: View {
             })
         }
         .elekCanvas()
-        .navigationTitle(LocalizedStrings.Common.comment)
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func onAppear() {

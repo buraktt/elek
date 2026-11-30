@@ -4,38 +4,45 @@ struct BadgeDetailScreen: View {
     let badgeInfo: BadgeInfo
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: ElekSpacing.md) {
-                PastelCard(tone: ElekColor.lemonMist) {
-                    VStack(spacing: ElekSpacing.md) {
-                        badgeArtwork
-                        Text(badgeInfo.badge)
-                            .font(.elekTitle)
+        VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Profile.badgesTitle, accent: ElekColor.lemon)
+
+            ScrollView {
+                VStack(spacing: ElekSpacing.md) {
+                    PastelCard(tone: ElekColor.lemonMist) {
+                        VStack(spacing: ElekSpacing.md) {
+                            badgeArtwork
+                            Text(badgeInfo.badge)
+                                .font(.elekTitle)
+                                .foregroundColor(ElekColor.ink)
+                                .multilineTextAlignment(.center)
+                            PastelPill(text: badgeInfo.type, tone: ElekColor.lilacMist)
+                            Text(badgeInfo.description)
+                                .font(.elekBody)
+                                .foregroundColor(ElekColor.inkSoft)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+
+                    PastelCard {
+                        Text("How to get it:")
+                            .font(.elekHeadline)
                             .foregroundColor(ElekColor.ink)
-                            .multilineTextAlignment(.center)
-                        PastelPill(text: badgeInfo.type, tone: ElekColor.lilac)
-                        Text(badgeInfo.description)
+                        Text(badgeInfo.howToGet)
                             .font(.elekBody)
                             .foregroundColor(ElekColor.inkSoft)
-                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .frame(maxWidth: .infinity)
                 }
-
-                PastelCard {
-                    Text("How to get it:")
-                        .font(.elekHeadline)
-                        .foregroundColor(ElekColor.ink)
-                    Text(badgeInfo.howToGet)
-                        .font(.elekBody)
-                        .foregroundColor(ElekColor.inkSoft)
-                }
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.vertical, ElekSpacing.md)
             }
-            .padding(.horizontal, ElekSpacing.lg)
-            .padding(.vertical, ElekSpacing.md)
         }
         .elekCanvas()
-        .navigationTitle("Badge Details")
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// The badge artwork on a white circle so it reads on the tinted card.

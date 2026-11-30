@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
@@ -69,7 +68,7 @@ fun PeopleScreen(nav: AppNavigator) {
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
+                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
                     verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
                 ) {
                     if (state.errorMessage != null) {
@@ -106,7 +105,7 @@ fun PeopleScreen(nav: AppNavigator) {
 private fun PersonRow(user: SimilarUser, onClick: () -> Unit) {
     PastelCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        padding = PaddingValues(ElekSpacing.Md)
+        padding = PaddingValues(ElekSpacing.Lg)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -118,10 +117,9 @@ private fun PersonRow(user: SimilarUser, onClick: () -> Unit) {
                 Text(
                     text = user.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     color = ElekColors.Ink
                 )
-                PastelPill(text = stringResource(R.string.main_people_age, user.age), tone = ElekColors.Blue)
+                PastelPill(text = stringResource(R.string.main_people_age, user.age), tone = ElekColors.BlueSoft)
             }
             Icon(
                 imageVector = Icons.Filled.KeyboardArrowRight,

@@ -41,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -54,6 +53,7 @@ import app.elek.elek.data.Message
 import app.elek.elek.navigation.AppNavigator
 import app.elek.elek.ui.bubbles.BubbleList
 import app.elek.elek.ui.bubbles.InputBar
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.ProfileImage
 import app.elek.elek.ui.theme.ElekColors
@@ -81,7 +81,7 @@ fun ChatDetailScreen(chatId: String, nav: AppNavigator) {
         topBar = {
             val participant = state.participant
             ElekTopBar(
-                title = participant?.name.orEmpty(),
+                title = "",
                 onBack = nav::back,
                 actions = {
                     if (participant == null) {
@@ -105,6 +105,10 @@ fun ChatDetailScreen(chatId: String, nav: AppNavigator) {
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().imePadding()) {
+            ElekScreenHeader(
+                title = state.participant?.name ?: stringResource(R.string.chat_user),
+                accent = ElekColors.Pink
+            )
             BubbleList(
                 items = items,
                 currentUserId = user?.id,
@@ -183,14 +187,13 @@ private fun ReplyPreview(message: Message, senderName: String, onCancel: () -> U
                 .width(4.dp)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(ElekRadius.Pill))
-                .background(ElekColors.Blue)
+                .background(ElekColors.BlueDeep)
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)) {
             Text(
                 text = senderName,
                 color = ElekColors.BlueDeep,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
                 maxLines = 1
             )
             Text(

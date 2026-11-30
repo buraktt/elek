@@ -2,12 +2,14 @@ import SwiftUI
 import UIKit
 
 /// The shared pastel palette of both clients (Android `ElekColors` in `ui/theme/Theme.kt`).
-/// Values, usage rules and the component map live in `.agents/docs/design.md`.
+/// Flat colour only: no gradients, no shadows. Usage rules live in `.agents/docs/design.md`.
 enum ElekColor {
-    // Canvas: the vertical screen gradient.
-    static let canvasTop = Color(hex: 0xFFF6FB)
-    static let canvasMid = Color(hex: 0xFBF8FF)
-    static let canvasBottom = Color(hex: 0xF2F7FF)
+    // Canvas: one flat off-white with a pink cast. There are no gradients anywhere.
+    static let canvas = Color(hex: 0xFCF7FB)
+    // Kept for call sites that still name the old gradient stops.
+    static let canvasTop = canvas
+    static let canvasMid = canvas
+    static let canvasBottom = canvas
 
     // Surfaces.
     static let surface = Color.white
@@ -48,45 +50,22 @@ enum ElekColor {
     static let error = Color(hex: 0xE8517A)
 }
 
-/// The only gradients in the app (Android `ElekGradients`).
-enum ElekGradient {
-    static let brand = LinearGradient(
-        colors: [ElekColor.pink, ElekColor.lilac, ElekColor.blue],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    static let warm = LinearGradient(
-        colors: [Color(hex: 0xFFB3CE), Color(hex: 0xFFD9C2)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    static let cool = LinearGradient(
-        colors: [ElekColor.blue, Color(hex: 0xB7A6F5)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    static let canvas = LinearGradient(
-        colors: [ElekColor.canvasTop, ElekColor.canvasMid, ElekColor.canvasBottom],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-}
-
 enum ElekRadius {
     static let card: CGFloat = 20
-    static let button: CGFloat = 18
+    static let button: CGFloat = 14
     static let pill: CGFloat = 100
-    static let sheet: CGFloat = 28
+    static let sheet: CGFloat = 24
     static let bar: CGFloat = 24
 }
 
+/// Whitespace carries the hierarchy, so the scale is generous.
 enum ElekSpacing {
     static let xs: CGFloat = 4
     static let sm: CGFloat = 8
     static let md: CGFloat = 12
     static let lg: CGFloat = 16
-    static let xl: CGFloat = 24
-    static let xxl: CGFloat = 32
+    static let xl: CGFloat = 28
+    static let xxl: CGFloat = 40
 }
 
 extension Color {
@@ -103,30 +82,30 @@ extension Color {
     }
 }
 
+/// Typography-first scale (Android `ElekTypography` in `ui/theme/Type.kt`).
+/// Everything is a clean sans-serif; headings are oversized and tightly tracked.
 extension Font {
-    /// The hand font for titles and buttons.
-    static func elekHand(_ size: CGFloat) -> Font {
-        .custom("HelvetiHand", size: size)
-    }
-
-    static let elekTitle = Font.elekHand(26)
-    static let elekHeadline = Font.elekHand(22)
-    static let elekButton = Font.elekHand(17)
+    static let elekDisplay = Font.system(size: 40, weight: .bold)
+    static let elekTitle = Font.system(size: 32, weight: .bold)
+    static let elekHeadline = Font.system(size: 22, weight: .semibold)
+    static let elekRowTitle = Font.system(size: 17, weight: .medium)
+    static let elekButton = Font.system(size: 16, weight: .semibold)
     static let elekBody = Font.system(size: 15)
-    static let elekCaption = Font.system(size: 12)
-    static let elekMonoSmall = Font.system(size: 11, design: .monospaced)
+    static let elekBodySmall = Font.system(size: 13)
+    static let elekCaption = Font.system(size: 13, weight: .medium)
+    static let elekMonoSmall = Font.system(size: 11, weight: .semibold)
 }
 
 // MARK: - Modifiers
 
 private struct ElekCanvas: ViewModifier {
     func body(content: Content) -> some View {
-        content.background(ElekGradient.canvas.ignoresSafeArea())
+        content.background(ElekColor.canvas.ignoresSafeArea())
     }
 }
 
 extension View {
-    /// Screen background: the vertical pastel canvas. Screens keep their content on top of it.
+    /// Screen background: one flat off-white. Screens keep their content on top of it.
     func elekCanvas() -> some View {
         modifier(ElekCanvas())
     }
@@ -139,57 +118,94 @@ extension View {
 
 // MARK: - Components
 
-/// Title block of a tab or list screen: hand-font title, optional muted subtitle and an
-/// optional trailing action (Android `ElekScreenHeader`).
+/// Title block of every screen: an oversized title, the thin colour rule and an optional
+/// muted subtitle (Android `ElekScreenHeader`). Pushed screens keep the navigation bar for the
+/// back button only, so the title appears exactly once, here.
 struct ElekScreenHeader<Trailing: View>: View {
     private let title: String
     private let subtitle: String?
+    private let overline: String?
     private let accent: Color
     private let trailing: Trailing
 
     init(
         title: String,
         subtitle: String? = nil,
+        overline: String? = nil,
         accent: Color = ElekColor.pink,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.title = title
         self.subtitle = subtitle
+        self.overline = overline
         self.accent = accent
         self.trailing = trailing()
     }
 
     var body: some View {
-        HStack(spacing: ElekSpacing.md) {
-            Circle()
-                .fill(LinearGradient(colors: [accent, ElekColor.blue], startPoint: .top, endPoint: .bottom))
-                .frame(width: 10, height: 10)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .top, spacing: ElekSpacing.sm) {
+            VStack(alignment: .leading, spacing: ElekSpacing.md) {
+                if let overline {
+                    Text(overline.uppercased())
+                        .font(.elekMonoSmall)
+                        .tracking(1.2)
+                        .foregroundColor(accent)
+                }
                 Text(title)
-                    .font(.elekTitle)
+                    .font(.elekDisplay)
+                    .tracking(-0.8)
                     .foregroundColor(ElekColor.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Capsule()
+                    .fill(accent)
+                    .frame(width: 28, height: 3)
                 if let subtitle {
                     Text(subtitle)
-                        .font(.elekCaption)
+                        .font(.elekBody)
                         .foregroundColor(ElekColor.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: ElekSpacing.sm)
+            .frame(maxWidth: .infinity, alignment: .leading)
             trailing
         }
         .padding(.horizontal, ElekSpacing.lg)
-        .padding(.vertical, ElekSpacing.md)
+        .padding(.top, ElekSpacing.sm)
+        .padding(.bottom, ElekSpacing.md)
     }
 }
 
 extension ElekScreenHeader where Trailing == EmptyView {
     /// Header without a trailing action: `ElekScreenHeader(title: "olaylar")`.
-    init(title: String, subtitle: String? = nil, accent: Color = ElekColor.pink) {
-        self.init(title: title, subtitle: subtitle, accent: accent) { EmptyView() }
+    init(title: String, subtitle: String? = nil, overline: String? = nil, accent: Color = ElekColor.pink) {
+        self.init(title: title, subtitle: subtitle, overline: overline, accent: accent) { EmptyView() }
     }
 }
 
-/// Card with the app's hard offset shadow and a hairline border (Android `PastelCard`).
+/// Small uppercase label that opens a list or group of cards (Android `SectionLabel`).
+struct SectionLabel: View {
+    let text: String
+    var color: Color = ElekColor.inkFaint
+
+    init(_ text: String, color: Color = ElekColor.inkFaint) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.elekMonoSmall)
+            .tracking(1.2)
+            .foregroundColor(color)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.vertical, ElekSpacing.sm)
+    }
+}
+
+/// Flat rounded rectangle: a hairline border and the tinted fill do the work, never a shadow
+/// (Android `PastelCard`).
 struct PastelCard<Content: View>: View {
     private let tone: Color
     private let padding: CGFloat
@@ -205,11 +221,7 @@ struct PastelCard<Content: View>: View {
         VStack(alignment: .leading, spacing: ElekSpacing.sm) { content }
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: ElekRadius.card)
-                    .fill(tone)
-                    .shadow(color: tone.elekShadow.opacity(0.7), radius: 0, x: 0, y: 4)
-            )
+            .background(RoundedRectangle(cornerRadius: ElekRadius.card).fill(tone))
             .overlay(
                 RoundedRectangle(cornerRadius: ElekRadius.card)
                     .stroke(ElekColor.hairline, lineWidth: 1)
@@ -217,14 +229,14 @@ struct PastelCard<Content: View>: View {
     }
 }
 
-/// Small rounded label for categories, states and counters (Android `PastelPill`).
+/// Flat capsule label for categories, states and counters (Android `PastelPill`).
 struct PastelPill: View {
     let text: String
-    var tone: Color = ElekColor.pink
+    var tone: Color = ElekColor.pinkSoft
     var systemImage: String?
 
     var body: some View {
-        HStack(spacing: ElekSpacing.xs) {
+        HStack(spacing: ElekSpacing.xs + 2) {
             if let systemImage {
                 Image(systemName: systemImage)
                     .font(.system(size: 11, weight: .semibold))
@@ -235,42 +247,26 @@ struct PastelPill: View {
         }
         .foregroundColor(ElekColor.ink)
         .padding(.horizontal, ElekSpacing.md)
-        .padding(.vertical, ElekSpacing.xs)
-        .background(Capsule().fill(tone.opacity(0.35)))
+        .padding(.vertical, 6)
+        .background(Capsule().fill(tone))
     }
 }
 
-/// Circular accent with an icon inside; used for list rows and setting groups.
+/// Rounded square accent with an icon inside; used for list rows and setting groups.
 struct PastelIconBadge: View {
     let systemImage: String
-    var tone: Color = ElekColor.pink
+    var tone: Color = ElekColor.pinkSoft
 
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(size: 17, weight: .semibold))
             .foregroundColor(ElekColor.ink)
             .frame(width: 40, height: 40)
-            .background(Circle().fill(tone.opacity(0.35)))
+            .background(RoundedRectangle(cornerRadius: 13).fill(tone))
     }
 }
 
 extension Color {
-    /// Soft tinted shadow: the fill with its brightness lowered, never a grey
-    /// (Android `Color.raisedShadow`).
-    var elekShadow: Color {
-        let uiColor = UIColor(self)
-        var hue: CGFloat = 0
-        var saturation: CGFloat = 0
-        var brightness: CGFloat = 0
-        var alpha: CGFloat = 0
-        guard uiColor.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) else {
-            return self
-        }
-        return Color(
-            UIColor(hue: hue, saturation: saturation, brightness: max(brightness - 0.18, 0.08), alpha: alpha)
-        )
-    }
-
     /// Ink on pastel fills, white only on deep tones (Android `Color.readableForeground`).
     var readableForeground: Color {
         let uiColor = UIColor(self)
@@ -301,11 +297,11 @@ enum ElekAppearance {
         let navBar = UINavigationBarAppearance()
         navBar.configureWithTransparentBackground()
         navBar.titleTextAttributes = [
-            .font: UIFont(name: "HelvetiHand", size: 20) ?? UIFont.systemFont(ofSize: 20, weight: .semibold),
+            .font: UIFont.systemFont(ofSize: 17, weight: .semibold),
             .foregroundColor: UIColor(ElekColor.ink),
         ]
         navBar.largeTitleTextAttributes = [
-            .font: UIFont(name: "HelvetiHand", size: 30) ?? UIFont.systemFont(ofSize: 30, weight: .bold),
+            .font: UIFont.systemFont(ofSize: 34, weight: .bold),
             .foregroundColor: UIColor(ElekColor.ink),
         ]
         UINavigationBar.appearance().standardAppearance = navBar

@@ -45,7 +45,8 @@ struct ChatScreen: View {
                 }
             }
             .elekCanvas()
-            .navigationTitle(LocalizedStrings.Home.chatTab)
+            // Tab root: the oversized ElekScreenHeader is the only title.
+            .navigationBarHidden(true)
             .onAppear {
                 viewModel.fetchChats()
             }
@@ -137,15 +138,15 @@ struct ChatListItemView: View {
                         // Name and Date Row
                         HStack(alignment: .center, spacing: ElekSpacing.sm) {
                             Text(participant?.name ?? LocalizedStrings.Chat.unknownUser)
-                                .font(.elekBody.weight(.semibold))
+                                .font(.elekRowTitle)
                                 .foregroundColor(ElekColor.ink)
                                 .lineLimit(1)
 
                             Spacer()
 
                             Text(formatDate(chat.updatedAt))
-                                .font(.elekMonoSmall)
-                                .foregroundColor(ElekColor.inkSoft)
+                                .font(.elekBodySmall)
+                                .foregroundColor(ElekColor.inkFaint)
                         }
 
                         // Last Message
@@ -166,7 +167,7 @@ struct ChatListItemView: View {
                         }
                     }
                 }
-                .padding(ElekSpacing.md)
+                .padding(ElekSpacing.lg)
             }
         }
         .buttonStyle(PlainButtonStyle())

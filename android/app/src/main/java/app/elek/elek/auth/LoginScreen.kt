@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.BuildConfig
 import app.elek.elek.R
 import app.elek.elek.common.appViewModel
+import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.RaisedButton
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekRadius
@@ -70,45 +71,55 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             .elekCanvas()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Xl),
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg, Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xl, Alignment.CenterVertically)
     ) {
         LoginMark()
         Text(
             text = stringResource(R.string.main_login_welcome),
-            style = MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.displayLarge,
             color = ElekColors.Ink
         )
-        PastelTextField(
-            value = state.email,
-            onValueChange = vm::onEmailChange,
-            placeholder = stringResource(R.string.main_login_email_placeholder),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { vm.submitEmail() }),
-            modifier = Modifier.fillMaxWidth()
+        Box(
+            modifier = Modifier
+                .width(28.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(ElekColors.Pink)
         )
-        state.errorMessage?.let {
-            Text(
-                text = it.asString(),
-                style = MaterialTheme.typography.bodySmall,
-                color = ElekColors.Error,
+        // One white card holds the whole form; the buttons stay full width and flat.
+        PastelCard(modifier = Modifier.fillMaxWidth()) {
+            PastelTextField(
+                value = state.email,
+                onValueChange = vm::onEmailChange,
+                placeholder = stringResource(R.string.main_login_email_placeholder),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { vm.submitEmail() }),
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-        RaisedButton(
-            title = stringResource(R.string.main_login_register_button),
-            backgroundColor = ElekColors.Pink,
-            onClick = vm::submitEmail,
-            enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth()
-        )
-        GoogleButton(
-            enabled = !state.isLoading,
-            onClick = {
-                vm.signInWithGoogle { clientId -> requestGoogleIdToken(context, clientId) }
+            state.errorMessage?.let {
+                Text(
+                    text = it.asString(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ElekColors.Error,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-        )
+            RaisedButton(
+                title = stringResource(R.string.main_login_register_button),
+                backgroundColor = ElekColors.Pink,
+                onClick = vm::submitEmail,
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth().padding(top = ElekSpacing.Xs)
+            )
+            GoogleButton(
+                enabled = !state.isLoading,
+                onClick = {
+                    vm.signInWithGoogle { clientId -> requestGoogleIdToken(context, clientId) }
+                }
+            )
+        }
         if (state.isLoading) CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
     }
 
@@ -122,30 +133,14 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     }
 }
 
-/** The app mark on the pink / blue pastel composition of the login screen. */
+/** The app mark, flat on the canvas: no ring, no decoration under the oversized wordmark. */
 @Composable
 private fun LoginMark() {
-    Box(modifier = Modifier.size(200.dp), contentAlignment = Alignment.Center) {
-        Box(
-            modifier = Modifier
-                .size(148.dp)
-                .align(Alignment.TopStart)
-                .clip(CircleShape)
-                .background(ElekColors.PinkMist)
-        )
-        Box(
-            modifier = Modifier
-                .size(132.dp)
-                .align(Alignment.BottomEnd)
-                .clip(CircleShape)
-                .background(ElekColors.BlueMist)
-        )
-        Image(
-            painter = painterResource(R.drawable.img_elek),
-            contentDescription = null,
-            modifier = Modifier.size(140.dp)
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.img_elek),
+        contentDescription = null,
+        modifier = Modifier.size(104.dp)
+    )
 }
 
 /** Surface fill with a hairline border, so it stays quiet next to the pink primary button. */
@@ -168,13 +163,12 @@ private fun GoogleButton(enabled: Boolean, onClick: () -> Unit) {
         Text(
             text = "G",
             color = if (enabled) ElekColors.PinkDeep else ElekColors.InkFaint,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.labelLarge
         )
         Text(
             text = stringResource(R.string.main_login_google_button),
             color = labelColor,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }

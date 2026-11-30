@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Same light pastel theme as values/themes.xml: the design has one appearance. -->
     <style name="Theme.Elek" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/canvas_top</item>
+        <item name="android:windowBackground">@color/canvas</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

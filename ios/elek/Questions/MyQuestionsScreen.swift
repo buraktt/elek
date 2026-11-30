@@ -7,42 +7,48 @@ struct MyQuestionsScreen: View {
 
     var body: some View {
         NavigationView {
-            List(viewModel.votes) { vote in
-                Button(action: {
-                    onSelectQuestion(vote.questionId)
-                }) {
-                    VStack(alignment: .leading, spacing: ElekSpacing.xs) {
-                        Text(vote.question)
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
-                            .foregroundColor(ElekColor.ink)
-                        Text(vote.choice)
-                            .font(.elekCaption)
+            VStack(spacing: 0) {
+                ElekScreenHeader(title: LocalizedStrings.MyQuestions.myVotedQuestionsTitle, accent: ElekColor.pink) {
+                    Button(action: {
+                        presentationMode.wrappedValue.dismiss()
+                    }) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(ElekColor.inkSoft)
+                            .frame(width: 40, height: 40)
                     }
                 }
-                .listRowBackground(ElekColor.surface)
-                .onAppear {
-                    if self.viewModel.votes.last?.id == vote.id {
-                        self.viewModel.fetchMyVotedQuestions(before: vote.id)
+
+                List(viewModel.votes) { vote in
+                    Button(action: {
+                        onSelectQuestion(vote.questionId)
+                    }) {
+                        VStack(alignment: .leading, spacing: ElekSpacing.xs) {
+                            Text(vote.question)
+                                .font(.elekRowTitle)
+                                .foregroundColor(ElekColor.ink)
+                                .multilineTextAlignment(.leading)
+                            Text(vote.choice)
+                                .font(.elekCaption)
+                                .foregroundColor(ElekColor.inkSoft)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, ElekSpacing.xs)
+                    }
+                    .listRowBackground(ElekColor.surface)
+                    .listRowSeparator(.visible)
+                    .onAppear {
+                        if self.viewModel.votes.last?.id == vote.id {
+                            self.viewModel.fetchMyVotedQuestions(before: vote.id)
+                        }
                     }
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
-            .scrollContentBackground(.hidden)
             .elekCanvas()
-            .navigationTitle(LocalizedStrings.MyQuestions.myVotedQuestionsTitle)
-            .navigationBarItems(trailing: Button(action: {
-                presentationMode.wrappedValue.dismiss()
-            }) {
-                ZStack {
-                    // Circle()
-                    //     .fill(Color.gray.opacity(0.2))
-                    //     .frame(width: 30, height: 30)
-                    Image(systemName: "xmark")
-                        .font(.system(size: 12))
-                        .foregroundColor(ElekColor.inkSoft)
-                }
-            })
+            // The header above carries the title; the bar only stays for the layout.
+            .navigationBarHidden(true)
             .onAppear {
                 if viewModel.votes.isEmpty {
                     viewModel.fetchMyVotedQuestions()

@@ -11,24 +11,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.elek.elek.R
 import app.elek.elek.data.BadgeInfo
 import app.elek.elek.navigation.AppNavigator
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekRadius
 import app.elek.elek.ui.theme.ElekSpacing
-import app.elek.elek.ui.theme.HelvetiHand
 
 /**
  * The badges a user needs (or must not own) to answer a question (iOS `BadgeErrorView`).
@@ -46,8 +43,6 @@ fun BadgeErrorView(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 4.dp)
-            .shadow(6.dp, shape)
             .clip(shape)
             .background(ElekColors.PinkMist)
             .border(1.dp, ElekColors.Hairline, shape)
@@ -56,9 +51,7 @@ fun BadgeErrorView(
     ) {
         Text(
             text = stringResource(R.string.questions_badges_not_met),
-            fontFamily = HelvetiHand,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall,
             color = ElekColors.Ink,
             modifier = Modifier.padding(bottom = ElekSpacing.Xl)
         )
@@ -76,10 +69,8 @@ private fun BadgeSection(title: String, badges: List<String>?, nav: AppNavigator
     ) {
         Text(
             text = title,
-            fontFamily = HelvetiHand,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            color = ElekColors.InkSoft
+            style = MaterialTheme.typography.labelSmall,
+            color = ElekColors.InkFaint
         )
         badges.forEach { badge ->
             BadgeRow(badge) {
@@ -104,6 +95,6 @@ private fun BadgeRow(badge: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
     ) {
         Image(painter = painterResource(BadgeInfo.forBadge(badge).image), contentDescription = null, modifier = Modifier.size(40.dp))
-        Text(text = badge, fontSize = 16.sp, color = ElekColors.Ink)
+        Text(text = badge, style = MaterialTheme.typography.titleSmall, color = ElekColors.Ink)
     }
 }

@@ -12,53 +12,57 @@ struct CommunicationSettingsScreen: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: ElekSpacing.md) {
-                ElekScreenHeader(title: LocalizedStrings.Communication.screenTitle, accent: ElekColor.blue)
+        VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Communication.screenTitle, accent: ElekColor.blue)
 
-                sectionPill(LocalizedStrings.Communication.chatThresholdHeader, tone: ElekColor.pink)
-                PastelCard(tone: ElekColor.surface) {
-                    HStack(spacing: ElekSpacing.md) {
-                        Slider(value: $chatThreshold, in: 0 ... 100, step: 1)
-                            .tint(ElekColor.pinkDeep)
-                        PastelPill(text: "\(Int(chatThreshold))", tone: ElekColor.pink)
+            ScrollView {
+                VStack(spacing: ElekSpacing.md) {
+                    sectionPill(LocalizedStrings.Communication.chatThresholdHeader)
+                    PastelCard(tone: ElekColor.surface) {
+                        HStack(spacing: ElekSpacing.md) {
+                            Slider(value: $chatThreshold, in: 0 ... 100, step: 1)
+                                .tint(ElekColor.pinkDeep)
+                            PastelPill(text: "\(Int(chatThreshold))", tone: ElekColor.pinkSoft)
+                        }
                     }
-                }
 
-                sectionPill(LocalizedStrings.Communication.notificationsHeader, tone: ElekColor.blue)
-                PastelCard(tone: ElekColor.surface) {
-                    VStack(spacing: ElekSpacing.md) {
-                        toggleRow(LocalizedStrings.Communication.notifyOnPublish, isOn: $notifyOnPublish, tone: ElekColor.pinkDeep)
-                        hairlineDivider
-                        toggleRow(LocalizedStrings.Communication.notifyOnFollow, isOn: $notifyOnFollow, tone: ElekColor.blueDeep)
-                        hairlineDivider
-                        toggleRow(LocalizedStrings.Communication.notifyOnReply, isOn: $notifyOnReply, tone: ElekColor.pinkDeep)
+                    sectionPill(LocalizedStrings.Communication.notificationsHeader)
+                    PastelCard(tone: ElekColor.surface) {
+                        VStack(spacing: ElekSpacing.md) {
+                            toggleRow(LocalizedStrings.Communication.notifyOnPublish, isOn: $notifyOnPublish, tone: ElekColor.pinkDeep)
+                            hairlineDivider
+                            toggleRow(LocalizedStrings.Communication.notifyOnFollow, isOn: $notifyOnFollow, tone: ElekColor.blueDeep)
+                            hairlineDivider
+                            toggleRow(LocalizedStrings.Communication.notifyOnReply, isOn: $notifyOnReply, tone: ElekColor.pinkDeep)
+                        }
                     }
-                }
 
-                if let errorMessage = errorMessage {
-                    PastelCard(tone: ElekColor.peachMist) {
-                        Text(errorMessage)
-                            .font(.elekBody)
-                            .foregroundColor(ElekColor.error)
+                    if let errorMessage = errorMessage {
+                        PastelCard(tone: ElekColor.peachMist) {
+                            Text(errorMessage)
+                                .font(.elekBody)
+                                .foregroundColor(ElekColor.error)
+                        }
                     }
-                }
 
-                RaisedButton(
-                    title: saving ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit,
-                    backgroundColor: ElekColor.pink
-                ) {
-                    save()
+                    RaisedButton(
+                        title: saving ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit,
+                        backgroundColor: ElekColor.pink
+                    ) {
+                        save()
+                    }
+                    .disabled(saving)
+                    .opacity(saving ? 0.6 : 1)
+                    .padding(.top, ElekSpacing.sm)
                 }
-                .disabled(saving)
-                .opacity(saving ? 0.6 : 1)
-                .padding(.top, ElekSpacing.sm)
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.bottom, ElekSpacing.xl)
             }
-            .padding(.horizontal, ElekSpacing.lg)
-            .padding(.bottom, ElekSpacing.xl)
         }
         .elekCanvas()
-        .navigationTitle(LocalizedStrings.Communication.screenTitle)
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             loadFromStore()
         }
@@ -67,20 +71,16 @@ struct CommunicationSettingsScreen: View {
         }
     }
 
-    /// Section label as a pastel pill, alternating pink and blue down the screen.
-    private func sectionPill(_ text: String, tone: Color) -> some View {
-        HStack {
-            PastelPill(text: text, tone: tone)
-            Spacer(minLength: ElekSpacing.sm)
-        }
-        .padding(.horizontal, ElekSpacing.xs)
+    /// Uppercase section label that opens a group of settings cards.
+    private func sectionPill(_ text: String) -> some View {
+        SectionLabel(text)
     }
 
     /// A setting row: ink label and a switch in the pink or blue pastel pair.
     private func toggleRow(_ title: String, isOn: Binding<Bool>, tone: Color) -> some View {
         Toggle(isOn: isOn) {
             Text(title)
-                .font(.elekBody)
+                .font(.elekRowTitle)
                 .foregroundColor(ElekColor.ink)
                 .multilineTextAlignment(.leading)
         }

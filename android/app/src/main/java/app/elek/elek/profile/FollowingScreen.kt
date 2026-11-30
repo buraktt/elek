@@ -78,7 +78,7 @@ private fun FollowingRow(user: FollowedUser, onOpen: () -> Unit, onUnfollow: () 
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(ElekRadius.Card))
-                    .background(ElekColors.Pink)
+                    .background(ElekColors.PinkSoft)
                     .padding(horizontal = ElekSpacing.Xl),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
@@ -86,14 +86,14 @@ private fun FollowingRow(user: FollowedUser, onOpen: () -> Unit, onUnfollow: () 
                 Icon(
                     imageVector = Icons.Filled.Delete,
                     contentDescription = stringResource(R.string.profile_following_remove),
-                    tint = ElekColors.Ink
+                    tint = ElekColors.PinkDeep
                 )
             }
         },
         dismissContent = {
             PastelCard(
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
-                padding = PaddingValues(ElekSpacing.Md)
+                padding = PaddingValues(ElekSpacing.Lg)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

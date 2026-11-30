@@ -11,8 +11,16 @@ struct VotersScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Question.votersTitle, accent: ElekColor.blue)
+
             // Reuse QuestionPreview for consistent question display and show the selected choice
             QuestionPreview(questionText: question, choiceText: choice)
+                .background(
+                    RoundedRectangle(cornerRadius: ElekRadius.card)
+                        .fill(ElekColor.blueMist)
+                )
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.bottom, ElekSpacing.md)
             if isLoading {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
@@ -27,11 +35,10 @@ struct VotersScreen: View {
                             ProfileImageView(imageUrl: voter.profileImage, size: 40, useThumbnail: true, ring: true)
                             VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                                 Text(voter.name)
-                                    .font(.elekBody)
-                                    .fontWeight(.semibold)
+                                    .font(.elekRowTitle)
                                     .foregroundColor(ElekColor.ink)
                                 Text("Age: \(voter.age)")
-                                    .font(.elekCaption)
+                                    .font(.elekBodySmall)
                                     .foregroundColor(ElekColor.inkSoft)
                             }
                         }
@@ -44,7 +51,9 @@ struct VotersScreen: View {
         }
         .elekCanvas()
         .onAppear(perform: loadVoters)
-        .navigationTitle("Voters")
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func loadVoters() {

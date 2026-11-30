@@ -141,11 +141,12 @@ Keep model decoding stable: ApiService uses `JSONDecoder()` without special stra
 
 ## Design system
 
-- Colors, gradients, radii, spacing and the shared view components (`ElekScreenHeader`,
-  `PastelCard`, `PastelPill`, `PastelIconBadge`, the restyled `RaisedBox`/`RaisedButton`)
+- Colors, type, radii, spacing and the shared view components (`ElekScreenHeader`,
+  `SectionLabel`, `PastelCard`, `PastelPill`, `PastelIconBadge`, `RaisedBox`/`RaisedButton`)
   live in `elek/Common/DesignSystem.swift`; the values and rules are in
-  `.agents/docs/design.md`. Screens take colors only from `ElekColor`/`ElekGradient`
-  and must not hardcode one.
+  `.agents/docs/design.md`. The design is flat: no gradients, no shadows and no
+  custom font families. Screens take colors and fonts only from `ElekColor`/`Font.elek*`
+  and must not hardcode either.
 - The palette is light-only: `UIUserInterfaceStyle` is `Light` in `Info.plist` and
   the tab/navigation bar appearance is applied once in `ElekAppearance.configure()`.
 - `NavigationState.selectedTab` is a `HomeTab` case; never a raw index.

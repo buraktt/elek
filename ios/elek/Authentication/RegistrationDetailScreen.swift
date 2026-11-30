@@ -16,13 +16,12 @@ struct RegistrationDetailScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: ElekSpacing.lg) {
-                Text(LocalizedStrings.RegistrationDetail.completeRegistration)
-                    .font(.elekTitle)
-                    .foregroundColor(ElekColor.ink)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, ElekSpacing.xl)
+            ElekScreenHeader(
+                title: LocalizedStrings.RegistrationDetail.completeRegistration,
+                accent: ElekColor.blue
+            )
 
+            VStack(spacing: ElekSpacing.lg) {
                 PastelCard(tone: ElekColor.surface) {
                     fieldLabel(LocalizedStrings.RegistrationDetail.nameLabel)
                     TextField("", text: $name)
@@ -66,14 +65,14 @@ struct RegistrationDetailScreen: View {
 
                 if let errorMessage = errorMessage {
                     Text(errorMessage)
-                        .font(.elekCaption)
+                        .font(.elekBodySmall)
                         .foregroundColor(ElekColor.error)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 RaisedButton(
                     title: isLoading ? LocalizedStrings.Common.submitting : LocalizedStrings.Common.submit,
-                    backgroundColor: ElekColor.blue
+                    backgroundColor: ElekColor.pink
                 ) {
                     submit()
                 }
@@ -84,13 +83,15 @@ struct RegistrationDetailScreen: View {
             .padding(.bottom, ElekSpacing.xl)
         }
         .elekCanvas()
+        // The header inside the content owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Field caption above an input: soft ink, small caps weight.
+    /// Field caption above an input: quiet ink above the control.
     private func fieldLabel(_ text: String) -> some View {
         Text(text)
-            .font(.elekBody)
-            .fontWeight(.semibold)
+            .font(.elekCaption)
             .foregroundColor(ElekColor.inkSoft)
     }
 

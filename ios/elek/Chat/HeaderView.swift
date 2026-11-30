@@ -7,9 +7,9 @@ struct HeaderView: View {
     var id: String? = nil
 
     var body: some View {
-        Text(text)
+        Text(text.uppercased())
             .font(.elekMonoSmall)
-            .bold()
+            .tracking(1.2)
             .foregroundColor(ElekColor.inkSoft)
             .padding(.horizontal, ElekSpacing.md)
             .padding(.vertical, ElekSpacing.xs)

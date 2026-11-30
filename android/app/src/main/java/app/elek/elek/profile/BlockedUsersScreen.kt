@@ -50,7 +50,7 @@ fun BlockedUsersScreen(nav: AppNavigator) {
 private fun BlockedRow(name: String, profileImage: String?, onUnblock: () -> Unit) {
     PastelCard(
         modifier = Modifier.fillMaxWidth(),
-        padding = PaddingValues(ElekSpacing.Md)
+        padding = PaddingValues(ElekSpacing.Lg)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

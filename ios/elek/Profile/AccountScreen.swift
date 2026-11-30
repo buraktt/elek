@@ -15,18 +15,19 @@ struct AccountScreen: View {
                 ElekScreenHeader(title: LocalizedStrings.Common.account, accent: ElekColor.pink)
 
                 ScrollView {
-                    VStack(spacing: ElekSpacing.lg) {
+                    VStack(spacing: ElekSpacing.xl) {
                         if let user = userStore.user {
                             accountHeader(user)
                         }
 
-                        VStack(spacing: ElekSpacing.sm) {
+                        menuGroup {
                             menuLink(
                                 FollowingScreen(),
                                 icon: "person.2.fill",
                                 title: LocalizedStrings.Following.followingTitle,
                                 tone: ElekColor.blue
                             )
+                            rowDivider
                             menuLink(
                                 FollowedQuestionsScreen(),
                                 icon: "questionmark.bubble.fill",
@@ -34,6 +35,7 @@ struct AccountScreen: View {
                                 tone: ElekColor.lilac
                             )
                             if let userId = userStore.user?.id {
+                                rowDivider
                                 menuLink(
                                     BadgesScreen(userId: userId),
                                     icon: "rosette",
@@ -43,31 +45,35 @@ struct AccountScreen: View {
                             }
                         }
 
-                        VStack(spacing: ElekSpacing.sm) {
+                        menuGroup {
                             menuLink(
                                 CategorySelectionScreen(),
                                 icon: "square.grid.2x2.fill",
                                 title: LocalizedStrings.Common.categories,
                                 tone: ElekColor.mint
                             )
+                            rowDivider
                             menuLink(
                                 CommunicationSettingsScreen(),
                                 icon: "bubble.left.and.bubble.right.fill",
                                 title: LocalizedStrings.Communication.screenTitle,
                                 tone: ElekColor.blue
                             )
+                            rowDivider
                             menuLink(
                                 BlockedUsersScreen(),
                                 icon: "hand.raised.fill",
                                 title: LocalizedStrings.BlockedUsers.blockedUsersTitle,
                                 tone: ElekColor.peach
                             )
+                            rowDivider
                             menuLink(
                                 ChangePasswordScreen(),
                                 icon: "lock.fill",
                                 title: LocalizedStrings.Account.changePassword,
                                 tone: ElekColor.lilac
                             )
+                            rowDivider
                             menuLink(
                                 DeleteAccountScreen(onLogout: {
                                     navigationState.popToRoot = true
@@ -91,6 +97,14 @@ struct AccountScreen: View {
                             )
                         }
                         .buttonStyle(PlainButtonStyle())
+                        .background(
+                            RoundedRectangle(cornerRadius: ElekRadius.card)
+                                .fill(ElekColor.surface)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: ElekRadius.card)
+                                .stroke(ElekColor.hairline, lineWidth: 1)
+                        )
                         .alert(isPresented: $showingLogoutAlert) {
                             Alert(
                                 title: Text(LocalizedStrings.Account.logoutConfirmationTitle),
@@ -110,7 +124,8 @@ struct AccountScreen: View {
                 }
             }
             .elekCanvas()
-            .navigationTitle(LocalizedStrings.Common.account)
+            // Tab root: the oversized ElekScreenHeader is the only title.
+            .navigationBarHidden(true)
             .actionSheet(isPresented: $showingActionSheet) {
                 var buttons: [ActionSheet.Button] = [
                     .default(Text(LocalizedStrings.Account.takePhoto)) {
@@ -191,7 +206,26 @@ struct AccountScreen: View {
         .buttonStyle(PlainButtonStyle())
     }
 
-    /// Pastel icon badge, ink label and a faint chevron on a white card.
+    /// A group of setting rows on one white rounded card, separated by hairline dividers.
+    private func menuGroup<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 0) { content() }
+            .background(RoundedRectangle(cornerRadius: ElekRadius.card).fill(ElekColor.surface))
+            .clipShape(RoundedRectangle(cornerRadius: ElekRadius.card))
+            .overlay(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .stroke(ElekColor.hairline, lineWidth: 1)
+            )
+    }
+
+    /// Hairline between two rows, inset to the label.
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(ElekColor.hairline)
+            .frame(height: 1)
+            .padding(.leading, 68)
+    }
+
+    /// Pastel icon badge, ink label and a faint chevron on a full-bleed row.
     private func menuRowLabel(
         icon: String,
         title: String,
@@ -199,22 +233,22 @@ struct AccountScreen: View {
         labelColor: Color,
         showsChevron: Bool
     ) -> some View {
-        PastelCard(tone: ElekColor.surface, padding: ElekSpacing.md) {
-            HStack(spacing: ElekSpacing.md) {
-                PastelIconBadge(systemImage: icon, tone: tone)
-                Text(title)
-                    .font(.elekBody)
-                    .fontWeight(.semibold)
-                    .foregroundColor(labelColor)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: ElekSpacing.sm)
-                if showsChevron {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(ElekColor.inkFaint)
-                }
+        HStack(spacing: ElekSpacing.lg) {
+            PastelIconBadge(systemImage: icon, tone: tone)
+            Text(title)
+                .font(.elekRowTitle)
+                .foregroundColor(labelColor)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: ElekSpacing.sm)
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(ElekColor.inkFaint)
             }
         }
+        .padding(.horizontal, ElekSpacing.lg)
+        .padding(.vertical, ElekSpacing.md)
+        .contentShape(Rectangle())
     }
 
     private func removeImage() {

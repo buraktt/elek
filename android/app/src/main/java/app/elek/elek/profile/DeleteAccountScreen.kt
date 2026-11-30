@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.common.appViewModel
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.PastelIconBadge
@@ -42,59 +43,67 @@ fun DeleteAccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = { ElekTopBar(title = stringResource(R.string.profile_account_delete_account), onBack = nav::back) }
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        topBar = { ElekTopBar(title = "", onBack = nav::back) }
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(ElekSpacing.Lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg, Alignment.CenterVertically)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PastelCard(
-                modifier = Modifier.fillMaxWidth(),
-                tone = ElekColors.PinkMist,
-                padding = PaddingValues(ElekSpacing.Xl)
+            ElekScreenHeader(
+                title = stringResource(R.string.profile_account_delete_account),
+                accent = ElekColors.Pink
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = ElekSpacing.Lg),
+                verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xl)
             ) {
-                Column(
+                PastelCard(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+                    tone = ElekColors.PinkMist,
+                    padding = PaddingValues(ElekSpacing.Xl)
                 ) {
-                    PastelIconBadge(icon = Icons.Filled.Warning, tone = ElekColors.Pink)
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+                    ) {
+                        PastelIconBadge(icon = Icons.Filled.Warning, tone = ElekColors.Pink)
+                        Text(
+                            text = stringResource(R.string.profile_delete_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = ElekColors.Ink,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = stringResource(R.string.profile_delete_warning),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ElekColors.InkSoft,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+                state.errorMessage?.let {
                     Text(
-                        text = stringResource(R.string.profile_delete_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = ElekColors.Ink,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = stringResource(R.string.profile_delete_warning),
+                        text = it.ifBlank { stringResource(R.string.common_unknown_error) },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = ElekColors.InkSoft,
+                        color = ElekColors.Error,
                         textAlign = TextAlign.Center
                     )
                 }
-            }
-            state.errorMessage?.let {
-                Text(
-                    text = it.ifBlank { stringResource(R.string.common_unknown_error) },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ElekColors.Error,
-                    textAlign = TextAlign.Center
-                )
-            }
-            if (state.isLoading) {
-                CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
-            } else {
-                RaisedButton(
-                    title = stringResource(R.string.profile_delete_button),
-                    backgroundColor = ElekColors.Pink,
-                    onClick = { viewModel.setConfirmation(true) },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (state.isLoading) {
+                    CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
+                } else {
+                    RaisedButton(
+                        title = stringResource(R.string.profile_delete_button),
+                        backgroundColor = ElekColors.Pink,
+                        onClick = { viewModel.setConfirmation(true) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
@@ -106,13 +115,14 @@ fun DeleteAccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
             title = {
                 Text(
                     text = stringResource(R.string.profile_delete_confirm_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = ElekColors.Ink
                 )
             },
             text = {
                 Text(
                     text = stringResource(R.string.profile_delete_confirm_message),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.InkSoft
                 )
             },

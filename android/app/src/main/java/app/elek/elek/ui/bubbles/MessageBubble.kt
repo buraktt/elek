@@ -12,15 +12,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekRadius
 import app.elek.elek.ui.theme.ElekSpacing
@@ -53,10 +52,9 @@ fun MessageBubble(
         ) {
             if (username != null) {
                 Text(
-                    text = username,
-                    color = ElekColors.InkSoft,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = username.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ElekColors.InkFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -65,12 +63,16 @@ fun MessageBubble(
             Row(horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm), verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = text,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.Ink,
-                    fontSize = 16.sp,
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 if (time != null) {
-                    Text(text = time, color = ElekColors.InkSoft, fontSize = 11.sp)
+                    Text(
+                        text = time,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ElekColors.InkFaint
+                    )
                 }
             }
         }
@@ -91,8 +93,8 @@ private fun HighlightBlock(highlight: BubbleHighlight, isCurrentUser: Boolean) {
     when (highlight) {
         is BubbleHighlight.Choice -> Text(
             text = highlight.text,
+            style = MaterialTheme.typography.bodySmall,
             color = ElekColors.Ink,
-            fontSize = 12.sp,
             modifier = Modifier
                 .background(
                     if (isCurrentUser) ElekColors.MintMist else ElekColors.PeachMist,
@@ -109,14 +111,13 @@ private fun HighlightBlock(highlight: BubbleHighlight, isCurrentUser: Boolean) {
         ) {
             Text(
                 text = highlight.senderName,
-                color = ElekColors.PinkDeep,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.labelSmall,
+                color = ElekColors.PinkDeep
             )
             Text(
                 text = highlight.content,
+                style = MaterialTheme.typography.bodySmall,
                 color = ElekColors.InkSoft,
-                fontSize = 12.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )

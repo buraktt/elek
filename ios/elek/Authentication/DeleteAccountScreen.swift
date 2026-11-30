@@ -30,7 +30,7 @@ struct DeleteAccountScreen: View {
 
                 if let errorMessage = errorMessage {
                     Text(errorMessage)
-                        .font(.elekCaption)
+                        .font(.elekBodySmall)
                         .foregroundColor(ElekColor.error)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -60,7 +60,9 @@ struct DeleteAccountScreen: View {
             }
         }
         .elekCanvas()
-        .navigationTitle(LocalizedStrings.Account.deleteAccount)
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func deleteAccount() {

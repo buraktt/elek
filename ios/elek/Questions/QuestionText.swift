@@ -7,10 +7,14 @@ struct QuestionText: View {
     var body: some View {
         RaisedBox(boxColor: ElekColor.pinkMist) {
             Text(text)
-                .font(.elekHeadline)
+                .font(.elekTitle)
+                .tracking(-0.5)
                 .foregroundColor(ElekColor.ink)
                 .multilineTextAlignment(.center)
-                .padding(.vertical, ElekSpacing.lg)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, ElekSpacing.xl)
                 .padding(.horizontal, ElekSpacing.lg)
         }
     }

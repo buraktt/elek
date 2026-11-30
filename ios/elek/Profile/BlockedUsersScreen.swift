@@ -5,41 +5,46 @@ struct BlockedUsersScreen: View {
 
     var body: some View {
         NavigationView {
-            List(viewModel.users) { user in
-                PastelCard(padding: ElekSpacing.md) {
-                    HStack(spacing: ElekSpacing.md) {
-                        ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true, ring: true)
-                        Text(user.name)
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
-                            .foregroundColor(ElekColor.ink)
-                        Spacer(minLength: ElekSpacing.sm)
-                        Button(action: {
-                            viewModel.unblockUser(user)
-                        }) {
-                            Text(LocalizedStrings.BlockedUsers.unblock)
-                                .font(.elekButton)
-                                .foregroundColor(ElekColor.error)
-                                .padding(.horizontal, ElekSpacing.md)
-                                .padding(.vertical, ElekSpacing.xs)
-                                .background(Capsule().fill(ElekColor.peachMist))
+            VStack(spacing: 0) {
+                ElekScreenHeader(title: LocalizedStrings.BlockedUsers.blockedUsersTitle, accent: ElekColor.peach)
+
+                List(viewModel.users) { user in
+                    PastelCard(padding: ElekSpacing.lg) {
+                        HStack(spacing: ElekSpacing.md) {
+                            ProfileImageView(imageUrl: user.profileImage, size: 40, useThumbnail: true, ring: true)
+                            Text(user.name)
+                                .font(.elekRowTitle)
+                                .foregroundColor(ElekColor.ink)
+                            Spacer(minLength: ElekSpacing.sm)
+                            Button(action: {
+                                viewModel.unblockUser(user)
+                            }) {
+                                Text(LocalizedStrings.BlockedUsers.unblock)
+                                    .font(.elekButton)
+                                    .foregroundColor(ElekColor.error)
+                                    .padding(.horizontal, ElekSpacing.md)
+                                    .padding(.vertical, ElekSpacing.xs)
+                                    .background(Capsule().fill(ElekColor.peachMist))
+                            }
+                            .buttonStyle(PlainButtonStyle())
                         }
-                        .buttonStyle(PlainButtonStyle())
                     }
-                }
-                .onAppear {
-                    if self.viewModel.users.last?.id == user.id {
-                        self.viewModel.fetchBlockedUsers(before: user.id)
+                    .onAppear {
+                        if self.viewModel.users.last?.id == user.id {
+                            self.viewModel.fetchBlockedUsers(before: user.id)
+                        }
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: ElekSpacing.xs, leading: ElekSpacing.lg, bottom: ElekSpacing.xs, trailing: ElekSpacing.lg))
                 }
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: ElekSpacing.xs, leading: ElekSpacing.lg, bottom: ElekSpacing.xs, trailing: ElekSpacing.lg))
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .elekCanvas()
-            .navigationTitle(LocalizedStrings.BlockedUsers.blockedUsersTitle)
+            // Pushed screen: the bar keeps the back arrow, the header owns the title.
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 if viewModel.users.isEmpty {
                     viewModel.fetchBlockedUsers()

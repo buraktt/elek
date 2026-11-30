@@ -8,16 +8,19 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * The shared pastel palette of both clients (iOS `ElekColor` in `Common/DesignSystem.swift`).
- * Values, usage rules and the component map live in `.agents/docs/design.md`.
+ * Flat colour only: no gradients, no shadows. Usage rules live in `.agents/docs/design.md`.
  *
  * The design is light-only, so [ElekTheme] always uses this scheme; the legacy names at the
  * bottom keep pre-redesign call sites compiling by pointing at pastel tones.
  */
 object ElekColors {
-    // Canvas: the vertical screen gradient.
-    val CanvasTop = Color(0xFFFFF6FB)
-    val CanvasMid = Color(0xFFFBF8FF)
-    val CanvasBottom = Color(0xFFF2F7FF)
+    // Canvas: one flat off-white with a pink cast. There are no gradients anywhere.
+    val Canvas = Color(0xFFFCF7FB)
+
+    // Kept for call sites that still name the old gradient stops.
+    val CanvasTop = Canvas
+    val CanvasMid = Canvas
+    val CanvasBottom = Canvas
 
     // Surfaces.
     val Surface = Color(0xFFFFFFFF)
@@ -86,7 +89,7 @@ private val PastelColors = lightColorScheme(
     onTertiary = Color.White,
     tertiaryContainer = ElekColors.LilacMist,
     onTertiaryContainer = ElekColors.Ink,
-    background = ElekColors.CanvasTop,
+    background = ElekColors.Canvas,
     onBackground = ElekColors.Ink,
     surface = ElekColors.Surface,
     onSurface = ElekColors.Ink,

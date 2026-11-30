@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,23 +23,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.elek.elek.ui.theme.ElekColors
-import app.elek.elek.ui.theme.ElekGradients
 import app.elek.elek.ui.theme.ElekRadius
 import app.elek.elek.ui.theme.ElekSpacing
-import app.elek.elek.ui.theme.mist
 
 /**
- * Title block of a tab or list screen: hand-font title, optional muted subtitle and an
- * optional trailing slot for actions (iOS `ElekScreenHeader`).
+ * Typography-first screen header (iOS `ElekScreenHeader`).
+ *
+ * The oversized title is the loudest element on the screen; the thin colour [accent] rule under
+ * it is the only ornament in the design. Pushed screens keep their top bar for the back arrow and
+ * pass an empty title, so the title appears exactly once, in the content.
  */
 @Composable
 fun ElekScreenHeader(
@@ -45,60 +44,66 @@ fun ElekScreenHeader(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     accent: Color = ElekColors.Pink,
+    overline: String? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = ElekSpacing.Lg, end = ElekSpacing.Lg, top = ElekSpacing.Sm, bottom = ElekSpacing.Md),
+        verticalAlignment = Alignment.Top
     ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(CircleShape)
-                .background(Brush.linearGradient(listOf(accent, ElekColors.Blue)))
-        )
-        Column(modifier = Modifier.weight(1f).padding(start = ElekSpacing.Md)) {
-            Text(text = title, style = MaterialTheme.typography.headlineMedium, color = ElekColors.Ink)
+        Column(modifier = Modifier.weight(1f)) {
+            if (overline != null) {
+                Text(
+                    text = overline.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accent
+                )
+                Spacer(Modifier.height(ElekSpacing.Xs + 2.dp))
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displaySmall,
+                color = ElekColors.Ink,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(ElekSpacing.Md))
+            Box(
+                modifier = Modifier
+                    .width(28.dp)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(accent)
+            )
             if (subtitle != null) {
-                Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = ElekColors.InkSoft)
+                Spacer(Modifier.height(ElekSpacing.Md))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.InkSoft
+                )
             }
         }
         trailing?.invoke(this)
     }
 }
 
-/** Small rounded label for categories, states and counters (iOS `PastelPill`). */
+/** Small uppercase label that opens a list or group of cards (iOS `SectionLabel`). */
 @Composable
-fun PastelPill(
-    text: String,
-    modifier: Modifier = Modifier,
-    tone: Color = ElekColors.Pink,
-    leadingIcon: ImageVector? = null
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(ElekRadius.Pill))
-            .background(tone.mist())
-            .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
-    ) {
-        if (leadingIcon != null) {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                tint = ElekColors.Ink,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-        Text(text = text, style = MaterialTheme.typography.labelSmall, color = ElekColors.Ink)
-    }
+fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = ElekColors.InkFaint) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        color = color,
+        modifier = modifier.padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm)
+    )
 }
 
 /**
- * Card with the app's hard offset shadow and a hairline border (iOS `PastelCard`).
- * [tone] defaults to the plain surface; pass a mist tone such as `ElekColors.PinkMist`
- * for a tinted card.
+ * Flat rounded rectangle. No shadow: a hairline border and the tinted [tone] separate it from the
+ * canvas. Pass `padding = PaddingValues(0.dp)` for cards that hold full-bleed rows and dividers.
  */
 @Composable
 fun PastelCard(
@@ -107,50 +112,61 @@ fun PastelCard(
     padding: PaddingValues = PaddingValues(ElekSpacing.Lg),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(ElekRadius.Card)
     Column(
         modifier = modifier
-            .padding(bottom = 4.dp)
-            .drawBehind {
-                drawRoundRect(
-                    color = tone.raisedShadow(),
-                    topLeft = Offset(0f, 4.dp.toPx()),
-                    size = Size(size.width, size.height),
-                    cornerRadius = CornerRadius(ElekRadius.Card.toPx())
-                )
-            }
-            .clip(shape)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(ElekRadius.Card))
             .background(tone)
-            .border(1.dp, ElekColors.Hairline, shape)
+            .border(1.dp, ElekColors.Hairline, RoundedCornerShape(ElekRadius.Card))
             .padding(padding),
         verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm),
         content = content
     )
 }
 
-/** Circular accent with an icon inside; used for list rows and setting groups. */
+/** Rounded square accent with an icon inside; used for list rows and setting groups. */
 @Composable
 fun PastelIconBadge(
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    tone: Color = ElekColors.Pink
+    tone: Color = ElekColors.PinkSoft
 ) {
     Box(
         modifier = modifier
             .size(40.dp)
-            .clip(CircleShape)
-            .background(tone.mist()),
+            .clip(RoundedCornerShape(13.dp))
+            .background(tone),
         contentAlignment = Alignment.Center
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = ElekColors.Ink, modifier = Modifier.size(20.dp))
+        Icon(imageVector = icon, contentDescription = null, tint = ElekColors.Ink, modifier = Modifier.size(19.dp))
     }
 }
 
-/** One-pixel hairline divider on the canvas. */
+/** Flat capsule label (iOS `PastelPill`). */
 @Composable
-fun PastelDivider(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth().size(1.dp).background(ElekColors.Hairline))
+fun PastelPill(
+    text: String,
+    modifier: Modifier = Modifier,
+    tone: Color = ElekColors.PinkSoft,
+    leadingIcon: ImageVector? = null
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(ElekRadius.Pill))
+            .background(tone)
+            .padding(horizontal = ElekSpacing.Md, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Xs + 2.dp)
+    ) {
+        if (leadingIcon != null) {
+            Icon(imageVector = leadingIcon, contentDescription = null, tint = ElekColors.Ink, modifier = Modifier.size(13.dp))
+        }
+        Text(text = text, style = MaterialTheme.typography.labelMedium, color = ElekColors.Ink)
+    }
 }
 
-/** The brand gradient, for highlights that need the brush itself (tab indicator, vote button). */
-val brandBrush: Brush get() = ElekGradients.Brand
+/** One-pixel hairline divider. */
+@Composable
+fun PastelDivider(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxWidth().height(1.dp).background(ElekColors.Hairline))
+}

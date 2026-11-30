@@ -10,7 +10,7 @@ struct MessageBubble: View {
     var highlightView: AnyView? = nil
     let text: String
     let isCurrentUser: Bool
-    var font: Font = .caption
+    var font: Font = .elekBody
     var time: String? = nil
     var showTail: Bool = true
     var showHighlight: Bool = true
@@ -26,8 +26,9 @@ struct MessageBubble: View {
         VStack(alignment: .leading, spacing: ElekSpacing.xs) {
             if let username = username {
                 Text(username)
-                    .font(.caption2)
-                    .bold()
+                    .font(.elekMonoSmall)
+                    .tracking(1.2)
+                    .textCase(.uppercase)
                     .foregroundColor(ElekColor.inkSoft)
                     .lineLimit(1)
             }
@@ -43,7 +44,7 @@ struct MessageBubble: View {
                     .multilineTextAlignment(.leading)
                 if let time = time {
                     Text(time)
-                        .font(.caption2)
+                        .font(.elekBodySmall)
                         .foregroundColor(ElekColor.inkSoft)
                 }
             }
@@ -67,7 +68,6 @@ struct MessageBubble: View {
                             .stroke(ElekColor.hairline, lineWidth: 1)
                     )
                     .offset(x: isCurrentUser ? 10 : -10, y: -26)
-                    .shadow(color: fill.elekShadow.opacity(0.3), radius: 2, x: 0, y: 1)
             }
         }
         .frame(maxWidth: maxWidth, alignment: isCurrentUser ? .trailing : .leading)

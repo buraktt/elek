@@ -42,7 +42,8 @@ struct PeopleView: View {
                 }
             }
             .elekCanvas()
-            .navigationTitle(LocalizedStrings.Common.people)
+            // Tab root: the oversized ElekScreenHeader is the only title.
+            .navigationBarHidden(true)
             .onAppear(perform: loadIfNeeded)
             .refreshable {
                 await refreshUsers()
@@ -58,11 +59,11 @@ struct PeopleView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(user.name)
-                        .font(.elekBody.weight(.semibold))
+                        .font(.elekRowTitle)
                         .foregroundColor(ElekColor.ink)
                         .lineLimit(1)
                     Text(String(format: LocalizedStrings.Account.age, user.age))
-                        .font(.elekCaption)
+                        .font(.elekBodySmall)
                         .foregroundColor(ElekColor.inkSoft)
                 }
 
@@ -72,7 +73,7 @@ struct PeopleView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(ElekColor.inkFaint)
             }
-            .padding(ElekSpacing.md)
+            .padding(ElekSpacing.lg)
         }
     }
 

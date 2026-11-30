@@ -131,8 +131,8 @@ private fun VoteContent(
                 question != null -> {
                     Text(
                         text = question.text,
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.headlineMedium,
+                        textAlign = TextAlign.Start,
                         color = ElekColors.Ink,
                         modifier = Modifier.fillMaxWidth().padding(bottom = ElekSpacing.Sm)
                     )
@@ -174,16 +174,17 @@ private fun ChoiceRow(choice: Choice, number: Int, selected: Boolean, onClick: (
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = ElekSpacing.Xs)
-            .clip(RoundedCornerShape(ElekRadius.Card))
-            .background(if (selected) ElekColors.PinkMist else ElekColors.SurfaceMuted)
+            .clip(RoundedCornerShape(ElekRadius.Button))
+            .background(if (selected) ElekColors.PinkMist else ElekColors.Surface)
+            .border(1.dp, if (selected) ElekColors.Pink else ElekColors.Hairline, RoundedCornerShape(ElekRadius.Button))
             .clickable(onClick = onClick)
-            .padding(ElekSpacing.Md),
+            .padding(ElekSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
     ) {
         Text(
             text = choice.text,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = ElekColors.Ink,
             modifier = Modifier.weight(1f)
         )
@@ -198,15 +199,14 @@ private fun NumberCircle(number: Int, filled: Boolean, size: Dp, fontSize: TextU
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (filled) ElekColors.Pink else ElekColors.Surface)
-            .border(1.5.dp, if (filled) ElekColors.Pink else ElekColors.Blue, CircleShape),
+            .background(if (filled) ElekColors.Pink else ElekColors.SurfaceMuted),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = number.toString(),
             fontSize = fontSize,
             fontWeight = FontWeight.SemiBold,
-            color = if (filled) ElekColors.Ink else ElekColors.BlueDeep
+            color = if (filled) ElekColors.Ink else ElekColors.InkFaint
         )
     }
 }
@@ -226,17 +226,16 @@ private fun ChoicesGrid(choices: List<Choice>, selectedChoiceId: String?, onSele
                     val selected = selectedChoiceId == choice.id
                     Box(
                         modifier = Modifier
-                            .size(50.dp)
-                            .clip(CircleShape)
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(ElekRadius.Button))
                             .background(if (selected) ElekColors.Pink else ElekColors.SurfaceMuted)
-                            .border(1.dp, if (selected) ElekColors.Pink else ElekColors.Hairline, CircleShape)
                             .clickable { onSelect(choice.id) },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = (index + 1).toString(),
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (selected) ElekColors.Ink else ElekColors.InkSoft
+                            color = if (selected) ElekColors.Ink else ElekColors.InkFaint
                         )
                     }
                 }
@@ -253,7 +252,7 @@ private fun VoteActions(onSkip: () -> Unit, onSubmit: () -> Unit, submitEnabled:
     ) {
         RaisedButton(
             title = stringResource(R.string.questions_skip),
-            backgroundColor = ElekColors.Blue,
+            backgroundColor = ElekColors.BlueSoft,
             onClick = onSkip
         )
         RaisedButton(

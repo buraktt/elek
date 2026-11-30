@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.elek.elek.R
 import app.elek.elek.common.timeAgoDisplay
@@ -95,8 +94,8 @@ fun BubbleList(
             LazyColumn(
                 state = listState,
                 reverseLayout = true,
-                contentPadding = PaddingValues(vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = ElekSpacing.Md),
+                verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm),
                 modifier = Modifier.fillMaxSize()
             ) {
                 sorted.forEachIndexed { index, item ->
@@ -194,9 +193,8 @@ private fun LoadingRow() {
 fun DateHeader(text: String, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Text(
-            text = text,
+            text = text.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
             color = ElekColors.InkSoft,
             modifier = Modifier
                 .clip(RoundedCornerShape(ElekRadius.Pill))
@@ -214,8 +212,8 @@ private fun ScrollToBottomButton(onClick: () -> Unit, modifier: Modifier = Modif
         color = ElekColors.Surface,
         contentColor = ElekColors.Ink,
         border = BorderStroke(1.dp, ElekColors.Hairline),
-        shadowElevation = 2.dp,
-        modifier = modifier.size(40.dp)
+        shadowElevation = 0.dp,
+        modifier = modifier.size(44.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = ElekColors.InkSoft)

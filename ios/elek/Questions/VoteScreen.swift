@@ -17,60 +17,63 @@ struct VoteScreen: View {
     var body: some View {
         NavigationView {
             ZStack(alignment: .bottom) {
-                ScrollView {
-                    VStack(spacing: 16) {
-                        if isLoading {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
-                                .scaleEffect(1.5)
-                                .padding(32)
-                        } else if let badgeErrorData = badgeErrorData {
-                            BadgeErrorView(mustHave: badgeErrorData.mustHave, mustNotHave: badgeErrorData.mustNotHave)
-                        } else if let errorMessage = errorMessage {
-                            Text(errorMessage)
-                                .font(.elekBody)
-                                .foregroundColor(ElekColor.error)
-                        } else if let question = question {
-                            // Question text
-                            Text(question.text)
-                                .font(.elekHeadline)
-                                .foregroundColor(ElekColor.ink)
-                                .padding(.bottom, ElekSpacing.sm)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .multilineTextAlignment(.center)
+                VStack(spacing: 0) {
+                    ElekScreenHeader(title: LocalizedStrings.Common.vote, accent: ElekColor.blue)
 
-                            // Choices
-                            VStack {
-                                ForEach(Array(question.choices.enumerated()), id: \.element.id) { index, choice in
-                                    choiceView(for: choice, at: index)
+                    ScrollView {
+                        VStack(spacing: ElekSpacing.lg) {
+                            if isLoading {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
+                                    .scaleEffect(1.5)
+                                    .padding(ElekSpacing.xxl)
+                            } else if let badgeErrorData = badgeErrorData {
+                                BadgeErrorView(mustHave: badgeErrorData.mustHave, mustNotHave: badgeErrorData.mustNotHave)
+                            } else if let errorMessage = errorMessage {
+                                Text(errorMessage)
+                                    .font(.elekBody)
+                                    .foregroundColor(ElekColor.error)
+                            } else if let question = question {
+                                // The category of the question being answered.
+                                CategoryTag(categoryId: question.category)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                // Question text
+                                Text(question.text)
+                                    .font(.elekTitle)
+                                    .tracking(-0.5)
+                                    .foregroundColor(ElekColor.ink)
+                                    .lineSpacing(4)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+
+                                // Choices
+                                VStack(spacing: ElekSpacing.sm) {
+                                    ForEach(Array(question.choices.enumerated()), id: \.element.id) { index, choice in
+                                        choiceView(for: choice, at: index)
+                                    }
                                 }
-                            }
 
-                            // Add bottom padding to account for overlaid buttons and grid
-                            Spacer()
-                                .frame(height: 200)
-                        } else {
-                            Text(LocalizedStrings.Vote.noQuestionAvailable)
-                                .font(.elekBody)
-                                .foregroundColor(ElekColor.inkSoft)
+                                // Add bottom padding to account for overlaid buttons and grid
+                                Spacer()
+                                    .frame(height: 200)
+                            } else {
+                                Text(LocalizedStrings.Vote.noQuestionAvailable)
+                                    .font(.elekBody)
+                                    .foregroundColor(ElekColor.inkSoft)
+                            }
                         }
+                        .padding(.horizontal, ElekSpacing.lg)
+                        .padding(.bottom, ElekSpacing.lg)
                     }
-                    .padding()
+                    .edgesIgnoringSafeArea(.horizontal)
                 }
-                .edgesIgnoringSafeArea(.horizontal)
                 .onAppear {
                     if let questionId = questionId {
                         loadQuestionForVote(id: questionId)
                     } else {
                         loadNextQuestion()
-                    }
-                }
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        if let question = question {
-                            CategoryTag(categoryId: question.category)
-                        }
                     }
                 }
 
@@ -115,6 +118,8 @@ struct VoteScreen: View {
                 }
             }
             .elekCanvas()
+            // Sheet: the header owns the title, no navigation bar.
+            .navigationBarHidden(true)
         }
     }
 
@@ -178,45 +183,37 @@ struct VoteScreen: View {
     }
 
     private func choiceView(for choice: Choice, at index: Int) -> some View {
-        Button(action: {
+        let isSelected = selectedChoiceId == choice.id
+        return Button(action: {
             self.selectedChoiceId = choice.id
         }) {
-            HStack {
+            HStack(spacing: ElekSpacing.md) {
                 Text(choice.text)
-                    .font(.elekBody)
+                    .font(.elekRowTitle)
                     .foregroundColor(ElekColor.ink)
                     .multilineTextAlignment(.leading)
-                    .padding(.leading, ElekSpacing.md)
-                    .padding(.vertical, ElekSpacing.md)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                Spacer()
+                Spacer(minLength: ElekSpacing.sm)
 
                 // Numbered circle
-                if selectedChoiceId == choice.id {
-                    Image(systemName: "\(index + 1).circle.fill")
-                        .font(.system(size: 20))
-                        .foregroundColor(ElekColor.pinkDeep)
-                        .padding(.trailing, ElekSpacing.md)
-                } else {
-                    Image(systemName: "\(index + 1).circle")
-                        .font(.system(size: 20))
-                        .foregroundColor(ElekColor.blueDeep)
-                        .padding(.trailing, ElekSpacing.md)
-                }
+                Image(systemName: isSelected ? "\(index + 1).circle.fill" : "\(index + 1).circle")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundColor(isSelected ? ElekColor.pinkDeep : ElekColor.inkFaint)
             }
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.vertical, ElekSpacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: ElekRadius.button)
+                    .fill(isSelected ? ElekColor.pinkMist : ElekColor.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: ElekRadius.button)
+                    .stroke(isSelected ? ElekColor.pink : ElekColor.hairline, lineWidth: 1)
+            )
         }
-        .frame(maxWidth: .infinity)
-        .background(
-            selectedChoiceId == choice.id
-                ? ElekColor.pinkMist
-                : ElekColor.surface
-        )
-        .cornerRadius(ElekRadius.button)
-        .overlay(
-            RoundedRectangle(cornerRadius: ElekRadius.button)
-                .stroke(selectedChoiceId == choice.id ? ElekColor.pink : ElekColor.hairline, lineWidth: 1)
-        )
-        .padding(.bottom, ElekSpacing.xs)
+        .buttonStyle(PlainButtonStyle())
     }
 }
 
@@ -229,29 +226,29 @@ struct VoteChoicesGridView: View {
         let enumeratedChoices = Array(choices.enumerated())
         let chunkedChoices = enumeratedChoices.chunked(into: 4)
 
-        VStack(spacing: 12) {
+        VStack(spacing: ElekSpacing.sm) {
             ForEach(chunkedChoices.indices, id: \.self) { rowIndex in
                 let row = chunkedChoices[rowIndex]
-                HStack(spacing: 16) {
+                HStack(spacing: ElekSpacing.sm) {
                     ForEach(row, id: \.element.id) { index, choice in
                         Button(action: {
                             self.selectedChoiceId = choice.id
                         }) {
-                            ZStack {
-                                Circle()
-                                    .fill(self.selectedChoiceId == choice.id ? ElekColor.pink : ElekColor.blueSoft)
-                                    .frame(width: 50, height: 50)
-
-                                Text("\(index + 1)")
-                                    .font(.elekButton)
-                                    .foregroundColor(ElekColor.ink)
-                            }
+                            Text("\(index + 1)")
+                                .font(.elekButton)
+                                .foregroundColor(ElekColor.ink)
+                                .frame(width: 44, height: 44)
+                                .background(
+                                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                                        .fill(self.selectedChoiceId == choice.id ? ElekColor.pink : ElekColor.blueSoft)
+                                )
                         }
+                        .buttonStyle(PlainButtonStyle())
                     }
                 }
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, ElekSpacing.sm)
     }
 }
 
@@ -260,37 +257,41 @@ struct VoteActionsView: View {
     let submitAction: () -> Void
     let submitDisabled: Bool
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: ElekSpacing.md) {
             Button(action: skipAction) {
-                HStack(spacing: ElekSpacing.xs) {
-                    Text(LocalizedStrings.Vote.skip)
-                        .font(.elekButton)
-                }
-                .padding(.horizontal, ElekSpacing.lg)
-                .padding(.vertical, ElekSpacing.md)
-                .foregroundColor(ElekColor.ink)
-                .background(ElekColor.blue)
-                .cornerRadius(ElekRadius.button)
-                .shadow(color: ElekColor.blue.elekShadow.opacity(0.7), radius: 0, x: 0, y: 2)
+                Text(LocalizedStrings.Vote.skip)
+                    .font(.elekButton)
+                    .foregroundColor(ElekColor.ink)
+                    .padding(.horizontal, ElekSpacing.xl)
+                    .padding(.vertical, ElekSpacing.md)
+                    .background(
+                        RoundedRectangle(cornerRadius: ElekRadius.button)
+                            .fill(ElekColor.blueSoft)
+                    )
             }
+            .buttonStyle(PlainButtonStyle())
 
             Spacer(minLength: 0)
 
             Button(action: submitAction) {
-                HStack(spacing: ElekSpacing.xs) {
-                    Text(LocalizedStrings.Common.submit)
-                        .font(.elekButton)
-                }
-                .padding(.horizontal, ElekSpacing.lg)
-                .padding(.vertical, ElekSpacing.md)
-                .foregroundColor(submitDisabled ? ElekColor.inkFaint : ElekColor.ink)
-                .background(submitDisabled ? ElekColor.hairline : ElekColor.pink)
-                .cornerRadius(ElekRadius.button)
-                .shadow(color: submitDisabled ? Color.clear : ElekColor.pink.elekShadow.opacity(0.7), radius: 0, x: 0, y: 2)
+                Text(LocalizedStrings.Common.submit)
+                    .font(.elekButton)
+                    .foregroundColor(submitDisabled ? ElekColor.inkFaint : ElekColor.ink)
+                    .padding(.horizontal, ElekSpacing.xl)
+                    .padding(.vertical, ElekSpacing.md)
+                    .background(
+                        RoundedRectangle(cornerRadius: ElekRadius.button)
+                            .fill(submitDisabled ? ElekColor.surfaceMuted : ElekColor.pink)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: ElekRadius.button)
+                            .stroke(submitDisabled ? ElekColor.hairline : Color.clear, lineWidth: 1)
+                    )
             }
+            .buttonStyle(PlainButtonStyle())
             .disabled(submitDisabled)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, ElekSpacing.sm)
     }
 }
 

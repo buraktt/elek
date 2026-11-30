@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -101,7 +100,7 @@ fun ChatScreen(nav: AppNavigator) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
+                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
                     verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
                 ) {
                     itemsIndexed(state.chats, key = { _, chat -> chat.id }) { _, chat ->
@@ -144,7 +143,7 @@ private fun EmptyChats() {
         }
         Text(
             text = stringResource(R.string.chat_empty_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             color = ElekColors.Ink
         )
         Text(
@@ -163,7 +162,7 @@ private fun ChatListItem(chat: Chat, currentUserId: String?, onClick: () -> Unit
     PastelCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         tone = if (unread) ElekColors.PinkMist else ElekColors.Surface,
-        padding = PaddingValues(ElekSpacing.Md)
+        padding = PaddingValues(ElekSpacing.Lg)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -179,7 +178,6 @@ private fun ChatListItem(chat: Chat, currentUserId: String?, onClick: () -> Unit
                     Text(
                         text = participant?.name ?: stringResource(R.string.chat_unknown_user),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
                         color = ElekColors.Ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -188,7 +186,7 @@ private fun ChatListItem(chat: Chat, currentUserId: String?, onClick: () -> Unit
                     Text(
                         text = chatDateLabel(chat.updatedAt),
                         style = MaterialTheme.typography.bodySmall,
-                        color = ElekColors.InkSoft
+                        color = ElekColors.InkFaint
                     )
                 }
                 Row(

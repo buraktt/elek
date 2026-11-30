@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,10 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.elek.elek.R
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekRadius
@@ -49,8 +46,8 @@ fun ErrorView(message: String, modifier: Modifier = Modifier, @DrawableRes image
         Image(painter = painterResource(imageRes), contentDescription = null, modifier = Modifier.size(200.dp))
         Text(
             text = message,
-            fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.bodySmall,
+            color = ElekColors.InkSoft,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -83,9 +80,8 @@ fun EmptyView(message: String, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             text = message,
+            style = MaterialTheme.typography.labelMedium,
             color = ElekColors.InkSoft,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .padding(24.dp)
@@ -100,13 +96,17 @@ fun EmptyView(message: String, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ElekTopBar(
-    title: String,
+    title: String = "",
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     CenterAlignedTopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.headlineSmall, color = ElekColors.Ink) },
+        title = {
+            if (title.isNotEmpty()) {
+                Text(title, style = MaterialTheme.typography.headlineSmall, color = ElekColors.Ink)
+            }
+        },
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {

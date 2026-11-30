@@ -19,10 +19,12 @@ Start in `app/src/main/java/app/elek/elek/`:
   image-url helpers.
 - `navigation/AppNavigator.kt`: route patterns and typed push navigation.
 - `ui/`: design system and shared components. `ui/theme/Theme.kt` holds the pastel
-  `ElekColors` palette, `ui/theme/Pastel.kt` the gradients/radii/spacing and
-  `Modifier.elekCanvas()`, `ui/components/Pastel.kt` the shared
-  `ElekScreenHeader`, `PastelCard`, `PastelPill` and `ElekTopBar`. Screens take
-  colors only from the tokens; see [`../design.md`](../design.md). The palette is
+  `ElekColors` palette, `ui/theme/Type.kt` the sans-serif type scale,
+  `ui/theme/Pastel.kt` the radii/spacing and `Modifier.elekCanvas()`,
+  `ui/components/Pastel.kt` the shared `ElekScreenHeader`, `SectionLabel`,
+  `PastelCard`, `PastelPill` and `ElekTopBar`. The design is flat: no gradients and
+  no shadows, only solid fills, hairlines and whitespace. Screens take colors and
+  type only from the tokens; see [`../design.md`](../design.md). The palette is
   light-only (`ElekTheme` ignores the system dark setting, `forceDarkAllowed=false`,
   light system bars in `MainActivity`), and the canvas is painted once by
   `ElekApp`, so screens keep their scaffolds transparent.

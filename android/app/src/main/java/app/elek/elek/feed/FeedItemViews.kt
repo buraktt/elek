@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.HowToVote
@@ -29,7 +28,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.elek.elek.R
@@ -39,6 +37,7 @@ import app.elek.elek.data.FeedItem
 import app.elek.elek.data.FeedUser
 import app.elek.elek.navigation.AppNavigator
 import app.elek.elek.ui.components.PastelCard
+import app.elek.elek.ui.components.PastelPill
 import app.elek.elek.ui.components.ProfileImage
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekRadius
@@ -75,7 +74,6 @@ private fun VoteFeedItem(item: FeedItem, nav: AppNavigator) {
                 Text(
                     text = item.data.question.orEmpty(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     color = ElekColors.Ink
                 )
                 Text(
@@ -99,7 +97,6 @@ private fun FollowingFeedItem(item: FeedItem, nav: AppNavigator) {
                     Text(
                         text = item.data.question.orEmpty(),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
                         color = ElekColors.Ink
                     )
                 }
@@ -110,7 +107,6 @@ private fun FollowingFeedItem(item: FeedItem, nav: AppNavigator) {
                     Text(
                         text = user.name,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
                         color = ElekColors.Ink
                     )
                 }
@@ -126,7 +122,6 @@ private fun BadgeFeedItem(item: FeedItem) {
             Text(
                 text = item.meta.badge.orEmpty(),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
                 color = ElekColors.Ink
             )
         }
@@ -142,7 +137,6 @@ private fun CommentFeedItem(item: FeedItem, nav: AppNavigator) {
                 Text(
                     text = item.data.question.orEmpty(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     color = ElekColors.Ink
                 )
                 Text(
@@ -164,7 +158,7 @@ private fun FeedItemLayout(
     tagTone: Color,
     body: @Composable ColumnScope.() -> Unit
 ) {
-    PastelCard(modifier = Modifier.fillMaxWidth(), padding = PaddingValues(ElekSpacing.Md)) {
+    PastelCard(modifier = Modifier.fillMaxWidth(), padding = PaddingValues(ElekSpacing.Lg)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -175,7 +169,10 @@ private fun FeedItemLayout(
             }
             FeedTypeTag(tagText, tagIcon, tagTone)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)) { body() }
+        Column(
+            modifier = Modifier.padding(top = ElekSpacing.Xs),
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
+        ) { body() }
     }
 }
 
@@ -192,7 +189,6 @@ private fun FeedUserInfo(user: FeedUser, createdAt: String) {
             Text(
                 text = user.name,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
                 color = ElekColors.Ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -209,20 +205,10 @@ private fun FeedUserInfo(user: FeedUser, createdAt: String) {
 /** Small pastel pill naming the item type (iOS `FeedTypeTagView`). */
 @Composable
 fun FeedTypeTag(text: String, icon: ImageVector? = null, tone: Color, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(ElekRadius.Pill))
-            .background(tone.mist())
-            .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
-    ) {
-        Icon(
-            imageVector = icon ?: Icons.Filled.Star,
-            contentDescription = null,
-            tint = ElekColors.Ink,
-            modifier = Modifier.size(14.dp)
-        )
-        Text(text = text, style = MaterialTheme.typography.bodySmall, color = ElekColors.Ink)
-    }
+    PastelPill(
+        text = text,
+        modifier = modifier,
+        tone = tone.mist(),
+        leadingIcon = icon ?: Icons.Filled.Star
+    )
 }

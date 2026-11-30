@@ -10,7 +10,7 @@ private struct FeedItemCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        PastelCard(padding: ElekSpacing.md) {
+        PastelCard(padding: ElekSpacing.lg) {
             HStack(spacing: ElekSpacing.sm) {
                 if let user = item.users.first {
                     UserInfoView(user: user, createdAt: item.createdAt)
@@ -19,6 +19,7 @@ private struct FeedItemCard<Content: View>: View {
                 FeedTypeTagView(text: tagText, icon: tagIcon, backgroundColor: tagTone)
             }
             content
+                .padding(.top, ElekSpacing.xs)
         }
     }
 }
@@ -37,12 +38,13 @@ struct VoteFeedItemView: View {
                 NavigationLink(destination: QuestionScreen(questionId: questionId, embeddedInTab: false)) {
                     VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                         Text(data.question ?? "")
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
+                            .font(.elekRowTitle)
                             .foregroundColor(ElekColor.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(data.choice ?? "")
                             .font(.elekBody)
                             .foregroundColor(ElekColor.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -66,8 +68,7 @@ struct FollowingFeedItemView: View {
                 if let data = item.data {
                     NavigationLink(destination: QuestionScreen(questionId: questionId, embeddedInTab: false)) {
                         Text(data.question ?? "")
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
+                            .font(.elekRowTitle)
                             .foregroundColor(ElekColor.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -77,8 +78,7 @@ struct FollowingFeedItemView: View {
                 if let user = item.users.last {
                     NavigationLink(destination: ProfileView(userId: user.id)) {
                         Text(user.name)
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
+                            .font(.elekRowTitle)
                             .foregroundColor(ElekColor.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -101,8 +101,7 @@ struct BadgeFeedItemView: View {
         ) {
             if let meta = item.meta {
                 Text(meta.badge ?? "")
-                    .font(.elekBody)
-                    .fontWeight(.semibold)
+                    .font(.elekRowTitle)
                     .foregroundColor(ElekColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -124,12 +123,13 @@ struct CommentFeedItemView: View {
                 NavigationLink(destination: CommentsScreen(type: "question", parent: questionId, openedFromQuestionScreen: false)) {
                     VStack(alignment: .leading, spacing: ElekSpacing.xs) {
                         Text(data.question ?? "")
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
+                            .font(.elekRowTitle)
                             .foregroundColor(ElekColor.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(data.comment ?? "")
                             .font(.elekBody)
                             .foregroundColor(ElekColor.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -153,8 +153,7 @@ struct FeedItemView: View {
             if let questionId = item.question {
                 NavigationLink(destination: QuestionScreen(questionId: questionId, embeddedInTab: false)) {
                     Text(item.data?.question ?? "")
-                        .font(.elekBody)
-                        .fontWeight(.semibold)
+                        .font(.elekRowTitle)
                         .foregroundColor(ElekColor.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -163,8 +162,7 @@ struct FeedItemView: View {
                 if let user = item.users.last {
                     NavigationLink(destination: ProfileView(userId: user.id)) {
                         Text(user.name)
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
+                            .font(.elekRowTitle)
                             .foregroundColor(ElekColor.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }

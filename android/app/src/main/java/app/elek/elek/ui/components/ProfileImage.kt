@@ -17,12 +17,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.elek.elek.common.thumbnailUrl
 import app.elek.elek.ui.theme.ElekColors
-import app.elek.elek.ui.theme.ElekGradients
 import coil.compose.SubcomposeAsyncImage
 
 /**
- * Round profile picture with a pastel placeholder, optionally inside the brand gradient ring
- * (iOS `ProfileImageView`).
+ * Round profile picture with a flat pastel placeholder, optionally inside a thin pink ring
+ * (iOS `ProfileImageView`). No gradient: the ring is one solid brand color.
  */
 @Composable
 fun ProfileImage(
@@ -52,18 +51,11 @@ fun ProfileImage(
             modifier = modifier
                 .size(size + 6.dp)
                 .clip(CircleShape)
-                .background(ElekGradients.Brand),
+                .background(ElekColors.Surface)
+                .border(2.dp, ElekColors.Pink, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(size + 2.dp)
-                    .clip(CircleShape)
-                    .background(ElekColors.Surface),
-                contentAlignment = Alignment.Center
-            ) {
-                picture()
-            }
+            picture()
         }
     } else {
         Box(modifier = modifier) { picture() }

@@ -46,15 +46,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.common.appViewModel
 import app.elek.elek.data.Profile
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.ErrorView
 import app.elek.elek.ui.components.ErrorWithRetry
@@ -95,7 +94,7 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
         containerColor = Color.Transparent,
         topBar = {
             ElekTopBar(
-                title = stringResource(R.string.profile_title),
+                title = "",
                 onBack = nav::back,
                 actions = {
                     if (state.profile != null && !state.isOwnProfile) {
@@ -136,13 +135,19 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            val profile = state.profile
-            when {
-                state.isLoading -> LoadingView()
-                state.isUserNotFound -> ErrorView(stringResource(R.string.profile_user_not_found), imageRes = R.drawable.img_wind)
-                state.loadError != null -> ErrorWithRetry(state.loadError.orEmpty(), onRetry = viewModel::load)
-                profile != null -> ProfileContent(profile, state.isOwnProfile, nav, onToggleFollow = viewModel::toggleFollow)
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            ElekScreenHeader(
+                title = stringResource(R.string.profile_title),
+                accent = ElekColors.Pink
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                val profile = state.profile
+                when {
+                    state.isLoading -> LoadingView()
+                    state.isUserNotFound -> ErrorView(stringResource(R.string.profile_user_not_found), imageRes = R.drawable.img_wind)
+                    state.loadError != null -> ErrorWithRetry(state.loadError.orEmpty(), onRetry = viewModel::load)
+                    profile != null -> ProfileContent(profile, state.isOwnProfile, nav, onToggleFollow = viewModel::toggleFollow)
+                }
             }
         }
     }
@@ -154,12 +159,16 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
             title = {
                 Text(
                     text = stringResource(R.string.profile_block_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = ElekColors.Ink
                 )
             },
             text = {
-                Text(text = stringResource(R.string.profile_block_message), color = ElekColors.InkSoft)
+                Text(
+                    text = stringResource(R.string.profile_block_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.InkSoft
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -182,7 +191,7 @@ private fun ProfileContent(profile: Profile, isOwnProfile: Boolean, nav: AppNavi
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
     ) {
@@ -278,14 +287,14 @@ private fun StatCell(number: Int, label: String, modifier: Modifier = Modifier) 
     ) {
         Text(
             text = number.toString(),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             color = ElekColors.Ink,
             maxLines = 1
         )
         Text(
-            text = label,
+            text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = ElekColors.BlueDeep,
+            color = ElekColors.InkFaint,
             maxLines = 1
         )
     }
@@ -360,7 +369,7 @@ private fun MessageInputBar(text: String, isSending: Boolean, onChange: (String)
                 value = text,
                 onValueChange = onChange,
                 maxLines = MAX_INPUT_LINES,
-                textStyle = TextStyle(color = ElekColors.Ink, fontSize = 16.sp, textAlign = TextAlign.Start),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = ElekColors.Ink),
                 cursorBrush = SolidColor(ElekColors.PinkDeep),
                 modifier = Modifier.fillMaxWidth()
             )

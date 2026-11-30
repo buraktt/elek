@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import app.elek.elek.R
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.PastelIconBadge
@@ -29,14 +30,21 @@ import app.elek.elek.ui.theme.ElekSpacing
 fun ChangePasswordScreen(nav: AppNavigator) {
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = { ElekTopBar(title = stringResource(R.string.profile_account_change_password), onBack = nav::back) }
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        topBar = { ElekTopBar(title = "", onBack = nav::back) }
     ) { padding ->
         Column(
-            modifier = Modifier.padding(padding).fillMaxSize().padding(ElekSpacing.Lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md, Alignment.CenterVertically)
+            modifier = Modifier.padding(padding).fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.SurfaceMuted) {
+            ElekScreenHeader(
+                title = stringResource(R.string.profile_account_change_password),
+                accent = ElekColors.Lilac
+            )
+            PastelCard(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = ElekSpacing.Lg),
+                tone = ElekColors.SurfaceMuted
+            ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,

@@ -20,13 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.common.appViewModel
 import app.elek.elek.data.Voter
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.LoadingView
 import app.elek.elek.ui.components.PastelCard
@@ -43,12 +43,19 @@ fun VotersScreen(choiceId: String, question: String, choice: String, nav: AppNav
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = { ElekTopBar(title = stringResource(R.string.questions_voters_title), onBack = nav::back) }
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        topBar = { ElekTopBar(title = "", onBack = nav::back) }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Box(modifier = Modifier.padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm)) {
-                QuestionPreview(questionText = question, choiceText = choice)
-            }
+            ElekScreenHeader(
+                title = stringResource(R.string.questions_voters_title),
+                accent = ElekColors.Blue
+            )
+            QuestionPreview(
+                questionText = question,
+                choiceText = choice,
+                modifier = Modifier.padding(horizontal = ElekSpacing.Lg).padding(bottom = ElekSpacing.Md)
+            )
             when {
                 state.isLoading -> LoadingView()
 
@@ -77,7 +84,7 @@ fun VotersScreen(choiceId: String, question: String, choice: String, nav: AppNav
 private fun VoterRow(voter: Voter, onClick: () -> Unit) {
     PastelCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        padding = PaddingValues(ElekSpacing.Md)
+        padding = PaddingValues(ElekSpacing.Lg)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -89,12 +96,11 @@ private fun VoterRow(voter: Voter, onClick: () -> Unit) {
                 Text(
                     text = voter.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     color = ElekColors.Ink
                 )
                 PastelPill(
                     text = stringResource(R.string.questions_age, voter.age),
-                    tone = ElekColors.Blue
+                    tone = ElekColors.BlueSoft
                 )
             }
         }

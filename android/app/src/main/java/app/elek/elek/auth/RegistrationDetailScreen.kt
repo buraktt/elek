@@ -123,7 +123,7 @@ fun RegistrationDetailScreen() {
             }
             RaisedButton(
                 title = stringResource(if (state.isLoading) R.string.common_submitting else R.string.common_submit),
-                backgroundColor = ElekColors.Blue,
+                backgroundColor = ElekColors.Pink,
                 onClick = vm::submit,
                 enabled = state.isFormValid && !state.isLoading,
                 modifier = Modifier.fillMaxWidth()
@@ -157,7 +157,7 @@ fun RegistrationDetailScreen() {
 /** Muted ink label above a form control. */
 @Composable
 private fun FieldLabel(text: String) {
-    Text(text = text, style = MaterialTheme.typography.titleSmall, color = ElekColors.InkSoft)
+    Text(text = text, style = MaterialTheme.typography.labelMedium, color = ElekColors.InkSoft)
 }
 
 /** The birthday as a muted pastel field look-alike that opens the date picker. */
@@ -167,7 +167,7 @@ private fun BirthdayButton(text: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(52.dp)
             .clip(shape)
             .background(ElekColors.SurfaceMuted)
             .border(1.dp, ElekColors.Hairline, shape)

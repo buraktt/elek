@@ -11,10 +11,11 @@ SwiftUI app in `ios/`; Xcode project `ios/elek.xcodeproj`, schemes
 - Networking and auth: `ios/elek/API/` (`ApiService`, `TokenStorage`).
 - Stores and shared models: `ios/elek/Common/`.
 - Design tokens and shared view components: `ios/elek/Common/DesignSystem.swift`
-  (`ElekColor`, `ElekGradient`, `ElekRadius`, `ElekSpacing`, `Font.elek*`,
-  `.elekCanvas()`, `ElekScreenHeader`, `PastelCard`, `PastelPill`). Screens take
-  colors only from there; see [`../design.md`](../design.md). The palette is
-  light-only (`UIUserInterfaceStyle` = Light) and the system bars are styled in
+  (`ElekColor`, `ElekRadius`, `ElekSpacing`, `Font.elek*`, `.elekCanvas()`,
+  `ElekScreenHeader`, `SectionLabel`, `PastelCard`, `PastelPill`). The design is
+  flat: no gradients, no shadows, no custom fonts. Screens take colors and fonts
+  only from there; see [`../design.md`](../design.md). The palette is light-only
+  (`UIUserInterfaceStyle` = Light) and the system bars are styled in
   `ElekAppearance.configure()` from `elekApp.init`.
 - Screens by domain: `Authentication/`, `Feed/`, `Questions/`, `Chat/`,
   `Profile/`.

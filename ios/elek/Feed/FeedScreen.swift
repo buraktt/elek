@@ -41,7 +41,8 @@ struct FeedScreen: View {
                 }
             }
             .elekCanvas()
-            .navigationTitle(LocalizedStrings.Feed.feedTitle)
+            // Tab root: the oversized ElekScreenHeader is the only title.
+            .navigationBarHidden(true)
             .onAppear {
                 if viewModel.feedItems.isEmpty {
                     viewModel.fetchFeed()
@@ -107,7 +108,7 @@ struct FeedScreen: View {
                     }
                 }
                 .padding(.horizontal, ElekSpacing.lg)
-                .padding(.vertical, ElekSpacing.sm)
+                .padding(.vertical, ElekSpacing.md)
             }
             .scrollContentBackground(.hidden)
             .onChange(of: viewModel.scrollToId) { _, newValue in

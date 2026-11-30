@@ -36,10 +36,12 @@ import app.elek.elek.common.appViewModel
 import app.elek.elek.data.Badge
 import app.elek.elek.data.info
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.ErrorWithRetry
 import app.elek.elek.ui.components.LoadingView
 import app.elek.elek.ui.components.PastelCard
+import app.elek.elek.ui.components.SectionLabel
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekSpacing
 
@@ -50,30 +52,37 @@ fun BadgesScreen(userId: String, nav: AppNavigator) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = { ElekTopBar(title = stringResource(R.string.profile_badges_title), onBack = nav::back) }
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        topBar = { ElekTopBar(title = "", onBack = nav::back) }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            when {
-                state.isLoading -> LoadingView()
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            ElekScreenHeader(
+                title = stringResource(R.string.profile_badges_title),
+                accent = ElekColors.Lemon
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                when {
+                    state.isLoading -> LoadingView()
 
-                state.errorMessage != null ->
-                    ErrorWithRetry(stringResource(R.string.profile_badges_error, state.errorMessage.orEmpty()), onRetry = viewModel::load)
+                    state.errorMessage != null ->
+                        ErrorWithRetry(stringResource(R.string.profile_badges_error, state.errorMessage.orEmpty()), onRetry = viewModel::load)
 
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
-                    verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
-                ) {
-                    if (state.expiring.isNotEmpty()) {
-                        item { SectionHeader(stringResource(R.string.profile_badges_expiring)) }
-                        items(state.expiring, key = { "expiring-${it.badge}" }) {
-                            BadgeRow(it, tone = ElekColors.LemonMist) { nav.toBadgeDetail(it.badge) }
+                    else -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+                        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+                    ) {
+                        if (state.expiring.isNotEmpty()) {
+                            item { SectionHeader(stringResource(R.string.profile_badges_expiring)) }
+                            items(state.expiring, key = { "expiring-${it.badge}" }) {
+                                BadgeRow(it, tone = ElekColors.LemonMist) { nav.toBadgeDetail(it.badge) }
+                            }
                         }
-                    }
-                    if (state.permanent.isNotEmpty()) {
-                        item { SectionHeader(stringResource(R.string.profile_badges_permanent)) }
-                        items(state.permanent, key = { "permanent-${it.badge}" }) {
-                            BadgeRow(it, tone = ElekColors.LilacMist) { nav.toBadgeDetail(it.badge) }
+                        if (state.permanent.isNotEmpty()) {
+                            item { SectionHeader(stringResource(R.string.profile_badges_permanent)) }
+                            items(state.permanent, key = { "permanent-${it.badge}" }) {
+                                BadgeRow(it, tone = ElekColors.LilacMist) { nav.toBadgeDetail(it.badge) }
+                            }
                         }
                     }
                 }
@@ -85,12 +94,7 @@ fun BadgesScreen(userId: String, nav: AppNavigator) {
 /** Section label between the badge groups: hand font in the soft ink tone. */
 @Composable
 private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = ElekColors.InkSoft,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = ElekSpacing.Xs)
-    )
+    SectionLabel(text = title, modifier = Modifier.padding(horizontal = 0.dp))
 }
 
 /** One badge as a tinted card: the artwork on a white circle, name and expiry, faint chevron. */
@@ -99,7 +103,7 @@ private fun BadgeRow(badge: Badge, tone: Color, onClick: () -> Unit) {
     PastelCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         tone = tone,
-        padding = PaddingValues(ElekSpacing.Md)
+        padding = PaddingValues(ElekSpacing.Lg)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

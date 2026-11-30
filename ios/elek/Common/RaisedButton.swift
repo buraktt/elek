@@ -19,11 +19,6 @@ struct RaisedButton: View {
 struct RaisedButtonStyle: ButtonStyle {
     let backgroundColor: Color
 
-    /// The fill color with its brightness lowered, never a grey (Android `Color.raisedShadow`).
-    var shadowColor: Color {
-        backgroundColor.elekShadow
-    }
-
     /// Ink on pastel fills, white only on deep tones (Android `Color.readableForeground`).
     var foregroundColor: Color {
         backgroundColor.readableForeground
@@ -32,11 +27,9 @@ struct RaisedButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundColor(foregroundColor)
-            .background(backgroundColor)
+            .background(backgroundColor.opacity(configuration.isPressed ? 0.86 : 1))
             .cornerRadius(ElekRadius.button)
-            .shadow(color: shadowColor.opacity(0.7), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
-            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
+            .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

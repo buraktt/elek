@@ -55,7 +55,7 @@ struct HomeScreen: View {
                 }
             }
 
-            // The brand-gradient vote action, floating above the tab bar on every tab.
+            // The flat vote action, floating above the tab bar on every tab.
             Button(action: {
                 showVoteScreen = true
             }) {
@@ -66,10 +66,9 @@ struct HomeScreen: View {
                         .font(.elekButton)
                 }
                 .foregroundColor(ElekColor.ink)
-                .padding(.horizontal, ElekSpacing.lg)
-                .padding(.vertical, ElekSpacing.md)
-                .background(Capsule().fill(ElekGradient.brand))
-                .shadow(color: ElekColor.lilac.opacity(0.5), radius: 10, x: 0, y: 6)
+                .padding(.horizontal, ElekSpacing.xl)
+                .padding(.vertical, ElekSpacing.md + 2)
+                .background(Capsule().fill(ElekColor.pink))
             }
             .padding(.trailing, ElekSpacing.lg)
             .padding(.bottom, 72)

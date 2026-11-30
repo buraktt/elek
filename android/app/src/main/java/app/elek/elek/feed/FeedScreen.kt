@@ -75,7 +75,7 @@ fun FeedScreen(nav: AppNavigator) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
+                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
                     verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
                 ) {
                     if (state.items.isEmpty()) {

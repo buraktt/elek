@@ -129,8 +129,8 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Sm),
-            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+                .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xl)
         ) {
             user?.let { current ->
                 AccountHeader(
@@ -237,12 +237,16 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
             title = {
                 Text(
                     text = stringResource(R.string.profile_logout_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = ElekColors.Ink
                 )
             },
             text = {
-                Text(text = stringResource(R.string.profile_logout_message), color = ElekColors.InkSoft)
+                Text(
+                    text = stringResource(R.string.profile_logout_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.InkSoft
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -335,14 +339,14 @@ private fun MenuRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Lg - 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
     ) {
         PastelIconBadge(icon = icon, tone = tone)
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
             color = labelColor,
             modifier = Modifier.weight(1f)
         )
@@ -384,9 +388,9 @@ private fun PhotoSourceSheet(
         Column(modifier = Modifier.navigationBarsPadding()) {
             Text(
                 text = stringResource(R.string.profile_photo_select),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 color = ElekColors.Ink,
-                modifier = Modifier.padding(horizontal = ElekSpacing.Xl, vertical = ElekSpacing.Sm)
+                modifier = Modifier.padding(horizontal = ElekSpacing.Xl, vertical = ElekSpacing.Md)
             )
             SheetAction(Icons.Filled.PhotoCamera, stringResource(R.string.profile_photo_take)) { choose(onTake) }
             SheetAction(Icons.Filled.PhotoLibrary, stringResource(R.string.profile_photo_from_library)) { choose(onPick) }
@@ -412,7 +416,7 @@ private fun SheetAction(icon: ImageVector, title: String, destructive: Boolean =
         PastelIconBadge(icon = icon, tone = if (destructive) ElekColors.Pink else ElekColors.Blue)
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
             color = if (destructive) ElekColors.Error else ElekColors.Ink
         )
     }

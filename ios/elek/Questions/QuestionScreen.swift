@@ -19,12 +19,22 @@ struct QuestionScreen: View {
 
     private var mainContent: some View {
         VStack(spacing: 0) {
-            if embeddedInTab {
-                ElekScreenHeader(title: LocalizedStrings.Home.questionTab, accent: ElekColor.blue)
+            ElekScreenHeader(title: LocalizedStrings.Home.questionTab, accent: ElekColor.blue) {
+                if embeddedInTab {
+                    Button(action: {
+                        self.showMyQuestions = true
+                    }) {
+                        Image(systemName: "clock")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(ElekColor.ink)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(ElekColor.pinkMist))
+                    }
+                }
             }
             contentBody
                 .padding(.horizontal, ElekSpacing.lg)
-                .padding(.vertical, ElekSpacing.md)
+                .padding(.bottom, ElekSpacing.xl)
         }
         .animation(.easeInOut, value: question)
     }
@@ -32,6 +42,8 @@ struct QuestionScreen: View {
     private var contentBody: some View {
         VStack(spacing: ElekSpacing.lg) {
             if let question = question {
+                CategoryTag(categoryId: question.category)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 creatorCard(for: question)
                 questionHeadline(for: question)
                 choicesList(for: question)
@@ -58,10 +70,11 @@ struct QuestionScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Sorulayan")
                             .font(.elekMonoSmall)
-                            .foregroundColor(ElekColor.inkSoft)
+                            .tracking(1.2)
+                            .textCase(.uppercase)
+                            .foregroundColor(ElekColor.inkFaint)
                         Text(creatorName)
-                            .font(.elekBody)
-                            .fontWeight(.semibold)
+                            .font(.elekRowTitle)
                             .foregroundColor(ElekColor.ink)
                             .lineLimit(1)
                     }
@@ -71,11 +84,15 @@ struct QuestionScreen: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(ElekColor.inkFaint)
                 }
-                .padding(.horizontal, ElekSpacing.md)
+                .padding(.horizontal, ElekSpacing.lg)
                 .padding(.vertical, ElekSpacing.md)
                 .background(
                     RoundedRectangle(cornerRadius: ElekRadius.card)
                         .fill(ElekColor.blueMist)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: ElekRadius.card)
+                        .stroke(ElekColor.hairline, lineWidth: 1)
                 )
             }
         }
@@ -83,11 +100,13 @@ struct QuestionScreen: View {
 
     private func questionHeadline(for question: Question) -> some View {
         Text(question.text)
-            .font(.elekHeadline)
+            .font(.elekTitle)
+            .tracking(-0.6)
             .foregroundColor(ElekColor.ink)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
             .lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Choices sorted by votes; a choice with votes links to its voters.
@@ -112,21 +131,21 @@ struct QuestionScreen: View {
                 imageName: "fire",
                 title: LocalizedStrings.Question.mis,
                 count: question.likes ?? 0,
-                tone: question.reaction == "like" ? ElekColor.pink : ElekColor.surfaceMuted,
+                tone: question.reaction == "like" ? ElekColor.pinkSoft : ElekColor.surfaceMuted,
                 action: likeQuestion
             )
             reactionButton(
                 imageName: "poop",
                 title: LocalizedStrings.Question.pis,
                 count: question.dislikes ?? 0,
-                tone: question.reaction == "dislike" ? ElekColor.blue : ElekColor.surfaceMuted,
+                tone: question.reaction == "dislike" ? ElekColor.blueSoft : ElekColor.surfaceMuted,
                 action: dislikeQuestion
             )
             reactionButton(
                 imageName: "footsteps",
                 title: question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow,
                 count: nil,
-                tone: question.isFollowing ?? false ? ElekColor.pinkSoft : ElekColor.mint,
+                tone: question.isFollowing ?? false ? ElekColor.mintMist : ElekColor.mintSoft,
                 action: toggleFollow
             )
         }
@@ -157,58 +176,73 @@ struct QuestionScreen: View {
                         .foregroundColor(ElekColor.ink)
                         .padding(.horizontal, ElekSpacing.xs)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(ElekColor.surface.opacity(0.7)))
                 }
             }
             .padding(.horizontal, ElekSpacing.md)
             .padding(.vertical, ElekSpacing.sm)
             .background(Capsule().fill(tone))
+            .overlay(Capsule().stroke(ElekColor.hairline, lineWidth: 1))
         }
+        .buttonStyle(PlainButtonStyle())
     }
 
     /// Vote, skip and comment counters plus the comments action (secondary blue).
     private func statsBlock(for question: Question) -> some View {
-        VStack(spacing: ElekSpacing.lg) {
-            HStack(spacing: ElekSpacing.md) {
-                statTile(value: question.votes ?? 0, label: "Votes", tone: ElekColor.pinkMist)
-                statTile(value: question.skips ?? 0, label: "Skips", tone: ElekColor.blueMist)
-                statTile(value: question.comments ?? 0, label: "Comments", tone: ElekColor.lilacMist)
+        VStack(spacing: ElekSpacing.md) {
+            HStack(spacing: 0) {
+                statTile(value: question.votes ?? 0, label: "Votes")
+                statDivider
+                statTile(value: question.skips ?? 0, label: "Skips")
+                statDivider
+                statTile(value: question.comments ?? 0, label: "Comments")
             }
+            .padding(.vertical, ElekSpacing.lg)
+            .background(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .fill(ElekColor.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .stroke(ElekColor.hairline, lineWidth: 1)
+            )
 
             NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
                 HStack(spacing: ElekSpacing.sm) {
                     Image(systemName: "text.bubble.fill")
-                        .font(.system(size: 16))
+                        .font(.system(size: 15, weight: .semibold))
                     Text("Comments")
                         .font(.elekButton)
                 }
                 .foregroundColor(ElekColor.ink)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, ElekSpacing.md)
-                .background(ElekColor.blue)
-                .cornerRadius(ElekRadius.button)
-                .shadow(color: ElekColor.blue.elekShadow.opacity(0.7), radius: 0, x: 0, y: 2)
+                .background(
+                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                        .fill(ElekColor.blueSoft)
+                )
             }
+            .buttonStyle(PlainButtonStyle())
         }
         .padding(.top, ElekSpacing.sm)
     }
 
-    private func statTile(value: Int, label: String, tone: Color) -> some View {
-        VStack(spacing: ElekSpacing.xs) {
+    private var statDivider: some View {
+        Rectangle()
+            .fill(ElekColor.hairline)
+            .frame(width: 1, height: 28)
+    }
+
+    private func statTile(value: Int, label: String) -> some View {
+        VStack(spacing: 2) {
             Text("\(value)")
                 .font(.elekHeadline)
                 .foregroundColor(ElekColor.ink)
-            Text(label)
+            Text(label.uppercased())
                 .font(.elekMonoSmall)
-                .foregroundColor(ElekColor.inkSoft)
-                .textCase(.uppercase)
+                .tracking(1.2)
+                .foregroundColor(ElekColor.inkFaint)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, ElekSpacing.lg)
-        .background(
-            RoundedRectangle(cornerRadius: ElekRadius.card)
-                .fill(tone)
-        )
     }
 
     var body: some View {
@@ -243,26 +277,9 @@ struct QuestionScreen: View {
                     }
                 }
                 .elekCanvas()
-                .navigationBarHidden(false)
-                .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        if let question = question {
-                            CategoryTag(categoryId: question.category)
-                        }
-                    }
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        // History button moved to the right of toolbar
-                        if navigationState.selectedTab == .question {
-                            Button(action: {
-                                self.showMyQuestions = true
-                            }) {
-                                Image(systemName: "clock")
-                                    .font(.title2)
-                                    .foregroundColor(ElekColor.pinkDeep)
-                            }
-                        }
-                    }
-                }
+                // Tab root: the oversized header is the only title; the clock
+                // action moved into that header.
+                .navigationBarHidden(true)
             }
             .sheet(isPresented: $showMyQuestions) {
                 MyQuestionsScreen(onSelectQuestion: { questionId in
@@ -278,47 +295,29 @@ struct QuestionScreen: View {
                     if let msg = loadErrorMessage {
                         VStack {
                             Spacer()
-                            VStack(spacing: ElekSpacing.lg) {
+                            PastelCard(padding: ElekSpacing.xl) {
                                 Image(systemName: "wind")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 80, height: 80)
+                                    .frame(width: 56, height: 56)
                                     .foregroundColor(ElekColor.inkFaint)
                                 Text(msg)
                                     .font(.elekHeadline)
-                                    .foregroundColor(ElekColor.inkSoft)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, ElekSpacing.xxl)
-                                if let id = notVotedQuestionId {
-                                    Button(action: {
+                                    .foregroundColor(ElekColor.ink)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if notVotedQuestionId != nil {
+                                    RaisedButton(title: LocalizedStrings.Question.answerButton, backgroundColor: ElekColor.pink) {
                                         self.showVoteScreenForNotVoted = true
-                                    }) {
-                                        Text(LocalizedStrings.Question.answerButton)
-                                            .font(.elekButton)
-                                            .foregroundColor(ElekColor.ink)
-                                            .padding(.horizontal, ElekSpacing.xxl)
-                                            .padding(.vertical, ElekSpacing.md)
-                                            .background(ElekColor.pink)
-                                            .cornerRadius(ElekRadius.button)
-                                            .shadow(color: ElekColor.pink.elekShadow.opacity(0.7), radius: 0, x: 0, y: 2)
                                     }
+                                    .padding(.top, ElekSpacing.sm)
                                 }
                             }
-                            .padding(ElekSpacing.xxl)
-                            .background(
-                                RoundedRectangle(cornerRadius: ElekRadius.sheet)
-                                    .fill(ElekColor.surface)
-                                    .shadow(color: ElekColor.surface.elekShadow.opacity(0.5), radius: 16, x: 0, y: 8)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: ElekRadius.sheet)
-                                    .stroke(ElekColor.hairline, lineWidth: 1)
-                            )
                             .padding(.horizontal, ElekSpacing.xl)
                             Spacer()
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(ElekColor.canvasMid.opacity(0.95))
+                        .background(ElekColor.canvas.opacity(0.96))
                     }
                 }
             )
@@ -358,15 +357,9 @@ struct QuestionScreen: View {
                 }
             }
             .elekCanvas()
-            .navigationTitle("soru") // Empty title to make room for CategoryTag
+            // Pushed screen: the bar keeps the back arrow, the header owns the title.
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    if let question = question {
-                        CategoryTag(categoryId: question.category)
-                    }
-                }
-            }
             .sheet(isPresented: $showMyQuestions) {
                 MyQuestionsScreen(onSelectQuestion: { questionId in
                     showMyQuestions = false
@@ -511,50 +504,48 @@ struct QuestionScreen: View {
         let isUserChoice = question.choice == choice.id
 
         return VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: ElekSpacing.md) {
                 Text(choice.text)
-                    .font(.elekBody)
-                    .fontWeight(isWinning ? .semibold : .regular)
+                    .font(.elekRowTitle)
                     .foregroundColor(ElekColor.ink)
                     .multilineTextAlignment(.leading)
                     .lineSpacing(2)
-                    .padding(.vertical, 2)
-
-                Spacer()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                 if (choice.votes ?? 0) > 0 {
-                    VStack(alignment: .trailing, spacing: 4) {
+                    VStack(alignment: .trailing, spacing: 2) {
                         Text(String(format: "%.1f%%", percentage))
                             .font(.elekButton)
                             .foregroundColor(isWinning ? ElekColor.mintDeep : ElekColor.ink)
                         Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
                             .font(.elekMonoSmall)
-                            .foregroundColor(ElekColor.inkSoft)
+                            .foregroundColor(ElekColor.inkFaint)
                     }
-                    .frame(minWidth: 65, alignment: .trailing)
+                    .frame(minWidth: 60, alignment: .trailing)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.vertical, ElekSpacing.md)
 
             if (choice.votes ?? 0) > 0 {
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
-                        // Background bar
-                        RoundedRectangle(cornerRadius: 2)
+                        // Track
+                        Capsule()
                             .fill(ElekColor.hairline)
                             .frame(height: 6)
 
-                        // Progress bar with gradient
-                        RoundedRectangle(cornerRadius: 2)
+                        // Flat share bar: one solid color, no gradient
+                        Capsule()
                             .fill(isWinning ? ElekColor.mint : ElekColor.blue)
                             .frame(width: geometry.size.width * CGFloat(percentage / 100.0), height: 6)
                             .animation(.easeInOut(duration: 0.5), value: percentage)
                     }
                 }
                 .frame(height: 6)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.bottom, ElekSpacing.md)
             }
         }
         .frame(maxWidth: .infinity)

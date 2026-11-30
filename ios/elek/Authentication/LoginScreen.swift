@@ -24,71 +24,69 @@ struct LoginScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: ElekSpacing.lg) {
+            VStack(spacing: ElekSpacing.xl) {
                 loginMark
 
                 Text(LocalizedStrings.Login.welcome)
-                    .font(.elekHand(36))
+                    .font(.elekDisplay)
+                    .tracking(-1)
                     .foregroundColor(ElekColor.ink)
 
-                emailField
+                Capsule()
+                    .fill(ElekColor.pink)
+                    .frame(width: 28, height: 3)
 
-                if let errorMessage = errorMessage {
-                    Text(errorMessage)
-                        .font(.elekCaption)
-                        .foregroundColor(ElekColor.error)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                // One white card holds the whole form; the actions stay full width and flat.
+                PastelCard {
+                    emailField
 
-                RaisedButton(title: LocalizedStrings.Login.loginRegisterButton, backgroundColor: ElekColor.pink) {
-                    validateAndRegister()
-                }
-                .sheet(isPresented: $showPasswordModal) {
-                    PasswordModal(isPresented: $showPasswordModal, onLoginSuccess: onLoginSuccess, email: email)
-                        .environmentObject(userStore)
-                }
+                    if let errorMessage = errorMessage {
+                        Text(errorMessage)
+                            .font(.elekBodySmall)
+                            .foregroundColor(ElekColor.error)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
 
-                googleButton
+                    RaisedButton(title: LocalizedStrings.Login.loginRegisterButton, backgroundColor: ElekColor.pink) {
+                        validateAndRegister()
+                    }
+                    .sheet(isPresented: $showPasswordModal) {
+                        PasswordModal(isPresented: $showPasswordModal, onLoginSuccess: onLoginSuccess, email: email)
+                            .environmentObject(userStore)
+                    }
 
-                SignInWithAppleButton(.signIn) { request in
-                    request.requestedScopes = [.fullName, .email]
-                } onCompletion: { result in
-                    switch result {
-                    case let .success(authResults):
-                        handleAppleSignIn(authResults)
-                    case let .failure(error):
-                        DispatchQueue.main.async {
-                            self.errorMessage = error.localizedDescription
+                    googleButton
+
+                    SignInWithAppleButton(.signIn) { request in
+                        request.requestedScopes = [.fullName, .email]
+                    } onCompletion: { result in
+                        switch result {
+                        case let .success(authResults):
+                            handleAppleSignIn(authResults)
+                        case let .failure(error):
+                            DispatchQueue.main.async {
+                                self.errorMessage = error.localizedDescription
+                            }
                         }
                     }
+                    .signInWithAppleButtonStyle(.whiteOutline)
+                    .frame(height: 48)
+                    .padding(.top, ElekSpacing.xs)
                 }
-                .signInWithAppleButtonStyle(.whiteOutline)
-                .frame(height: 50)
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, ElekSpacing.lg)
-            .padding(.vertical, ElekSpacing.xl)
+            .padding(.vertical, ElekSpacing.xxl)
         }
         .elekCanvas()
     }
 
-    /// The app mark on the pink / blue pastel composition of the login screen.
+    /// The app mark, flat on the canvas: no ring, no decoration under the oversized wordmark.
     private var loginMark: some View {
-        ZStack {
-            Circle()
-                .fill(ElekColor.pinkMist)
-                .frame(width: 148, height: 148)
-                .offset(x: -26, y: -26)
-            Circle()
-                .fill(ElekColor.blueMist)
-                .frame(width: 132, height: 132)
-                .offset(x: 28, y: 28)
-            Image("elek")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 140, height: 140)
-        }
-        .frame(width: 200, height: 200)
+        Image("elek")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 104, height: 104)
     }
 
     /// Muted pastel input: rounded button shape, hairline border and ink text.

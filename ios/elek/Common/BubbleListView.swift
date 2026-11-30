@@ -88,7 +88,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
                     .background(GeometryReader {
                         Color.clear.preference(key: ScrollOffsetPreferenceKey.self, value: $0.frame(in: .named("scroll")).minY)
                     })
-                    .padding(.vertical, 10)
+                    .padding(.vertical, ElekSpacing.md)
 
                     if isLoading {
                         ProgressView()
@@ -115,12 +115,8 @@ struct BubbleListView<Item: BubbleListItem>: View {
             Group {
                 if isShowingContextOverlay, let overlayItem = contextOverlayItem {
                     ZStack {
-                        // Use a material blur + dim so the background content is subdued
-                        Rectangle()
-                            .fill(.ultraThinMaterial)
-                            .ignoresSafeArea()
-
-                        ElekColor.ink.opacity(0.25)
+                        // Flat wash so the background content steps back; no blur, no shadow.
+                        ElekColor.canvas.opacity(0.97)
                             .ignoresSafeArea()
 
                         // Render a focused copy of the selected item (untransformed)
@@ -137,7 +133,6 @@ struct BubbleListView<Item: BubbleListItem>: View {
                                                 .stroke(ElekColor.hairline, lineWidth: 1)
                                         )
                                 )
-                                .shadow(color: ElekColor.ink.opacity(0.15), radius: 10)
 
                             HStack(spacing: ElekSpacing.lg) {
                                 if onReply != nil {
@@ -250,7 +245,7 @@ extension BubbleListView {
         {
             return AnyView(
                 Text(text)
-                    .font(.elekCaption.weight(.semibold))
+                    .font(.elekCaption)
                     .foregroundColor(ElekColor.ink)
                     .padding(.horizontal, ElekSpacing.sm)
                     .padding(.vertical, ElekSpacing.xs)

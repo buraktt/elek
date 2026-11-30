@@ -5,10 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,11 +55,10 @@ import app.elek.elek.people.PeopleScreen
 import app.elek.elek.profile.AccountScreen
 import app.elek.elek.question.QuestionScreen
 import app.elek.elek.question.VoteSheet
+import app.elek.elek.ui.components.PastelDivider
 import app.elek.elek.ui.theme.ElekColors
-import app.elek.elek.ui.theme.ElekGradients
 import app.elek.elek.ui.theme.ElekRadius
 import app.elek.elek.ui.theme.ElekSpacing
-import app.elek.elek.ui.theme.HelvetiHand
 
 private data class TabSpec(val tab: HomeTab, val icon: ImageVector, val label: Int)
 
@@ -107,26 +108,29 @@ fun HomeScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
 
 @Composable
 private fun PastelNavigationBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
-    NavigationBar(containerColor = ElekColors.Surface, tonalElevation = 0.dp) {
-        tabs.forEach { spec ->
-            NavigationBarItem(
-                selected = selected == spec.tab,
-                onClick = { onSelect(spec.tab) },
-                icon = { Icon(spec.icon, contentDescription = null) },
-                label = { Text(stringResource(spec.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = ElekColors.PinkDeep,
-                    selectedTextColor = ElekColors.PinkDeep,
-                    indicatorColor = ElekColors.PinkSoft,
-                    unselectedIconColor = ElekColors.InkFaint,
-                    unselectedTextColor = ElekColors.InkFaint
+    Column(modifier = Modifier.fillMaxWidth().background(ElekColors.Surface)) {
+        PastelDivider()
+        NavigationBar(containerColor = ElekColors.Surface, tonalElevation = 0.dp) {
+            tabs.forEach { spec ->
+                NavigationBarItem(
+                    selected = selected == spec.tab,
+                    onClick = { onSelect(spec.tab) },
+                    icon = { Icon(spec.icon, contentDescription = null) },
+                    label = { Text(stringResource(spec.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = ElekColors.PinkDeep,
+                        selectedTextColor = ElekColors.PinkDeep,
+                        indicatorColor = ElekColors.PinkSoft,
+                        unselectedIconColor = ElekColors.InkFaint,
+                        unselectedTextColor = ElekColors.InkFaint
+                    )
                 )
-            )
+            }
         }
     }
 }
 
-/** The brand-gradient vote action floating above the tab bar on every tab. */
+/** The flat vote action floating above the tab bar on every tab. */
 @Composable
 private fun VoteActionButton(onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
@@ -135,9 +139,9 @@ private fun VoteActionButton(onClick: () -> Unit) {
         modifier = Modifier
             .scale(if (pressed) 0.96f else 1f)
             .clip(RoundedCornerShape(ElekRadius.Pill))
-            .background(ElekGradients.Brand)
+            .background(if (pressed) ElekColors.Pink.copy(alpha = 0.88f) else ElekColors.Pink)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+            .padding(horizontal = ElekSpacing.Xl, vertical = ElekSpacing.Md + 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -150,7 +154,7 @@ private fun VoteActionButton(onClick: () -> Unit) {
         Text(
             text = stringResource(R.string.app_vote),
             color = ElekColors.Ink,
-            style = MaterialTheme.typography.titleMedium.copy(fontFamily = HelvetiHand)
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }

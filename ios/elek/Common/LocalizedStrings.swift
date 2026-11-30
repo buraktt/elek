@@ -60,6 +60,7 @@ enum LocalizedStrings {
 
     enum Question {
         static let votes = "%d oy"
+        static let votersTitle = "Voters"
         static let showAllChoices = "burun kıvırılmış seçenekler"
         static let mis = "mis"
         static let pis = "pis"
@@ -93,6 +94,8 @@ enum LocalizedStrings {
     }
 
     enum Profile {
+        static let title = "Profile"
+        static let badgesTitle = "Badges"
         static let follow = "takip et"
         static let viewBadges = "rozetleri gör"
         static let openChat = "sohbeti aç"

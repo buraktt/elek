@@ -49,6 +49,7 @@ import app.elek.elek.data.HomeTab
 import app.elek.elek.navigation.AppNavigator
 import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
+import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.RaisedButton
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekRadius
@@ -101,7 +102,8 @@ fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigato
                     }
                 )
             } else {
-                ElekTopBar(title = stringResource(R.string.home_tab_question), onBack = nav::back)
+                // Pushed screen: the bar keeps the back arrow, the header owns the title.
+                ElekTopBar(title = "", onBack = nav::back)
             }
         },
         snackbarHost = {
@@ -116,13 +118,23 @@ fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigato
         }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            QuestionBody(
-                state = state,
-                nav = nav,
-                onLike = vm::like,
-                onDislike = vm::dislike,
-                onToggleFollow = vm::toggleFollow
-            )
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (!embeddedInTab) {
+                    ElekScreenHeader(
+                        title = stringResource(R.string.home_tab_question),
+                        accent = ElekColors.Pink
+                    )
+                }
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    QuestionBody(
+                        state = state,
+                        nav = nav,
+                        onLike = vm::like,
+                        onDislike = vm::dislike,
+                        onToggleFollow = vm::toggleFollow
+                    )
+                }
+            }
             if (state.hasLoadError) {
                 LoadErrorOverlay(
                     message = if (state.isNotVoted) stringResource(R.string.questions_not_voted) else state.loadError.orEmpty(),
@@ -181,41 +193,46 @@ private fun QuestionBody(
 @Composable
 private fun LoadErrorOverlay(message: String, onAnswer: (() -> Unit)?, onRetry: (() -> Unit)?) {
     Box(
-        modifier = Modifier.fillMaxSize().background(ElekColors.CanvasTop.copy(alpha = 0.96f)),
+        modifier = Modifier.fillMaxSize().background(ElekColors.Canvas.copy(alpha = 0.96f)),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier.padding(PaddingValues(horizontal = ElekSpacing.Xl)),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
+        PastelCard(
+            modifier = Modifier.padding(horizontal = ElekSpacing.Xl),
+            padding = PaddingValues(ElekSpacing.Xl)
         ) {
-            Image(
-                painter = painterResource(R.drawable.img_wind),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(ElekColors.InkFaint),
-                modifier = Modifier.size(80.dp)
-            )
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = ElekColors.InkSoft,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = ElekSpacing.Xl)
-            )
-            if (onAnswer != null) {
-                RaisedButton(
-                    title = stringResource(R.string.questions_answer_button),
-                    backgroundColor = ElekColors.Pink,
-                    onClick = onAnswer
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.img_wind),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(ElekColors.InkFaint),
+                    modifier = Modifier.size(56.dp)
                 )
-            }
-            if (onRetry != null) {
-                TextButton(onClick = onRetry) {
-                    Text(
-                        text = stringResource(R.string.common_retry),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = ElekColors.PinkDeep
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = ElekColors.Ink,
+                    textAlign = TextAlign.Center
+                )
+                if (onAnswer != null) {
+                    RaisedButton(
+                        title = stringResource(R.string.questions_answer_button),
+                        backgroundColor = ElekColors.Pink,
+                        onClick = onAnswer,
+                        modifier = Modifier.fillMaxWidth()
                     )
+                }
+                if (onRetry != null) {
+                    TextButton(onClick = onRetry) {
+                        Text(
+                            text = stringResource(R.string.common_retry),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = ElekColors.PinkDeep
+                        )
+                    }
                 }
             }
         }

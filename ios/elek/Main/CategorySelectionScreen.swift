@@ -13,6 +13,7 @@ struct CategorySelectionScreen: View {
         ScrollView {
             VStack(spacing: ElekSpacing.sm) {
                 ElekScreenHeader(title: LocalizedStrings.Common.categories, accent: ElekColor.pink)
+                    .padding(.bottom, ElekSpacing.sm)
 
                 if categoryStore.isLoading {
                     ProgressView()
@@ -51,7 +52,9 @@ struct CategorySelectionScreen: View {
             .padding(.bottom, ElekSpacing.xl)
         }
         .elekCanvas()
-        .navigationTitle(LocalizedStrings.Common.categories)
+        // Pushed / onboarding screen: the header owns the title; the bar keeps the back arrow.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             loadData()
             if categoryStore.categories.isEmpty {
@@ -94,22 +97,21 @@ struct CategorySelectionScreen: View {
                     tone: selected ? ElekColor.pinkSoft : accent
                 )
                 Text(category.label)
-                    .font(.elekBody)
-                    .fontWeight(.semibold)
+                    .font(.elekRowTitle)
                     .foregroundColor(ElekColor.ink)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: ElekSpacing.sm)
                 selectionMark(selected: selected, accent: accent)
             }
-            .padding(.horizontal, ElekSpacing.md)
+            .padding(.horizontal, ElekSpacing.lg)
             .padding(.vertical, ElekSpacing.md)
             .background(
                 RoundedRectangle(cornerRadius: ElekRadius.card)
-                    .fill(selected ? ElekColor.pink : ElekColor.surface)
+                    .fill(selected ? ElekColor.pinkMist : ElekColor.surface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: ElekRadius.card)
-                    .stroke(selected ? ElekColor.pinkSoft : ElekColor.hairline, lineWidth: 1)
+                    .stroke(selected ? ElekColor.pink : ElekColor.hairline, lineWidth: 1)
             )
         }
         .buttonStyle(PlainButtonStyle())
@@ -119,13 +121,13 @@ struct CategorySelectionScreen: View {
     private func selectionMark(selected: Bool, accent: Color) -> some View {
         ZStack {
             Circle()
-                .fill(selected ? ElekColor.surface : Color.clear)
+                .fill(selected ? ElekColor.pink : Color.clear)
             Circle()
-                .stroke(selected ? ElekColor.pinkDeep : accent, lineWidth: 1.5)
+                .stroke(selected ? ElekColor.pink : accent, lineWidth: 1.5)
             if selected {
                 Image(systemName: "checkmark")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(ElekColor.pinkDeep)
+                    .foregroundColor(ElekColor.ink)
             }
         }
         .frame(width: 24, height: 24)

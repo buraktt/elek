@@ -13,7 +13,7 @@ struct PasswordModal: View {
             PastelIconBadge(systemImage: "lock.fill", tone: ElekColor.pink)
 
             Text("Enter Your Password")
-                .font(.elekHeadline)
+                .font(.elekDisplay)
                 .foregroundColor(ElekColor.ink)
                 .multilineTextAlignment(.center)
 
@@ -35,7 +35,7 @@ struct PasswordModal: View {
 
             if let errorMessage = errorMessage {
                 Text(errorMessage)
-                    .font(.elekCaption)
+                    .font(.elekBodySmall)
                     .foregroundColor(ElekColor.error)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

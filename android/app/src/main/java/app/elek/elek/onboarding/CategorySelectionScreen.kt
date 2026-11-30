@@ -38,6 +38,7 @@ import app.elek.elek.R
 import app.elek.elek.auth.asString
 import app.elek.elek.common.appViewModel
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.ErrorWithRetry
 import app.elek.elek.ui.components.LoadingView
@@ -62,54 +63,65 @@ fun CategorySelectionScreen(isOnboarding: Boolean, nav: AppNavigator) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            ElekTopBar(title = stringResource(R.string.main_categories_title), onBack = if (isOnboarding) null else nav::back)
-        }
+        topBar = { if (!isOnboarding) ElekTopBar(title = "", onBack = nav::back) }
     ) { padding ->
-        when {
-            state.isLoading -> LoadingView(Modifier.padding(padding))
-
-            state.loadError != null -> ErrorWithRetry(
-                message = state.loadError.orEmpty(),
-                onRetry = vm::loadCategories,
-                modifier = Modifier.padding(padding)
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            ElekScreenHeader(
+                title = stringResource(R.string.main_categories_title),
+                accent = ElekColors.Pink
             )
+            Categories(
+                state = state,
+                vm = vm
+            )
+        }
+    }
+}
 
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
-                verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
-            ) {
-                itemsIndexed(state.categories, key = { _, category -> category.id }) { index, category ->
-                    CategoryChoice(
-                        label = category.label,
-                        selected = category.id in state.selectedIds,
-                        accent = if (index % 2 == 0) ElekColors.Pink else ElekColors.Blue,
-                        onSelect = { checked -> vm.toggle(category.id, checked) }
-                    )
-                }
-                item {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(top = ElekSpacing.Lg),
-                        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
-                    ) {
-                        state.submitError?.let {
-                            Text(
-                                text = it.asString(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = ElekColors.Error
-                            )
-                        }
-                        RaisedButton(
-                            title = stringResource(
-                                if (state.isSubmitting) R.string.common_submitting else R.string.common_submit
-                            ),
-                            backgroundColor = ElekColors.Pink,
-                            onClick = vm::submit,
-                            enabled = !state.isSubmitting,
-                            modifier = Modifier.fillMaxWidth()
+@Composable
+private fun Categories(state: CategorySelectionUiState, vm: CategorySelectionViewModel) {
+    when {
+        state.isLoading -> LoadingView()
+
+        state.loadError != null -> ErrorWithRetry(
+            message = state.loadError.orEmpty(),
+            onRetry = vm::loadCategories
+        )
+
+        else -> LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
+        ) {
+            itemsIndexed(state.categories, key = { _, category -> category.id }) { index, category ->
+                CategoryChoice(
+                    label = category.label,
+                    selected = category.id in state.selectedIds,
+                    accent = if (index % 2 == 0) ElekColors.Pink else ElekColors.Blue,
+                    onSelect = { checked -> vm.toggle(category.id, checked) }
+                )
+            }
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = ElekSpacing.Lg),
+                    verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)
+                ) {
+                    state.submitError?.let {
+                        Text(
+                            text = it.asString(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ElekColors.Error
                         )
                     }
+                    RaisedButton(
+                        title = stringResource(
+                            if (state.isSubmitting) R.string.common_submitting else R.string.common_submit
+                        ),
+                        backgroundColor = ElekColors.Pink,
+                        onClick = vm::submit,
+                        enabled = !state.isSubmitting,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
@@ -132,14 +144,14 @@ private fun CategoryChoice(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (selected) ElekColors.Pink else ElekColors.Surface)
-            .border(1.dp, if (selected) ElekColors.PinkSoft else ElekColors.Hairline, shape)
+            .background(if (selected) ElekColors.PinkMist else ElekColors.Surface)
+            .border(1.dp, if (selected) ElekColors.Pink else ElekColors.Hairline, shape)
             .selectable(selected = selected, role = Role.Checkbox, onClick = { onSelect(!selected) })
-            .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Md),
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
         horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PastelIconBadge(icon = Icons.Filled.Category, tone = if (selected) ElekColors.Surface else accent)
+        PastelIconBadge(icon = Icons.Filled.Category, tone = if (selected) ElekColors.PinkSoft else accent)
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
@@ -157,15 +169,15 @@ private fun SelectionMark(selected: Boolean, accent: Color) {
         modifier = Modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(if (selected) ElekColors.Surface else Color.Transparent)
-            .border(1.5.dp, if (selected) ElekColors.PinkDeep else accent, CircleShape),
+            .background(if (selected) ElekColors.Pink else Color.Transparent)
+            .border(1.5.dp, if (selected) ElekColors.Pink else accent, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         if (selected) {
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = null,
-                tint = ElekColors.PinkDeep,
+                tint = ElekColors.Ink,
                 modifier = Modifier.size(16.dp)
             )
         }

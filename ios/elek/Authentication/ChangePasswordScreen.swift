@@ -20,7 +20,9 @@ struct ChangePasswordScreen: View {
             Spacer(minLength: 0)
         }
         .elekCanvas()
-        .navigationTitle(LocalizedStrings.Account.changePassword)
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

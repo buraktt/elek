@@ -4,7 +4,7 @@ struct ProfileImageView: View {
     let imageUrl: String?
     let size: CGFloat
     var useThumbnail: Bool = false
-    /// Draws the pastel gradient ring around the picture (avatars in lists and profiles).
+    /// Draws a thin flat ring around the picture (avatars in lists and profiles).
     var ring: Bool = false
 
     var body: some View {
@@ -47,6 +47,6 @@ struct ProfileImageView: View {
 
     private var ringStroke: some View {
         Circle()
-            .strokeBorder(ElekGradient.brand, lineWidth: max(2, size * 0.05))
+            .strokeBorder(ElekColor.pink, lineWidth: max(2, size * 0.05))
     }
 }

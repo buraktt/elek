@@ -35,17 +35,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.elek.elek.R
 import app.elek.elek.auth.asString
 import app.elek.elek.common.LocalAppContainer
 import app.elek.elek.common.appViewModel
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
 import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.PastelDivider
 import app.elek.elek.ui.components.PastelPill
 import app.elek.elek.ui.components.RaisedButton
+import app.elek.elek.ui.components.SectionLabel
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekSpacing
 
@@ -110,9 +113,7 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            ElekTopBar(title = stringResource(R.string.main_communication_title), onBack = if (isOnboarding) null else nav::back)
-        }
+        topBar = { if (!isOnboarding) ElekTopBar(title = "", onBack = nav::back) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -120,9 +121,13 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
-            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
         ) {
-            SectionHeader(stringResource(R.string.main_communication_threshold_header), ElekColors.Pink)
+            ElekScreenHeader(
+                title = stringResource(R.string.main_communication_title),
+                accent = ElekColors.Blue
+            )
+            SectionHeader(stringResource(R.string.main_communication_threshold_header))
             PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.Surface) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -143,10 +148,10 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
                         ),
                         modifier = Modifier.weight(1f)
                     )
-                    PastelPill(text = state.chatThreshold.toString(), tone = ElekColors.Pink)
+                    PastelPill(text = state.chatThreshold.toString(), tone = ElekColors.PinkSoft)
                 }
             }
-            SectionHeader(stringResource(R.string.main_communication_notifications_header), ElekColors.Blue)
+            SectionHeader(stringResource(R.string.main_communication_notifications_header))
             PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.Surface) {
                 Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)) {
                     ToggleRow(
@@ -206,12 +211,10 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
     }
 }
 
-/** Section label as a pastel pill, alternating pink and blue down the screen. */
+/** Uppercase section label that opens a group of settings cards. */
 @Composable
-private fun SectionHeader(text: String, tone: Color) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        PastelPill(text = text, tone = tone)
-    }
+private fun SectionHeader(text: String) {
+    SectionLabel(text = text, modifier = Modifier.padding(horizontal = 0.dp))
 }
 
 /** A setting row: ink label and a switch in the pink or blue pastel pair. */
@@ -230,7 +233,7 @@ private fun ToggleRow(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = ElekColors.Ink,
             modifier = Modifier.weight(1f)
         )

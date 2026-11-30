@@ -13,6 +13,8 @@ struct ProfileView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Profile.title, accent: ElekColor.pink)
+
             ScrollView {
                 VStack(spacing: ElekSpacing.md) {
                     if isLoading {
@@ -109,7 +111,9 @@ struct ProfileView: View {
         }
         .elekCanvas()
         .onAppear(perform: fetchProfile)
-        .navigationTitle("Profile")
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
@@ -135,8 +139,7 @@ struct ProfileView: View {
         PastelCard {
             VStack(alignment: .leading, spacing: ElekSpacing.sm) {
                 Text("Similarity Score")
-                    .font(.elekBody)
-                    .fontWeight(.semibold)
+                    .font(.elekRowTitle)
                     .foregroundColor(ElekColor.ink)
 
                 ProgressView(value: similarity)
@@ -218,9 +221,10 @@ struct StatCard: View {
                 .font(.elekHeadline)
                 .foregroundColor(ElekColor.ink)
                 .lineLimit(1)
-            Text(label)
-                .font(.elekCaption)
-                .foregroundColor(ElekColor.blueDeep)
+            Text(label.uppercased())
+                .font(.elekMonoSmall)
+                .tracking(1.2)
+                .foregroundColor(ElekColor.inkFaint)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity)
