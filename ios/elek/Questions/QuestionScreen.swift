@@ -145,7 +145,7 @@ struct QuestionScreen: View {
                 imageName: "footsteps",
                 title: question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow,
                 count: nil,
-                tone: question.isFollowing ?? false ? ElekColor.mintMist : ElekColor.mintSoft,
+                tone: question.isFollowing ?? false ? ElekColor.mintMist : ElekColor.surfaceMuted,
                 action: toggleFollow
             )
         }
