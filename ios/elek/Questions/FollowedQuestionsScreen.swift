@@ -4,29 +4,41 @@ struct FollowedQuestionsScreen: View {
     @StateObject private var viewModel = FollowedQuestionsViewModel()
 
     var body: some View {
-        List {
-            ForEach(viewModel.questions) { question in
-                NavigationLink(destination: QuestionScreen(questionId: question.questionId, embeddedInTab: false)) {
-                    HStack {
+        VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.FollowedQuestions.title, accent: ElekColor.lilac)
+
+            List {
+                ForEach(viewModel.questions) { question in
+                    NavigationLink(destination: QuestionScreen(questionId: question.questionId, embeddedInTab: false)) {
                         Text(question.text)
-                        Spacer()
+                            .font(.elekRowTitle)
+                            .foregroundColor(ElekColor.ink)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, ElekSpacing.xs)
                     }
-                }
-                .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) {
-                        viewModel.unfollowQuestion(questionId: question.questionId)
-                    } label: {
-                        Image(systemName: "trash")
+                    .listRowBackground(ElekColor.surface)
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            viewModel.unfollowQuestion(questionId: question.questionId)
+                        } label: {
+                            Image(systemName: "trash")
+                        }
                     }
-                }
-                .onAppear {
-                    if self.viewModel.questions.last?.id == question.id {
-                        self.viewModel.fetchFollowedQuestions()
+                    .onAppear {
+                        if self.viewModel.questions.last?.id == question.id {
+                            self.viewModel.fetchFollowedQuestions()
+                        }
                     }
                 }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
         }
-        .navigationTitle(LocalizedStrings.FollowedQuestions.title)
+        .elekCanvas()
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if viewModel.questions.isEmpty {
                 viewModel.fetchFollowedQuestions()

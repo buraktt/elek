@@ -4,32 +4,55 @@ struct BadgeDetailScreen: View {
     let badgeInfo: BadgeInfo
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image(badgeInfo.image)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 100, height: 100)
+        VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Profile.badgesTitle, accent: ElekColor.lemon)
 
-            Text(badgeInfo.badge)
-                .font(.largeTitle)
+            ScrollView {
+                VStack(spacing: ElekSpacing.md) {
+                    PastelCard(tone: ElekColor.lemonMist) {
+                        VStack(spacing: ElekSpacing.md) {
+                            badgeArtwork
+                            Text(badgeInfo.badge)
+                                .font(.elekTitle)
+                                .foregroundColor(ElekColor.ink)
+                                .multilineTextAlignment(.center)
+                            PastelPill(text: badgeInfo.type, tone: ElekColor.lilacMist)
+                            Text(badgeInfo.description)
+                                .font(.elekBody)
+                                .foregroundColor(ElekColor.inkSoft)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
 
-            Text(badgeInfo.type)
-                .font(.headline)
-                .foregroundColor(.secondary)
-
-            Text(badgeInfo.description)
-                .font(.body)
-                .padding()
-
-            Text("How to get it:")
-                .font(.headline)
-            Text(badgeInfo.howToGet)
-                .font(.body)
-                .padding()
-
-            Spacer()
+                    PastelCard {
+                        Text("How to get it:")
+                            .font(.elekHeadline)
+                            .foregroundColor(ElekColor.ink)
+                        Text(badgeInfo.howToGet)
+                            .font(.elekBody)
+                            .foregroundColor(ElekColor.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.vertical, ElekSpacing.md)
+            }
         }
-        .padding()
-        .navigationTitle("Badge Details")
+        .elekCanvas()
+        // Pushed screen: the bar keeps the back arrow, the header owns the title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The badge artwork on a white circle so it reads on the tinted card.
+    private var badgeArtwork: some View {
+        Image(badgeInfo.image)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 72, height: 72)
+            .frame(width: 112, height: 112)
+            .background(Circle().fill(ElekColor.surface))
+            .overlay(Circle().stroke(ElekColor.hairline, lineWidth: 1))
     }
 }

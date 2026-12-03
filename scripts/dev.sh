@@ -15,4 +15,15 @@ pids+=($!)
 scripts/admin-dev.sh &
 pids+=($!)
 
-wait -n
+# `wait -n` needs bash 4.3+, and macOS ships bash 3.2. Poll the children
+# instead and exit as soon as one of them exits, with its status.
+while :; do
+  for pid in "${pids[@]}"; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      status=0
+      wait "$pid" || status=$?
+      exit "$status"
+    fi
+  done
+  sleep 1
+done

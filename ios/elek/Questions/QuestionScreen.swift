@@ -18,254 +18,237 @@ struct QuestionScreen: View {
     let embeddedInTab: Bool
 
     private var mainContent: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Home.questionTab, accent: ElekColor.blue) {
+                if embeddedInTab {
+                    Button(action: {
+                        self.showMyQuestions = true
+                    }) {
+                        Image(systemName: "clock")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(ElekColor.ink)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(ElekColor.pinkMist))
+                    }
+                }
+            }
+            contentBody
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.bottom, ElekSpacing.xl)
+        }
+        .animation(.easeInOut, value: question)
+    }
+
+    private var contentBody: some View {
+        VStack(spacing: ElekSpacing.lg) {
             if let question = question {
-                // Creator info section
-                if let creatorId = question.createdBy, let creatorName = question.createdByName {
-                    HStack(spacing: 12) {
-                        NavigationLink(destination: ProfileView(userId: creatorId)) {
-                            HStack(spacing: 12) {
-                                // Profile image
-                                if let imageUrl = question.createdByProfileImage, !imageUrl.isEmpty {
-                                    AsyncImage(url: URL(string: imageUrl)) { image in
-                                        image
-                                            .resizable()
-                                            .scaledToFill()
-                                    } placeholder: {
-                                        Color(.systemGray4)
-                                    }
-                                    .frame(width: 40, height: 40)
-                                    .clipShape(Circle())
-                                } else {
-                                    Circle()
-                                        .fill(Color(.systemGray4))
-                                        .frame(width: 40, height: 40)
-                                        .overlay(
-                                            Image(systemName: "person.fill")
-                                                .font(.system(size: 18))
-                                                .foregroundColor(.gray)
-                                        )
-                                }
-
-                                // Name
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Sorulayan")
-                                        .font(.system(size: 11, weight: .medium))
-                                        .foregroundColor(.secondary)
-                                    Text(creatorName)
-                                        .font(.system(size: 15, weight: .semibold))
-                                        .foregroundColor(.primary)
-                                        .lineLimit(1)
-                                }
-
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(.secondary)
-                            }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 10)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(.secondarySystemBackground))
-                            )
-                        }
-                    }
-                    .padding(.top, 4)
-                }
-
-                // Question text with better spacing
-                Text(question.text)
-                    .font(.system(size: 24, weight: .bold))
-                    .padding(.top, 8)
-                    .padding(.horizontal, 4)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-
-                // Choices section with improved spacing
-                VStack(spacing: 12) {
-                    ForEach(question.choices.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
-                        if (choice.votes ?? 0) > 0 {
-                            NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
-                                choiceView(for: choice, question: question)
-                            }
-                        } else {
-                            choiceView(for: choice, question: question)
-                        }
-                    }
-                }
-                .padding(.top, 8)
-
-                // Reaction buttons with modern design
-                HStack(spacing: 12) {
-                    Button(action: likeQuestion) {
-                        HStack(spacing: 6) {
-                            Image("fire")
-                                .renderingMode(.template)
-                                .resizable()
-                                .frame(width: 18, height: 18)
-                                .foregroundColor(.white)
-                            Text(LocalizedStrings.Question.mis)
-                                .font(.system(size: 15, weight: .semibold))
-                            if (question.likes ?? 0) > 0 {
-                                Text("\(question.likes ?? 0)")
-                                    .font(.system(size: 13, weight: .bold))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.white.opacity(0.3))
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .foregroundColor(.white)
-                        .background(question.reaction == "like" ? Color.orange : Color(.systemGray4))
-                        .cornerRadius(20)
-                        .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
-                    }
-
-                    Button(action: dislikeQuestion) {
-                        HStack(spacing: 6) {
-                            Image("poop")
-                                .renderingMode(.template)
-                                .resizable()
-                                .frame(width: 18, height: 18)
-                                .foregroundColor(.white)
-                            Text(LocalizedStrings.Question.pis)
-                                .font(.system(size: 15, weight: .semibold))
-                            if (question.dislikes ?? 0) > 0 {
-                                Text("\(question.dislikes ?? 0)")
-                                    .font(.system(size: 13, weight: .bold))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.white.opacity(0.3))
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .foregroundColor(.white)
-                        .background(question.reaction == "dislike" ? Color.blue : Color(.systemGray4))
-                        .cornerRadius(20)
-                        .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
-                    }
-
-                    Button(action: { toggleFollow() }) {
-                        HStack(spacing: 6) {
-                            Image("footsteps")
-                                .renderingMode(.template)
-                                .resizable()
-                                .frame(width: 18, height: 18)
-                                .foregroundColor(.white)
-                            Text(question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow)
-                                .font(.system(size: 15, weight: .semibold))
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .foregroundColor(.white)
-                        .background(question.isFollowing ?? false ? Color.red : Color.blue)
-                        .cornerRadius(20)
-                        .shadow(color: Color.gray.opacity(0.2), radius: 4, x: 0, y: 2)
-                    }
-                }
-                .padding(.vertical, 4)
-
-                // Stats cards with improved design
-                VStack(spacing: 16) {
-                    HStack(spacing: 12) {
-                        VStack(spacing: 6) {
-                            Text("\(question.votes ?? 0)")
-                                .font(.system(size: 24, weight: .bold))
-                                .foregroundColor(.primary)
-                            Text("Votes")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.secondary)
-                                .textCase(.uppercase)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(Color(.secondarySystemBackground))
-                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
-                        )
-
-                        VStack(spacing: 6) {
-                            Text("\(question.skips ?? 0)")
-                                .font(.system(size: 24, weight: .bold))
-                                .foregroundColor(.primary)
-                            Text("Skips")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.secondary)
-                                .textCase(.uppercase)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(Color(.secondarySystemBackground))
-                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
-                        )
-
-                        VStack(spacing: 6) {
-                            Text("\(question.comments ?? 0)")
-                                .font(.system(size: 24, weight: .bold))
-                                .foregroundColor(.primary)
-                            Text("Comments")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.secondary)
-                                .textCase(.uppercase)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(Color(.secondarySystemBackground))
-                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
-                        )
-                    }
-
-                    // Comments button with better styling
-                    NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "text.bubble.fill")
-                                .font(.system(size: 16))
-                            Text("Comments")
-                                .font(.system(size: 16, weight: .semibold))
-                        }
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.blue)
-                        .cornerRadius(16)
-                        .shadow(color: Color.blue.opacity(0.3), radius: 8, x: 0, y: 4)
-                    }
-                }
-                .padding(.horizontal, 4)
-                .padding(.top, 8)
+                CategoryTag(categoryId: question.category)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                creatorCard(for: question)
+                questionHeadline(for: question)
+                choicesList(for: question)
+                reactionRow(for: question)
+                statsBlock(for: question)
             } else if errorMessage == nil {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: Color(.systemBlue)))
+                    .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
                     .scaleEffect(1.5)
-                    .padding(32)
+                    .padding(ElekSpacing.xxl)
             }
             Spacer()
         }
-        .animation(.easeInOut, value: question)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+    }
+
+    /// Who asked: avatar with the brand ring, name and a chevron on a blue mist row.
+    @ViewBuilder
+    private func creatorCard(for question: Question) -> some View {
+        if let creatorId = question.createdBy, let creatorName = question.createdByName {
+            NavigationLink(destination: ProfileView(userId: creatorId)) {
+                HStack(spacing: ElekSpacing.md) {
+                    ProfileImageView(imageUrl: question.createdByProfileImage, size: 40, ring: true)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sorulayan")
+                            .font(.elekMonoSmall)
+                            .tracking(1.2)
+                            .textCase(.uppercase)
+                            .foregroundColor(ElekColor.inkFaint)
+                        Text(creatorName)
+                            .font(.elekRowTitle)
+                            .foregroundColor(ElekColor.ink)
+                            .lineLimit(1)
+                    }
+
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(ElekColor.inkFaint)
+                }
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.vertical, ElekSpacing.md)
+                .background(
+                    RoundedRectangle(cornerRadius: ElekRadius.card)
+                        .fill(ElekColor.blueMist)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: ElekRadius.card)
+                        .stroke(ElekColor.hairline, lineWidth: 1)
+                )
+            }
+        }
+    }
+
+    private func questionHeadline(for question: Question) -> some View {
+        Text(question.text)
+            .font(.elekTitle)
+            .tracking(-0.6)
+            .foregroundColor(ElekColor.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Choices sorted by votes; a choice with votes links to its voters.
+    private func choicesList(for question: Question) -> some View {
+        VStack(spacing: ElekSpacing.md) {
+            ForEach(question.choices.sorted(by: { ($0.votes ?? 0) > ($1.votes ?? 0) })) { choice in
+                if (choice.votes ?? 0) > 0 {
+                    NavigationLink(destination: VotersScreen(question: question.text, choice: choice.text, choiceId: choice.id)) {
+                        choiceView(for: choice, question: question)
+                    }
+                } else {
+                    choiceView(for: choice, question: question)
+                }
+            }
+        }
+    }
+
+    /// Reactions: pink for mis, blue for pis, mint for following.
+    private func reactionRow(for question: Question) -> some View {
+        HStack(spacing: ElekSpacing.md) {
+            reactionButton(
+                imageName: "fire",
+                title: LocalizedStrings.Question.mis,
+                count: question.likes ?? 0,
+                tone: question.reaction == "like" ? ElekColor.pinkSoft : ElekColor.surfaceMuted,
+                action: likeQuestion
+            )
+            reactionButton(
+                imageName: "poop",
+                title: LocalizedStrings.Question.pis,
+                count: question.dislikes ?? 0,
+                tone: question.reaction == "dislike" ? ElekColor.blueSoft : ElekColor.surfaceMuted,
+                action: dislikeQuestion
+            )
+            reactionButton(
+                imageName: "footsteps",
+                title: question.isFollowing ?? false ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow,
+                count: nil,
+                tone: question.isFollowing ?? false ? ElekColor.mintMist : ElekColor.surfaceMuted,
+                action: toggleFollow
+            )
+        }
+        .padding(.vertical, ElekSpacing.xs)
+    }
+
+    private func reactionButton(
+        imageName: String,
+        title: String,
+        count: Int?,
+        tone: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: ElekSpacing.xs) {
+                Image(imageName)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 18, height: 18)
+                    .foregroundColor(ElekColor.ink)
+                Text(title)
+                    .font(.elekButton)
+                    .foregroundColor(ElekColor.ink)
+                if let count, count > 0 {
+                    Text("\(count)")
+                        .font(.elekCaption)
+                        .fontWeight(.bold)
+                        .foregroundColor(ElekColor.ink)
+                        .padding(.horizontal, ElekSpacing.xs)
+                        .padding(.vertical, 2)
+                }
+            }
+            .padding(.horizontal, ElekSpacing.md)
+            .padding(.vertical, ElekSpacing.sm)
+            .background(Capsule().fill(tone))
+            .overlay(Capsule().stroke(ElekColor.hairline, lineWidth: 1))
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+
+    /// Vote, skip and comment counters plus the comments action (secondary blue).
+    private func statsBlock(for question: Question) -> some View {
+        VStack(spacing: ElekSpacing.md) {
+            HStack(spacing: 0) {
+                statTile(value: question.votes ?? 0, label: "Votes")
+                statDivider
+                statTile(value: question.skips ?? 0, label: "Skips")
+                statDivider
+                statTile(value: question.comments ?? 0, label: "Comments")
+            }
+            .padding(.vertical, ElekSpacing.lg)
+            .background(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .fill(ElekColor.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: ElekRadius.card)
+                    .stroke(ElekColor.hairline, lineWidth: 1)
+            )
+
+            NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
+                HStack(spacing: ElekSpacing.sm) {
+                    Image(systemName: "text.bubble.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text("Comments")
+                        .font(.elekButton)
+                }
+                .foregroundColor(ElekColor.ink)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, ElekSpacing.md)
+                .background(
+                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                        .fill(ElekColor.blueSoft)
+                )
+            }
+            .buttonStyle(PlainButtonStyle())
+        }
+        .padding(.top, ElekSpacing.sm)
+    }
+
+    private var statDivider: some View {
+        Rectangle()
+            .fill(ElekColor.hairline)
+            .frame(width: 1, height: 28)
+    }
+
+    private func statTile(value: Int, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text("\(value)")
+                .font(.elekHeadline)
+                .foregroundColor(ElekColor.ink)
+            Text(label.uppercased())
+                .font(.elekMonoSmall)
+                .tracking(1.2)
+                .foregroundColor(ElekColor.inkFaint)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     var body: some View {
         if embeddedInTab {
             NavigationView {
                 ZStack {
-                    Color(UIColor.systemBackground)
-                        .edgesIgnoringSafeArea(.all)
-
                     ScrollView {
                         mainContent
                     }
@@ -293,26 +276,10 @@ struct QuestionScreen: View {
                         }
                     }
                 }
-                .navigationBarHidden(false)
-                .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        if let question = question {
-                            CategoryTag(categoryId: question.category)
-                        }
-                    }
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        // History button moved to the right of toolbar
-                        if navigationState.selectedTab == 1 {
-                            Button(action: {
-                                self.showMyQuestions = true
-                            }) {
-                                Image(systemName: "clock")
-                                    .font(.title2)
-                                    .foregroundColor(Color(.systemBlue))
-                            }
-                        }
-                    }
-                }
+                .elekCanvas()
+                // Tab root: the oversized header is the only title; the clock
+                // action moved into that header.
+                .navigationBarHidden(true)
             }
             .sheet(isPresented: $showMyQuestions) {
                 MyQuestionsScreen(onSelectQuestion: { questionId in
@@ -320,7 +287,7 @@ struct QuestionScreen: View {
                     // Ensure the votedQuestionId is set before switching tabs so
                     // QuestionScreen reads the correct id on appear.
                     navigationState.votedQuestionId = questionId
-                    navigationState.selectedTab = 1
+                    navigationState.selectedTab = .question
                 })
             }
             .overlay(
@@ -328,43 +295,29 @@ struct QuestionScreen: View {
                     if let msg = loadErrorMessage {
                         VStack {
                             Spacer()
-                            VStack(spacing: 20) {
+                            PastelCard(padding: ElekSpacing.xl) {
                                 Image(systemName: "wind")
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 80, height: 80)
-                                    .foregroundColor(Color(.systemGray3))
+                                    .frame(width: 56, height: 56)
+                                    .foregroundColor(ElekColor.inkFaint)
                                 Text(msg)
-                                    .font(.system(size: 18, weight: .medium))
-                                    .foregroundColor(.secondary)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 32)
-                                if let id = notVotedQuestionId {
-                                    Button(action: {
+                                    .font(.elekHeadline)
+                                    .foregroundColor(ElekColor.ink)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if notVotedQuestionId != nil {
+                                    RaisedButton(title: LocalizedStrings.Question.answerButton, backgroundColor: ElekColor.pink) {
                                         self.showVoteScreenForNotVoted = true
-                                    }) {
-                                        Text(LocalizedStrings.Question.answerButton)
-                                            .font(.system(size: 16, weight: .semibold))
-                                            .foregroundColor(.white)
-                                            .padding(.horizontal, 32)
-                                            .padding(.vertical, 14)
-                                            .background(Color.blue)
-                                            .cornerRadius(16)
-                                            .shadow(color: Color.blue.opacity(0.3), radius: 8, x: 0, y: 4)
                                     }
+                                    .padding(.top, ElekSpacing.sm)
                                 }
                             }
-                            .padding(32)
-                            .background(
-                                RoundedRectangle(cornerRadius: 24)
-                                    .fill(Color(.secondarySystemBackground))
-                                    .shadow(color: Color.black.opacity(0.1), radius: 20, x: 0, y: 10)
-                            )
-                            .padding(.horizontal, 24)
+                            .padding(.horizontal, ElekSpacing.xl)
                             Spacer()
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color(.systemBackground).opacity(0.95))
+                        .background(ElekColor.canvas.opacity(0.96))
                     }
                 }
             )
@@ -376,9 +329,6 @@ struct QuestionScreen: View {
             }
         } else {
             ZStack {
-                Color(UIColor.systemBackground)
-                    .edgesIgnoringSafeArea(.all)
-
                 ScrollView {
                     mainContent
                 }
@@ -406,15 +356,10 @@ struct QuestionScreen: View {
                     }
                 }
             }
-            .navigationTitle("soru") // Empty title to make room for CategoryTag
+            .elekCanvas()
+            // Pushed screen: the bar keeps the back arrow, the header owns the title.
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    if let question = question {
-                        CategoryTag(categoryId: question.category)
-                    }
-                }
-            }
             .sheet(isPresented: $showMyQuestions) {
                 MyQuestionsScreen(onSelectQuestion: { questionId in
                     showMyQuestions = false
@@ -422,7 +367,7 @@ struct QuestionScreen: View {
                     // that HomeScreen knows to switch to the Questions tab when
                     // this sheet dismisses.
                     navigationState.votedQuestionId = questionId
-                    navigationState.selectedTab = 1
+                    navigationState.selectedTab = .question
                 })
             }
             .sheet(isPresented: $showVoteScreenForNotVoted) {
@@ -559,74 +504,72 @@ struct QuestionScreen: View {
         let isUserChoice = question.choice == choice.id
 
         return VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: ElekSpacing.md) {
                 Text(choice.text)
-                    .font(.system(size: 16, weight: isWinning ? .semibold : .regular))
-                    .foregroundColor(.primary)
+                    .font(.elekRowTitle)
+                    .foregroundColor(ElekColor.ink)
                     .multilineTextAlignment(.leading)
                     .lineSpacing(2)
-                    .padding(.vertical, 2)
-
-                Spacer()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                 if (choice.votes ?? 0) > 0 {
-                    VStack(alignment: .trailing, spacing: 4) {
+                    VStack(alignment: .trailing, spacing: 2) {
                         Text(String(format: "%.1f%%", percentage))
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(isWinning ? Color.green : .primary)
+                            .font(.elekButton)
+                            .foregroundColor(isWinning ? ElekColor.mintDeep : ElekColor.ink)
                         Text(String(format: LocalizedStrings.Question.votes, choice.votes ?? 0))
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(.secondary)
+                            .font(.elekMonoSmall)
+                            .foregroundColor(ElekColor.inkFaint)
                     }
-                    .frame(minWidth: 65, alignment: .trailing)
+                    .frame(minWidth: 60, alignment: .trailing)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.vertical, ElekSpacing.md)
 
             if (choice.votes ?? 0) > 0 {
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
-                        // Background bar
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(Color.gray.opacity(0.15))
+                        // Track
+                        Capsule()
+                            .fill(ElekColor.hairline)
                             .frame(height: 6)
 
-                        // Progress bar with gradient
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(isWinning ? Color.green : Color.blue)
+                        // Flat share bar: one solid color, no gradient
+                        Capsule()
+                            .fill(isWinning ? ElekColor.mint : ElekColor.blue)
                             .frame(width: geometry.size.width * CGFloat(percentage / 100.0), height: 6)
                             .animation(.easeInOut(duration: 0.5), value: percentage)
                     }
                 }
                 .frame(height: 6)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.bottom, ElekSpacing.md)
             }
         }
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: ElekRadius.card)
                 .fill(
                     isWinning
-                        ? Color.green.opacity(0.12)
+                        ? ElekColor.mintMist
                         : (isUserChoice
-                            ? Color.pink.opacity(0.12)
-                            : Color(.secondarySystemBackground))
+                            ? ElekColor.pinkMist
+                            : ElekColor.surface)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16)
+                    RoundedRectangle(cornerRadius: ElekRadius.card)
                         .stroke(
                             isWinning
-                                ? Color.green.opacity(0.4)
+                                ? ElekColor.mint
                                 : (isUserChoice
-                                    ? Color.pink.opacity(0.4)
-                                    : Color.clear),
-                            lineWidth: 2
+                                    ? ElekColor.pink
+                                    : ElekColor.hairline),
+                            lineWidth: isWinning || isUserChoice ? 2 : 1
                         )
                 )
         )
-        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
     }
 }
 

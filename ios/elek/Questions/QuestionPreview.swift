@@ -13,25 +13,22 @@ struct QuestionPreview: View {
     }
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(questionText)
-                    .font(.headline)
-                    .foregroundColor(.primary)
+        VStack(alignment: .leading, spacing: ElekSpacing.xs) {
+            Text(questionText)
+                .font(.elekRowTitle)
+                .foregroundColor(ElekColor.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
 
-                if let choice = choiceText, !choice.isEmpty {
-                    Text(choice)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
+            if let choice = choiceText, !choice.isEmpty {
+                Text(choice)
+                    .font(.elekCaption)
+                    .foregroundColor(ElekColor.inkSoft)
             }
-            .padding(8)
-            .background(Color(UIColor.systemBackground))
-            .cornerRadius(8)
-            .frame(maxWidth: .infinity)
         }
-        .padding(8)
-        .background(Color(UIColor.secondarySystemBackground))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, ElekSpacing.lg)
+        .padding(.vertical, ElekSpacing.md)
     }
 }
 

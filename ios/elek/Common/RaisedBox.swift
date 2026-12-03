@@ -1,23 +1,9 @@
 import SwiftUI
 
+/// Flat rounded card: hairline border, no shadow.
 struct RaisedBox<Content: View>: View {
     let content: Content
     let boxColor: Color
-
-    var shadowColor: Color {
-        let uiColor = UIColor(boxColor)
-        var hue: CGFloat = 0
-        var saturation: CGFloat = 0
-        var brightness: CGFloat = 0
-        var alpha: CGFloat = 0
-
-        if uiColor.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) {
-            let darkerBrightness = max(brightness - 0.2, 0)
-            return Color(UIColor(hue: hue, saturation: saturation, brightness: darkerBrightness, alpha: alpha))
-        } else {
-            return boxColor
-        }
-    }
 
     init(boxColor: Color, @ViewBuilder content: () -> Content) {
         self.boxColor = boxColor
@@ -25,14 +11,14 @@ struct RaisedBox<Content: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: ElekSpacing.sm) {
             content
         }
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(boxColor)
-                .shadow(color: shadowColor, radius: 0, x: 0, y: 4)
+        .background(RoundedRectangle(cornerRadius: ElekRadius.card).fill(boxColor))
+        .overlay(
+            RoundedRectangle(cornerRadius: ElekRadius.card)
+                .stroke(ElekColor.hairline, lineWidth: 1)
         )
     }
 }

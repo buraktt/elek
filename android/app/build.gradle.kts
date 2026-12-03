@@ -5,6 +5,33 @@ plugins {
     id("com.jaredsburrows.license")
 }
 
+// Firebase is only configured when android/app/google-services.json exists (gitignored,
+// like ios GoogleService-Info.plist). Without it the app builds and push is disabled.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// Read ANDROID_API_URL from the repository root .env (gitignored, see .env.example).
+// Precedence: process environment, then .env, then the emulator default.
+val rootEnv: Map<String, String> = run {
+    val file = rootProject.projectDir.parentFile.resolve(".env")
+    if (!file.isFile) return@run emptyMap()
+    file.readLines()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+        .associate { line ->
+            val key = line.substringBefore("=").trim()
+            val value = line.substringAfter("=").trim().removeSurrounding("\"").removeSurrounding("'")
+            key to value
+        }
+}
+val googleWebClientId: String = listOf(System.getenv("ANDROID_GOOGLE_WEB_CLIENT_ID"), rootEnv["ANDROID_GOOGLE_WEB_CLIENT_ID"])
+    .firstOrNull { !it.isNullOrBlank() }
+    ?: ""
+val apiUrl: String = listOf(System.getenv("ANDROID_API_URL"), rootEnv["ANDROID_API_URL"])
+    .firstOrNull { !it.isNullOrBlank() }
+    ?: "http://10.0.2.2:9980"
+
 android {
     namespace = "app.elek.elek"
     compileSdk = 34
@@ -16,7 +43,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "API_URL", "\"http://10.0.2.2:8080\"")
+        buildConfigField("String", "API_URL", "\"$apiUrl\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -94,4 +122,23 @@ dependencies {
 
     // viewmodel
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.process)
+
+    // images
+    implementation(libs.coil.compose)
+    implementation(libs.androidx.exifinterface)
+
+    // secure token storage
+    implementation(libs.androidx.security.crypto)
+
+    // Google sign-in (Credential Manager)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
+
+    // Firebase Cloud Messaging
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.kotlinx.coroutines.play.services)
 }

@@ -12,6 +12,8 @@ Cross-cutting docs:
 - [`testing.md`](testing.md): test levels, commands and the test rule.
 - [`releases.md`](releases.md): build, release, versioning and deploy.
 - [`licenses/`](licenses/): generated dependency license reports.
+- [`design.md`](design.md): the shared pastel design tokens, components and tab
+  order both clients implement.
 
 ## Documentation rules
 
@@ -73,5 +75,5 @@ Current result:
 - iOS: `licenses/ios.md` lists the SwiftPM pins. SwiftPM has no machine-readable
   license field in `Package.resolved`, so licenses need a checkout and were not
   verified by tooling here.
-- Android: 132 dependencies, all Apache-2.0 or MIT. Compliant. See
+- Android: 146 dependencies, all Apache-2.0 or MIT. Compliant. See
   `licenses/android.txt`.

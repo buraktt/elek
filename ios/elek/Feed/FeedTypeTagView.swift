@@ -1,20 +1,13 @@
 import SwiftUI
 
+/// Small pastel pill naming the type of a feed row (Android `FeedTypeTag`).
+/// `backgroundColor` is the pastel tone of the pill; the label always stays ink.
 struct FeedTypeTagView: View {
     let text: String
     let icon: String?
     let backgroundColor: Color
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon ?? "star.fill")
-                .foregroundColor(.white)
-            Text(text)
-                .font(.subheadline)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(backgroundColor)
-        .cornerRadius(8)
+        PastelPill(text: text, tone: backgroundColor, systemImage: icon ?? "star.fill")
     }
 }

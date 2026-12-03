@@ -1,15 +1,21 @@
 import SwiftUI
 
+/// The question text on a pink mist card; ink text on the pastel fill.
 struct QuestionText: View {
     let text: String
+
     var body: some View {
-        RaisedBox(boxColor: Color(red: 41 / 255, green: 62 / 255, blue: 95 / 255)) {
+        RaisedBox(boxColor: ElekColor.pinkMist) {
             Text(text)
-                .font(Font.custom("HelvetiHand", size: 22))
-                .foregroundColor(Color(red: 223 / 255, green: 226 / 255, blue: 231 / 255))
+                .font(.elekTitle)
+                .tracking(-0.5)
+                .foregroundColor(ElekColor.ink)
                 .multilineTextAlignment(.center)
-                .padding(.vertical, 16)
-                .padding(.horizontal, 16)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, ElekSpacing.xl)
+                .padding(.horizontal, ElekSpacing.lg)
         }
     }
 }
