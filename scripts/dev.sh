@@ -10,9 +10,11 @@ cleanup() {
 }
 trap cleanup INT TERM EXIT
 
-scripts/api-run.sh &
+scripts/api-dev.sh &
 pids+=($!)
 scripts/admin-dev.sh &
+pids+=($!)
+scripts/admin-api-dev.sh &
 pids+=($!)
 
 # `wait -n` needs bash 4.3+, and macOS ships bash 3.2. Poll the children

@@ -1,0 +1,40 @@
+// Cloudflare Workers static-assets Worker for the admin SPA.
+//
+// Topology (see .agents/docs/infrastructure.md):
+//   admin.<zone>        -> this Worker, static assets only (no worker script)
+//   admin.<zone>/api/*  -> workers/admin-api (separate Worker, separate deploy)
+//
+// /api/* is a *more specific* route than the assets Worker's admin.<zone>/*
+// route, so Cloudflare sends API calls to the admin API Worker and everything
+// else here. The SPA only calls relative /api/... paths, so both keep sharing
+// one origin and the session cookie stays first-party. There is no CORS and no
+// `Domain=` cookie: do not move the admin API to another hostname.
+//
+// Build the SPA first: `npm run build` writes the static site to dist/client
+// (the TanStack Start SPA shell is emitted as dist/client/index.html).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elek-dev-admin",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash",
+  },
+  "env": {
+    "prod": {
+      "name": "elek-prod-admin",
+      "compatibility_date": "2026-11-01",
+      "assets": {
+        "directory": "./dist/client",
+        "not_found_handling": "single-page-application",
+        "html_handling": "auto-trailing-slash",
+      },
+      // The public host is admin.<zone>, attached as a Custom Domain.
+      // Routes are declared in the wrangler configs, not in OpenTofu. Uncomment
+      // with the real zone before deploying; the admin API Worker owns the more
+      // specific admin.<zone>/api/* route:
+      //   "routes": [{ "pattern": "admin.example.com", "custom_domain": true }]
+    },
+  },
+}

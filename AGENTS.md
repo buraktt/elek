@@ -1,17 +1,23 @@
 # monorepo
 
-One repository for the elek products. The API is the Go module at the root; the
-clients live in their own folders.
+One repository for the elek products. The API is the TypeScript Cloudflare
+Worker in `workers/api`; the clients live in their own folders.
 
 | Path | Product | Stack |
 | --- | --- | --- |
-| `cmd/`, `pkg/` | API | Go 1.25, module `elek/api` |
+| `workers/api/` | API for the mobile clients | TypeScript, Cloudflare Workers, D1, Vectorize, Wrangler |
+| `workers/admin-api/` | Admin API (separate Worker) | TypeScript, Wrangler |
+| `admin/` | Admin web app (Workers static assets) | TanStack Start SPA, React, TypeScript, npm |
 | `ios/` | iOS app | Swift 5, SwiftUI, Xcode |
 | `android/` | Android app | Kotlin, Jetpack Compose, Gradle |
-| `admin/` | Admin web app | TanStack Start, React, TypeScript, npm |
+| `infra/` | Infrastructure as code | OpenTofu, HCL |
+| `migrations/d1/` | D1 schemas (control and tenant) | SQL |
 
-The Go module path is `elek/api` and must not change: every import in `cmd/` and
-`pkg/` uses it.
+There is no server to run outside Cloudflare. Data lives in D1, one database per
+user plus the control database; vectors live in Vectorize. A Worker binding
+cannot point at a database chosen at request time, so `workers/api/src/d1.ts`
+reaches tenant databases over the D1 HTTP API. Topology and column rules:
+`.agents/docs/infrastructure.md`; data layer: `.agents/docs/api/d1-migration.md`.
 
 ## Commands
 
@@ -23,14 +29,22 @@ mise run build        # build every product
 mise run test         # unit tests; --brief prints only PASS/FAIL
 mise run lint         # linters and formatter checks
 mise run fmt          # apply formatters
-mise run check        # lint + test (what CI runs)
-mise run dev          # API and admin dev servers together
+mise run check        # admin lint/build/test, both Workers, tofu checks (CI gate)
+mise run dev          # API Worker, Admin API Worker and admin dev servers
 mise run secrets-check
+mise run workers-typecheck  # typecheck both Workers (infra/ is HCL: tofu validate)
+mise run infra-up     # create/update D1, Vectorize, DNS, Worker secrets
+mise run api-deploy / admin-api-deploy / admin-deploy
 ```
 
-Product tasks are prefixed: `api-*`, `ios-*`, `android-*`, `admin-*`. See
-`mise.toml` for the full list. `mise run ios-*` needs macOS with Xcode;
-`android-*` needs an Android SDK (the scripts use `ANDROID_HOME`).
+Infrastructure is code: `.agents/docs/infrastructure.md`. Do not create
+Cloudflare resources by hand or commit deploy config outside `infra/` and the
+`wrangler.jsonc` files.
+
+Product tasks are prefixed: `api-*` (workers/api), `admin-*`, `admin-api-*`
+(workers/admin-api), `ios-*`, `android-*`, `infra-*`. See `mise.toml` for the
+full list. `mise run ios-*` needs macOS with Xcode; `android-*` needs an Android
+SDK (the scripts use `ANDROID_HOME`).
 
 ## Git rules
 

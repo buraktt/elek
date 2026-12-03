@@ -10,7 +10,7 @@ run() {
   if "$@"; then echo "PASS $name"; else echo "FAIL $name" >&2; rc=1; fi
 }
 
-run api scripts/api-fmt.sh
+run infra scripts/infra-fmt.sh
 if [[ "$(uname -s)" == "Darwin" ]]; then
   run ios scripts/ios-fmt.sh
 else

@@ -4,9 +4,6 @@ cd "$(git rev-parse --show-toplevel)"
 
 mkdir -p .agents/docs/licenses
 
-echo "=== Go"
-scripts/licenses-go.sh > .agents/docs/licenses/go.csv
-
 echo "=== npm"
 (cd admin && license-checker --production --json) \
   > .agents/docs/licenses/admin.json

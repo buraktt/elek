@@ -1,39 +1,53 @@
 ---
 name: api-migration
-description: Add a numbered MongoDB migration that is never edited after it is merged.
+description: Add a numbered D1 migration that is never edited after it is merged.
 ---
 
 # Add a database migration
 
-The API has no migration runner. Migrations are numbered Go programs under
-`migrations/`, run once against the target database and recorded in the
-`migrations` collection.
+Schemas live in `migrations/d1/`:
 
-1. Find the highest number in `migrations/` and add the next one, for example
-   `migrations/0007_add_question_indexes.go`.
-2. Use `package main`, connect with `MONGO_URI` from the environment, and record
-   the migration name in the `migrations` collection when it succeeds. Make it
-   idempotent where possible.
-3. Run it against local MongoDB:
+- `0001_control.sql` runs once on the control database (`elek-<env>-control`):
+  the tenant registry, admin accounts and admin sessions.
+- `0001_tenant.sql` runs on every tenant database (`elek-<env>-u-<tenantKey>`).
+
+The Worker has no migration runner: OpenTofu applies the files with
+`wrangler d1 execute` when it creates a database, and `mise run infra-tenant-add`
+applies the tenant schema to a new one.
+
+1. Find the highest number in `migrations/d1/` and add the next one, for example
+   `0002_question_indexes.sql`.
+2. Make the change idempotent (`IF NOT EXISTS`, guarded `UPDATE`s): existing
+   tenant databases replay every new file.
+3. Record the version in `schema_migrations` at the end of each tenant file.
+4. Regenerate the Worker's copy of the tenant schema when `0001_tenant.sql`
+   changes: `npm --prefix workers/api run gen:schema` (writes
+   `workers/api/src/schema.ts`, which `provisionTenant` applies).
+5. Apply it to the configured environment:
 
 ```bash
-mise exec -- go run ./migrations/0007_add_question_indexes.go
+npx wrangler d1 execute <database> --remote --file migrations/d1/0002_question_indexes.sql
 ```
 
-4. Run the API test suite because a schema change can break repository code:
+   `mise run infra-tenant-add <userId>` applies the tenant schema to a new
+   database.
+6. Follow the column conventions in `.agents/docs/infrastructure.md`.
+7. Run the Worker tests because a schema change can break the data modules:
 
 ```bash
 mise run api-test
+mise run admin-api-test
 ```
 
-5. Commit the new file with `feat(api): ...` or `fix(api): ...`.
+8. Commit the new file with `feat(api): ...` or `fix(api): ...`.
 
 Checklist:
 
 - [ ] New number, never reuse or renumber
 - [ ] The migration has never been merged before (merged files are immutable)
-- [ ] Idempotent or guarded by the `migrations` collection
-- [ ] Applied locally and recorded in the PR
-- [ ] Model/repository changes in the same change
+- [ ] Idempotent, version recorded in `schema_migrations`
+- [ ] `src/schema.ts` regenerated when `0001_tenant.sql` changed
+- [ ] Data-module changes in the same change
+- [ ] Docs updated if a table or column changed
 
-See `.agents/docs/api/README.md`.
+See `.agents/docs/api/d1-migration.md` and `.agents/docs/infrastructure.md`.

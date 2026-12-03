@@ -13,7 +13,8 @@ description: Add or change a Bruno request for the API collection.
    so the collection bearer token is used.
 4. Put the payload in the `body` block.
 5. Point local requests at `{{API_URL}}`; do not hard-code hosts.
-6. Verify by running the request in Bruno against `mise run api-run`.
+6. Verify by running the request in Bruno against `mise run api-dev` (port
+   8788, the Worker dev server).
 
 Checklist:
 
@@ -22,4 +23,4 @@ Checklist:
 - [ ] No secrets or tokens committed
 - [ ] Request matches the handler and its test
 
-See `.agents/docs/api/patterns.md` and `bruno/`.
+See `.agents/docs/api/README.md` and `bruno/`.

@@ -1,0 +1,66 @@
+// Admin API Worker: the JSON API behind admin.<zone>/api/*.
+//
+// The admin SPA is a separate Worker (static assets). This Worker only serves
+// /api/* and is deployed on its own:
+//   npx wrangler deploy            # dev (elek-dev-admin-api)
+//   npx wrangler deploy --env prod # prod (elek-prod-admin-api)
+//
+// The route lives here, not in OpenTofu: admin.<zone> is served by the admin SPA
+// Worker and this more specific pattern wins for /api/*. Set the real zone and
+// uncomment the block below before the first deploy.
+//
+// Secrets (set with `npx wrangler secret put <NAME>`):
+//   SESSION_SECRET            HMAC key for the `session` cookie
+//   CLOUDFLARE_D1_API_TOKEN   D1 Read + D1 Write token for tenant databases
+//
+// Plain vars (see `vars` below): CLOUDFLARE_ACCOUNT_ID, VECTORIZE_QUESTIONS_INDEX,
+// EMBEDDINGS_URL, EMBEDDINGS_MODEL.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elek-dev-admin-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "elek-dev-control",
+      // Placeholder: `tofu output -raw control_database_id` prints the real id.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "vars": {
+    // Placeholder: the Cloudflare account that owns the D1 databases and the
+    // Vectorize index.
+    "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+    "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+  },
+  // Route: admin.<zone>/api/*  ->  elek-<env>-admin-api
+  // "routes": [{ "pattern": "admin.example.com/api/*", "zone_name": "example.com" }],
+  "env": {
+    "prod": {
+      "name": "elek-prod-admin-api",
+      "main": "src/index.ts",
+      "compatibility_date": "2025-11-01",
+      "workers_dev": false,
+      "observability": {
+        "enabled": true
+      },
+      // "routes": [{ "pattern": "admin.example.com/api/*", "zone_name": "example.com" }],
+      "d1_databases": [
+        {
+          "binding": "CONTROL_DB",
+          "database_name": "elek-prod-control",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "vars": {
+        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+        "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions"
+      }
+    }
+  }
+}

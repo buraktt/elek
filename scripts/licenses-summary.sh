@@ -10,16 +10,6 @@ out=.agents/docs/licenses/summary.md
   echo "Policy: allowed are MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Unlicense, CC0-1.0."
   echo "Copyleft (GPL, AGPL, LGPL), source-available and non-commercial licenses are not allowed; a dependency with no license is not allowed."
   echo
-  echo "## Go"
-  echo
-  echo '```'
-  if [[ -f .agents/docs/licenses/go.csv ]]; then
-    awk -F, '{print $3}' .agents/docs/licenses/go.csv | sort | uniq -c | sort -rn
-  else
-    echo "report missing"
-  fi
-  echo '```'
-  echo
   echo "## npm (production dependencies)"
   echo
   echo '```'

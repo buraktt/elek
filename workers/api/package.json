@@ -1,0 +1,21 @@
+{
+  "name": "elek-api-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "elek API Worker: the mobile clients' API on Cloudflare (D1 per user, Vectorize)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --env prod",
+    "deploy:dev": "wrangler deploy",
+    "dry-run": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "gen:schema": "node scripts/gen-schema.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.50.0"
+  },
+  "type": "module"
+}

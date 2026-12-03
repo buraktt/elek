@@ -3,7 +3,6 @@
 # Lock files and generated files: keep them out of diffs and language stats.
 admin/package-lock.json linguist-generated=true -diff
 ios/elek.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved linguist-generated=true -diff
-go.sum linguist-generated=true -diff
 android/gradle/wrapper/gradle-wrapper.jar binary
 android/gradle/wrapper/gradle-wrapper.properties linguist-generated=true
 admin/src/routeTree.gen.ts linguist-generated=true

@@ -37,11 +37,12 @@ else
 fi
 run_one android scripts/android.sh test
 run_one admin scripts/admin-test.sh
+run_one admin-api scripts/admin-api-test.sh
 
 echo
 echo "test summary:"
 rc=0
-for product in api ios android admin; do
+for product in api ios android admin admin-api; do
   printf '  %-8s %s\n' "$product" "${result[$product]:-SKIP}"
   [[ "${result[$product]:-SKIP}" == "FAIL" ]] && rc=1
 done
