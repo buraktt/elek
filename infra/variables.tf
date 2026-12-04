@@ -63,12 +63,6 @@ variable "admin_api_hostname" {
   default     = null
 }
 
-variable "tenants_file" {
-  description = "Tenant declaration, one D1 database per entry. Relative to this directory or absolute."
-  type        = string
-  default     = "tenants.yaml"
-}
-
 variable "wrangler_command" {
   description = "Command prefix used for the operations the provider cannot model (D1 migrations, Vectorize indexes, Worker secrets). Quote it if it contains spaces."
   type        = string
@@ -123,15 +117,15 @@ variable "admin_api_session_secret" {
   sensitive   = true
 }
 
-variable "admin_api_d1_api_token" {
-  description = "CLOUDFLARE_D1_API_TOKEN of the admin API Worker: scoped D1 Read + D1 Write token for tenant databases."
+variable "admin_api_cloudflare_api_token" {
+  description = "CLOUDFLARE_API_TOKEN of the admin API Worker: scoped Vectorize token."
   type        = string
   default     = ""
   sensitive   = true
 }
 
 variable "api_cloudflare_api_token" {
-  description = "CLOUDFLARE_API_TOKEN of the API Worker / its container: scoped D1 + Vectorize token."
+  description = "CLOUDFLARE_API_TOKEN of the API Worker / its container: scoped Vectorize token."
   type        = string
   default     = ""
   sensitive   = true

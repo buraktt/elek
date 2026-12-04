@@ -11,13 +11,14 @@ Worker in `workers/api`; the clients live in their own folders.
 | `ios/` | iOS app | Swift 5, SwiftUI, Xcode |
 | `android/` | Android app | Kotlin, Jetpack Compose, Gradle |
 | `infra/` | Infrastructure as code | OpenTofu, HCL |
-| `migrations/d1/` | D1 schemas (control and tenant) | SQL |
+| `migrations/d1/` | D1 schemas (data and control) | SQL |
 
-There is no server to run outside Cloudflare. Data lives in D1, one database per
-user plus the control database; vectors live in Vectorize. A Worker binding
-cannot point at a database chosen at request time, so `workers/api/src/d1.ts`
-reaches tenant databases over the D1 HTTP API. Topology and column rules:
-`.agents/docs/infrastructure.md`; data layer: `.agents/docs/api/d1-migration.md`.
+There is no server to run outside Cloudflare. Data lives in D1: one shared data
+database per environment (`elek-<env>-data`, binding `DATA_DB`) where every
+user-owned row carries a `user_id`, plus the control database (`elek-<env>-control`,
+binding `CONTROL_DB`) for admin accounts. Vectors live in Vectorize. Topology and
+column rules: `.agents/docs/infrastructure.md`; data layer:
+`.agents/docs/api/d1-migration.md`.
 
 ## Commands
 
@@ -32,7 +33,7 @@ mise run fmt          # apply formatters
 mise run check        # admin lint/build/test, both Workers, tofu checks (CI gate)
 mise run dev          # local D1 schemas, dev secrets, then both Workers + admin
 mise run db-migrate   # apply migrations/d1/*.sql to the local dev databases
-mise run db-migrate-remote  # control schema on the deployed databases (--tenants: every tenant)
+mise run db-migrate-remote  # schemas on the deployed data and control databases
 mise run migrate-mongo      # import a MongoDB database or mongoexport dump into D1
 mise run secrets-check
 mise run workers-typecheck  # typecheck both Workers (infra/ is HCL: tofu validate)

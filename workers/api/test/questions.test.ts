@@ -2,16 +2,16 @@
  * The question routes of src/routes/questions.ts and their response shapes,
  * ported from cmd/api/handler/question/*.go.
  *
- * Runs against test/fake-d1.ts (real handlers, real SQL), with the questions in
- * one user's database and the caller in another — the cross-tenant read the
- * Worker has to do.
+ * Runs against test/fake-d1.ts (real handlers, real SQL), where every user and
+ * question lives in the one shared data database: the questions are created by
+ * one user and the caller is another, the cross-user read the Worker has to do.
  *
  * Run with `node --test test/questions.test.ts`.
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { Env } from "../src/core.ts";
-import { registerAll, insertQuestion, insertUser, insertVote, tenantDatabase } from "./vote-fixtures.ts";
+import { registerAll, insertQuestion, insertUser, insertVote } from "./vote-fixtures.ts";
 import { installFetch, World } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 import { myQuestionResponse, nextQuestionResponse } from "../src/routes/questions.ts";
@@ -28,17 +28,10 @@ const ANNA = "anna";
 const BRUNO = "bruno";
 const CARLA = "carla";
 
-let annaDb = "";
-let brunoDb = "";
-let carlaDb = "";
-
-before(async () => {
-  annaDb = await tenantDatabase(env, ANNA);
-  brunoDb = await tenantDatabase(env, BRUNO);
-  carlaDb = await tenantDatabase(env, CARLA);
-  insertUser(world, annaDb, { id: ANNA, name: "Anna", categories: ["music"], labels: [] });
-  insertUser(world, brunoDb, { id: BRUNO, name: "Bruno", profileImage: "user/bruno/p.jpg", isProfileImageSafe: true });
-  insertUser(world, carlaDb, { id: CARLA, name: "Carla", categories: [] });
+before(() => {
+  insertUser(world, { id: ANNA, name: "Anna", categories: ["music"], labels: [] });
+  insertUser(world, { id: BRUNO, name: "Bruno", profileImage: "user/bruno/p.jpg", isProfileImageSafe: true });
+  insertUser(world, { id: CARLA, name: "Carla", categories: [] });
 });
 
 describe("response shapes", () => {
@@ -151,8 +144,8 @@ describe("response shapes", () => {
 });
 
 describe("GET /question/{questionId}/forVote", () => {
-  it("answers the question of another tenant without any user state", async () => {
-    insertQuestion(world, brunoDb, {
+  it("answers the question of another user without any user state", async () => {
+    insertQuestion(world, {
       id: "forvote-1",
       createdBy: BRUNO,
       text: "Coffee or tea?",
@@ -186,7 +179,7 @@ describe("GET /question/{questionId}/forVote", () => {
 
 describe("GET /question/{questionId}", () => {
   it("answers 403 NOT_VOTED until the caller answered the question", async () => {
-    insertQuestion(world, brunoDb, {
+    insertQuestion(world, {
       id: "myquestion-1",
       createdBy: BRUNO,
       text: "Cat or dog?",
@@ -202,7 +195,7 @@ describe("GET /question/{questionId}", () => {
     assert.equal(errorCodeOf(denied), "NOT_VOTED");
     assert.equal((denied.body as { message: string }).message, "User has not voted for this question");
 
-    insertVote(world, annaDb, { id: "myquestion-1-vote", userId: ANNA, questionId: "myquestion-1", choiceId: "myquestion-1-a" });
+    insertVote(world, { id: "myquestion-1-vote", userId: ANNA, questionId: "myquestion-1", choiceId: "myquestion-1-a" });
     const answer = await app.call("GET", "/question/myquestion-1", { userId: ANNA });
     assert.equal(answer.status, 200);
     const body = answer.body as Record<string, unknown>;
@@ -233,13 +226,13 @@ describe("GET /question/getLastQuestion", () => {
   });
 
   it("answers null when the newest vote is a skip", async () => {
-    insertQuestion(world, annaDb, {
+    insertQuestion(world, {
       id: "last-skip-question",
       createdBy: ANNA,
       text: "Skipped?",
       choices: [{ id: "last-skip-choice", text: "yes" }],
     });
-    insertVote(world, annaDb, {
+    insertVote(world, {
       id: "last-skip-vote",
       userId: ANNA,
       questionId: "last-skip-question",
@@ -250,8 +243,8 @@ describe("GET /question/getLastQuestion", () => {
     assert.equal(answer.text, "null");
   });
 
-  it("answers the MyQuestion of the newest vote, wherever the question lives", async () => {
-    insertQuestion(world, brunoDb, {
+  it("answers the MyQuestion of the newest vote, wherever the question was created", async () => {
+    insertQuestion(world, {
       id: "last-question",
       createdBy: BRUNO,
       text: "Last one?",
@@ -260,7 +253,7 @@ describe("GET /question/getLastQuestion", () => {
         { id: "last-question-b", text: "no" },
       ],
     });
-    insertVote(world, annaDb, {
+    insertVote(world, {
       id: "last-question-vote",
       userId: ANNA,
       questionId: "last-question",
@@ -288,32 +281,31 @@ describe("GET /question/getNextQuestion", () => {
     );
   });
 
-  it("answers the oldest active question of the caller's categories, across tenants", async () => {
+  it("answers the oldest active question of the caller's categories, across users", async () => {
     const dora = "dora";
-    const doraDb = await tenantDatabase(env, dora);
-    insertUser(world, doraDb, { id: dora, name: "Dora", categories: ["books"], labels: ["scifi"] });
-    insertQuestion(world, doraDb, {
+    insertUser(world, { id: dora, name: "Dora", categories: ["books"], labels: ["scifi"] });
+    insertQuestion(world, {
       id: "books-2-new",
       createdBy: dora,
       category: "books",
       text: "Newer",
       choices: [{ id: "books-2-new-a", text: "a" }],
     });
-    insertQuestion(world, doraDb, {
+    insertQuestion(world, {
       id: "books-1-old",
       createdBy: dora,
       category: "books",
       text: "Older",
       choices: [{ id: "books-1-old-a", text: "a" }],
     });
-    insertQuestion(world, doraDb, {
+    insertQuestion(world, {
       id: "books-3-inactive",
       createdBy: dora,
       category: "books",
       isActive: false,
       choices: [{ id: "books-3-inactive-a", text: "a" }],
     });
-    insertQuestion(world, doraDb, {
+    insertQuestion(world, {
       id: "books-4-other-label",
       createdBy: dora,
       category: "books",
@@ -328,7 +320,7 @@ describe("GET /question/getNextQuestion", () => {
     assert.equal((first.body as { id: string }).id, "books-1-old");
 
     // Answering the oldest one moves the pick to the next one.
-    insertVote(world, doraDb, { id: "books-1-old-vote", userId: dora, questionId: "books-1-old", choiceId: "books-1-old-a" });
+    insertVote(world, { id: "books-1-old-vote", userId: dora, questionId: "books-1-old", choiceId: "books-1-old-a" });
     const second = await app.call("GET", "/question/getNextQuestion", { userId: dora });
     assert.equal(second.status, 200);
     assert.equal((second.body as { id: string }).id, "books-2-new");
@@ -336,9 +328,8 @@ describe("GET /question/getNextQuestion", () => {
 
   it("answers 400 BADGE_NOT_SATISFIED while the vote-not-allowed badge is active", async () => {
     const erin = "erin";
-    const erinDb = await tenantDatabase(env, erin);
-    insertUser(world, erinDb, { id: erin, name: "Erin", categories: ["music"] });
-    world.rows(erinDb, "badges").push({
+    insertUser(world, { id: erin, name: "Erin", categories: ["music"] });
+    world.insert("badges", {
       id: "badge-1",
       user_id: erin,
       badge: "kurtlu",
@@ -356,9 +347,8 @@ describe("GET /question/getNextQuestion", () => {
 
   it("ignores an expired badge", async () => {
     const finn = "finn";
-    const finnDb = await tenantDatabase(env, finn);
-    insertUser(world, finnDb, { id: finn, name: "Finn", categories: [] });
-    world.rows(finnDb, "badges").push({
+    insertUser(world, { id: finn, name: "Finn", categories: [] });
+    world.insert("badges", {
       id: "badge-2",
       user_id: finn,
       badge: "kurtlu",

@@ -2,18 +2,17 @@
  * /api/refresh-tokens and /api/refresh-token/<refreshTokenId>.
  *
  * Ported from admin/src/server/refresh-tokens.ts. The list joins the owner's
- * name ("Unknown User" when the user row is gone) and is ordered by `_id`
- * descending.
+ * name from `users` ("Unknown User" when the user row is gone), filters, orders
+ * by `_id` descending and pages in SQL.
  */
-import type { Env } from "./env.ts";
-import type { QueryParam, Row } from "./d1.ts";
+import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { findAcrossTenants, fanOutWithTenant } from "./fanout.ts";
 import { filtersFrom, intValue, jsonResponse, nonEmptyString, notFound, readJsonBody } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
-import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIdDesc } from "./pagination.ts";
+import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readIso, readText } from "./rows.ts";
+import type { Env } from "./env.ts";
 
 const REFRESH_TOKEN_COLUMNS = "id, user_id, user_agent, created_at";
 
@@ -32,7 +31,8 @@ export interface RefreshTokenDetail {
   createdAt: string;
 }
 
-export function mapRefreshTokenListItem(row: Row, userName: string): RefreshTokenListItem {
+export function mapRefreshTokenListItem(row: Row): RefreshTokenListItem {
+  const userName = readText(row, "user_name");
   return {
     _id: readText(row, "id"),
     user: readText(row, "user_id"),
@@ -51,16 +51,8 @@ export function mapRefreshTokenDetail(row: Row): RefreshTokenDetail {
   };
 }
 
-async function findRefreshToken(env: Env, refreshTokenId: string): Promise<{ databaseId: string; row: Row } | null> {
-  const owner = await findAcrossTenants(env, (tenant) =>
-    queryOne<Row>(env, tenant.databaseId, `SELECT ${REFRESH_TOKEN_COLUMNS} FROM refresh_tokens WHERE id = ?`, [
-      refreshTokenId,
-    ]),
-  );
-  if (owner === null) {
-    return null;
-  }
-  return { databaseId: owner.tenant.databaseId, row: owner.value };
+async function findRefreshToken(env: Env, refreshTokenId: string): Promise<Row | null> {
+  return queryOne<Row>(env, `SELECT ${REFRESH_TOKEN_COLUMNS} FROM refresh_tokens WHERE id = ?`, [refreshTokenId]);
 }
 
 export function register(router: Router): void {
@@ -74,33 +66,29 @@ export function register(router: Router): void {
       const user = nonEmptyString(filters.user);
       const userAgent = nonEmptyString(filters.userAgent);
 
-      const entries = await fanOutWithTenant(ctx.env, async (tenant) => {
-        const conditions: string[] = [];
-        const params: QueryParam[] = [];
-        if (user !== undefined) {
-          conditions.push("user_id = ?");
-          params.push(user);
-        }
-        if (userAgent !== undefined) {
-          conditions.push("user_agent LIKE ? ESCAPE '\\'");
-          params.push(likePattern(userAgent));
-        }
-        const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
-        const rows = await queryAll<Row>(
-          ctx.env,
-          tenant.databaseId,
-          `SELECT ${REFRESH_TOKEN_COLUMNS} FROM refresh_tokens${where}`,
-          params,
-        );
+      const conditions: string[] = [];
+      const params: Param[] = [];
+      if (user !== undefined) {
+        conditions.push("r.user_id = ?");
+        params.push(user);
+      }
+      if (userAgent !== undefined) {
+        conditions.push("r.user_agent LIKE ? ESCAPE '\\'");
+        params.push(likePattern(userAgent));
+      }
+      const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
+      const from = "FROM refresh_tokens r LEFT JOIN users u ON u.id = r.user_id";
 
-        const users = await queryAll<Row>(ctx.env, tenant.databaseId, "SELECT id, name FROM users");
-        const names = new Map(users.map((entry) => [readText(entry, "id"), readText(entry, "name")]));
+      const counted = await queryOne<{ total: number }>(ctx.env, `SELECT COUNT(*) AS total ${from}${where}`, params);
+      const rows = await queryAll(
+        ctx.env,
+        `SELECT r.id, r.user_id, r.user_agent, r.created_at, u.name AS user_name
+         ${from}${where}
+         ORDER BY r.id DESC LIMIT ? OFFSET ?`,
+        [...params, pageSize, pageOffset(page, pageSize)],
+      );
 
-        return rows.map((row) => mapRefreshTokenListItem(row, names.get(readText(row, "user_id")) ?? ""));
-      });
-
-      const refreshTokens = sortByIdDesc(entries.map((entry) => entry.value));
-      const result = paginate(refreshTokens, page, pageSize);
+      const result = pageOf(rows.map(mapRefreshTokenListItem), counted?.total ?? 0, page, pageSize);
       return jsonResponse({
         refreshTokens: result.items,
         total: result.total,
@@ -119,7 +107,7 @@ export function register(router: Router): void {
       if (found === null) {
         return notFound("Not found");
       }
-      return jsonResponse(mapRefreshTokenDetail(found.row));
+      return jsonResponse(mapRefreshTokenDetail(found));
     }),
   );
 
@@ -131,7 +119,7 @@ export function register(router: Router): void {
       if (found === null) {
         return notFound("Refresh token not found");
       }
-      await exec(ctx.env, found.databaseId, "DELETE FROM refresh_tokens WHERE id = ?", [refreshTokenId]);
+      await exec(ctx.env, "DELETE FROM refresh_tokens WHERE id = ?", [refreshTokenId]);
       return jsonResponse({ success: true });
     }),
   );

@@ -3,10 +3,10 @@
  * data modules behind them, ported from cmd/api/handler/{comment,chat}/*.go.
  *
  * The handlers, the data modules and the SQL run against test/fake-d1.ts, so a
- * wrong table, column or JSON shape fails here. A "user" is a tenant database with
- * one `users` row (test/vote-fixtures.ts); a chat lives in the creator's database
- * and its messages next to it, which is what the fan-out in data/chats.ts has to
- * find from either participant.
+ * wrong table, column or JSON shape fails here. All users share one data
+ * database (DATA_DB) with one `users` row per user (test/vote-fixtures.ts). A
+ * chat row lists its participants in the `participants` JSON column and its
+ * messages reference it by `chat_id`; both are found from either participant.
  *
  * Run with `node --test test/social.test.ts`.
  */
@@ -19,7 +19,7 @@ import { registerChats } from "../src/routes/chats.ts";
 import { registerComments } from "../src/routes/comments.ts";
 import { registerUsers } from "../src/routes/users.ts";
 import { registerBlockedUsers } from "../src/routes/blocked-users.ts";
-import { insertQuestion, insertUser, insertVote, tenantDatabase } from "./vote-fixtures.ts";
+import { insertQuestion, insertUser, insertVote } from "./vote-fixtures.ts";
 import { installFetch, World, type Row } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 
@@ -38,11 +38,34 @@ const NIA = "nia-chat";
 const OMAR = "omar-chat";
 const STRANGER = "stranger-chat";
 
-let veraDb = "";
-let waltDb = "";
-let niaDb = "";
-let omarDb = "";
-let strangerDb = "";
+/** The rows of a table whose owner column (`user_id`, `created_by`, ...) is the user. */
+function ownedBy(table: string, column: string, userId: string): Row[] {
+  return world.rows(table).filter((row) => row[column] === userId);
+}
+
+/** The row of a table with the given id. */
+function rowById(table: string, id: string): Row | undefined {
+  return world.rows(table).find((row) => row.id === id);
+}
+
+/** The user ids in a chat row's `participants` column. */
+function participantIds(chat: Row): string[] {
+  const participants = JSON.parse(String(chat.participants)) as Array<{ userId: string }>;
+  return participants.map((participant) => participant.userId);
+}
+
+/** The chat rows that both users participate in. */
+function chatsBetween(first: string, second: string): Row[] {
+  return world.rows("chats").filter((chat) => {
+    const ids = participantIds(chat);
+    return ids.includes(first) && ids.includes(second);
+  });
+}
+
+/** The message rows of one chat. */
+function messagesOf(chatId: string): Row[] {
+  return world.rows("messages").filter((message) => message.chat_id === chatId);
+}
 
 /** An ISO timestamp a moment after the previous seed, so orderings are stable. */
 let clock = Date.UTC(2024, 0, 1);
@@ -52,23 +75,17 @@ function tick(): number {
 }
 
 before(async () => {
-  veraDb = await tenantDatabase(env, VERA);
-  waltDb = await tenantDatabase(env, WALT);
-  niaDb = await tenantDatabase(env, NIA);
-  omarDb = await tenantDatabase(env, OMAR);
-  strangerDb = await tenantDatabase(env, STRANGER);
-
-  insertUser(world, veraDb, { id: VERA, name: "Vera", profileImage: "user/vera/1.jpg", isProfileImageSafe: false });
-  insertUser(world, waltDb, { id: WALT, name: "Walt", birthdate: Date.UTC(1995, 4, 20) });
-  insertUser(world, niaDb, {
+  insertUser(world, { id: VERA, name: "Vera", profileImage: "user/vera/1.jpg", isProfileImageSafe: false });
+  insertUser(world, { id: WALT, name: "Walt", birthdate: Date.UTC(1995, 4, 20) });
+  insertUser(world, {
     id: NIA,
     name: "Nia",
     birthdate: Date.UTC(1992, 1, 1),
     profileImage: "user/nia/1.jpg",
     isProfileImageSafe: true,
   });
-  insertUser(world, omarDb, { id: OMAR, name: "Omar", birthdate: Date.UTC(1988, 9, 9) });
-  insertUser(world, strangerDb, { id: STRANGER, name: "Stranger" });
+  insertUser(world, { id: OMAR, name: "Omar", birthdate: Date.UTC(1988, 9, 9) });
+  insertUser(world, { id: STRANGER, name: "Stranger" });
 });
 
 describe("route table of the comment and chat modules", () => {
@@ -107,7 +124,7 @@ describe("route table of the comment and chat modules", () => {
 
 describe("POST /comment/create", () => {
   it("refuses a question comment without a vote for that question", async () => {
-    insertQuestion(world, waltDb, {
+    insertQuestion(world, {
       id: "comment-question",
       createdBy: WALT,
       text: "Mountains or sea?",
@@ -124,11 +141,11 @@ describe("POST /comment/create", () => {
     assert.equal(answer.status, 500);
     assert.equal(errorCodeOf(answer), "INTERNAL_SERVER_ERROR");
     assert.equal((answer.body as { message: string }).message, "user has not voted on this question");
-    assert.equal(world.rows(veraDb, "comments").length, 0);
+    assert.equal(ownedBy("comments", "created_by", VERA).length, 0);
   });
 
   it("stores a question comment with the choice the author voted for", async () => {
-    insertVote(world, veraDb, {
+    insertVote(world, {
       id: "comment-vote-1",
       userId: VERA,
       questionId: "comment-question",
@@ -155,25 +172,23 @@ describe("POST /comment/create", () => {
     assert.equal(typeof comment.id, "string");
     assert.equal(comment.createdAt, new Date(Date.parse(String(comment.createdAt))).toISOString());
 
-    // The row lives in the author's database ...
-    const rows = world.rows(veraDb, "comments");
+    // The row is owned by its author ...
+    const rows = ownedBy("comments", "created_by", VERA);
     assert.equal(rows.length, 1);
-    assert.equal(rows[0]?.created_by, VERA);
     assert.equal(rows[0]?.choice_id, "comment-question-b");
 
-    // ... and the parent's counter moved in the question owner's database.
-    const [question] = world.rows(waltDb, "questions");
-    assert.equal(question?.comments, 1);
+    // ... and the parent's counter moved on the question row.
+    assert.equal(rowById("questions", "comment-question")?.comments, 1);
   });
 
-  it("increments the counter of a comment parent across tenants", async () => {
+  it("increments the counter of a comment parent", async () => {
     const root = await app.call("POST", "/comment/create", {
       userId: WALT,
       body: { type: "question", parent: "comment-question", text: "the root" },
     });
     assert.equal(root.status, 500, "Walt has not voted on his own question either");
 
-    insertVote(world, waltDb, {
+    insertVote(world, {
       id: "comment-vote-2",
       userId: WALT,
       questionId: "comment-question",
@@ -186,7 +201,7 @@ describe("POST /comment/create", () => {
     assert.equal(reply.status, 201);
     const rootId = (reply.body as { id: string }).id;
 
-    // A comment on a comment: the counter lives in the root author's database.
+    // A comment on a comment: the counter lives on the root comment's row.
     const child = await app.call("POST", "/comment/create", {
       userId: VERA,
       body: { type: "comment", parent: rootId, text: "the child" },
@@ -194,16 +209,14 @@ describe("POST /comment/create", () => {
     assert.equal(child.status, 201);
     assert.equal((child.body as { choice?: string }).choice, undefined, "a comment parent adds no choice");
 
-    const rootRow = world.rows(waltDb, "comments").find((row) => row.id === rootId);
-    assert.equal(rootRow?.comments, 1);
-    const question = world.rows(waltDb, "questions")[0];
-    assert.equal(question?.comments, 2);
+    assert.equal(rowById("comments", rootId)?.comments, 1);
+    assert.equal(rowById("questions", "comment-question")?.comments, 2);
   });
 });
 
 describe("GET /comment/{type}/{parent}", () => {
   it("answers 403 NOT_VOTED for a question the caller did not vote on", async () => {
-    insertQuestion(world, waltDb, {
+    insertQuestion(world, {
       id: "comment-question-2",
       createdBy: WALT,
       choices: [{ id: "comment-question-2-a", text: "yes" }],
@@ -282,7 +295,7 @@ describe("POST /chat/create", () => {
     assert.equal((answer.body as { message: string }).message, "cannot create chat with self");
   });
 
-  it("creates the chat in the creator's database with the first message", async () => {
+  it("creates the chat with the first message", async () => {
     const answer = await app.call("POST", "/chat/create", {
       userId: NIA,
       body: { with: OMAR, message: "hi Omar" },
@@ -291,9 +304,9 @@ describe("POST /chat/create", () => {
     const chatId = (answer.body as { id: string }).id;
     assert.equal(typeof chatId, "string");
 
-    const chats = world.rows(niaDb, "chats");
-    assert.equal(chats.length, 1, "the chat belongs to its creator");
-    assert.equal(world.rows(omarDb, "chats").length, 0);
+    const chats = chatsBetween(NIA, OMAR);
+    assert.equal(chats.length, 1);
+    assert.equal(chats[0]?.id, chatId);
     const participants = JSON.parse(String(chats[0]?.participants)) as Array<Record<string, unknown>>;
     assert.deepEqual(
       participants.map((participant) => participant.userId),
@@ -302,7 +315,7 @@ describe("POST /chat/create", () => {
     assert.equal(typeof participants[0]?.lastViewedAt, "string");
     assert.equal(participants[1]?.lastViewedAt, undefined);
 
-    const messages = world.rows(niaDb, "messages");
+    const messages = messagesOf(chatId);
     assert.equal(messages.length, 1);
     assert.equal(messages[0]?.content, "hi Omar");
     assert.equal(messages[0]?.sender_id, NIA);
@@ -322,8 +335,9 @@ describe("POST /chat/create", () => {
       body: { with: NIA, message: "hi Nia" },
     });
     assert.equal(first.status, 201);
-    assert.equal(world.rows(niaDb, "chats").length, 1, "no second chat for the same pair");
-    assert.equal(world.rows(niaDb, "messages").length, 2);
+    const chats = chatsBetween(NIA, OMAR);
+    assert.equal(chats.length, 1, "no second chat for the same pair");
+    assert.equal(messagesOf(chats[0]?.id as string).length, 2);
   });
 
   it("refuses a chat when the recipient blocked the caller", async () => {
@@ -349,9 +363,7 @@ describe("POST /chat/create", () => {
   });
 
   it("refuses a chat below the recipient's chat threshold", async () => {
-    const [omar] = world.rows(omarDb, "users");
-    assert.ok(omar !== undefined);
-    omar.chat_threshold = 50;
+    world.data.prepare("UPDATE users SET chat_threshold = ? WHERE id = ?").run(50, OMAR);
 
     const answer = await app.call("POST", "/chat/create", {
       userId: STRANGER,
@@ -359,11 +371,11 @@ describe("POST /chat/create", () => {
     });
     assert.equal(answer.status, 403);
     assert.equal(errorCodeOf(answer), "user_blocked");
-    omar.chat_threshold = 0;
+    world.data.prepare("UPDATE users SET chat_threshold = ? WHERE id = ?").run(0, OMAR);
   });
 
-  it("answers 500 internal_error when the chat write fails", async () => {
-    // A user without a provisioned tenant is what the Go `ErrUserNotFound` looked
+  it("answers 500 internal_error when the recipient does not exist", async () => {
+    // A recipient without a users row is what the Go `ErrUserNotFound` looked
     // like from the handler's side: the generic 500.
     const answer = await app.call("POST", "/chat/create", {
       userId: NIA,
@@ -431,10 +443,8 @@ describe("GET /chat/{chatId} and GET /chats", () => {
     assert.equal(theirs.status, 200);
     assert.ok((theirs.body as Array<{ id: string }>).map((chat) => chat.id).includes(chatId));
 
-    // A stranger chats with nobody of this group; the tenant database exists, so
-    // the answer is the Go nil slice (`null`), not an error.
-    const nobody = await tenantDatabase(env, "nobody-chats");
-    insertUser(world, nobody, { id: "nobody-chats", name: "Nobody" });
+    // A user with a users row and no chat answers the Go nil slice (`null`), not an error.
+    insertUser(world, { id: "nobody-chats", name: "Nobody" });
     const stranger = await app.call("GET", "/chats", { userId: "nobody-chats" });
     assert.equal(stranger.status, 200);
     assert.equal(stranger.body, null);
@@ -448,10 +458,13 @@ describe("chat messages", () => {
   const REX = "rex-messages";
   let chatId = "";
 
+  /** The chat row of this describe block. */
+  const chatRow = (): Row | undefined => rowById("chats", chatId);
+
   before(async () => {
-    insertUser(world, await tenantDatabase(env, PIA), { id: PIA, name: "Pia" });
-    insertUser(world, await tenantDatabase(env, QUINN), { id: QUINN, name: "Quinn" });
-    insertUser(world, await tenantDatabase(env, REX), { id: REX, name: "Rex" });
+    insertUser(world, { id: PIA, name: "Pia" });
+    insertUser(world, { id: QUINN, name: "Quinn" });
+    insertUser(world, { id: REX, name: "Rex" });
     const created = await app.call("POST", "/chat/create", {
       userId: PIA,
       body: { with: QUINN, message: "first" },
@@ -472,7 +485,7 @@ describe("chat messages", () => {
     assert.equal(typeof message.createdAt, "string");
     assert.equal(message.replyTo, undefined);
 
-    const chat = world.rows(await tenantDatabase(env, PIA), "chats")[0];
+    const chat = chatRow();
     assert.equal(chat?.last_message_content, "second");
     assert.equal(chat?.last_message_id, message.id);
   });
@@ -519,8 +532,8 @@ describe("chat messages", () => {
     assert.equal(reply.status, 201);
 
     const after = await app.call("GET", `/chat/${chatId}/messages`, { userId: PIA });
-    const replied = (after.body as Array<Record<string, unknown>>)[0];
-    assert.equal(replied?.content, "a reply");
+    const replied = (after.body as Array<Record<string, unknown>>).find((message) => message.content === "a reply");
+    assert.ok(replied !== undefined);
     assert.equal(replied?.replyTo, first.id);
     const nested = replied?.replyToMessage as Record<string, unknown>;
     assert.equal(nested.id, first.id);
@@ -539,10 +552,7 @@ describe("chat messages", () => {
   });
 
   it("stamps the caller's lastViewedAt on POST /chat/{id}/view", async () => {
-    const piaDb = await tenantDatabase(env, PIA);
-    const participantsBefore = JSON.parse(String(world.rows(piaDb, "chats")[0]?.participants)) as Array<
-      Record<string, unknown>
-    >;
+    const participantsBefore = JSON.parse(String(chatRow()?.participants)) as Array<Record<string, unknown>>;
     const quinnBefore = participantsBefore.find((participant) => participant.userId === QUINN);
     assert.equal(quinnBefore?.lastViewedAt, undefined);
 
@@ -550,7 +560,7 @@ describe("chat messages", () => {
     assert.equal(answer.status, 204);
     assert.equal(answer.text, "");
 
-    const after = JSON.parse(String(world.rows(piaDb, "chats")[0]?.participants)) as Array<Record<string, unknown>>;
+    const after = JSON.parse(String(chatRow()?.participants)) as Array<Record<string, unknown>>;
     const quinnAfter = after.find((participant) => participant.userId === QUINN);
     assert.equal(typeof quinnAfter?.lastViewedAt, "string");
     const piaAfter = after.find((participant) => participant.userId === PIA);
@@ -580,11 +590,5 @@ describe("chat message helpers", () => {
       content: "hello",
       createdAt: "2024-01-01T00:00:00.000Z",
     });
-  });
-
-  it("keeps the chat rows of a tenant in that tenant's database", async () => {
-    const rows: Row[] = world.rows(niaDb, "chats");
-    assert.ok(rows.length > 0);
-    assert.equal(world.rows(omarDb, "chats").length, 0, "the other participant owns no chat row");
   });
 });

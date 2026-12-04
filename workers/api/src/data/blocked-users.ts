@@ -2,19 +2,11 @@
  * Blocked users, ported from pkg/data/blocked_user.go and
  * pkg/service/blocked_user.go.
  *
- * A block belongs to the blocker: the row lives in the blocker's own database
- * (unique on user + blocked user), so both directions of a "can these two talk"
- * question are two reads in two databases — `POST /chat/create` asks both
- * (`isBlocked(env, callerDb, caller, with)` and
- * `isBlocked(env, withDb, with, caller)`).
+ * A block belongs to the blocker: one row in `blocked_users`, unique on
+ * (user, blocked user). `POST /chat/create` asks both directions with `isBlocked`.
  *
- * `GET /user/blocked_users` is one query in the caller's database; the *names* of
- * the blocked users are the cross-tenant part of the response, read by the route
- * (`data/users-read.ts`).
- *
- * `isBlocked` is exported for the routes that must refuse a blocked pair: chat
- * creation here, and the same question inside routes/users.ts, which keeps its own
- * local copy of the query so the profile route does not depend on this module.
+ * `GET /user/blocked_users` is one query; the names of the blocked users are read
+ * by the route (`data/users-read.ts`).
  */
 import { ksuid, nowMillis, type Env } from "../core.ts";
 import { exec, queryAll, queryOne, type Row } from "../d1.ts";
@@ -23,19 +15,13 @@ import { blockedUserFromRow, type BlockedUser } from "../rows.ts";
 /** The page size the Go handler passed (10 blocked users). */
 export const BLOCKED_USER_PAGE_SIZE = 10;
 
-/** pkg/data/blocked_user.go `IsBlocked`, in the blocker's database. */
-export async function isBlocked(
-  env: Env,
-  blockerDatabaseId: string,
-  blockerId: string,
-  blockedId: string,
-): Promise<boolean> {
+/** pkg/data/blocked_user.go `IsBlocked`: has `blockerId` blocked `blockedId`? */
+export async function isBlocked(env: Env, blockerId: string, blockedId: string): Promise<boolean> {
   if (blockedId.length === 0) {
     return false;
   }
   const row = await queryOne<Row>(
     env,
-    blockerDatabaseId,
     "SELECT id FROM blocked_users WHERE user_id = ? AND blocked_user_id = ? LIMIT 1",
     [blockerId, blockedId],
   );
@@ -49,38 +35,29 @@ export async function isBlocked(
  * error, which the Go handler answered with 500 "user may be blocked before"; the
  * route keeps that answer (an insert that D1 refuses throws, it does not upsert).
  */
-export async function block(env: Env, databaseId: string, userId: string, blockedUserId: string): Promise<void> {
-  await exec(
-    env,
-    databaseId,
-    "INSERT INTO blocked_users (id, user_id, blocked_user_id, created_at) VALUES (?, ?, ?, ?)",
-    [ksuid(), userId, blockedUserId, nowMillis()],
-  );
+export async function block(env: Env, userId: string, blockedUserId: string): Promise<void> {
+  await exec(env, "INSERT INTO blocked_users (id, user_id, blocked_user_id, created_at) VALUES (?, ?, ?, ?)", [
+    ksuid(),
+    userId,
+    blockedUserId,
+    nowMillis(),
+  ]);
 }
 
 /** pkg/data/blocked_user.go `RemoveBlock`: a block the user does not have is not an error. */
-export async function unblock(
-  env: Env,
-  databaseId: string,
-  userId: string,
-  blockedUserId: string,
-): Promise<number> {
-  return exec(env, databaseId, "DELETE FROM blocked_users WHERE user_id = ? AND blocked_user_id = ?", [
-    userId,
-    blockedUserId,
-  ]);
+export async function unblock(env: Env, userId: string, blockedUserId: string): Promise<number> {
+  return exec(env, "DELETE FROM blocked_users WHERE user_id = ? AND blocked_user_id = ?", [userId, blockedUserId]);
 }
 
 /**
  * The blocked users of one user, newest first (`after` walks forwards).
  *
  * The Go aggregation filtered `_id` by the cursor, sorted by `createdAt` and cut
- * the page. The blocked list is a short personal list in the caller's own
- * database, so the same order is produced in the Worker from one query.
+ * the page. The blocked list is a short personal list, so the same order is
+ * produced in the Worker from one query.
  */
 export async function blockedUsersOf(
   env: Env,
-  databaseId: string,
   userId: string,
   before: string | null,
   after: string | null,
@@ -88,7 +65,6 @@ export async function blockedUsersOf(
 ): Promise<BlockedUser[]> {
   const rows = await queryAll<Row>(
     env,
-    databaseId,
     "SELECT id, user_id, blocked_user_id, created_at FROM blocked_users WHERE user_id = ?",
     [userId],
   );

@@ -4,6 +4,11 @@
  * data modules behind them, ported from cmd/api/handler/{following,blocked_user,
  * badge,device}/*.go.
  *
+ * All users share one data database (DATA_DB). Each row belongs to its user
+ * through an owner column (`user_id`), so the tests filter the shared tables by
+ * owner. The unique indexes of 0001_data.sql are enforced by SQLite, so a second
+ * follow or block of the same pair is refused by the database itself.
+ *
  * Run with `node --test test/social-lists.test.ts`.
  */
 import assert from "node:assert/strict";
@@ -15,17 +20,9 @@ import { registerBlockedUsers } from "../src/routes/blocked-users.ts";
 import { registerDevices } from "../src/routes/devices.ts";
 import { registerFollowings } from "../src/routes/followings.ts";
 import { isBlocked } from "../src/data/blocked-users.ts";
-import { insertQuestion, insertUser, tenantDatabase } from "./vote-fixtures.ts";
-import { installFetch, World, type Row } from "./fake-d1.ts";
+import { insertQuestion, insertUser } from "./vote-fixtures.ts";
+import { installFetch, World } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
-
-/** Remove a tenant's D1 database from the fake account, keeping the registry row. */
-function dropDatabase(databaseId: string): void {
-  const index = world.databases.findIndex((candidate) => candidate.id === databaseId);
-  if (index >= 0) {
-    world.databases.splice(index, 1);
-  }
-}
 
 const world = new World();
 const env: Env = world.env();
@@ -45,42 +42,31 @@ const JAX = "jax-badge";
 const KAI = "kai-badge";
 const LEN = "len-device";
 
-let fayDb = "";
-let gusDb = "";
-let halDb = "";
-let ivyDb = "";
-let jaxDb = "";
-let kaiDb = "";
-let lenDb = "";
+/** The rows of a table whose owner column (`user_id`, ...) is the user. */
+function ownedBy(table: string, column: string, userId: string) {
+  return world.rows(table).filter((row) => row[column] === userId);
+}
 
 before(async () => {
-  fayDb = await tenantDatabase(env, FAY);
-  gusDb = await tenantDatabase(env, GUS);
-  halDb = await tenantDatabase(env, HAL);
-  ivyDb = await tenantDatabase(env, IVY);
-  jaxDb = await tenantDatabase(env, JAX);
-  kaiDb = await tenantDatabase(env, KAI);
-  lenDb = await tenantDatabase(env, LEN);
-
-  insertUser(world, fayDb, { id: FAY, name: "Fay" });
-  insertUser(world, gusDb, {
+  insertUser(world, { id: FAY, name: "Fay" });
+  insertUser(world, {
     id: GUS,
     name: "Gus",
     birthdate: Date.UTC(1990, 6, 15),
     profileImage: "user/gus/1.jpg",
     isProfileImageSafe: true,
   });
-  insertUser(world, halDb, { id: HAL, name: "Hal" });
-  insertUser(world, ivyDb, {
+  insertUser(world, { id: HAL, name: "Hal" });
+  insertUser(world, {
     id: IVY,
     name: "Ivy",
     birthdate: Date.UTC(2000, 0, 1),
     profileImage: "user/ivy/1.jpg",
     isProfileImageSafe: false,
   });
-  insertUser(world, jaxDb, { id: JAX, name: "Jax" });
-  insertUser(world, kaiDb, { id: KAI, name: "Kai" });
-  insertUser(world, lenDb, { id: LEN, name: "Len" });
+  insertUser(world, { id: JAX, name: "Jax" });
+  insertUser(world, { id: KAI, name: "Kai" });
+  insertUser(world, { id: LEN, name: "Len" });
 });
 
 describe("following routes", () => {
@@ -92,37 +78,23 @@ describe("following routes", () => {
     assert.equal(answer.status, 204);
     assert.equal(answer.text, "");
 
-    const rows = world.rows(fayDb, "followings");
+    const rows = ownedBy("followings", "user_id", FAY);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.user_id, FAY);
     assert.equal(rows[0]?.parent_id, GUS);
     assert.equal(rows[0]?.type, "user");
   });
 
-  it("answers 500 FAILED_TO_FOLLOW when the row cannot be written", async () => {
-    // A database the account no longer has: the tenant is registered but its D1
-    // database is gone, which is the only way to make the insert fail here (the
-    // unique index on (user, type, parent) is not enforced by test/fake-d1.ts).
-    const gone = "gone-following";
-    const goneDb = await tenantDatabase(env, gone);
-    insertUser(world, goneDb, { id: gone, name: "Gone" });
-    dropDatabase(goneDb);
-
+  it("answers 500 FAILED_TO_FOLLOW when the pair is already followed", async () => {
+    // The unique index on (user, type, parent) refuses the second row.
     const answer = await app.call("POST", "/following/follow", {
-      userId: gone,
+      userId: FAY,
       body: { type: "user", parent: GUS },
     });
     assert.equal(answer.status, 500);
     assert.equal(errorCodeOf(answer), "FAILED_TO_FOLLOW");
     assert.equal((answer.body as { message: string }).message, "failed to follow");
-
-    const unfollowed = await app.call("POST", "/following/unfollow", {
-      userId: gone,
-      body: { parent: GUS },
-    });
-    assert.equal(unfollowed.status, 500);
-    assert.equal(errorCodeOf(unfollowed), "FAILED_TO_UNFOLLOW");
-    assert.equal((unfollowed.body as { message: string }).message, "failed to unfollow");
+    assert.equal(ownedBy("followings", "user_id", FAY).length, 1);
   });
 
   it("lists the followed users with their public projection", async () => {
@@ -138,7 +110,7 @@ describe("following routes", () => {
   });
 
   it("follows and lists a question", async () => {
-    insertQuestion(world, gusDb, {
+    insertQuestion(world, {
       id: "following-question",
       createdBy: GUS,
       text: "Which one?",
@@ -183,8 +155,9 @@ describe("following routes", () => {
       body: { type: "question", parent: GUS },
     });
     assert.equal(answer.status, 204);
-    assert.equal(world.rows(fayDb, "followings").length, 1, "only the user following is gone");
-    assert.equal(world.rows(fayDb, "followings")[0]?.type, "question");
+    const rows = ownedBy("followings", "user_id", FAY);
+    assert.equal(rows.length, 1, "only the user following is gone");
+    assert.equal(rows[0]?.type, "question");
   });
 });
 
@@ -194,35 +167,24 @@ describe("blocked-user routes", () => {
     assert.equal(answer.status, 200);
     assert.equal(answer.text, "");
 
-    const rows = world.rows(halDb, "blocked_users");
+    const rows = ownedBy("blocked_users", "user_id", HAL);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.user_id, HAL);
     assert.equal(rows[0]?.blocked_user_id, IVY);
   });
 
-  it("answers 500 'user may be blocked before' when the row cannot be written", async () => {
-    // A second block is refused by the unique index on (user_id, blocked_user_id),
-    // which test/fake-d1.ts does not enforce; a missing database fails the same
-    // insert and exercises the handler's fixed 500 message.
-    const gone = "gone-blocking";
-    const goneDb = await tenantDatabase(env, gone);
-    insertUser(world, goneDb, { id: gone, name: "Gone" });
-    dropDatabase(goneDb);
-
-    const answer = await app.call("POST", "/user/block", { userId: gone, body: { blockedUserId: IVY } });
+  it("answers 500 'user may be blocked before' when the pair is already blocked", async () => {
+    // The unique index on (user_id, blocked_user_id) refuses the second row.
+    const answer = await app.call("POST", "/user/block", { userId: HAL, body: { blockedUserId: IVY } });
     assert.equal(answer.status, 500);
     assert.equal(errorCodeOf(answer), "INTERNAL_SERVER_ERROR");
     assert.equal((answer.body as { message: string }).message, "user may be blocked before");
-
-    const unblocked = await app.call("POST", "/user/unblock", { userId: gone, body: { blockedUserId: IVY } });
-    assert.equal(unblocked.status, 500);
-    assert.equal(errorCodeOf(unblocked), "INTERNAL_SERVER_ERROR");
+    assert.equal(ownedBy("blocked_users", "user_id", HAL).length, 1);
   });
 
   it("exposes isBlocked for the chat routes", async () => {
-    assert.equal(await isBlocked(env, halDb, HAL, IVY), true);
-    assert.equal(await isBlocked(env, halDb, IVY, HAL), false);
-    assert.equal(await isBlocked(env, ivyDb, IVY, HAL), false);
+    assert.equal(await isBlocked(env, HAL, IVY), true);
+    assert.equal(await isBlocked(env, IVY, HAL), false);
   });
 
   it("lists the blocked users with the moderated profile image", async () => {
@@ -278,7 +240,7 @@ describe("blocked-user routes", () => {
       const answer = await app.call("POST", "/user/unblock", { userId: HAL, body: { blockedUserId: target } });
       assert.equal(answer.status, 200);
     }
-    assert.equal(world.rows(halDb, "blocked_users").length, 0);
+    assert.equal(ownedBy("blocked_users", "user_id", HAL).length, 0);
     const answer = await app.call("GET", "/user/blocked_users", { userId: HAL });
     assert.equal(answer.status, 200);
     assert.equal(answer.body, null);
@@ -287,23 +249,22 @@ describe("blocked-user routes", () => {
 
 describe("badge route", () => {
   before(() => {
-    const rows = world.rows(jaxDb, "badges");
-    rows.push({
+    world.insert("badges", {
       id: "badge-1",
       user_id: JAX,
       badge: "kurtlu",
       meta: "{}",
       created_at: Date.UTC(2024, 0, 1),
       expires_at: null,
-    } satisfies Row);
-    rows.push({
+    });
+    world.insert("badges", {
       id: "badge-2",
       user_id: JAX,
       badge: "origamici",
       meta: JSON.stringify({ level: 2 }),
       created_at: Date.UTC(2024, 5, 1),
       expires_at: Date.UTC(2030, 0, 1),
-    } satisfies Row);
+    });
   });
 
   it("answers the model.UserBadgeResponse list of the user", async () => {
@@ -339,7 +300,7 @@ describe("device routes", () => {
     assert.equal(answer.status, 200);
     assert.deepEqual(answer.body, {});
 
-    const rows = world.rows(lenDb, "device_tokens");
+    const rows = ownedBy("device_tokens", "user_id", LEN);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.user_id, LEN);
     assert.equal(rows[0]?.token, "token-1");
@@ -367,7 +328,7 @@ describe("device routes", () => {
       body: { deviceToken: "token-1", device: "tablet", platform: "android" },
     });
     assert.equal(answer.status, 200);
-    const rows = world.rows(lenDb, "device_tokens");
+    const rows = ownedBy("device_tokens", "user_id", LEN);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.device, "tablet");
     assert.equal(rows[0]?.platform, "android");
@@ -379,7 +340,7 @@ describe("device routes", () => {
       body: { deviceToken: "token-3", device: "tablet", platform: "android" },
     });
     assert.equal(answer.status, 200);
-    const rows = world.rows(lenDb, "device_tokens");
+    const rows = ownedBy("device_tokens", "user_id", LEN);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.token, "token-3");
   });
@@ -417,7 +378,7 @@ describe("device routes", () => {
     const answer = await app.call("POST", "/device/unregister", { userId: LEN, body: { device: "tablet" } });
     assert.equal(answer.status, 200);
     assert.deepEqual(answer.body, {});
-    assert.equal(world.rows(lenDb, "device_tokens").length, 1);
+    assert.equal(ownedBy("device_tokens", "user_id", LEN).length, 1);
 
     // A device that was never registered is not an error.
     const again = await app.call("POST", "/device/unregister", { userId: LEN, body: { device: "tablet" } });

@@ -1,9 +1,7 @@
 /**
  * Badges, ported from pkg/data/badge.go and pkg/service/badge.go.
  *
- * A badge is held by a user and its rows live in that user's own database, so
- * `GET /badge/{userID}` is one query in the target's database (`tenantOf` +
- * `queryAll`, see `data/users-read.ts` for the same pattern).
+ * `GET /badge/{userID}` is one query over `badges` filtered by the user.
  *
  * The response is the Go `model.UserBadgeResponse` — `{badge, meta, expiresAt}`,
  * *not* the stored row: the Go repository decoded the documents straight into that
@@ -19,7 +17,7 @@
  *   does the same when it decides whether a badge counts).
  */
 import type { Env } from "../core.ts";
-import { queryAll, tenantOf, type Row } from "../d1.ts";
+import { queryAll, type Row } from "../d1.ts";
 import { str } from "../rows.ts";
 
 /** model.UserBadgeResponse: the only badge fields the Go API answered. */
@@ -29,19 +27,13 @@ export interface UserBadgeResponse {
   expiresAt?: string;
 }
 
-/** Every badge row of a user, from the user's own database. */
+/** Every badge row of a user. */
 export async function badgesOf(env: Env, userId: string): Promise<UserBadgeResponse[]> {
   if (userId.length === 0) {
     return [];
   }
-  const tenant = await tenantOf(env, userId);
-  if (tenant === null) {
-    // No tenant, no rows: the Go query over an empty collection answered nil.
-    return [];
-  }
   const rows = await queryAll<Row>(
     env,
-    tenant.databaseId,
     "SELECT badge, meta, expires_at FROM badges WHERE user_id = ? ORDER BY created_at DESC, id DESC",
     [userId],
   );

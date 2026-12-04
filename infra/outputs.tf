@@ -16,14 +16,14 @@ output "control_database_name" {
   value       = cloudflare_d1_database.control.name
 }
 
-output "tenant_database_ids" {
-  description = "Tenant key -> id of elek-<env>-u-<key>. Resolve tenant databases through `tenants`, never by name."
-  value       = { for key, database in cloudflare_d1_database.tenant : key => database.id }
+output "data_database_id" {
+  description = "Id of elek-<env>-data, the DATA_DB binding of both Workers."
+  value       = cloudflare_d1_database.data.id
 }
 
-output "tenant_database_names" {
-  description = "Tenant key -> database name."
-  value       = { for key, database in cloudflare_d1_database.tenant : key => database.name }
+output "data_database_name" {
+  description = "Name of elek-<env>-data."
+  value       = cloudflare_d1_database.data.name
 }
 
 output "vectorize_index_names" {

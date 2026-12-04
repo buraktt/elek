@@ -11,7 +11,7 @@
 //
 // Secrets (set with `npx wrangler secret put <NAME>`):
 //   SESSION_SECRET            HMAC key for the `session` cookie
-//   CLOUDFLARE_D1_API_TOKEN   D1 Read + D1 Write token for tenant databases
+//   CLOUDFLARE_API_TOKEN      Vectorize token for the product-wide vector indexes
 //
 // Plain vars (see `vars` below): CLOUDFLARE_ACCOUNT_ID, VECTORIZE_QUESTIONS_INDEX,
 // EMBEDDINGS_URL, EMBEDDINGS_MODEL.
@@ -29,6 +29,11 @@
       "binding": "CONTROL_DB",
       "database_name": "elek-dev-control",
       // Placeholder: `tofu output -raw control_database_id` prints the real id.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "binding": "DATA_DB",
+      "database_name": "elek-dev-data",
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
   ],
@@ -55,6 +60,11 @@
           "binding": "CONTROL_DB",
           "database_name": "elek-prod-control",
           "database_id": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "binding": "DATA_DB",
+          "database_name": "elek-prod-data",
+          "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
       "vars": {
@@ -63,9 +73,8 @@
       }
     },
     "local": {
-      // `mise run dev`: one bound database stands in for every tenant database
-      // (the D1 HTTP API has no local equivalent) and the schemas come from
-      // `mise run db-migrate`. Never deployed.
+      // `mise run dev`: the schemas come from `mise run db-migrate`.
+      // Never deployed.
       "name": "elek-dev-admin-api-local",
       "main": "src/index.ts",
       "compatibility_date": "2025-11-01",
@@ -76,14 +85,13 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         },
         {
-          "binding": "TENANT_DB_LOCAL",
-          "database_name": "elek-dev-tenant",
+          "binding": "DATA_DB",
+          "database_name": "elek-dev-data",
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
       "vars": {
         "ENVIRONMENT": "dev",
-        "LOCAL_TENANTS": "1",
         "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
         "VECTORIZE_USERS_INDEX": "elek-dev-votes",
         "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"

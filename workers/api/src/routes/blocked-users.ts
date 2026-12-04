@@ -8,11 +8,10 @@
  * | POST   | /user/unblock         | 200, no body                                        |
  * | GET    | /user/blocked_users   | []model.BlockedUserWithUser, `null` when there is none |
  *
- * Storage: a block belongs to the blocker, so the rows are one query in the
- * caller's own database and only the blocked users' names are cross-tenant
- * (`data/users-read.ts readUsers`, one registry lookup + one query per blocked
- * user). The `isBlocked` helper exported by `data/blocked-users.ts` is what chat
- * creation uses to refuse a blocked pair.
+ * Storage: a block belongs to the blocker, so the rows are one query over
+ * `blocked_users`; the names of the blocked users are one query over `users`
+ * (`data/users-read.ts readUsers`). The `isBlocked` helper exported by
+ * `data/blocked-users.ts` is what chat creation uses to refuse a blocked pair.
  *
  * Routing: `GET /user/blocked_users` is registered next to `GET /user/{id}` from
  * routes/users.ts. `src/http.ts` ranks literal segments above `{param}`
@@ -29,7 +28,6 @@
  * - rate limiting (Redis) and Sentry have no Worker equivalent.
  */
 import { ApiError } from "../core.ts";
-import { tenantDatabaseOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { ageFromBirthdate } from "../rows.ts";
 import { readUsers } from "../data/users-read.ts";
@@ -49,9 +47,8 @@ async function blockRoute(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ blockedUserId?: unknown }>(ctx);
   const blockedUserId = typeof body.blockedUserId === "string" ? body.blockedUserId : "";
 
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
   try {
-    await block(ctx.env, databaseId, ctx.userId, blockedUserId);
+    await block(ctx.env, ctx.userId, blockedUserId);
   } catch {
     throw new ApiError(500, "user may be blocked before", { code: "INTERNAL_SERVER_ERROR" });
   }
@@ -69,9 +66,8 @@ async function unblockRoute(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ blockedUserId?: unknown }>(ctx);
   const blockedUserId = typeof body.blockedUserId === "string" ? body.blockedUserId : "";
 
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
   try {
-    await unblock(ctx.env, databaseId, ctx.userId, blockedUserId);
+    await unblock(ctx.env, ctx.userId, blockedUserId);
   } catch (error) {
     throw new ApiError(500, error instanceof Error ? error.message : "user could not be unblocked", {
       code: "INTERNAL_SERVER_ERROR",
@@ -96,10 +92,8 @@ async function listRoute(ctx: Ctx): Promise<Response> {
     before = null;
   }
 
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
   const blocked = await blockedUsersOf(
     ctx.env,
-    databaseId,
     ctx.userId,
     before !== null && before.length > 0 ? before : null,
     after !== null && after.length > 0 ? after : null,
@@ -110,7 +104,7 @@ async function listRoute(ctx: Ctx): Promise<Response> {
     return json(null);
   }
 
-  // One cross-tenant read per blocked user.
+  // One query for the blocked users' names.
   const users = await readUsers(
     ctx.env,
     blocked.map((row) => row.blockedUser),

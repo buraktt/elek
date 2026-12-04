@@ -49,7 +49,7 @@ export function comment(lines) {
 /**
  * Split a SQL file into statements, respecting `--` line comments, `/* *\/`
  * block comments, single/double quotes and doubled quotes. Used to apply
- * `migrations/d1/0001_tenant.sql` through the D1 HTTP API batch endpoint.
+ * `migrations/d1/0001_data.sql` through the D1 HTTP API batch endpoint.
  */
 export function splitSqlStatements(sql) {
   const statements = [];

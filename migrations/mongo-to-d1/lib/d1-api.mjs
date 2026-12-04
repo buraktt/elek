@@ -3,7 +3,6 @@
  *
  * Endpoints (bearer CLOUDFLARE_API_TOKEN, account from CLOUDFLARE_ACCOUNT_ID):
  *   GET  /accounts/{account}/d1/database?page=&per_page=
- *   POST /accounts/{account}/d1/database                 { name }
  *   POST /accounts/{account}/d1/database/{id}/query       { sql } or { batch: [{ sql }] }
  *
  * No Worker code is imported: this tool runs on a laptop, not in Cloudflare.
@@ -69,32 +68,6 @@ export function createD1Client({ accountId, token, fetchImpl = globalThis.fetch 
     return databases;
   }
 
-  async function findDatabaseId(name) {
-    return (await listDatabases()).get(name);
-  }
-
-  async function createDatabase(name) {
-    const payload = await request("POST", `/accounts/${accountId}/d1/database`, { name });
-    const id = payload?.result?.uuid ?? payload?.result?.id;
-    if (id === undefined) {
-      throw new D1ApiError(`Cloudflare API created ${name} without returning a database id`, payload);
-    }
-    return String(id);
-  }
-
-  /** Run one statement and return its rows (used for the registry read). */
-  async function queryRows(databaseId, sql) {
-    const payload = await request("POST", `/accounts/${accountId}/d1/database/${databaseId}/query`, { sql });
-    const first = Array.isArray(payload?.result) ? payload.result[0] : undefined;
-    if (first?.success === false) {
-      throw new D1ApiError(
-        `D1 query failed on ${databaseId}: ${first.error ?? first.message ?? "unknown error"}`,
-        first,
-      );
-    }
-    return Array.isArray(first?.results) ? first.results : [];
-  }
-
   async function query(databaseId, statements) {
     if (statements.length === 0) {
       return;
@@ -115,5 +88,5 @@ export function createD1Client({ accountId, token, fetchImpl = globalThis.fetch 
     }
   }
 
-  return { listDatabases, findDatabaseId, createDatabase, query, queryRows };
+  return { listDatabases, query };
 }

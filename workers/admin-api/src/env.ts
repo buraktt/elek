@@ -7,20 +7,15 @@
 export interface Env {
   /** Control-plane D1 database (`elek-<env>-control`). */
   CONTROL_DB: D1Database;
-  /**
-   * Local development only: one bound database stands in for every tenant
-   * database, because the D1 HTTP API has no local equivalent. Enabled by
-   * LOCAL_TENANTS=1 in wrangler.jsonc (never set in prod).
-   */
-  TENANT_DB_LOCAL?: D1Database;
-  LOCAL_TENANTS?: string;
-  /** Cloudflare account that owns the tenant D1 databases and the Vectorize indexes. */
+  /** Per-environment data database (`elek-<env>-data`); every product table lives here. */
+  DATA_DB: D1Database;
+  /** Cloudflare account that owns the Vectorize indexes. */
   CLOUDFLARE_ACCOUNT_ID: string;
-  /** D1 Read + D1 Write token used by the tenant D1 HTTP client. Secret. */
-  CLOUDFLARE_D1_API_TOKEN: string;
+  /** Vectorize API token (Vectorize read + write). Secret. */
+  CLOUDFLARE_API_TOKEN: string;
   /** HMAC-SHA256 key that signs the `session` cookie. Secret. */
   SESSION_SECRET: string;
-  /** Vectorize index that holds the question vectors. */
+  /** Vectorize index that holds the question vectors; shared by every user. */
   VECTORIZE_QUESTIONS_INDEX?: string;
   /** Embeddings endpoint; `/api/embeddings` is appended (Ollama compatible). */
   EMBEDDINGS_URL?: string;
@@ -30,7 +25,7 @@ export interface Env {
   ENVIRONMENT?: string;
 }
 
-/** Default question index; the question index is per environment, not per tenant. */
+/** Default question index; the question index is per environment. */
 export const DEFAULT_VECTORIZE_QUESTIONS_INDEX = "elek-dev-questions";
 
 /** `elek-<env>-questions` is a 1024 dimension cosine index (see infrastructure.md). */

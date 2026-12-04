@@ -11,14 +11,12 @@
  * /reaction/remove/{reactionId}`, cmd/api/main.go), so this port keeps POST even
  * though bruno/reaction sends DELETE. No client calls it today.
  *
- * A reaction row lives in the reactor's database; the likes/dislikes counters it
- * moves are denormalized on the parent (a question, a comment or a user,
- * data/reactions.ts), which is why creating a reaction is a write in two
- * databases and why an unknown parent kind is stored and changes no counter —
- * the Go service cast the request's `type` without validating it.
+ * A reaction row and the likes/dislikes counters it moves on the parent (a
+ * question, a comment or a user, data/reactions.ts) are all in the shared data
+ * database. An unknown parent kind is stored and changes no counter — the Go
+ * service cast the request's `type` without validating it.
  */
 import { ApiError } from "../core.ts";
-import { tenantDatabaseOf } from "../d1.ts";
 import { json, noContent, type Ctx, type Router } from "../http.ts";
 import {
   adjustParentCounters,
@@ -70,8 +68,7 @@ async function createReaction(ctx: Ctx): Promise<Response> {
   const parent = typeof body.parent === "string" ? body.parent : "";
   const reaction = typeof body.reaction === "string" ? body.reaction : "";
 
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
-  const previous = await upsertReaction(ctx.env, databaseId, ctx.userId, type, parent, reaction);
+  const previous = await upsertReaction(ctx.env, ctx.userId, type, parent, reaction);
 
   if (previous !== null && previous.reaction === reaction) {
     // No change: the Go service answered (nil, nil).
@@ -113,28 +110,25 @@ async function createReaction(ctx: Ctx): Promise<Response> {
  * Go `ReactionHandler.DeleteReaction`: 401 without a session, 403 FORBIDDEN when
  * the reaction belongs to somebody else, 500 with the error message otherwise,
  * 204 on success. The Go service read the reaction from the shared collection, so
- * a missing id answered 500 with the driver's "no documents" message; here the
- * row is read from the caller's database, which is the only place their reactions
- * can be, and a missing id answers 500 with a message of its own (same status).
+ * a missing id answered 500 with the driver's "no documents" message; here a
+ * missing id answers 500 with a message of its own (same status).
  */
 async function removeReaction(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "Unauthorized");
   }
   const reactionId = ctx.params.reactionId ?? "";
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
 
-  const found = await findReaction(ctx.env, databaseId, reactionId);
-  if (found === null) {
+  const reaction = await findReaction(ctx.env, reactionId);
+  if (reaction === null) {
     throw new ApiError(500, "reaction not found");
   }
-  const { reaction } = found;
   if (reaction.user !== ctx.userId) {
     throw new ApiError(403, "User is not the owner of the reaction", { code: "FORBIDDEN" });
   }
 
-  await deleteReactionRow(ctx.env, found.databaseId, reactionId);
-  // The parent counters go back by one, in the parent's database.
+  await deleteReactionRow(ctx.env, reactionId);
+  // The parent counters go back by one.
   await adjustParentCounters(
     ctx.env,
     reaction.type,

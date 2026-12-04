@@ -2,33 +2,28 @@
 
 [Infrastructure](../.agents/docs/infrastructure.md) · [Docs map](../.agents/docs/index.md)
 
-SQL applied with `wrangler d1 execute --remote --file`. There is no automatic
-runner in the request path; OpenTofu (`infra/`) applies the files when it creates
-a database. For everything else use the tasks:
+Each environment has two D1 databases, one schema file each. OpenTofu (`infra/`)
+creates the databases and applies the files; the tasks below apply them by hand.
+
+| File | Database | Binding | Used by |
+| --- | --- | --- | --- |
+| `0001_control.sql` | `elek-<env>-control` | `CONTROL_DB` | admin API Worker: admin accounts and sessions |
+| `0001_data.sql` | `elek-<env>-data` | `DATA_DB` | API and admin API Workers: every product table |
 
 ```bash
-mise run db-migrate                        # local dev databases (`mise run dev` runs this)
-mise run db-migrate-remote                 # control schema on the deployed databases
-mise run db-migrate-remote -- --tenants    # every tenant registered in the control DB
+mise run db-migrate            # local dev databases (`mise run dev` runs this)
+mise run db-migrate-remote     # both schemas on the deployed dev databases
 ```
-
-- `0001_control.sql` runs once against `elek-<env>-control`.
-- `NNNN_tenant*.sql` (`0001_tenant.sql`, `0002_tenant_choices.sql`, ...) run in
-  order against every tenant database, including databases created later.
-  Applying them is what `mise run infra-tenant-add` does. A new tenant file must
-  also be added to `local.tenant_migrations` in `infra/main.tf`.
 
 Rules:
 
 - Files are `NNNN_description.sql`; numbers are never reused.
-- A merged migration is immutable. Fix a mistake with a higher number that every
-  tenant gets.
-- `0001_tenant.sql` must be idempotent (`IF NOT EXISTS`): it is applied every
-  time. Every later tenant file runs once per database: `scripts/tenant-migrate.sh`
-  skips versions already recorded in `schema_migrations`, so such a file may use
-  steps that cannot be replayed (`DROP COLUMN`). It is still replayed in full
-  into a fresh database, in order.
-- Column names follow the mapping in `.agents/docs/infrastructure.md`; both
-  Workers read these tables directly.
-- Record the version in `schema_migrations` at the end of each tenant file
-  after 0001: the runner relies on it.
+- A merged file is immutable. Fix a mistake with a higher number.
+- Every statement is `IF NOT EXISTS`, so a file can run again. Running it does not
+  change a table that already exists. A change to an existing environment is a new
+  numbered file with `ALTER` statements, run by hand against that environment, and
+  not added to `control_migrations` or `data_migrations` in `infra/main.tf`, which
+  re-run every file they name.
+- Every user-owned row carries `user_id`, or the equivalent owner column. Both
+  Workers read these tables directly. Column names follow
+  [`.agents/docs/infrastructure.md`](../.agents/docs/infrastructure.md).

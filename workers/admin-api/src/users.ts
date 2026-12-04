@@ -4,18 +4,16 @@
  *
  * Ported from admin/src/server/users.ts and admin/src/routes/api/users*.
  *
- * Product users live in one database per user, so the list and the search fan
- * out over every tenant and merge in memory. Roles used to be an array on the
- * Mongo user document; the tenant schema has no `roles` column, so a user's
- * roles now come from the control-plane `admin_users` row whose email matches
- * the user's `email` identity (empty array when there is none).
+ * Users live in one table in DATA_DB, so the list and the search are single
+ * SQL queries. Roles used to be an array on the Mongo user document; they now
+ * come from the control-plane `admin_users` row whose email matches the user's
+ * `email` identity (empty array when there is none). The role filter is turned
+ * into the matching email list up front so paging stays in SQL.
  */
 import type { Env } from "./env.ts";
-import type { QueryParam, Row } from "./d1.ts";
+import type { Param, Row } from "./d1.ts";
 import { controlQueryAll, exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { findAcrossTenants, fanOutWithTenant } from "./fanout.ts";
-import type { Tenant } from "./registry.ts";
 import {
   booleanFilter,
   booleanValue,
@@ -28,7 +26,8 @@ import {
   stringValue,
 } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
-import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIdDesc } from "./pagination.ts";
+import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
+import type { Paginated } from "./pagination.ts";
 import {
   likePattern,
   millisecondsFrom,
@@ -39,25 +38,9 @@ import {
   readNullableInt,
   readText,
 } from "./rows.ts";
-import type { Paginated } from "./pagination.ts";
 
 const USER_COLUMNS =
   "id, name, birthdate, is_active, categories, likes, dislikes, comments, created_at, updated_at, profile_image, is_profile_image_safe";
-
-export interface UserRow {
-  id: string;
-  name: string;
-  birthdate: number | null;
-  is_active: number;
-  categories: string;
-  likes: number;
-  dislikes: number;
-  comments: number;
-  created_at: number;
-  updated_at: number;
-  profile_image: string;
-  is_profile_image_safe: number;
-}
 
 export interface UserListItem {
   _id: string;
@@ -103,8 +86,8 @@ export function mapUserListItem(row: Row, roles: string[]): UserListItem {
 }
 
 /**
- * `votes` and `skips` were counters on the Mongo user document; the tenant
- * schema has no such columns, so they report 0. Everything else maps 1:1.
+ * `votes` and `skips` were counters on the Mongo user document; the users
+ * table has no such columns, so they report 0. Everything else maps 1:1.
  */
 export function mapUserDetail(row: Row): UserDetail {
   const birthdate = readIso(row, "birthdate");
@@ -143,44 +126,6 @@ async function adminRolesByEmail(env: Env): Promise<Map<string, string[]>> {
   return map;
 }
 
-interface UserWithRoles {
-  row: UserRow;
-  roles: string[];
-}
-
-/** Users of one tenant plus their roles, resolved through the email identity. */
-async function loadUsersWithRoles(env: Env, tenant: Tenant, rolesByEmail: Map<string, string[]>): Promise<UserWithRoles[]> {
-  const [users, identities] = await Promise.all([
-    queryAll<UserRow>(env, tenant.databaseId, `SELECT ${USER_COLUMNS} FROM users`),
-    queryAll<{ user_id: string; identity: string }>(
-      env,
-      tenant.databaseId,
-      "SELECT user_id, identity FROM identities WHERE provider = 'email'",
-    ),
-  ]);
-
-  const emailByUser = new Map<string, string>();
-  for (const identity of identities) {
-    emailByUser.set(String(identity.user_id), String(identity.identity).toLowerCase());
-  }
-
-  return users.map((row) => {
-    const email = emailByUser.get(String(row.id));
-    const roles = email === undefined ? [] : (rolesByEmail.get(email) ?? []);
-    return { row, roles };
-  });
-}
-
-interface IdentityRow {
-  id: string;
-  provider: string;
-  identity: string;
-  user_id: string;
-  data: string;
-  created_at: number;
-  updated_at: number;
-}
-
 export interface IdentityItem {
   _id: string;
   provider: string;
@@ -215,24 +160,22 @@ export function mapIdentity(row: Row): IdentityItem {
   return item;
 }
 
-/**
- * Admin writes to a product user are tenant-owned. The user id is the tenant's
- * user, so the row exists in at most one tenant database.
- */
-async function updateUserInOwningTenant(
+async function findUser(env: Env, userId: string): Promise<Row | null> {
+  return queryOne<Row>(env, `SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, [userId]);
+}
+
+async function updateUser(
   env: Env,
   userId: string,
   updates: { name?: string; birthdate?: number | null; isActive?: boolean; isProfileImageSafe?: boolean },
-): Promise<UserRow | null> {
-  const owner = await findAcrossTenants(env, (tenant) =>
-    queryOne<UserRow>(env, tenant.databaseId, `SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, [userId]),
-  );
-  if (owner === null) {
+): Promise<Row | null> {
+  const existing = await findUser(env, userId);
+  if (existing === null) {
     return null;
   }
 
   const assignments: string[] = [];
-  const params: QueryParam[] = [];
+  const params: Param[] = [];
   if (updates.name !== undefined) {
     assignments.push("name = ?");
     params.push(updates.name);
@@ -252,14 +195,8 @@ async function updateUserInOwningTenant(
   assignments.push("updated_at = ?");
   params.push(Date.now());
 
-  await exec(env, owner.tenant.databaseId, `UPDATE users SET ${assignments.join(", ")} WHERE id = ?`, [
-    ...params,
-    userId,
-  ]);
-
-  return queryOne<UserRow>(env, owner.tenant.databaseId, `SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, [
-    userId,
-  ]);
+  await exec(env, `UPDATE users SET ${assignments.join(", ")} WHERE id = ?`, [...params, userId]);
+  return findUser(env, userId);
 }
 
 function pageResponse(pagination: Paginated<UserListItem>): Record<string, unknown> {
@@ -285,27 +222,44 @@ export function register(router: Router): void {
       const role = nonEmptyString(filters.role);
 
       const rolesByEmail = await adminRolesByEmail(ctx.env);
-      const entries = await fanOutWithTenant(ctx.env, async (tenant) =>
-        loadUsersWithRoles(ctx.env, tenant, rolesByEmail),
+
+      const conditions: string[] = [];
+      const params: Param[] = [];
+      if (search !== undefined) {
+        conditions.push("u.name LIKE ? ESCAPE '\\'");
+        params.push(likePattern(search));
+      }
+      if (isActive !== undefined) {
+        conditions.push("u.is_active = ?");
+        params.push(isActive ? 1 : 0);
+      }
+      if (role !== undefined && role !== "all") {
+        const emails = [...rolesByEmail.entries()]
+          .filter(([, roles]) => roles.includes(role))
+          .map(([email]) => email);
+        if (emails.length === 0) {
+          return jsonResponse(pageResponse(pageOf<UserListItem>([], 0, page, pageSize)));
+        }
+        conditions.push(`LOWER(e.identity) IN (${emails.map(() => "?").join(", ")})`);
+        params.push(...emails);
+      }
+      const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
+      const from = "FROM users u LEFT JOIN identities e ON e.user_id = u.id AND e.provider = 'email'";
+
+      const counted = await queryOne<{ total: number }>(ctx.env, `SELECT COUNT(*) AS total ${from}${where}`, params);
+      const rows = await queryAll(
+        ctx.env,
+        `SELECT u.id, u.name, u.is_active, u.created_at, u.profile_image, e.identity AS email
+         ${from}${where}
+         ORDER BY u.id DESC LIMIT ? OFFSET ?`,
+        [...params, pageSize, pageOffset(page, pageSize)],
       );
 
-      let users = entries
-        .map((entry) => mapUserListItem(entry.value.row as unknown as Row, entry.value.roles))
-        .filter((user) => {
-          if (search !== undefined && !user.name.toLowerCase().includes(search.toLowerCase())) {
-            return false;
-          }
-          if (isActive !== undefined && user.isActive !== isActive) {
-            return false;
-          }
-          if (role !== undefined && role !== "all" && !user.roles.includes(role)) {
-            return false;
-          }
-          return true;
-        });
-
-      users = sortByIdDesc(users);
-      return jsonResponse(pageResponse(paginate(users, page, pageSize)));
+      const items = rows.map((row) => {
+        const email = readText(row, "email").toLowerCase();
+        return mapUserListItem(row, rolesByEmail.get(email) ?? []);
+      });
+      return jsonResponse(pageResponse(pageOf(items, counted?.total ?? 0, page, pageSize)));
     }),
   );
 
@@ -315,22 +269,24 @@ export function register(router: Router): void {
       const query = ctx.url.searchParams.get("q") ?? "";
       const limit = Math.max(1, intValue(ctx.url.searchParams.get("limit"), 10));
 
-      const tenants = await fanOutWithTenant(ctx.env, async (tenant) => {
-        const sql =
-          query.length > 0
-            ? "SELECT id, name FROM users WHERE name LIKE ? ESCAPE '\\' OR id LIKE ? ESCAPE '\\'"
-            : "SELECT id, name FROM users";
-        const params: QueryParam[] = query.length > 0 ? [likePattern(query), likePattern(query)] : [];
-        return queryAll<{ id: string; name: string }>(ctx.env, tenant.databaseId, sql, params);
-      });
+      const rows =
+        query.length > 0
+          ? await queryAll<{ id: string; name: string }>(
+              ctx.env,
+              "SELECT id, name FROM users WHERE name LIKE ? ESCAPE '\\' OR id LIKE ? ESCAPE '\\' ORDER BY id DESC LIMIT ?",
+              [likePattern(query), likePattern(query), limit],
+            )
+          : await queryAll<{ id: string; name: string }>(
+              ctx.env,
+              "SELECT id, name FROM users ORDER BY id DESC LIMIT ?",
+              [limit],
+            );
 
-      const results: UserSearchResult[] = tenants.map((entry) => ({
-        _id: String(entry.value.id),
-        name: readText(entry.value as unknown as Row, "name") || String(entry.value.id),
+      const results: UserSearchResult[] = rows.map((row) => ({
+        _id: String(row.id),
+        name: String(row.name ?? "") || String(row.id),
       }));
-
-      const sorted = sortByIdDesc(results).slice(0, limit);
-      return jsonResponse(sorted);
+      return jsonResponse(results);
     }),
   );
 
@@ -361,13 +317,11 @@ export function register(router: Router): void {
     "/api/user/:userId",
     withAuth(async (ctx) => {
       const userId = ctx.params.userId ?? "";
-      const owner = await findAcrossTenants(ctx.env, (tenant) =>
-        queryOne<UserRow>(ctx.env, tenant.databaseId, `SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, [userId]),
-      );
-      if (owner === null) {
+      const row = await findUser(ctx.env, userId);
+      if (row === null) {
         return notFound("User not found");
       }
-      return jsonResponse(mapUserDetail(owner.value as unknown as Row));
+      return jsonResponse(mapUserDetail(row));
     }),
   );
 
@@ -388,7 +342,7 @@ export function register(router: Router): void {
             ? null
             : millisecondsFrom(birthdateRaw);
 
-      const updated = await updateUserInOwningTenant(ctx.env, userId, {
+      const updated = await updateUser(ctx.env, userId, {
         ...(name === undefined ? {} : { name }),
         ...(birthdate === undefined ? {} : { birthdate }),
         ...(isActive === undefined ? {} : { isActive }),
@@ -397,7 +351,7 @@ export function register(router: Router): void {
       if (updated === null) {
         return notFound("User not found");
       }
-      return jsonResponse(mapUserDetail(updated as unknown as Row));
+      return jsonResponse(mapUserDetail(updated));
     }),
   );
 
@@ -405,25 +359,12 @@ export function register(router: Router): void {
     "/api/user/:userId/identities",
     withAuth(async (ctx) => {
       const userId = ctx.params.userId ?? "";
-      const identities = await fanOutWithTenant(ctx.env, async (tenant) =>
-        queryAll<IdentityRow>(
-          ctx.env,
-          tenant.databaseId,
-          "SELECT id, provider, identity, user_id, data, created_at, updated_at FROM identities WHERE user_id = ? ORDER BY created_at DESC",
-          [userId],
-        ),
+      const rows = await queryAll(
+        ctx.env,
+        "SELECT id, provider, identity, user_id, data, created_at, updated_at FROM identities WHERE user_id = ? ORDER BY created_at DESC, id DESC",
+        [userId],
       );
-      const items = identities.map((entry) => mapIdentity(entry.value as unknown as Row));
-      return jsonResponse(sortByCreatedDesc(items));
+      return jsonResponse(rows.map(mapIdentity));
     }),
   );
-}
-
-function sortByCreatedDesc<T extends { _id: string; createdAt: string }>(items: T[]): T[] {
-  return [...items].sort((left, right) => {
-    if (left.createdAt !== right.createdAt) {
-      return left.createdAt < right.createdAt ? 1 : -1;
-    }
-    return left._id < right._id ? 1 : -1;
-  });
 }

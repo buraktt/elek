@@ -2,17 +2,18 @@
  * The reaction routes of src/routes/reactions.ts, ported from
  * cmd/api/handler/reaction/*.go and pkg/service/reaction.go.
  *
- * A reaction row lives in the reactor's database; the likes/dislikes it moves
- * are counters on the parent, which can be a question or a comment (any tenant)
- * or a user (a tenant). These tests check both sides of every branch of the Go
- * service: first reaction, same reaction, changed reaction, removal.
+ * A reaction row lives in the shared data database, keyed by its reactor
+ * (`user_id`). The likes/dislikes it moves are counters on the parent, which can
+ * be a question or a comment or a user. These tests check both sides of every
+ * branch of the Go service: first reaction, same reaction, changed reaction,
+ * removal.
  *
  * Run with `node --test test/reactions.test.ts`.
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { Env } from "../src/core.ts";
-import { insertQuestion, insertUser, registerAll, tenantDatabase } from "./vote-fixtures.ts";
+import { insertQuestion, insertUser, registerAll } from "./vote-fixtures.ts";
 import { installFetch, World } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 
@@ -26,21 +27,16 @@ after(() => restore());
 const ANNA = "anna";
 const BRUNO = "bruno";
 
-let annaDb = "";
-let brunoDb = "";
-
-before(async () => {
-  annaDb = await tenantDatabase(env, ANNA);
-  brunoDb = await tenantDatabase(env, BRUNO);
-  insertUser(world, annaDb, { id: ANNA, name: "Anna" });
-  insertUser(world, brunoDb, { id: BRUNO, name: "Bruno" });
-  insertQuestion(world, brunoDb, {
+before(() => {
+  insertUser(world, { id: ANNA, name: "Anna" });
+  insertUser(world, { id: BRUNO, name: "Bruno" });
+  insertQuestion(world, {
     id: "reaction-question",
     createdBy: BRUNO,
     text: "React to me",
     choices: [{ id: "reaction-choice", text: "yes" }],
   });
-  world.rows(annaDb, "comments").push({
+  world.insert("comments", {
     id: "reaction-comment",
     type: "question",
     parent_id: "reaction-question",
@@ -65,13 +61,13 @@ describe("POST /reaction/create on a question", () => {
     assert.equal(answer.status, 201);
     assert.deepEqual(answer.body, { parent: "reaction-question", likes: 1, dislikes: 0 });
 
-    const [reaction] = world.rows(annaDb, "reactions");
+    const [reaction] = world.rows("reactions").filter((row) => row.user_id === ANNA);
     assert.equal(reaction?.user_id, ANNA);
     assert.equal(reaction?.type, "question");
     assert.equal(reaction?.parent_id, "reaction-question");
     assert.equal(reaction?.reaction, "like");
 
-    const question = world.rows(brunoDb, "questions").find((row) => row.id === "reaction-question");
+    const question = world.rows("questions").find((row) => row.id === "reaction-question");
     assert.equal(question?.likes, 1);
     assert.equal(question?.dislikes, 0);
   });
@@ -84,9 +80,12 @@ describe("POST /reaction/create on a question", () => {
     assert.equal(answer.status, 201);
     assert.equal(answer.text, "null");
 
-    const question = world.rows(brunoDb, "questions").find((row) => row.id === "reaction-question");
+    const question = world.rows("questions").find((row) => row.id === "reaction-question");
     assert.equal(question?.likes, 1, "a repeated reaction must not count twice");
-    assert.equal(world.rows(annaDb, "reactions").length, 1);
+    const annaQuestionReactions = world
+      .rows("reactions")
+      .filter((row) => row.user_id === ANNA && row.type === "question" && row.parent_id === "reaction-question");
+    assert.equal(annaQuestionReactions.length, 1);
   });
 
   it("swaps the counters when the reaction changes", async () => {
@@ -97,7 +96,7 @@ describe("POST /reaction/create on a question", () => {
     assert.equal(answer.status, 201);
     assert.deepEqual(answer.body, { parent: "reaction-question", likes: 0, dislikes: 1 });
 
-    const question = world.rows(brunoDb, "questions").find((row) => row.id === "reaction-question");
+    const question = world.rows("questions").find((row) => row.id === "reaction-question");
     assert.equal(question?.likes, 0);
     assert.equal(question?.dislikes, 1);
   });
@@ -111,7 +110,7 @@ describe("POST /reaction/create on other parents", () => {
     });
     assert.equal(answer.status, 201);
     assert.deepEqual(answer.body, { parent: BRUNO, likes: 1, dislikes: 0 });
-    const [user] = world.rows(brunoDb, "users");
+    const user = world.rows("users").find((row) => row.id === BRUNO);
     assert.equal(user?.likes, 1);
   });
 
@@ -122,7 +121,7 @@ describe("POST /reaction/create on other parents", () => {
     });
     assert.equal(answer.status, 201);
     assert.deepEqual(answer.body, { parent: "reaction-comment", likes: 0, dislikes: 1 });
-    const [comment] = world.rows(annaDb, "comments");
+    const comment = world.rows("comments").find((row) => row.id === "reaction-comment");
     assert.equal(comment?.dislikes, 1);
   });
 
@@ -146,24 +145,26 @@ describe("POST /reaction/create on other parents", () => {
 
 describe("POST /reaction/remove/{reactionId}", () => {
   it("deletes the reaction and takes the counter back", async () => {
-    const reaction = world.rows(annaDb, "reactions").find((row) => row.parent_id === "reaction-question");
+    const reaction = world
+      .rows("reactions")
+      .find((row) => row.user_id === ANNA && row.parent_id === "reaction-question");
     assert.ok(reaction !== undefined);
 
     const answer = await app.call("POST", `/reaction/remove/${String(reaction.id)}`, { userId: ANNA });
     assert.equal(answer.status, 204);
     assert.equal(answer.text, "");
     assert.equal(
-      world.rows(annaDb, "reactions").filter((row) => row.id === reaction.id).length,
+      world.rows("reactions").filter((row) => row.id === reaction.id).length,
       0,
       "the reaction row must be gone",
     );
 
-    const question = world.rows(brunoDb, "questions").find((row) => row.id === "reaction-question");
+    const question = world.rows("questions").find((row) => row.id === "reaction-question");
     assert.equal(question?.dislikes, 0);
   });
 
   it("answers 403 FORBIDDEN for somebody else's reaction", async () => {
-    world.rows(brunoDb, "reactions").push({
+    world.insert("reactions", {
       id: "foreign-reaction",
       user_id: BRUNO,
       type: "question",

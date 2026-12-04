@@ -1,7 +1,7 @@
 /**
  * Column to JSON conversions.
  *
- * migrations/d1/0001_tenant.sql stores booleans as INTEGER 0/1, timestamps as
+ * migrations/d1/0001_data.sql stores booleans as INTEGER 0/1, timestamps as
  * unix milliseconds and arrays/maps as JSON text. The admin SPA still expects
  * the Mongo shapes: `isActive` booleans, `createdAt` ISO strings, arrays.
  */

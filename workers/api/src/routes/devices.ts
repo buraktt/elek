@@ -8,9 +8,9 @@
  * | POST   | /device/register        | 200 `{}`                              |
  * | POST   | /device/unregister      | 200 `{}`                              |
  *
- * The tokens of a user live in the user's own database, so all three routes are
- * one query (plus one write) in the caller's tenant; the chat notification of
- * routes/chats.ts is the cross-tenant reader (`data/device-tokens.ts`).
+ * The tokens live in the `device_tokens` table, so all three routes are one query
+ * (plus one write) keyed by the caller; the chat notification of routes/chats.ts
+ * reads the tokens of the other participants (`data/device-tokens.ts`).
  *
  * The Go handlers wrote `{}` as the body of register/unregister and answered 200;
  * the same bytes are written here. The stored token keeps the Go JSON tags:
@@ -19,7 +19,6 @@
  * Rate limiting (Redis) and Sentry have no Worker equivalent and are not replaced.
  */
 import { ApiError } from "../core.ts";
-import { tenantDatabaseOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { deleteDeviceToken, deviceTokensOf, upsertDeviceToken } from "../data/device-tokens.ts";
 import { requestBody } from "./auth.ts";
@@ -32,8 +31,7 @@ import { requestBody } from "./auth.ts";
  * (the repository's nil slice).
  */
 async function list(ctx: Ctx): Promise<Response> {
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
-  const devices = await deviceTokensOf(ctx.env, databaseId, ctx.userId);
+  const devices = await deviceTokensOf(ctx.env, ctx.userId);
   if (devices.length === 0) {
     return json(null);
   }
@@ -62,9 +60,8 @@ async function register(ctx: Ctx): Promise<Response> {
     throw new ApiError(400, "Device is required", { code: "BAD_REQUEST" });
   }
 
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
   try {
-    await upsertDeviceToken(ctx.env, databaseId, { userId: ctx.userId, device, token: deviceToken, platform });
+    await upsertDeviceToken(ctx.env, { userId: ctx.userId, device, token: deviceToken, platform });
   } catch (error) {
     throw new ApiError(500, error instanceof Error ? error.message : "device could not be registered", {
       code: "INTERNAL_SERVER_ERROR",
@@ -87,9 +84,8 @@ async function unregister(ctx: Ctx): Promise<Response> {
     throw new ApiError(400, "Device is required", { code: "BAD_REQUEST" });
   }
 
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
   try {
-    await deleteDeviceToken(ctx.env, databaseId, ctx.userId, device);
+    await deleteDeviceToken(ctx.env, ctx.userId, device);
   } catch (error) {
     throw new ApiError(500, error instanceof Error ? error.message : "device could not be unregistered", {
       code: "INTERNAL_SERVER_ERROR",

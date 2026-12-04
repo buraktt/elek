@@ -1,6 +1,6 @@
 # OpenTofu root module for the elek Cloudflare stack.
 #
-# The topology, the database-per-user rule and the naming (elek-<env>-<kind>)
+# The topology and the naming (elek-<env>-<kind>)
 # are defined in .agents/docs/infrastructure.md; README.md explains this module.
 
 terraform {

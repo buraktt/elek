@@ -241,15 +241,3 @@ export function jsonArrayText(value, fallback = "[]") {
 export function sha256Hex(value) {
   return createHash("sha256").update(String(value), "utf8").digest("hex");
 }
-
-/** A stable UUID-shaped id derived from a name (used for placeholder registry ids). */
-export function uuidFromName(name) {
-  const hash = sha256Hex(name);
-  return [
-    hash.slice(0, 8),
-    hash.slice(8, 12),
-    `5${hash.slice(13, 16)}`,
-    `8${hash.slice(17, 20)}`,
-    hash.slice(20, 32),
-  ].join("-");
-}

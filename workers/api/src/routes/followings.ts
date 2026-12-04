@@ -8,13 +8,11 @@
  * | POST   | /following/unfollow       | 204, no body                                  |
  * | GET    | /following/{type}/list    | []model.FollowedUser / []model.FollowedQuestion, `null` when empty |
  *
- * Storage: the following row belongs to the follower, so the *rows* of a list are
- * one query in the caller's own database. What it points at is not: a followed
- * user or question lives in its own owner's database, so the response resolves
- * each parent cross-tenant — one registry lookup + one query per followed user
- * (`data/users-read.ts readUsers`) and one `fanoutFirst` over the tenants per
- * followed question (`data/questions.ts findQuestion`). For a page of 10 that is
- * the fan-out cost of this module.
+ * Storage: the following row belongs to the follower, so the rows of a list are
+ * one query over `followings`. What it points at is resolved too: the followed
+ * users in one query over `users` (`data/users-read.ts readUsers`), the followed
+ * questions by `data/questions.ts findQuestion`. For a page of 10 that is two
+ * reads at most.
  *
  * Deviations from the Go API, all documented where they happen:
  * - the Go service published a "following" feed item and dropped the Redis
@@ -30,7 +28,6 @@
  * - rate limiting (Redis) and Sentry have no Worker equivalent.
  */
 import { ApiError } from "../core.ts";
-import { tenantDatabaseOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { ageFromBirthdate } from "../rows.ts";
 import { findQuestion } from "../data/questions.ts";
@@ -51,7 +48,7 @@ import { visibleProfileImage } from "./users.ts";
  *
  * Go `FollowingHandler.Follow`: 400 INVALID_REQUEST_BODY for a broken body, 401
  * UNAUTHORIZED without a session, 500 FAILED_TO_FOLLOW "failed to follow" when the
- * insert fails (a second following of the same parent is unique per database and
+ * insert fails (a second following of the same parent is unique per user and
  * therefore a failure), 204 without a body on success.
  */
 async function followRoute(ctx: Ctx): Promise<Response> {
@@ -62,9 +59,8 @@ async function followRoute(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "Unauthorized", { code: "UNAUTHORIZED" });
   }
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
   try {
-    await follow(ctx.env, databaseId, ctx.userId, parent, type);
+    await follow(ctx.env, ctx.userId, parent, type);
   } catch {
     throw new ApiError(500, "failed to follow", { code: "FAILED_TO_FOLLOW" });
   }
@@ -84,9 +80,8 @@ async function unfollowRoute(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "Unauthorized", { code: "UNAUTHORIZED" });
   }
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
   try {
-    await unfollow(ctx.env, databaseId, ctx.userId, parent);
+    await unfollow(ctx.env, ctx.userId, parent);
   } catch {
     throw new ApiError(500, "failed to unfollow", { code: "FAILED_TO_UNFOLLOW" });
   }
@@ -118,12 +113,10 @@ async function listRoute(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "Unauthorized", { code: "UNAUTHORIZED" });
   }
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
 
   if (type === FOLLOWING_TYPE_USER) {
     const followings = await followingsOf(
       ctx.env,
-      databaseId,
       ctx.userId,
       type,
       beforeCursor,
@@ -133,7 +126,7 @@ async function listRoute(ctx: Ctx): Promise<Response> {
     if (followings.length === 0) {
       return json(null);
     }
-    // One cross-tenant read per followed user.
+    // One query for the followed users' names.
     const users = await readUsers(
       ctx.env,
       followings.map((following) => following.parent),
@@ -159,7 +152,6 @@ async function listRoute(ctx: Ctx): Promise<Response> {
   if (type === FOLLOWING_TYPE_QUESTION) {
     const followings = await followingsOf(
       ctx.env,
-      databaseId,
       ctx.userId,
       type,
       beforeCursor,
@@ -169,19 +161,19 @@ async function listRoute(ctx: Ctx): Promise<Response> {
     if (followings.length === 0) {
       return json(null);
     }
-    // One fan-out over the tenants per followed question.
+    // One query per followed question.
     const questions = await Promise.all(
       followings.map(async (following) => [following, await findQuestion(ctx.env, following.parent)] as const),
     );
     const response: Array<Record<string, unknown>> = [];
-    for (const [following, owned] of questions) {
-      if (owned === null) {
+    for (const [following, question] of questions) {
+      if (question === null) {
         continue;
       }
       response.push({
         id: following.id,
-        questionId: owned.question.id,
-        text: owned.question.text,
+        questionId: question.id,
+        text: question.text,
       });
     }
     return json(response.length === 0 ? null : response);

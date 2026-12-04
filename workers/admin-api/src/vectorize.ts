@@ -3,8 +3,8 @@
  *
  * The admin used to keep question vectors in Qdrant (`questions_bgem3`). They
  * now live in `elek-<env>-questions` (1024 dimensions, cosine). The index and
- * its default namespace are shared: questions are compared across users, so a
- * per-tenant namespace would make similarity blind.
+ * its default namespace are shared: questions are compared across users, so
+ * there is no per-user namespace.
  */
 import type { Env } from "./env.ts";
 import { DEFAULT_VECTORIZE_QUESTIONS_INDEX } from "./env.ts";
@@ -36,7 +36,7 @@ export async function queryQuestionVectors(env: Env, vector: number[], topK: num
   const response = await fetch(vectorizeQueryUrl(env.CLOUDFLARE_ACCOUNT_ID, index), {
     method: "POST",
     headers: {
-      authorization: `Bearer ${env.CLOUDFLARE_D1_API_TOKEN}`,
+      authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`,
       "content-type": "application/json",
     },
     body: JSON.stringify({

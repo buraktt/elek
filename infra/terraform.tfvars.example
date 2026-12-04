@@ -15,9 +15,6 @@ base_domain = "example.com"
 # admin_hostname     = "admin.example.com"
 # admin_api_hostname = "admin-api.example.com"
 
-# Tenant databases: one per entry of this file.
-tenants_file = "tenants.yaml"
-
 # DNS. "wrangler" (default) leaves the records to the `custom_domain` route of
 # each wrangler.jsonc. "workers_dev" makes OpenTofu own proxied CNAMEs to
 # <worker>.<workers_dev_subdomain>.workers.dev for all three hostnames.
@@ -30,5 +27,5 @@ tenants_file = "tenants.yaml"
 # Worker secrets. Leave empty until the Workers exist (README.md, "First deploy
 # of an environment"): an empty value skips that secret.
 # admin_api_session_secret = "output of: openssl rand -base64 32"
-# admin_api_d1_api_token   = "scoped D1 Read + D1 Write token"
-# api_cloudflare_api_token = "scoped D1 + Vectorize token"
+# admin_api_cloudflare_api_token = "scoped Vectorize token"
+# api_cloudflare_api_token = "scoped Vectorize token"

@@ -26,9 +26,8 @@ locals {
   # Applied in order to the control database.
   control_migrations = ["0001_control.sql"]
 
-  # Applied in order to every tenant database. Add a new tenant migration here:
-  # the tenant schema trigger hashes this list.
-  tenant_migrations = ["0001_tenant.sql", "0002_tenant_choices.sql", "0003_tenant_drop_question_choices_json.sql"]
+  # Applied in order to the data database.
+  data_migrations = ["0001_data.sql"]
 
   # Environment of every `wrangler` command: same account and token as the
   # provider.
@@ -40,7 +39,7 @@ locals {
 }
 
 # ---------------------------------------------------------------------------
-# 1. Control database and its schema
+# 1. Databases and their schemas
 # ---------------------------------------------------------------------------
 
 resource "cloudflare_d1_database" "control" {
@@ -70,11 +69,35 @@ resource "terraform_data" "control_schema" {
   }
 }
 
+# The data database holds the product data of every user, one per environment,
+# bound as DATA_DB. Its schema is migrations/d1/0001_data.sql.
+resource "cloudflare_d1_database" "data" {
+  account_id = var.cloudflare_account_id
+  name       = "${local.name_prefix}-data"
+}
+
+resource "terraform_data" "data_schema" {
+  triggers_replace = {
+    database_id = cloudflare_d1_database.data.id
+    migrations = sha256(join("", [
+      for file in local.data_migrations : filesha256("${local.migrations_dir}/${file}")
+    ]))
+  }
+
+  provisioner "local-exec" {
+    working_dir = local.repository_root
+    command = join(" && ", [
+      for file in local.data_migrations :
+      "${var.wrangler_command} d1 execute ${cloudflare_d1_database.data.name} --remote --yes --file migrations/d1/${file}"
+    ])
+    environment = local.wrangler_env
+  }
+}
+
 # ---------------------------------------------------------------------------
 # 2. Vectorize indexes
 # ---------------------------------------------------------------------------
-# Product-wide, not per tenant: tenants are isolated with the Vectorize
-# namespace is product-wide (default namespace, no per-tenant partition).
+# Product-wide: one index of each kind for the whole environment, shared by every user.
 #
 # The Cloudflare provider (5.29) has no Vectorize index resource, so the two
 # indexes are created through `wrangler vectorize` — the same Cloudflare API.
@@ -169,9 +192,9 @@ resource "cloudflare_dns_record" "host" {
 # upload to yet (README.md, "First deploy of an environment").
 locals {
   worker_secret_values = {
-    "${local.admin_api_worker_name}/SESSION_SECRET"          = var.admin_api_session_secret
-    "${local.admin_api_worker_name}/CLOUDFLARE_D1_API_TOKEN" = var.admin_api_d1_api_token
-    "${local.api_worker_name}/CLOUDFLARE_API_TOKEN"          = var.api_cloudflare_api_token
+    "${local.admin_api_worker_name}/SESSION_SECRET"       = var.admin_api_session_secret
+    "${local.admin_api_worker_name}/CLOUDFLARE_API_TOKEN" = var.admin_api_cloudflare_api_token
+    "${local.api_worker_name}/CLOUDFLARE_API_TOKEN"       = var.api_cloudflare_api_token
   }
 
   # <worker>/<NAME> is the state key; the values are looked up per key so no

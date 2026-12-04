@@ -1,25 +1,19 @@
 /**
- * Reading users across tenants.
+ * Reads of the `users` table by id, for the public projection of any user.
  *
- * Every user owns a database, but almost every endpoint needs the public part
- * of *some* user: the author of a question, a chat participant, the members of
- * a following list, the people in the feed. Those reads fan out, and this
- * module is the one place that knows how a user row becomes an API user.
- *
- * Writes (registration, profile updates, onboarding state) belong to
- * `data/users.ts` and stay in the user's own database.
+ * Almost every endpoint needs the public part of *some* user: the author of a
+ * question, a chat participant, the members of a following list, the people in
+ * the feed. This module is the one place that knows how a user row becomes an API
+ * user. Writes (registration, profile updates, onboarding state) live in
+ * `data/users.ts`.
  */
 import type { Env } from "../core.ts";
-import { queryAll, queryOne, tenantOf, type Row } from "../d1.ts";
+import { queryAll, queryOne, type Row } from "../d1.ts";
 import { ageFromBirthdate, userFromRow, type User } from "../rows.ts";
 
-/** Every row of one user's database by id, or null when the tenant is not provisioned. */
+/** The row of one user by id, or null when it does not exist. */
 export async function readUserRow(env: Env, userId: string): Promise<Row | null> {
-  const tenant = await tenantOf(env, userId);
-  if (tenant === null) {
-    return null;
-  }
-  return queryOne(env, tenant.databaseId, "SELECT * FROM users WHERE id = ? LIMIT 1", [userId]);
+  return queryOne(env, "SELECT * FROM users WHERE id = ? LIMIT 1", [userId]);
 }
 
 export async function readUser(env: Env, userId: string): Promise<User | null> {
@@ -27,15 +21,17 @@ export async function readUser(env: Env, userId: string): Promise<User | null> {
   return row === null ? null : userFromRow(row);
 }
 
-/** Resolve many user ids that may live in different databases, in parallel. */
+/** Resolve many user ids in one query; ids that do not exist are absent from the map. */
 export async function readUsers(env: Env, userIds: string[]): Promise<Map<string, User>> {
   const unique = [...new Set(userIds.filter((id) => id.length > 0))];
-  const users = await Promise.all(unique.map(async (id) => [id, await readUser(env, id)] as const));
   const found = new Map<string, User>();
-  for (const [id, user] of users) {
-    if (user !== null) {
-      found.set(id, user);
-    }
+  if (unique.length === 0) {
+    return found;
+  }
+  const placeholders = unique.map(() => "?").join(", ");
+  const rows = await queryAll(env, `SELECT * FROM users WHERE id IN (${placeholders})`, unique);
+  for (const row of rows) {
+    found.set(String(row.id), userFromRow(row));
   }
   return found;
 }
@@ -82,16 +78,12 @@ export async function displayDataOf(
   };
 }
 
-/** All user ids that have a database (used by the statistics/debug routes). */
-export async function countUsers(env: Env, databaseId: string): Promise<number> {
-  const row = await queryOne<{ total: number }>(
-    env,
-    databaseId,
-    "SELECT COUNT(*) AS total FROM users",
-  );
+/** The number of registered users (statistics/debug routes). */
+export async function countUsers(env: Env): Promise<number> {
+  const row = await queryOne<{ total: number }>(env, "SELECT COUNT(*) AS total FROM users");
   return row === null ? 0 : Number(row.total);
 }
 
-export async function listUserRows(env: Env, databaseId: string): Promise<Row[]> {
-  return queryAll(env, databaseId, "SELECT * FROM users ORDER BY created_at DESC");
+export async function listUserRows(env: Env): Promise<Row[]> {
+  return queryAll(env, "SELECT * FROM users ORDER BY created_at DESC");
 }

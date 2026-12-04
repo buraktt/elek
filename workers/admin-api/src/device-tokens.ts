@@ -3,26 +3,17 @@
  * /api/device-token/<deviceTokenId>.
  *
  * Ported from admin/src/server/device-tokens.ts. The list joins the owner's
- * name from the tenant's `users` table ("Unknown User" when the row is gone)
- * and is ordered by `_id` descending, like the old aggregation.
+ * name from `users` ("Unknown User" when the row is gone), filters, orders by
+ * `_id` descending and pages in SQL.
  */
-import type { Env } from "./env.ts";
-import type { QueryParam, Row } from "./d1.ts";
+import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { findAcrossTenants, fanOut, fanOutWithTenant } from "./fanout.ts";
-import {
-  filtersFrom,
-  intValue,
-  jsonResponse,
-  nonEmptyString,
-  notFound,
-  readJsonBody,
-  stringValue,
-} from "./http.ts";
+import { filtersFrom, intValue, jsonResponse, nonEmptyString, notFound, readJsonBody, stringValue } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
-import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIdDesc } from "./pagination.ts";
+import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readIso, readText } from "./rows.ts";
+import type { Env } from "./env.ts";
 
 const DEVICE_TOKEN_COLUMNS = "id, user_id, device, token, platform, created_at, updated_at";
 
@@ -46,7 +37,8 @@ export interface DeviceTokenDetail {
   updatedAt: string;
 }
 
-export function mapDeviceTokenListItem(row: Row, userName: string): DeviceTokenListItem {
+export function mapDeviceTokenListItem(row: Row): DeviceTokenListItem {
+  const userName = readText(row, "user_name");
   return {
     _id: readText(row, "id"),
     user: readText(row, "user_id"),
@@ -70,16 +62,8 @@ export function mapDeviceTokenDetail(row: Row): DeviceTokenDetail {
   };
 }
 
-async function findDeviceToken(env: Env, deviceTokenId: string): Promise<{ databaseId: string; row: Row } | null> {
-  const owner = await findAcrossTenants(env, (tenant) =>
-    queryOne<Row>(env, tenant.databaseId, `SELECT ${DEVICE_TOKEN_COLUMNS} FROM device_tokens WHERE id = ?`, [
-      deviceTokenId,
-    ]),
-  );
-  if (owner === null) {
-    return null;
-  }
-  return { databaseId: owner.tenant.databaseId, row: owner.value };
+async function findDeviceToken(env: Env, deviceTokenId: string): Promise<Row | null> {
+  return queryOne<Row>(env, `SELECT ${DEVICE_TOKEN_COLUMNS} FROM device_tokens WHERE id = ?`, [deviceTokenId]);
 }
 
 export function register(router: Router): void {
@@ -94,40 +78,36 @@ export function register(router: Router): void {
       const platform = nonEmptyString(filters.platform);
       const user = nonEmptyString(filters.user);
 
-      const entries = await fanOutWithTenant(ctx.env, async (tenant) => {
-        const conditions: string[] = [];
-        const params: QueryParam[] = [];
-        if (search !== undefined) {
-          conditions.push("(device LIKE ? ESCAPE '\\' OR token LIKE ? ESCAPE '\\')");
-          params.push(likePattern(search), likePattern(search));
-        }
-        if (platform !== undefined) {
-          conditions.push("platform = ?");
-          params.push(platform);
-        }
-        if (user !== undefined) {
-          conditions.push("user_id = ?");
-          params.push(user);
-        }
-        const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
-        const rows = await queryAll<Row>(
-          ctx.env,
-          tenant.databaseId,
-          `SELECT ${DEVICE_TOKEN_COLUMNS} FROM device_tokens${where}`,
-          params,
-        );
+      const conditions: string[] = [];
+      const params: Param[] = [];
+      if (search !== undefined) {
+        conditions.push("(d.device LIKE ? ESCAPE '\\' OR d.token LIKE ? ESCAPE '\\')");
+        params.push(likePattern(search), likePattern(search));
+      }
+      if (platform !== undefined) {
+        conditions.push("d.platform = ?");
+        params.push(platform);
+      }
+      if (user !== undefined) {
+        conditions.push("d.user_id = ?");
+        params.push(user);
+      }
+      const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
 
-        const users = await queryAll<Row>(ctx.env, tenant.databaseId, "SELECT id, name FROM users");
-        const names = new Map(users.map((entry) => [readText(entry, "id"), readText(entry, "name")]));
+      const counted = await queryOne<{ total: number }>(
+        ctx.env,
+        `SELECT COUNT(*) AS total FROM device_tokens d${where}`,
+        params,
+      );
+      const rows = await queryAll(
+        ctx.env,
+        `SELECT d.id, d.user_id, d.device, d.token, d.platform, d.created_at, d.updated_at, u.name AS user_name
+         FROM device_tokens d LEFT JOIN users u ON u.id = d.user_id${where}
+         ORDER BY d.id DESC LIMIT ? OFFSET ?`,
+        [...params, pageSize, pageOffset(page, pageSize)],
+      );
 
-        return rows.map((row) => {
-          const name = names.get(readText(row, "user_id")) ?? "";
-          return mapDeviceTokenListItem(row, name);
-        });
-      });
-
-      const deviceTokens = sortByIdDesc(entries.map((entry) => entry.value));
-      const result = paginate(deviceTokens, page, pageSize);
+      const result = pageOf(rows.map(mapDeviceTokenListItem), counted?.total ?? 0, page, pageSize);
       return jsonResponse({
         deviceTokens: result.items,
         total: result.total,
@@ -141,13 +121,11 @@ export function register(router: Router): void {
   router.get(
     "/api/device-tokens/platforms",
     withAuth(async (ctx) => {
-      const rows = await fanOut(ctx.env, async (tenant) =>
-        queryAll<Row>(ctx.env, tenant.databaseId, "SELECT DISTINCT platform FROM device_tokens ORDER BY platform ASC"),
+      const rows = await queryAll(
+        ctx.env,
+        "SELECT DISTINCT platform FROM device_tokens WHERE platform <> '' ORDER BY platform ASC",
       );
-      const platforms = [...new Set(rows.map((row) => readText(row, "platform")))].filter(
-        (platform) => platform.length > 0,
-      );
-      return jsonResponse(platforms.sort());
+      return jsonResponse(rows.map((row) => readText(row, "platform")));
     }),
   );
 
@@ -159,7 +137,7 @@ export function register(router: Router): void {
       if (found === null) {
         return notFound("Device token not found");
       }
-      return jsonResponse(mapDeviceTokenDetail(found.row));
+      return jsonResponse(mapDeviceTokenDetail(found));
     }),
   );
 
@@ -174,7 +152,7 @@ export function register(router: Router): void {
       }
 
       const assignments: string[] = [];
-      const params: QueryParam[] = [];
+      const params: Param[] = [];
       const platform = stringValue(body.platform);
       if (platform !== undefined) {
         assignments.push("platform = ?");
@@ -188,19 +166,12 @@ export function register(router: Router): void {
       assignments.push("updated_at = ?");
       params.push(Date.now());
 
-      await exec(
-        ctx.env,
-        found.databaseId,
-        `UPDATE device_tokens SET ${assignments.join(", ")} WHERE id = ?`,
-        [...params, deviceTokenId],
-      );
+      await exec(ctx.env, `UPDATE device_tokens SET ${assignments.join(", ")} WHERE id = ?`, [
+        ...params,
+        deviceTokenId,
+      ]);
 
-      const updated = await queryOne<Row>(
-        ctx.env,
-        found.databaseId,
-        `SELECT ${DEVICE_TOKEN_COLUMNS} FROM device_tokens WHERE id = ?`,
-        [deviceTokenId],
-      );
+      const updated = await findDeviceToken(ctx.env, deviceTokenId);
       if (updated === null) {
         return notFound("Device token not found");
       }
@@ -216,7 +187,7 @@ export function register(router: Router): void {
       if (found === null) {
         return notFound("Device token not found");
       }
-      await exec(ctx.env, found.databaseId, "DELETE FROM device_tokens WHERE id = ?", [deviceTokenId]);
+      await exec(ctx.env, "DELETE FROM device_tokens WHERE id = ?", [deviceTokenId]);
       return jsonResponse({ success: true });
     }),
   );

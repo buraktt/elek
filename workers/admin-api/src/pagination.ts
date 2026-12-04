@@ -1,12 +1,9 @@
 /**
- * Pagination and ordering helpers.
+ * Pagination helpers.
  *
- * Mongo sorted `/api/users`, `/api/questions`, `/api/categories`,
- * `/api/followings`, `/api/device-tokens` and `/api/refresh-tokens` by `_id`
- * descending; votes and identities by `createdAt` descending; chats by
- * `updatedAt` descending. `_id` is a ksuid, so descending id order is
- * descending creation order. Because rows come from many tenant databases they
- * are merged first and sorted/sliced here.
+ * Every list runs one SQL query with its filters, ordering and `LIMIT`/`OFFSET`
+ * in the statement; `pageOf` wraps the page and its total into the response
+ * shape the SPA reads.
  */
 
 export const DEFAULT_PAGE_SIZE = 20;
@@ -20,17 +17,19 @@ export interface Paginated<T> {
   totalPages: number;
 }
 
-export function paginate<T>(items: T[], page: number, pageSize: number): Paginated<T> {
-  const total = items.length;
-  const totalPages = pageSize > 0 ? Math.ceil(total / pageSize) : 0;
-  const start = (page - 1) * pageSize;
+export function pageOf<T>(items: T[], total: number, page: number, pageSize: number): Paginated<T> {
   return {
-    items: items.slice(start, start + pageSize),
+    items,
     total,
     page,
     pageSize,
-    totalPages,
+    totalPages: pageSize > 0 ? Math.ceil(total / pageSize) : 0,
   };
+}
+
+/** `OFFSET` for a 1-based page. */
+export function pageOffset(page: number, pageSize: number): number {
+  return (page - 1) * pageSize;
 }
 
 export function clampPage(page: number): number {
@@ -42,32 +41,4 @@ export function clampPageSize(pageSize: number): number {
     return DEFAULT_PAGE_SIZE;
   }
   return Math.min(Math.trunc(pageSize), MAX_PAGE_SIZE);
-}
-
-/** Descending `_id` order with a stable tie-break, matching `sort({ _id: -1 })`. */
-export function sortByIdDesc<T extends { _id: string }>(items: T[]): T[] {
-  return [...items].sort((left, right) => {
-    if (left._id === right._id) {
-      return 0;
-    }
-    return left._id < right._id ? 1 : -1;
-  });
-}
-
-/** Descending ISO timestamp order, tie-broken by `_id` descending. */
-export function sortByIsoDesc<T extends { _id: string }>(
-  items: T[],
-  select: (item: T) => string | undefined,
-): T[] {
-  return [...items].sort((left, right) => {
-    const leftValue = select(left) ?? "";
-    const rightValue = select(right) ?? "";
-    if (leftValue !== rightValue) {
-      return leftValue < rightValue ? 1 : -1;
-    }
-    if (left._id === right._id) {
-      return 0;
-    }
-    return left._id < right._id ? 1 : -1;
-  });
 }

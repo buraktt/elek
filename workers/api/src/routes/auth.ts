@@ -9,9 +9,9 @@
  * - Rate limiting (Redis) and Sentry around the login endpoints do not exist in
  *   the Worker: there is no Redis binding and no Sentry SDK (zero dependencies).
  *   A Cloudflare rate-limiting rule in front of /user/* takes their place.
- * - The single Mongo `identities` collection became one table per user database,
- *   so a login by email/Google/Apple subject fans out over every tenant
- *   (`findIdentityAcrossTenants`); see data/identities.ts for the cost.
+ * - The single Mongo `identities` collection is one `identities` table in the
+ *   shared data database, so a login by email/Google/Apple subject is one query
+ *   (`findIdentity`); see data/identities.ts.
  * - bcrypt does not exist in a Worker: passwords are stored as
  *   `pbkdf2-sha256$...` (src/auth.ts), so legacy bcrypt hashes only verify after
  *   a password reset.
@@ -24,13 +24,12 @@
  *   field is compatible.
  */
 import { ApiError, ksuid, type Env } from "../core.ts";
-import { provisionTenant, tenantDatabaseOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { hashPassword, signAccessToken, verifyIdToken, verifyPassword } from "../auth.ts";
-import { createIdentity, findIdentityAcrossTenants, PROVIDER } from "../data/identities.ts";
+import { createIdentity, findIdentity, PROVIDER } from "../data/identities.ts";
 import {
   createRefreshToken,
-  findRefreshTokenAcrossTenants,
+  findRefreshToken,
   isRefreshTokenExpired,
   rotateRefreshToken,
 } from "../data/refresh-tokens.ts";
@@ -78,9 +77,8 @@ export async function requestBody<T>(ctx: Ctx): Promise<T> {
 
 /** Issue the access token and a stored refresh token for an authenticated user. */
 export async function issueSession(env: Env, userId: string, userAgent: string): Promise<LoginResponse> {
-  const databaseId = await tenantDatabaseOf(env, userId);
   const accessToken = await signAccessToken(env, userId);
-  const refreshToken = await createRefreshToken(env, databaseId, { userId, userAgent });
+  const refreshToken = await createRefreshToken(env, { userId, userAgent });
   return { accessToken, refreshToken };
 }
 
@@ -108,8 +106,7 @@ export function registerAuth(router: Router): void {
  * with that address already exists, otherwise create the user in the onboarding
  * state "register" plus an email identity with the default password.
  *
- * The tenant database is created here (`provisionTenant`): registration is the
- * only moment a user database comes into existence.
+ * The user and its identity are written to the shared data database.
  */
 async function registerUser(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ email?: string }>(ctx);
@@ -118,7 +115,7 @@ async function registerUser(ctx: Ctx): Promise<Response> {
     throw new ApiError(400, "Invalid email address", { code: "INVALID_EMAIL" });
   }
 
-  const existing = await findIdentityAcrossTenants(ctx.env, email);
+  const existing = await findIdentity(ctx.env, email);
   if (existing !== null) {
     // "User already exists": the Go service answered (nil, nil) and the handler
     // wrote a 200 without a body. No tokens here — an address that already has
@@ -127,17 +124,14 @@ async function registerUser(ctx: Ctx): Promise<Response> {
   }
 
   const { env } = ctx;
-  // The user id is also the tenant key, so it has to exist before provisioning.
   const userId = ksuid();
-  await provisionTenant(env, userId);
-  const databaseId = await tenantDatabaseOf(env, userId);
 
-  const user = await createUser(env, databaseId, {
+  const user = await createUser(env, {
     id: userId,
     isActive: true,
     state: USER_STATE.register,
   });
-  await createIdentity(env, databaseId, {
+  await createIdentity(env, {
     provider: PROVIDER.email,
     identity: email,
     user: userId,
@@ -159,15 +153,15 @@ async function loginWithEmail(ctx: Ctx): Promise<Response> {
   const email = typeof body.email === "string" ? body.email : "";
   const password = typeof body.password === "string" ? body.password : "";
 
-  const located = await findIdentityAcrossTenants(ctx.env, email);
-  if (located === null) {
+  const identity = await findIdentity(ctx.env, email);
+  if (identity === null) {
     throw new ApiError(401, "Invalid credentials", { code: "INVALID_CREDENTIALS" });
   }
-  if (!(await verifyPassword(password, located.identity.password))) {
+  if (!(await verifyPassword(password, identity.password))) {
     throw new ApiError(401, "Invalid credentials", { code: "INVALID_CREDENTIALS" });
   }
 
-  return json(await issueSession(ctx.env, located.identity.user, userAgentOf(ctx)));
+  return json(await issueSession(ctx.env, identity.user, userAgentOf(ctx)));
 }
 
 /**
@@ -191,9 +185,9 @@ async function loginWithGoogle(ctx: Ctx): Promise<Response> {
     audience: ctx.env.GOOGLE_CLIENT_ID,
   });
 
-  const located = await findIdentityAcrossTenants(ctx.env, claims.sub);
-  if (located !== null) {
-    return json(await issueSession(ctx.env, located.identity.user, userAgentOf(ctx)));
+  const identity = await findIdentity(ctx.env, claims.sub);
+  if (identity !== null) {
+    return json(await issueSession(ctx.env, identity.user, userAgentOf(ctx)));
   }
 
   const name = typeof claims.raw["name"] === "string" ? (claims.raw["name"] as string) : "";
@@ -221,9 +215,9 @@ async function loginWithApple(ctx: Ctx): Promise<Response> {
     emailFromApple: true,
   });
 
-  const located = await findIdentityAcrossTenants(ctx.env, claims.sub);
-  if (located !== null) {
-    return json(await issueSession(ctx.env, located.identity.user, userAgentOf(ctx)));
+  const identity = await findIdentity(ctx.env, claims.sub);
+  if (identity !== null) {
+    return json(await issueSession(ctx.env, identity.user, userAgentOf(ctx)));
   }
 
   const name = typeof claims.raw["name"] === "string" ? (claims.raw["name"] as string) : "";
@@ -232,9 +226,9 @@ async function loginWithApple(ctx: Ctx): Promise<Response> {
 }
 
 /**
- * First social login: provision the tenant database, create the user (active, no
- * onboarding state — the Go code reused `User{IsActive: true, Name: name}`) and
- * the provider identity, which keeps the ID token claims in its `data` column.
+ * First social login: create the user (active, no onboarding state — the Go code
+ * reused `User{IsActive: true, Name: name}`) and the provider identity, which keeps
+ * the ID token claims in its `data` column.
  */
 async function createSocialUser(
   env: Env,
@@ -244,11 +238,8 @@ async function createSocialUser(
   subject: string,
 ): Promise<User> {
   const userId = ksuid();
-  await provisionTenant(env, userId);
-  const databaseId = await tenantDatabaseOf(env, userId);
-
-  const user = await createUser(env, databaseId, { id: userId, isActive: true, name });
-  await createIdentity(env, databaseId, {
+  const user = await createUser(env, { id: userId, isActive: true, name });
+  await createIdentity(env, {
     provider,
     identity: subject,
     user: userId,
@@ -270,14 +261,14 @@ async function refreshAccessToken(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ refreshToken?: string }>(ctx);
   const presented = typeof body.refreshToken === "string" ? body.refreshToken : "";
 
-  const located = presented.length === 0 ? null : await findRefreshTokenAcrossTenants(ctx.env, presented);
-  if (located === null || isRefreshTokenExpired(located.refreshToken)) {
+  const found = presented.length === 0 ? null : await findRefreshToken(ctx.env, presented);
+  if (found === null || isRefreshTokenExpired(found)) {
     throw new ApiError(401, "Invalid refresh token", { code: "INVALID_REFRESH_TOKEN" });
   }
 
-  const userId = located.refreshToken.user;
+  const userId = found.user;
   const accessToken = await signAccessToken(ctx.env, userId);
-  const refreshToken = await rotateRefreshToken(ctx.env, located.databaseId, presented, {
+  const refreshToken = await rotateRefreshToken(ctx.env, presented, {
     userId,
     userAgent: userAgentOf(ctx),
   });

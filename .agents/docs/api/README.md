@@ -10,10 +10,10 @@ on `api.<zone>`; start here for API work.
 - Shared primitives (bindings, `ApiError`, ksuid, base64): `workers/api/src/core.ts`;
   request/response helpers: `workers/api/src/http.ts`; bearer tokens:
   `workers/api/src/auth.ts`.
-- Data layer: `workers/api/src/d1.ts` (control binding plus the tenant D1 HTTP
-  client) and `workers/api/src/rows.ts`; the tenant schema is generated into
-  `workers/api/src/schema.ts` from `migrations/d1/*_tenant*.sql`. Layout and
-  table rules: [`d1-migration.md`](d1-migration.md).
+- Data layer: `workers/api/src/d1.ts` (`queryAll`, `queryOne`, `exec` on
+  `DATA_DB`; `controlQueryAll`, `controlQueryOne`, `controlExec` on `CONTROL_DB`)
+  and `workers/api/src/rows.ts`. Layout and table rules:
+  [`d1-migration.md`](d1-migration.md).
 - Vectorize, embeddings, S3 presigning, email and push clients:
   `workers/api/src/services.ts`.
 - HTTP collection and local requests: `bruno/`.

@@ -1,8 +1,8 @@
 {
   // elek API Worker: the mobile clients' API. Everything it needs lives in
-  // Cloudflare: the control D1 database is bound here, every user's database is
-  // created on registration (src/d1.ts), and vectors go to Vectorize
-  // (src/services.ts). The resources themselves are created by OpenTofu (infra/).
+  // Cloudflare: the control and data D1 databases are bound here, and vectors
+  // go to Vectorize (src/services.ts). The resources themselves are created by
+  // OpenTofu (infra/).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "elek-dev-api",
   "main": "src/index.ts",
@@ -19,17 +19,22 @@
       "database_name": "elek-dev-control",
       // Copy from `tofu output -raw control_database_id` (or the dashboard).
       "database_id": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "binding": "DATA_DB",
+      "database_name": "elek-dev-data",
+      // Copy from `tofu output -raw data_database_id` (or the dashboard).
+      "database_id": "00000000-0000-0000-0000-000000000000"
     }
   ],
   "vars": {
     "ENVIRONMENT": "dev",
-    // Account that owns the tenant databases and the Vectorize indexes.
     "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
     "VECTORIZE_USERS_INDEX": "elek-dev-votes",
     "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
   },
   // Secrets, set with `wrangler secret put` (see .env.example):
-  // CLOUDFLARE_API_TOKEN (D1 + Vectorize provisioning), JWT_PRIVATE_KEY,
+  // CLOUDFLARE_API_TOKEN (Vectorize), JWT_PRIVATE_KEY,
   // JWT_PUBLIC_KEY, GOOGLE_CLIENT_ID, APPLE_CLIENT_ID, S3_*, MAILJET_*,
   // EMBEDDINGS_URL, FCM_SERVICE_ACCOUNT_JSON, ADMIN_ORIGIN.
   "env": {
@@ -46,6 +51,11 @@
           "binding": "CONTROL_DB",
           "database_name": "elek-prod-control",
           "database_id": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "binding": "DATA_DB",
+          "database_name": "elek-prod-data",
+          "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
       "vars": {
@@ -56,9 +66,8 @@
       }
     },
     "local": {
-      // `mise run dev`: one bound database stands in for every tenant database
-      // (the D1 HTTP API has no local equivalent) and the schemas come from
-      // `mise run db-migrate`. Never deployed.
+      // `mise run dev`: local D1 databases, schemas from `mise run db-migrate`.
+      // Never deployed.
       "name": "elek-dev-api-local",
       "main": "src/index.ts",
       "compatibility_date": "2025-11-01",
@@ -69,14 +78,13 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         },
         {
-          "binding": "TENANT_DB_LOCAL",
-          "database_name": "elek-dev-tenant",
+          "binding": "DATA_DB",
+          "database_name": "elek-dev-data",
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
       "vars": {
         "ENVIRONMENT": "dev",
-        "LOCAL_TENANTS": "1",
         "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
         "VECTORIZE_USERS_INDEX": "elek-dev-votes",
         "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"

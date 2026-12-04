@@ -1,10 +1,8 @@
 /**
- * Writes and reads of the tenant `users` row.
+ * Writes and reads of the `users` row, and the deletion of everything a user owns.
  *
- * One user owns one database (`d1.ts`), so every statement here runs against
- * the caller's database id. Cross-tenant reads of *other* users live in
- * `users-read.ts`; this module is the writer half plus the cheap single-tenant
- * read (`findUser`).
+ * Every statement runs against the shared data database (`DATA_DB`). The reads of
+ * other users live in `users-read.ts`.
  *
  * The Go implementation (pkg/data/user.go) used `findOneAndUpdate` with a
  * return-after option: every method answers with the row *after* the update and
@@ -29,6 +27,26 @@ const INSERT = `INSERT INTO users (id, is_active, state, name, birthdate, catego
 
 const SELECT_BY_ID = `SELECT ${COLUMNS} FROM users WHERE id = ? LIMIT 1`;
 
+/**
+ * Every table that holds rows of a user, children before parents, `users` last.
+ * The column is the owner of the row. Chats are not listed: their participants are
+ * a JSON column shared with the other participants.
+ */
+const OWNED_ROWS: ReadonlyArray<readonly [table: string, column: string]> = [
+  ["messages", "sender_id"],
+  ["comments", "created_by"],
+  ["votes", "user_id"],
+  ["reactions", "user_id"],
+  ["followings", "user_id"],
+  ["blocked_users", "user_id"],
+  ["badges", "user_id"],
+  ["images", "created_by"],
+  ["device_tokens", "user_id"],
+  ["refresh_tokens", "user_id"],
+  ["identities", "user_id"],
+  ["users", "id"],
+];
+
 export interface NewUser {
   /** Generated when omitted, like the Go repository's ksuid. */
   id?: string;
@@ -46,16 +64,12 @@ export interface NewUser {
 }
 
 /** Insert one user row and answer it (the Go `UserRepository.Create`). */
-export async function createUser(
-  env: Env,
-  databaseId: string,
-  input: NewUser = {},
-): Promise<User> {
+export async function createUser(env: Env, input: NewUser = {}): Promise<User> {
   const id = input.id ?? ksuid();
   const now = nowMillis();
   const categories = JSON.stringify(input.categories ?? []);
   const chats = JSON.stringify(input.chats ?? []);
-  await exec(env, databaseId, INSERT, [
+  await exec(env, INSERT, [
     id,
     flag(input.isActive ?? false),
     input.state ?? null,
@@ -90,11 +104,11 @@ export async function createUser(
 }
 
 /**
- * The tenant user row, or null when it does not exist — the Mongo
- * `ErrNoDocuments` answer. A miss is not an error.
+ * The user row, or null when it does not exist — the Mongo `ErrNoDocuments`
+ * answer. A miss is not an error.
  */
-export async function findUser(env: Env, databaseId: string, userId: string): Promise<User | null> {
-  const row = await queryOne(env, databaseId, SELECT_BY_ID, [userId]);
+export async function findUser(env: Env, userId: string): Promise<User | null> {
+  const row = await queryOne(env, SELECT_BY_ID, [userId]);
   return row === null ? null : userFromRow(row);
 }
 
@@ -151,12 +165,7 @@ function encodeUserValue(field: keyof Omit<UserUpdate, "touch">, value: unknown)
  * `$set` the provided columns, bump `updated_at` when asked, and answer the row
  * after the update; null when the user does not exist.
  */
-export async function updateUser(
-  env: Env,
-  databaseId: string,
-  userId: string,
-  update: UserUpdate,
-): Promise<User | null> {
+export async function updateUser(env: Env, userId: string, update: UserUpdate): Promise<User | null> {
   const assignments: string[] = [];
   const params: Param[] = [];
   for (const [field, column] of Object.entries(COLUMN_OF) as Array<[keyof typeof COLUMN_OF, string]>) {
@@ -167,33 +176,32 @@ export async function updateUser(
     params.push(encodeUserValue(field, update[field]));
   }
   if (assignments.length === 0 && update.touch !== true) {
-    return findUser(env, databaseId, userId);
+    return findUser(env, userId);
   }
   if (update.touch === true) {
     assignments.push("updated_at = ?");
     params.push(nowMillis());
   }
   params.push(userId);
-  const changes = await exec(env, databaseId, `UPDATE users SET ${assignments.join(", ")} WHERE id = ?`, params);
+  const changes = await exec(env, `UPDATE users SET ${assignments.join(", ")} WHERE id = ?`, params);
   if (changes === 0) {
     return null;
   }
-  return findUser(env, databaseId, userId);
+  return findUser(env, userId);
 }
 
 /**
  * The categories step of onboarding (Go `UserRepository.UpdateCategories`):
- * store the categories and move the state to "communicationPreferences" when
- * the call is part of onboarding.
+ * store the categories and move the state to "communicationPreferences" when the
+ * call is part of onboarding.
  */
 export async function updateCategories(
   env: Env,
-  databaseId: string,
   userId: string,
   categories: string[],
   isOnboarding: boolean,
 ): Promise<User | null> {
-  return updateUser(env, databaseId, userId, {
+  return updateUser(env, userId, {
     categories,
     touch: true,
     ...(isOnboarding ? { state: "communicationPreferences" } : {}),
@@ -203,12 +211,11 @@ export async function updateCategories(
 /** The name/birthdate step (Go `UserRepository.UpdateInfo`); state -> "categories". */
 export async function updateInfo(
   env: Env,
-  databaseId: string,
   userId: string,
   name: string,
   birthdateMillis: number,
 ): Promise<User | null> {
-  return updateUser(env, databaseId, userId, {
+  return updateUser(env, userId, {
     name,
     birthdateMillis,
     state: "categories",
@@ -219,7 +226,6 @@ export async function updateInfo(
 /** The communication settings step (Go `UserRepository.UpdateCommunicationSettings`). */
 export async function updateCommunicationSettings(
   env: Env,
-  databaseId: string,
   userId: string,
   settings: {
     chatThreshold: number;
@@ -228,7 +234,7 @@ export async function updateCommunicationSettings(
     notifyOnReply: boolean;
   },
 ): Promise<User | null> {
-  return updateUser(env, databaseId, userId, {
+  return updateUser(env, userId, {
     chatThreshold: settings.chatThreshold,
     notifyOnPublish: settings.notifyOnPublish,
     notifyOnFollow: settings.notifyOnFollow,
@@ -238,19 +244,18 @@ export async function updateCommunicationSettings(
 }
 
 /** Clear the onboarding state once the last step is done (`{"state": null}`). */
-export async function clearUserState(env: Env, databaseId: string, userId: string): Promise<User | null> {
-  return updateUser(env, databaseId, userId, { state: null, touch: true });
+export async function clearUserState(env: Env, userId: string): Promise<User | null> {
+  return updateUser(env, userId, { state: null, touch: true });
 }
 
 /** Point the profile at an uploaded image (finalizeUploadImage). */
 export async function setProfileImage(
   env: Env,
-  databaseId: string,
   userId: string,
   profileImage: string,
   isProfileImageSafe: boolean,
 ): Promise<User | null> {
-  return updateUser(env, databaseId, userId, {
+  return updateUser(env, userId, {
     profileImage,
     isProfileImageSafe,
   });
@@ -261,9 +266,22 @@ export async function setProfileImage(
  * The Mongo document lost the field entirely; here the column is NOT NULL, so the
  * empty string is the "no image" value every reader treats as absent.
  */
-export async function clearProfileImage(env: Env, databaseId: string, userId: string): Promise<User | null> {
-  return updateUser(env, databaseId, userId, {
+export async function clearProfileImage(env: Env, userId: string): Promise<User | null> {
+  return updateUser(env, userId, {
     profileImage: "",
     isProfileImageSafe: false,
   });
+}
+
+/**
+ * Delete every row a user owns, in one D1 batch (which runs as a transaction).
+ * The statements are ordered child tables first, so the foreign keys to `users`
+ * are never violated.
+ */
+export async function deleteUserRows(env: Env, userId: string): Promise<void> {
+  await env.DATA_DB.batch(
+    OWNED_ROWS.map(([table, column]) =>
+      env.DATA_DB.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(userId),
+    ),
+  );
 }

@@ -9,10 +9,10 @@
  * | GET    | /vote/{choiceId}/voters   | []model.VoteWithVoter or `null`        |
  * | GET    | /user/{id}/similarity     | model.SimilarityResponse               |
  *
- * Storage: a vote row belongs to the voter (their own database, unique on
- * user_id + question_id), the counters it moves belong to the question (the
- * creator's database, see data/votes.ts saveVote) and the similarity vector of
- * the user lives in the shared Vectorize users index (data/user-vectors.ts).
+ * Storage: a vote row is unique on user_id + question_id in the shared data
+ * database, the counters it moves belong to the question (see data/votes.ts
+ * saveVote) and the similarity vector of the user lives in the shared Vectorize
+ * users index (data/user-vectors.ts).
  *
  * Deviations from the Go API, all documented where they happen:
  * - the Go service updated the user vector, the Redis vote counter and the feed
@@ -31,7 +31,6 @@
  * - rate limiting and Sentry have no Worker equivalent and are not replaced.
  */
 import { ApiError } from "../core.ts";
-import { tenantDatabaseOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { ageFromBirthdate } from "../rows.ts";
 import { readUsers } from "../data/users-read.ts";
@@ -116,9 +115,7 @@ async function saveVoteRoute(ctx: Ctx): Promise<Response> {
     throw new ApiError(401, "Unauthorized");
   }
 
-  // A vote always lives in the caller's own database.
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
-  await saveVote(ctx.env, databaseId, ctx.userId, questionId, choiceId);
+  await saveVote(ctx.env, ctx.userId, questionId, choiceId);
   // The Go handler wrote the status only: 200 with an empty body.
   return new Response(null, { status: 200 });
 }
@@ -127,23 +124,18 @@ async function saveVoteRoute(ctx: Ctx): Promise<Response> {
  * GET /vote/getMyVotes — the caller's answered questions, newest first.
  *
  * Go `VoteHandler.GetMyVotes`: page size 10, `before` is a vote id, `after` is
- * ignored. The question text and the choice text came from a `$lookup` inside
- * one database; here they are a cross-tenant read of at most 10 questions
- * (one query per tenant, see data/questions.ts readQuestions).
+ * ignored. The question text and the choice text come from one read of the at
+ * most 10 questions of the page (data/questions.ts readQuestions).
  *
  * The Go aggregation's `$unwind` was an inner join, so a vote whose question no
  * longer existed disappeared from the list. This port keeps such a vote without
- * the `question` and `choice` text: "the question is gone" and "the tenant
- * database did not answer" are the same answer from a fan-out (`fanout` swallows
- * a failing tenant), and dropping the vote on an unreadable tenant would hide
- * data the user did vote for.
+ * the `question` and `choice` text, so the user still sees the vote they cast.
  */
 async function getMyVotes(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "Unauthorized");
   }
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
-  const votes = await votesOf(ctx.env, databaseId, ctx.userId, ctx.query.get("before"));
+  const votes = await votesOf(ctx.env, ctx.userId, ctx.query.get("before"));
   if (votes.length === 0) {
     // Go marshalled a nil slice as `null`.
     return json(null);
@@ -167,8 +159,7 @@ async function getMyVotes(ctx: Ctx): Promise<Response> {
  *
  * Go `VoteHandler.GetVoters`: 400 INVALID_REQUEST_PARAM for an empty choiceId,
  * `after` wins over `before`, page size 10, 500 with the message on error. The
- * vote rows are spread over the voters' databases (data/votes.ts votersOf is a
- * fan-out) and each voter is then read from their own database.
+ * vote rows and the voters are read from the shared data database.
  */
 async function getVoters(ctx: Ctx): Promise<Response> {
   const choiceId = ctx.params.choiceId ?? "";
@@ -194,11 +185,10 @@ async function getVoters(ctx: Ctx): Promise<Response> {
  *
  * Go `VoteService.GetSimilarity` over `pkg/data/vote.go GetSimilarity`: the share
  * of the questions both users answered that they answered the same way, in
- * percent. Two choices reads, one in each user's database — the same pair of
- * reads the profile route does for its `similarity` field (routes/users.ts
- * `similarityPercentage`), so the two endpoints answer the same number. The Go
- * service cached the result in Redis for an hour; a Worker has no Redis, so every
- * request reads both databases.
+ * percent. Two choices reads, the same pair of reads the profile route does for
+ * its `similarity` field (routes/users.ts `similarityPercentage`), so the two
+ * endpoints answer the same number. The Go service cached the result in Redis for
+ * an hour; a Worker has no Redis, so every request reads both users' votes.
  *
  * `similarity` is `omitempty` in the Go model, so 0 answers `{}`. That `{}` is
  * also all the Go endpoint ever answered: its handler read the path value
@@ -212,16 +202,9 @@ async function similarity(ctx: Ctx): Promise<Response> {
     throw new ApiError(401, "Unauthorized");
   }
 
-  const [callerDatabaseId, otherDatabaseId] = await Promise.all([
-    tenantDatabaseOf(ctx.env, callerId),
-    // The target may not have a database; the Go aggregation then found no
-    // votes for them, which is the same as an empty list.
-    tenantDatabaseOf(ctx.env, otherId).catch(() => null),
-  ]);
-
   const [mine, theirs]: [VoteChoice[], VoteChoice[]] = await Promise.all([
-    choicesOf(ctx.env, callerDatabaseId, callerId),
-    otherDatabaseId === null ? Promise.resolve<VoteChoice[]>([]) : choicesOf(ctx.env, otherDatabaseId, otherId),
+    choicesOf(ctx.env, callerId),
+    choicesOf(ctx.env, otherId),
   ]);
 
   const percentage = similarityPercentage(mine, theirs);

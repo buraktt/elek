@@ -5,9 +5,6 @@
  * signed with SESSION_SECRET. The session row lives in the control database
  * table `admin_sessions` with a 24 hour sliding expiry - every successful
  * validation pushes `expires_at` forward, like the old Mongo session did.
- *
- * `admin_sessions.tenant_key` is NOT NULL but an admin session is
- * control-plane only, so it is written as an empty string.
  */
 import type { Env } from "./env.ts";
 import { base64UrlToBytes, bytesToBase64Url, utf8Bytes } from "./base64.ts";
@@ -126,8 +123,8 @@ export async function createSession(env: Env, adminUserId: string): Promise<stri
   const now = Date.now();
   await controlExec(
     env,
-    "INSERT INTO admin_sessions (id, admin_user_id, tenant_key, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-    [sessionId, adminUserId, "", now, now + SESSION_DURATION_MS],
+    "INSERT INTO admin_sessions (id, admin_user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+    [sessionId, adminUserId, now, now + SESSION_DURATION_MS],
   );
   // Opportunistic cleanup keeps the table small without a cron trigger.
   await controlExec(env, "DELETE FROM admin_sessions WHERE expires_at < ?", [now]);

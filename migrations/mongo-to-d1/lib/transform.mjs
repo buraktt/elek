@@ -1,23 +1,12 @@
 /**
  * Mongo documents -> D1 rows.
  *
- * The destination database is decided here, not by the old Mongo layout:
- *
- *   users, identities, refresh_tokens, badges, device_tokens, images,
- *   followings, blocked_users, reactions, comments, votes
- *       -> the database of the user the row belongs to (owner/actor)
- *   questions -> the creator's database
- *   chats     -> the first participant's database (the creator, pkg/service/chat.go)
- *   messages  -> the chat owner's database (messages.chat_id has a FK to chats)
- *   feed      -> the first entity's (author's) database
- *   categories -> every tenant database (the Worker folds the copies by id)
- *   admin_users, admin_sessions, tenants -> the control database
- *
- * `users` additionally creates the tenant registry entry; identities are not
- * assumed (a user may have none), so the registry row comes from the user.
+ * Every product row goes to the shared data database (`elek-<env>-data`); the
+ * owner is kept in the row's `user_id` / `created_by` / `created_by` column.
+ * Back-office rows (`admin_users`, `admin_sessions`) go to the control database.
  *
  * A document whose owner or parent is missing from the source is skipped and
- * counted as a warning, never imported into a guessed database.
+ * counted as a warning.
  */
 import {
   documentId,
@@ -31,7 +20,7 @@ import {
   stringArray,
   text,
 } from "./normalize.mjs";
-import { CONTROL_TABLE_RANK, TENANT_TABLE_RANK } from "./collections.mjs";
+import { CONTROL_TABLE_RANK, DATA_TABLE_RANK } from "./collections.mjs";
 import { insertStatement } from "./sql.mjs";
 
 const UNUSABLE_PASSWORD_HASH_PREFIX = "bcrypt-migrated";
@@ -41,47 +30,28 @@ export function unusablePasswordHash(originalHash) {
   return `${UNUSABLE_PASSWORD_HASH_PREFIX}$${sha256Hex(originalHash ?? "")}`;
 }
 
-export function tenantDatabaseName(env, tenantKey) {
-  return `elek-${env}-u-${String(tenantKey).toLowerCase()}`;
-}
-
 function emptyCounts() {
   return { imported: 0, skipped: 0 };
 }
 
 /** Build the mutable plan the emitters and the report share. */
-export function createPlan({ env, startedAt = Date.now(), schemaVersion = 0 }) {
+export function createPlan({ env, startedAt = Date.now() }) {
   return {
     env,
     startedAt,
-    schemaVersion,
-    tenants: new Map(),
+    data: {
+      statements: [],
+      votes: [],
+      votesNeedDefer: false,
+      emittedQuestions: new Set(),
+      deviceTokens: new Set(),
+      counts: new Map(),
+    },
     control: { statements: [], counts: new Map() },
     collectionCounts: new Map(),
     warnings: [],
     passwordResets: new Set(),
   };
-}
-
-function tenantPlan(plan, tenantKey) {
-  let tenant = plan.tenants.get(tenantKey);
-  if (tenant === undefined) {
-    tenant = {
-      tenantKey,
-      databaseName: tenantDatabaseName(plan.env, tenantKey),
-      registry: false,
-      createdAt: null,
-      statements: [],
-      votes: [],
-      votesNeedDefer: false,
-      emittedQuestions: new Set(),
-      emittedChats: new Set(),
-      deviceTokens: new Set(),
-      counts: new Map(),
-    };
-    plan.tenants.set(tenantKey, tenant);
-  }
-  return tenant;
 }
 
 function bump(map, table, amount = 1) {
@@ -111,22 +81,17 @@ function controlRow(plan, table, row) {
   bump(plan.control.counts, table);
 }
 
-function tenantRow(plan, tenantKey, table, row, collection) {
-  const tenant = tenantPlan(plan, tenantKey);
-  const statement = { table, sql: insertStatement(table, row), collection };
+function dataRow(plan, table, row) {
+  const statement = { table, sql: insertStatement(table, row) };
   if (table === "votes") {
-    tenant.votes.push(statement);
+    plan.data.votes.push(statement);
   } else {
-    tenant.statements.push(statement);
+    plan.data.statements.push(statement);
   }
-  bump(tenant.counts, table);
+  bump(plan.data.counts, table);
   if (table === "questions") {
-    tenant.emittedQuestions.add(String(row.id));
+    plan.data.emittedQuestions.add(String(row.id));
   }
-  if (table === "chats") {
-    tenant.emittedChats.add(String(row.id));
-  }
-  return tenant;
 }
 
 /* ------------------------------------------------------------------ */
@@ -146,30 +111,18 @@ function buildIndexes(source) {
       .filter((id) => id.length > 0),
   );
 
-  const questionOwners = new Map();
-  for (const document of docsOf("questions")) {
-    const id = documentId(document);
-    const owner = text(document.createdBy ?? document.created_by);
-    if (id.length > 0 && owner.length > 0) {
-      questionOwners.set(id, owner);
-    }
-  }
+  const questionIds = new Set(
+    docsOf("questions")
+      .filter((document) => documentId(document).length > 0 && text(document.createdBy ?? document.created_by).length > 0)
+      .map((document) => documentId(document)),
+  );
 
-  const chatOwners = new Map();
+  const chatIds = new Set();
   for (const document of docsOf("chats")) {
     const id = documentId(document);
     const participants = storedParticipants(document);
-    if (id.length === 0 || participants.length === 0) {
-      continue;
-    }
-    // The creator is participants[0] (pkg/service/chat.go). A deleted creator
-    // falls back to the next participant that still exists, so the chat and its
-    // messages stay together in one database.
-    const owner = hasUsers
-      ? participants.find((participant) => userIds.has(participant.userId))?.userId
-      : participants[0].userId;
-    if (owner !== undefined && owner.length > 0) {
-      chatOwners.set(id, owner);
+    if (id.length > 0 && participants.length > 0 && hasKnownParticipant(participants, hasUsers, userIds)) {
+      chatIds.add(id);
     }
   }
 
@@ -179,7 +132,7 @@ function buildIndexes(source) {
       .filter((id) => id.length > 0),
   );
 
-  return { hasUsers, hasQuestions, hasChats, hasAdminUsers, userIds, questionOwners, chatOwners, adminUserIds };
+  return { hasUsers, hasQuestions, hasChats, hasAdminUsers, userIds, questionIds, chatIds, adminUserIds };
 }
 
 function adminUserId(document) {
@@ -191,49 +144,44 @@ function adminUserId(document) {
   return email.length > 0 ? sha256Hex(email).slice(0, 24) : "";
 }
 
+/** A chat is importable when one of its participants is a user of the source. */
+function hasKnownParticipant(participants, hasUsers, userIds) {
+  return hasUsers ? participants.some((participant) => userIds.has(participant.userId)) : participants.length > 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* Mappers                                                             */
 /* ------------------------------------------------------------------ */
 
-function mapUsers(plan, documents, context) {
+function mapUsers(plan, documents) {
   for (const document of documents) {
     const id = documentId(document);
     if (id.length === 0) {
       skipped(plan, "users", "", "document has no _id");
       continue;
     }
-    const tenant = tenantPlan(plan, id);
-    tenant.registry = true;
     const createdAt = millis(document.createdAt, 0);
-    tenant.createdAt = tenant.createdAt === null ? createdAt : Math.min(tenant.createdAt, createdAt);
-
-    tenantRow(
-      plan,
+    dataRow(plan, "users", {
       id,
-      "users",
-      {
-        id,
-        is_active: flag(document.isActive),
-        state: nullableText(document.state),
-        name: text(document.name),
-        birthdate: millis(document.birthdate, null),
-        categories: jsonArrayText(document.categories),
-        labels: jsonArrayText(document.labels),
-        likes: intValue(document.likes),
-        dislikes: intValue(document.dislikes),
-        comments: intValue(document.comments),
-        chats: jsonArrayText(document.chats),
-        created_at: createdAt,
-        updated_at: millis(document.updatedAt, createdAt),
-        profile_image: text(document.profileImage),
-        is_profile_image_safe: flag(document.isProfileImageSafe),
-        chat_threshold: intValue(document.chatThreshold),
-        notify_on_publish: flag(document.notifyOnPublish),
-        notify_on_follow: flag(document.notifyOnFollow),
-        notify_on_reply: flag(document.notifyOnReply),
-      },
-      "users",
-    );
+      is_active: flag(document.isActive),
+      state: nullableText(document.state),
+      name: text(document.name),
+      birthdate: millis(document.birthdate, null),
+      categories: jsonArrayText(document.categories),
+      labels: jsonArrayText(document.labels),
+      likes: intValue(document.likes),
+      dislikes: intValue(document.dislikes),
+      comments: intValue(document.comments),
+      chats: jsonArrayText(document.chats),
+      created_at: createdAt,
+      updated_at: millis(document.updatedAt, createdAt),
+      profile_image: text(document.profileImage),
+      is_profile_image_safe: flag(document.isProfileImageSafe),
+      chat_threshold: intValue(document.chatThreshold),
+      notify_on_publish: flag(document.notifyOnPublish),
+      notify_on_follow: flag(document.notifyOnFollow),
+      notify_on_reply: flag(document.notifyOnReply),
+    });
     imported(plan, "users");
   }
 }
@@ -263,22 +211,16 @@ function mapIdentities(plan, documents, context) {
       continue;
     }
     const createdAt = millis(document.createdAt, 0);
-    tenantRow(
-      plan,
-      owner,
-      "identities",
-      {
-        id: documentId(document),
-        provider,
-        identity,
-        user_id: owner,
-        password: text(document.password),
-        data: jsonObjectText(document.data),
-        created_at: createdAt,
-        updated_at: millis(document.updatedAt, createdAt),
-      },
-      "identities",
-    );
+    dataRow(plan, "identities", {
+      id: documentId(document),
+      provider,
+      identity,
+      user_id: owner,
+      password: text(document.password),
+      data: jsonObjectText(document.data),
+      created_at: createdAt,
+      updated_at: millis(document.updatedAt, createdAt),
+    });
     imported(plan, "identities");
   }
 }
@@ -298,24 +240,18 @@ function mapRefreshTokens(plan, documents, context) {
     // hashing the presented token; the Go API stored the raw token as `_id`. The
     // hash keeps existing sessions working after the migration.
     const id = /^[0-9a-f]{64}$/i.test(oldId) ? sha256Hex(oldId.toLowerCase()) : oldId;
-    tenantRow(
-      plan,
-      owner,
-      "refresh_tokens",
-      {
-        id,
-        user_id: owner,
-        user_agent: text(document.userAgent),
-        created_at: millis(document.createdAt, 0),
-      },
-      "refresh_tokens",
-    );
+    dataRow(plan, "refresh_tokens", {
+      id,
+      user_id: owner,
+      user_agent: text(document.userAgent),
+      created_at: millis(document.createdAt, 0),
+    });
     imported(plan, "refresh_tokens");
   }
 }
 
 /** One `choices` row per embedded choice, in the order of the array. */
-function mapChoices(plan, owner, questionId, value) {
+function mapChoices(plan, questionId, value) {
   const choices = Array.isArray(value) ? value : [];
   choices.forEach((choice, position) => {
     const id = documentId(choice);
@@ -323,20 +259,14 @@ function mapChoices(plan, owner, questionId, value) {
       plan.warnings.push({ collection: "questions", id: questionId, reason: `choice ${position} has no _id; not imported` });
       return;
     }
-    tenantRow(
-      plan,
-      owner,
-      "choices",
-      {
-        id,
-        question_id: questionId,
-        text: text(choice?.text),
-        votes: intValue(choice?.votes),
-        label: nullableText(choice?.label),
-        position,
-      },
-      "questions",
-    );
+    dataRow(plan, "choices", {
+      id,
+      question_id: questionId,
+      text: text(choice?.text),
+      votes: intValue(choice?.votes),
+      label: nullableText(choice?.label),
+      position,
+    });
   });
 }
 
@@ -363,32 +293,26 @@ function mapQuestions(plan, documents, context) {
     const questionId = documentId(document);
     const createdAt = millis(document.createdAt, 0);
     const approvedAt = millis(document.approvedAt ?? document.transferModeratedAt, null);
-    tenantRow(
-      plan,
-      owner,
-      "questions",
-      {
-        id: questionId,
-        is_active: flag(document.isActive),
-        text: text(document.text),
-        category: text(document.category),
-        votes: intValue(document.votes),
-        skips: intValue(document.skips),
-        likes: intValue(document.likes),
-        dislikes: intValue(document.dislikes),
-        comments: intValue(document.comments),
-        created_at: createdAt,
-        created_by: owner,
-        updated_at: millis(document.updatedAt, createdAt),
-        updated_by: nullableText(document.updatedBy),
-        approved_at: approvedAt,
-        approved_by: nullableText(document.approvedBy ?? document.transferModeratedBy),
-        sentence: nullableText(document.sentence),
-        target_label: targetLabelText(document),
-      },
-      "questions",
-    );
-    mapChoices(plan, owner, questionId, document.choices);
+    dataRow(plan, "questions", {
+      id: questionId,
+      is_active: flag(document.isActive),
+      text: text(document.text),
+      category: text(document.category),
+      votes: intValue(document.votes),
+      skips: intValue(document.skips),
+      likes: intValue(document.likes),
+      dislikes: intValue(document.dislikes),
+      comments: intValue(document.comments),
+      created_at: createdAt,
+      created_by: owner,
+      updated_at: millis(document.updatedAt, createdAt),
+      updated_by: nullableText(document.updatedBy),
+      approved_at: approvedAt,
+      approved_by: nullableText(document.approvedBy ?? document.transferModeratedBy),
+      sentence: nullableText(document.sentence),
+      target_label: targetLabelText(document),
+    });
+    mapChoices(plan, questionId, document.choices);
     imported(plan, "questions");
   }
 }
@@ -404,37 +328,31 @@ function mapVotes(plan, documents, context) {
       skipped(plan, "votes", documentId(document), "question is empty");
       continue;
     }
-    if (context.indexes.hasQuestions && !context.indexes.questionOwners.has(question)) {
+    if (context.indexes.hasQuestions && !context.indexes.questionIds.has(question)) {
       skipped(plan, "votes", documentId(document), `question ${question} is not in the source`);
       continue;
     }
-    const tenant = tenantRow(
-      plan,
-      owner,
-      "votes",
-      {
-        id: documentId(document),
-        user_id: owner,
-        question_id: question,
-        choice_id: nullableText(document.choice ?? document.choiceId),
-        created_at: millis(document.createdAt, 0),
-      },
-      "votes",
-    );
-    if (!tenant.emittedQuestions.has(question)) {
-      // The question lives in another tenant database. The schema declares
-      // votes.question_id -> questions(id) regardless, so the import defers that
-      // one check; see the README ("foreign keys").
-      tenant.votesNeedDefer = true;
+    dataRow(plan, "votes", {
+      id: documentId(document),
+      user_id: owner,
+      question_id: question,
+      choice_id: nullableText(document.choice ?? document.choiceId),
+      created_at: millis(document.createdAt, 0),
+    });
+    if (!plan.data.emittedQuestions.has(question)) {
+      // The question is not part of this import (--only, or not yet in the data
+      // database). The schema declares votes.question_id -> questions(id)
+      // regardless, so the import defers that one check; see the README.
+      plan.data.votesNeedDefer = true;
     }
     imported(plan, "votes");
   }
 }
 
 function mapCategories(plan, documents) {
-  // categories.label is unique per database (ux_categories_label); the Mongo
-  // collection had no such index. Keep the first category of a label rather than
-  // letting INSERT OR REPLACE delete the earlier one.
+  // categories.label is unique (ux_categories_label); the Mongo collection had no
+  // such index. Keep the first category of a label rather than letting
+  // INSERT OR REPLACE delete the earlier one.
   const seenLabels = new Set();
   for (const document of documents) {
     const id = documentId(document);
@@ -448,7 +366,7 @@ function mapCategories(plan, documents) {
       continue;
     }
     seenLabels.add(label);
-    const row = {
+    dataRow(plan, "categories", {
       id,
       label,
       questions: intValue(document.questions),
@@ -459,15 +377,7 @@ function mapCategories(plan, documents) {
       created_at: millis(document.createdAt, 0),
       updated_at: millis(document.updatedAt, millis(document.createdAt, 0)),
       is_active: flag(document.isActive),
-    };
-    const tenantKeys = [...plan.tenants.keys()];
-    if (tenantKeys.length === 0) {
-      skipped(plan, "categories", id, "no tenant database is known (no users in the source and no --tenant-ids)");
-      continue;
-    }
-    for (const tenantKey of tenantKeys) {
-      tenantRow(plan, tenantKey, "categories", { ...row }, "categories");
-    }
+    });
     imported(plan, "categories");
   }
 }
@@ -484,20 +394,14 @@ function mapReactions(plan, documents, context) {
       skipped(plan, "reactions", documentId(document), "type or parent is empty");
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "reactions",
-      {
-        id: documentId(document),
-        user_id: owner,
-        type,
-        parent_id: parent,
-        reaction: text(document.reaction),
-        created_at: millis(document.createdAt, 0),
-      },
-      "reactions",
-    );
+    dataRow(plan, "reactions", {
+      id: documentId(document),
+      user_id: owner,
+      type,
+      parent_id: parent,
+      reaction: text(document.reaction),
+      created_at: millis(document.createdAt, 0),
+    });
     imported(plan, "reactions");
   }
 }
@@ -513,26 +417,20 @@ function mapComments(plan, documents, context) {
       skipped(plan, "comments", documentId(document), "type is empty");
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "comments",
-      {
-        id: documentId(document),
-        type,
-        parent_id: text(document.parent ?? document.parentId),
-        text: text(document.text),
-        choice_id: nullableText(document.choice ?? document.choiceId),
-        created_by: owner,
-        name: text(document.name),
-        profile_image: nullableText(document.profileImage),
-        likes: intValue(document.likes),
-        dislikes: intValue(document.dislikes),
-        comments: intValue(document.comments),
-        created_at: millis(document.createdAt, 0),
-      },
-      "comments",
-    );
+    dataRow(plan, "comments", {
+      id: documentId(document),
+      type,
+      parent_id: text(document.parent ?? document.parentId),
+      text: text(document.text),
+      choice_id: nullableText(document.choice ?? document.choiceId),
+      created_by: owner,
+      name: text(document.name),
+      profile_image: nullableText(document.profileImage),
+      likes: intValue(document.likes),
+      dislikes: intValue(document.dislikes),
+      comments: intValue(document.comments),
+      created_at: millis(document.createdAt, 0),
+    });
     imported(plan, "comments");
   }
 }
@@ -555,17 +453,6 @@ function storedParticipants(document) {
   return participants;
 }
 
-function chatOwner(document, participants, context) {
-  if (context.indexes.hasUsers) {
-    const known = participants.find((participant) => context.indexes.userIds.has(participant.userId));
-    if (known !== undefined) {
-      return known.userId;
-    }
-    return "";
-  }
-  return participants[0]?.userId ?? "";
-}
-
 function mapChats(plan, documents, context) {
   for (const document of documents) {
     const id = documentId(document);
@@ -578,26 +465,19 @@ function mapChats(plan, documents, context) {
       skipped(plan, "chats", id, "no participant with a userId");
       continue;
     }
-    const owner = chatOwner(document, participants, context);
-    if (owner.length === 0) {
+    if (!hasKnownParticipant(participants, context.indexes.hasUsers, context.indexes.userIds)) {
       skipped(plan, "chats", id, "no participant is a user in the source");
       continue;
     }
     const createdAt = millis(document.createdAt, 0);
-    tenantRow(
-      plan,
-      owner,
-      "chats",
-      {
-        id,
-        participants: JSON.stringify(participants),
-        created_at: createdAt,
-        updated_at: millis(document.updatedAt, createdAt),
-        last_message_id: nullableText(document.lastMessageId),
-        last_message_content: nullableText(document.lastMessageContent),
-      },
-      "chats",
-    );
+    dataRow(plan, "chats", {
+      id,
+      participants: JSON.stringify(participants),
+      created_at: createdAt,
+      updated_at: millis(document.updatedAt, createdAt),
+      last_message_id: nullableText(document.lastMessageId),
+      last_message_content: nullableText(document.lastMessageContent),
+    });
     imported(plan, "chats");
   }
 }
@@ -609,39 +489,32 @@ function mapMessages(plan, documents, context) {
       skipped(plan, "messages", documentId(document), "chatId is empty");
       continue;
     }
-    const owner = context.indexes.chatOwners.get(chatId);
-    if (owner === undefined) {
+    if (!context.indexes.chatIds.has(chatId)) {
       skipped(
         plan,
         "messages",
         documentId(document),
         context.indexes.hasChats
           ? `chat ${chatId} is not in the source`
-          : "the chats collection is not in the source, so the chat owner is unknown",
+          : "the chats collection is not in the source, so the chat is unknown",
       );
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "messages",
-      {
-        id: documentId(document),
-        chat_id: chatId,
-        sender_id: text(document.senderId),
-        content: text(document.content),
-        created_at: millis(document.createdAt, 0),
-        reply_to: nullableText(document.replyTo),
-      },
-      "messages",
-    );
+    dataRow(plan, "messages", {
+      id: documentId(document),
+      chat_id: chatId,
+      sender_id: text(document.senderId),
+      content: text(document.content),
+      created_at: millis(document.createdAt, 0),
+      reply_to: nullableText(document.replyTo),
+    });
     imported(plan, "messages");
   }
 }
 
 function parentExists(context, type, parent) {
   if (type === "question" && context.indexes.hasQuestions) {
-    return context.indexes.questionOwners.has(parent);
+    return context.indexes.questionIds.has(parent);
   }
   if (type === "user" && context.indexes.hasUsers) {
     return context.indexes.userIds.has(parent);
@@ -665,19 +538,13 @@ function mapFollowings(plan, documents, context) {
       skipped(plan, "followings", documentId(document), `${type} ${parent} is not in the source`);
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "followings",
-      {
-        id: documentId(document),
-        user_id: owner,
-        type,
-        parent_id: parent,
-        created_at: millis(document.createdAt, 0),
-      },
-      "followings",
-    );
+    dataRow(plan, "followings", {
+      id: documentId(document),
+      user_id: owner,
+      type,
+      parent_id: parent,
+      created_at: millis(document.createdAt, 0),
+    });
     imported(plan, "followings");
   }
 }
@@ -697,18 +564,12 @@ function mapBlockedUsers(plan, documents, context) {
       skipped(plan, "blocked_users", documentId(document), `blocked user ${blocked} is not in the source`);
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "blocked_users",
-      {
-        id: documentId(document),
-        user_id: owner,
-        blocked_user_id: blocked,
-        created_at: millis(document.createdAt, 0),
-      },
-      "blocked_users",
-    );
+    dataRow(plan, "blocked_users", {
+      id: documentId(document),
+      user_id: owner,
+      blocked_user_id: blocked,
+      created_at: millis(document.createdAt, 0),
+    });
     imported(plan, "blocked_users");
   }
 }
@@ -724,20 +585,14 @@ function mapBadges(plan, documents, context) {
       skipped(plan, "badges", documentId(document), "badge is empty");
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "badges",
-      {
-        id: documentId(document),
-        user_id: owner,
-        badge,
-        meta: jsonObjectText(document.meta, "{}"),
-        created_at: millis(document.createdAt, 0),
-        expires_at: millis(document.expiresAt, null),
-      },
-      "badges",
-    );
+    dataRow(plan, "badges", {
+      id: documentId(document),
+      user_id: owner,
+      badge,
+      meta: jsonObjectText(document.meta, "{}"),
+      created_at: millis(document.createdAt, 0),
+      expires_at: millis(document.expiresAt, null),
+    });
     imported(plan, "badges");
   }
 }
@@ -753,45 +608,34 @@ function mapDeviceTokens(plan, documents, context) {
       skipped(plan, "device_tokens", documentId(document), "token is empty");
       continue;
     }
-    const tenant = tenantPlan(plan, owner);
-    const dedupeKey = token;
-    if (tenant.deviceTokens.has(dedupeKey)) {
-      skipped(plan, "device_tokens", documentId(document), `token is already present in tenant ${owner}`);
+    // device_tokens.token is unique across the data database.
+    if (plan.data.deviceTokens.has(token)) {
+      skipped(plan, "device_tokens", documentId(document), "token is already imported");
       continue;
     }
-    tenant.deviceTokens.add(dedupeKey);
+    plan.data.deviceTokens.add(token);
     const createdAt = millis(document.createdAt, 0);
-    tenantRow(
-      plan,
-      owner,
-      "device_tokens",
-      {
-        id: documentId(document),
-        user_id: owner,
-        device: text(document.device),
-        token,
-        platform: text(document.platform),
-        created_at: createdAt,
-        updated_at: millis(document.updatedAt, createdAt),
-      },
-      "device_tokens",
-    );
+    dataRow(plan, "device_tokens", {
+      id: documentId(document),
+      user_id: owner,
+      device: text(document.device),
+      token,
+      platform: text(document.platform),
+      created_at: createdAt,
+      updated_at: millis(document.updatedAt, createdAt),
+    });
     imported(plan, "device_tokens");
   }
 }
 
-function feedOwner(document, context) {
+/** A feed item is kept when one of its entities or users is known. */
+function feedHasKnownOwner(document, context) {
   const entities = stringArray(document.entities);
   const users = stringArray(document.users);
   if (context.indexes.hasUsers) {
-    const entity = entities.find((id) => context.indexes.userIds.has(id));
-    if (entity !== undefined) {
-      return entity;
-    }
-    const user = users.find((id) => context.indexes.userIds.has(id));
-    return user ?? "";
+    return entities.some((id) => context.indexes.userIds.has(id)) || users.some((id) => context.indexes.userIds.has(id));
   }
-  return entities[0] ?? users[0] ?? "";
+  return entities.length > 0 || users.length > 0;
 }
 
 function mapFeed(plan, documents, context) {
@@ -801,28 +645,21 @@ function mapFeed(plan, documents, context) {
       skipped(plan, "feed", "", "document has no _id");
       continue;
     }
-    const owner = feedOwner(document, context);
-    if (owner.length === 0) {
+    if (!feedHasKnownOwner(document, context)) {
       skipped(plan, "feed", id, "no entity/user of the item is a user in the source");
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "feed_items",
-      {
-        id,
-        type: text(document.type),
-        entities: jsonArrayText(document.entities),
-        users: jsonArrayText(document.users),
-        question: nullableText(document.question),
-        choice: nullableText(document.choice),
-        comment: nullableText(document.comment),
-        meta: jsonObjectText(document.meta, "{}"),
-        created_at: millis(document.createdAt, 0),
-      },
-      "feed",
-    );
+    dataRow(plan, "feed_items", {
+      id,
+      type: text(document.type),
+      entities: jsonArrayText(document.entities),
+      users: jsonArrayText(document.users),
+      question: nullableText(document.question),
+      choice: nullableText(document.choice),
+      comment: nullableText(document.comment),
+      meta: jsonObjectText(document.meta, "{}"),
+      created_at: millis(document.createdAt, 0),
+    });
     imported(plan, "feed");
   }
 }
@@ -833,22 +670,16 @@ function mapImages(plan, documents, context) {
     if (owner === null) {
       continue;
     }
-    tenantRow(
-      plan,
-      owner,
-      "images",
-      {
-        id: documentId(document),
-        created_by: owner,
-        is_uploaded: flag(document.isUploaded),
-        created_at: millis(document.createdAt, 0),
-        uploaded_at: millis(document.uploadedAt, null),
-        path: text(document.path),
-        thumbnail_path: text(document.thumbnailPath),
-        is_safe: flag(document.isSafe),
-      },
-      "images",
-    );
+    dataRow(plan, "images", {
+      id: documentId(document),
+      created_by: owner,
+      is_uploaded: flag(document.isUploaded),
+      created_at: millis(document.createdAt, 0),
+      uploaded_at: millis(document.uploadedAt, null),
+      path: text(document.path),
+      thumbnail_path: text(document.thumbnailPath),
+      is_safe: flag(document.isSafe),
+    });
     imported(plan, "images");
   }
 }
@@ -926,7 +757,6 @@ function mapAdminSessions(plan, documents, context) {
     controlRow(plan, "admin_sessions", {
       id,
       admin_user_id: adminUser,
-      tenant_key: text(document.tenantKey),
       created_at: createdAt,
       expires_at: millis(document.expiresAt, createdAt + 24 * 60 * 60 * 1000),
     });
@@ -962,22 +792,11 @@ const MAPPERS = new Map([
  * @param {ReturnType<import("./source.mjs").readDumpDirectory>} options.source
  * @param {string} options.env dev|prod
  * @param {string[]} options.collections collections to import (all when empty)
- * @param {string[]} options.extraTenantKeys registry/tenant-ids keys, used for the category fan-out
- * @param {number} options.schemaVersion value written to control `tenants.schema_version`
  */
-export function buildPlan({ source, env, collections, extraTenantKeys = [], schemaVersion = 0, startedAt = Date.now() }) {
-  const plan = createPlan({ env, startedAt, schemaVersion });
+export function buildPlan({ source, env, collections, startedAt = Date.now() }) {
+  const plan = createPlan({ env, startedAt });
   const selected = new Set(collections.length > 0 ? collections : MAPPERS.keys());
   const context = { indexes: buildIndexes(source) };
-
-  // Known tenants: the users of the source plus whatever the registry or
-  // --tenant-ids already knows. Categories fan out to all of them.
-  for (const tenantKey of context.indexes.userIds) {
-    tenantPlan(plan, tenantKey);
-  }
-  for (const tenantKey of extraTenantKeys) {
-    tenantPlan(plan, tenantKey);
-  }
 
   for (const [collection, mapper] of MAPPERS) {
     if (!selected.has(collection)) {
@@ -1006,36 +825,10 @@ export function buildPlan({ source, env, collections, extraTenantKeys = [], sche
 }
 
 function finalizePlan(plan) {
-  const byRank = (left, right) => tableRank(left.table) - tableRank(right.table);
-  for (const tenant of plan.tenants.values()) {
-    tenant.statements.sort(byRank);
-    const registryCreatedAt = tenant.createdAt === null ? plan.startedAt : tenant.createdAt;
-    tenant.registryCreatedAt = registryCreatedAt;
-  }
-  plan.control.statements.sort((left, right) => controlRank(left.table) - controlRank(right.table));
+  plan.data.statements.sort((left, right) => rank(DATA_TABLE_RANK, left.table) - rank(DATA_TABLE_RANK, right.table));
+  plan.control.statements.sort((left, right) => rank(CONTROL_TABLE_RANK, left.table) - rank(CONTROL_TABLE_RANK, right.table));
 }
 
-function tableRank(table) {
-  return TENANT_TABLE_RANK.get(table) ?? 99;
-}
-
-function controlRank(table) {
-  return CONTROL_TABLE_RANK.get(table) ?? 99;
-}
-
-/** The tenant registry rows, one per imported user. */
-export function registryRows(plan) {
-  const rows = [];
-  for (const tenant of plan.tenants.values()) {
-    if (!tenant.registry) {
-      continue;
-    }
-    rows.push({
-      tenant_key: tenant.tenantKey,
-      d1_database_name: tenant.databaseName,
-      schema_version: plan.schemaVersion,
-      created_at: tenant.registryCreatedAt,
-    });
-  }
-  return rows;
+function rank(ranks, table) {
+  return ranks.get(table) ?? 99;
 }

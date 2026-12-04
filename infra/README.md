@@ -1,7 +1,7 @@
 # Infrastructure
 
 OpenTofu (HCL) root module for the elek Cloudflare stack. It owns the **data
-plane, DNS and Worker secrets**: the control and tenant D1 databases with their
+plane, DNS and Worker secrets**: the control and data D1 databases with their
 schemas, the two Vectorize indexes, optionally the public DNS records, and the
 Worker secrets.
 
@@ -17,11 +17,9 @@ explains the module.
 | Path | What it declares |
 | --- | --- |
 | `versions.tf` | `required_version >= 1.6.0`, the `cloudflare` provider pin (`~> 5.29`), the commented R2 state backend |
-| `main.tf` | Provider, naming, control database, Vectorize indexes, DNS, Worker secrets |
-| `tenants.tf` | One `cloudflare_d1_database` per `tenants.yaml` entry, its schema, its `tenants` registry row |
-| `variables.tf` | Account/token/zone, `environment`, hostnames, `tenants_file`, `dns_mode`, the three Worker secrets |
+| `main.tf` | Provider, naming, control and data databases, Vectorize indexes, DNS, Worker secrets |
+| `variables.tf` | Account/token/zone, `environment`, hostnames, `dns_mode`, the three Worker secrets |
 | `outputs.tf` | Environment, database ids and names, index names, hostnames, Worker names, DNS record ids |
-| `tenants.yaml` | Declared tenants; one D1 database each |
 | `terraform.tfvars.example` | Copy to `terraform.tfvars` (ignored by git) |
 
 ## Usage
@@ -44,7 +42,6 @@ The `mise` tasks wrap the same commands:
 | `mise run infra-install` | `tofu init -backend=false` (provider only, no state backend) |
 | `mise run infra-preview` | `tofu plan` |
 | `mise run infra-up` | `tofu apply -auto-approve` |
-| `mise run infra-tenant-add <userId>` | append the tenant to `tenants.yaml`, `infra-up`, re-apply the tenant schema |
 
 The three connection values can also come from the environment as
 `TF_VAR_cloudflare_api_token`, `TF_VAR_cloudflare_account_id` and
@@ -76,19 +73,17 @@ environment and set `environment = "prod"` for the production state.
 
 | Resource | Name | How |
 | --- | --- | --- |
-| Control D1 database | `elek-<env>-control` | `cloudflare_d1_database` |
+| Control D1 database | `elek-<env>-control` | `cloudflare_d1_database`, bound as `CONTROL_DB` |
 | Control schema | `migrations/d1/0001_control.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the file |
-| Tenant D1 database | `elek-<env>-u-<tenantKey>`, one per `tenants.yaml` entry | `cloudflare_d1_database` with `for_each` over the parsed file |
-| Tenant schema | `migrations/d1/*_tenant*.sql`, listed in `local.tenant_migrations` | `terraform_data` per tenant + `scripts/tenant-migrate.sh` (one `wrangler d1 execute --file` per file not yet recorded in `schema_migrations`) |
-| `tenants` registry row | `tenant_key -> database id`, also the Vectorize namespace | `terraform_data` + `wrangler d1 execute --command` (`INSERT OR REPLACE`) |
+| Data D1 database | `elek-<env>-data` | `cloudflare_d1_database`, bound as `DATA_DB` |
+| Data schema | `migrations/d1/0001_data.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the file |
 | Vectorize index | `elek-<env>-votes` (1536, `dot-product`) | `terraform_data` + `wrangler vectorize create` (no provider resource, see below) |
 | Vectorize index | `elek-<env>-questions` (1024, `cosine`) | same |
 | DNS records | `api.`, `admin.`, `admin-api.` hostnames | `cloudflare_dns_record`, only when `dns_mode = "workers_dev"` |
-| Worker secrets | `SESSION_SECRET`, `CLOUDFLARE_D1_API_TOKEN` on `elek-<env>-admin-api`, `CLOUDFLARE_API_TOKEN` on `elek-<env>-api` | `terraform_data` + `wrangler secret put`, value on stdin |
+| Worker secrets | `SESSION_SECRET` and `CLOUDFLARE_API_TOKEN` on `elek-<env>-admin-api`; `CLOUDFLARE_API_TOKEN` on `elek-<env>-api` | `terraform_data` + `wrangler secret put`, value on stdin |
 
-Vectors are shared product-wide: both indexes exist once per environment and
-tenants are isolated with the Vectorize **namespace** stored in `tenants`. The
-module never creates an index or namespace per tenant.
+Vectors are product-wide: both indexes exist once per environment and hold the
+vectors of every user. The module never creates an index or namespace per user.
 
 ### Migrations
 
@@ -99,10 +94,8 @@ provided command prefix defaults to `npx --yes wrangler` and is configurable
 (`wrangler_command`). Every migration uses `CREATE ... IF NOT EXISTS`, so a
 re-run is safe; the `triggers_replace` hash of the file makes a changed
 migration re-apply. The end state is the same `migrations/d1/*.sql` the scripts
-use, so nothing needs a second migration mechanism.
-
-`tofu apply` also keeps the `tenants` row of every entry in sync, which is what
-the API and the admin API use to resolve a tenant's database id and namespace.
+use, so nothing needs a second migration mechanism. Rules for writing them are
+in [`migrations/d1/README.md`](../migrations/d1/README.md).
 
 ### Worker secrets
 
@@ -152,24 +145,34 @@ Verified against `cloudflare/cloudflare` **5.29.0** (`tofu providers schema`):
 When the provider ships those resources, each `terraform_data` block becomes one
 resource declaration and nothing else moves.
 
-## Adding a tenant
+## Migrating an environment from per-user databases
 
-```bash
-mise run infra-tenant-add <userId> [email]
-```
+Environments created before the shared data database have one D1 database per
+user, declared in the state as `cloudflare_d1_database.tenant[...]`, with
+`terraform_data.tenant_schema[...]` and `terraform_data.tenant_registry[...]`
+(see `tofu state list`). Their rows move into `elek-<env>-data` in this order:
 
-That appends `- key: <userId>` to `tenants.yaml`, runs `mise run infra-up`, and
-re-applies the tenant schema. By hand it is two steps: append the entry, then
-`mise run infra-up` (the schema is applied by the module, the re-run in the
-script is a belt-and-braces repeat).
-
-Rules:
-
-- The key is the user's ksuid (27 base62 characters) and is immutable: changing
-  it creates a new, empty database and orphans the old one.
-- Never reuse a key.
-- Removing an entry makes the next `tofu apply` **delete** that tenant's D1
-  database, including the user's data. Export it first.
+1. **Detach the old resources from the state.** Run `tofu state rm` on every
+   address from `tofu state list` that names a per-user database or its schema or
+   registry entry. Without this step the next `tofu apply` plans to destroy those
+   databases and their data. The databases stay in Cloudflare.
+2. `mise run infra-up` creates `elek-<env>-data` and applies
+   `migrations/d1/0001_data.sql`.
+3. `mise run db-merge-tenants -- --env <env> --dry-run`, then the same command
+   without `--dry-run`. It reads the legacy databases listed in the control
+   registry and inserts their rows into `elek-<env>-data`. It never modifies or
+   deletes a source, and a repeated run inserts nothing twice.
+4. After the merge and before the Workers deploy, drop the registry and the
+   admin session column that referenced it:
+   ```bash
+   npx wrangler d1 execute elek-<env>-control --remote --command "ALTER TABLE admin_sessions DROP COLUMN tenant_key"
+   npx wrangler d1 execute elek-<env>-control --remote --command "DROP TABLE IF EXISTS tenants"
+   ```
+5. Deploy the Workers: `mise run api-deploy`, `mise run admin-deploy`, and
+   `mise run admin-api-deploy`.
+6. Once the Workers run against `elek-<env>-data`, delete the old per-user
+   databases (`elek-<env>-u-<key>`) by hand with `npx wrangler d1 delete <name>`.
+   They are no longer in the state, so `tofu` will not touch them.
 
 ## First deploy of an environment
 
@@ -178,9 +181,10 @@ and secrets can only be uploaded to Workers that exist, so a new environment is
 deployed in two passes:
 
 1. `tofu apply` with the three secret variables empty (they are skipped). This
-   creates the databases, applies the schemas, creates the indexes and the DNS
-   records (if enabled).
-2. Copy `tofu output -raw control_database_id` and
+   creates the control and data databases, applies the schemas, creates the
+   indexes and the DNS records (if enabled).
+2. Copy `tofu output -raw control_database_id`,
+   `tofu output -raw data_database_id` and
    `tofu output -raw questions_index_name` / `votes_index_name` into the worker
    `wrangler.jsonc` files, then `mise run api-deploy`, `mise run admin-deploy`
    and `mise run admin-api-deploy`.
@@ -190,7 +194,7 @@ deployed in two passes:
 ## Outputs
 
 `tofu output` prints `environment`, `control_database_id`,
-`control_database_name`, `tenant_database_ids`, `tenant_database_names`,
+`control_database_name`, `data_database_id`, `data_database_name`,
 `vectorize_index_names`, `questions_index_name`, `votes_index_name`,
 `api_hostname`, `admin_hostname`, `admin_api_hostname`, `dns_record_ids`,
 `api_worker_name`, `admin_worker_name` and `admin_api_worker_name`.
@@ -218,8 +222,8 @@ placeholder fails before the plan. `tofu apply` needs a real token and is not pa
 
 ## Destroy
 
-`tofu destroy` removes the databases (and their data), the DNS records and the
-secret state. The Vectorize indexes are **not** deleted by a destroy, because
-they hold data the module cannot back up: remove them with
+`tofu destroy` removes the control and data databases (and their data), the DNS
+records and the secret state. The Vectorize indexes are **not** deleted by a
+destroy, because they hold data the module cannot back up: remove them with
 `npx wrangler vectorize delete <name> --force` when the environment is really
 gone.

@@ -2,16 +2,17 @@
  * The vote routes of src/routes/votes.ts, ported from
  * cmd/api/handler/vote/*.go, pkg/data/vote.go and pkg/service/vote.go.
  *
- * A vote is a row in the voter's database, a counter change in the question
- * creator's database and a vector in the shared users index; these tests cover
- * all three through the real handlers.
+ * All users and their rows live in the one shared data database: a vote is a
+ * row in the `votes` table, a counter change on the question's `questions` and
+ * `choices` rows and a vector in the shared users index. These tests cover all
+ * three through the real handlers.
  *
  * Run with `node --test test/votes.test.ts`.
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { Env } from "../src/core.ts";
-import { choiceVotes, insertQuestion, insertUser, insertVote, registerAll, tenantDatabase } from "./vote-fixtures.ts";
+import { choiceVotes, insertQuestion, insertUser, insertVote, registerAll } from "./vote-fixtures.ts";
 import { installFetch, World } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 import { choiceTextOf, myVoteResponse } from "../src/routes/votes.ts";
@@ -28,14 +29,9 @@ after(() => restore());
 const VERA = "vera";
 const WALT = "walt";
 
-let veraDb = "";
-let waltDb = "";
-
-before(async () => {
-  veraDb = await tenantDatabase(env, VERA);
-  waltDb = await tenantDatabase(env, WALT);
-  insertUser(world, veraDb, { id: VERA, name: "Vera" });
-  insertUser(world, waltDb, { id: WALT, name: "Walt", birthdate: Date.UTC(1990, 0, 1) });
+before(() => {
+  insertUser(world, { id: VERA, name: "Vera" });
+  insertUser(world, { id: WALT, name: "Walt", birthdate: Date.UTC(1990, 0, 1) });
 });
 
 describe("voteDelta (pkg/data/vote.go SaveVote branches)", () => {
@@ -96,8 +92,8 @@ describe("model.MyVote", () => {
 });
 
 describe("POST /vote/saveVote", () => {
-  it("stores the vote in the voter's database and moves the question counters", async () => {
-    insertQuestion(world, waltDb, {
+  it("stores the vote for the voter and moves the question counters", async () => {
+    insertQuestion(world, {
       id: "vote-question-1",
       createdBy: WALT,
       text: "Coffee or tea?",
@@ -115,16 +111,15 @@ describe("POST /vote/saveVote", () => {
     assert.equal(answer.status, 200);
     assert.equal(answer.text, "");
 
-    const votes = world.rows(veraDb, "votes");
+    const votes = world.rows("votes").filter((row) => row.user_id === VERA);
     assert.equal(votes.length, 1);
-    assert.equal(votes[0]?.user_id, VERA);
     assert.equal(votes[0]?.question_id, "vote-question-1");
     assert.equal(votes[0]?.choice_id, "vote-question-1-a");
 
-    const [question] = world.rows(waltDb, "questions");
+    const question = world.rows("questions").find((row) => row.id === "vote-question-1");
     assert.equal(question?.votes, 1);
     assert.equal(question?.skips, 0);
-    assert.deepEqual(choiceVotes(world, waltDb, "vote-question-1"), [
+    assert.deepEqual(choiceVotes(world, "vote-question-1"), [
       ["vote-question-1-a", 1],
       ["vote-question-1-b", 0],
     ]);
@@ -151,13 +146,13 @@ describe("POST /vote/saveVote", () => {
     });
     assert.equal(answer.status, 200);
 
-    const votes = world.rows(veraDb, "votes");
+    const votes = world.rows("votes").filter((row) => row.user_id === VERA && row.question_id === "vote-question-1");
     assert.equal(votes.length, 1, "the vote row must be updated, not duplicated");
     assert.equal(votes[0]?.choice_id, "vote-question-1-b");
 
-    const [question] = world.rows(waltDb, "questions");
+    const question = world.rows("questions").find((row) => row.id === "vote-question-1");
     assert.equal(question?.votes, 1, "a changed choice does not count a second vote");
-    assert.deepEqual(choiceVotes(world, waltDb, "vote-question-1"), [
+    assert.deepEqual(choiceVotes(world, "vote-question-1"), [
       ["vote-question-1-a", 0],
       ["vote-question-1-b", 1],
     ]);
@@ -177,7 +172,7 @@ describe("POST /vote/saveVote", () => {
   });
 
   it("counts a skip and later turns it into a vote", async () => {
-    insertQuestion(world, waltDb, {
+    insertQuestion(world, {
       id: "vote-question-2",
       createdBy: WALT,
       choices: [{ id: "vote-question-2-a", text: "yes" }],
@@ -188,7 +183,7 @@ describe("POST /vote/saveVote", () => {
       body: { questionId: "vote-question-2" },
     });
     assert.equal(skipped.status, 200);
-    let question = world.rows(waltDb, "questions").find((row) => row.id === "vote-question-2");
+    let question = world.rows("questions").find((row) => row.id === "vote-question-2");
     assert.equal(question?.skips, 1);
     assert.equal(question?.votes, 0);
 
@@ -197,14 +192,14 @@ describe("POST /vote/saveVote", () => {
       body: { questionId: "vote-question-2", choiceId: "vote-question-2-a" },
     });
     assert.equal(voted.status, 200);
-    question = world.rows(waltDb, "questions").find((row) => row.id === "vote-question-2");
+    question = world.rows("questions").find((row) => row.id === "vote-question-2");
     assert.equal(question?.skips, 0);
     assert.equal(question?.votes, 1);
-    assert.deepEqual(choiceVotes(world, waltDb, "vote-question-2"), [["vote-question-2-a", 1]]);
+    assert.deepEqual(choiceVotes(world, "vote-question-2"), [["vote-question-2-a", 1]]);
   });
 
   it("stores the label of a label-category choice on the voter", async () => {
-    insertQuestion(world, waltDb, {
+    insertQuestion(world, {
       id: "vote-question-label",
       createdBy: WALT,
       category: "label",
@@ -216,7 +211,7 @@ describe("POST /vote/saveVote", () => {
       body: { questionId: "vote-question-label", choiceId: "vote-question-label-a" },
     });
     assert.equal(answer.status, 200);
-    const [user] = world.rows(veraDb, "users");
+    const user = world.rows("users").find((row) => row.id === VERA);
     assert.deepEqual(JSON.parse(String(user?.labels)), ["scifi"]);
   });
 });
@@ -235,7 +230,7 @@ describe("GET /vote/getMyVotes", () => {
         ["vote-question-1", "vote-question-1-b"],
       ],
     );
-    // The question text is a cross-tenant read; the fake D1 has no `IN (...)`
+    // The question text is a cross-user read; the fake D1 has no `IN (...)`
     // parser, so it is covered by the route instead of here (see the comment in
     // the test of readQuestions below).
     assert.equal(typeof body[0]?.id, "string");
@@ -250,8 +245,9 @@ describe("GET /vote/getMyVotes", () => {
 
 describe("GET /vote/{choiceId}/voters", () => {
   it("answers the public projection of the voters of a choice", async () => {
-    insertVote(world, veraDb, { id: "voters-vote-1", userId: VERA, questionId: "voters-question", choiceId: "voters-choice" });
-    insertVote(world, waltDb, { id: "voters-vote-2", userId: WALT, questionId: "voters-question", choiceId: "voters-choice" });
+    insertQuestion(world, { id: "voters-question", createdBy: VERA, choices: [{ id: "voters-choice", text: "yes" }] });
+    insertVote(world, { id: "voters-vote-1", userId: VERA, questionId: "voters-question", choiceId: "voters-choice" });
+    insertVote(world, { id: "voters-vote-2", userId: WALT, questionId: "voters-question", choiceId: "voters-choice" });
 
     const answer = await app.call("GET", "/vote/voters-choice/voters", { userId: VERA });
     assert.equal(answer.status, 200);
@@ -279,10 +275,12 @@ describe("GET /vote/{choiceId}/voters", () => {
 
 describe("GET /user/{id}/similarity", () => {
   it("answers the percentage of the questions both users answered the same way", async () => {
-    insertVote(world, veraDb, { id: "sim-vote-1", userId: VERA, questionId: "sim-q1", choiceId: "sim-c1" });
-    insertVote(world, veraDb, { id: "sim-vote-2", userId: VERA, questionId: "sim-q2", choiceId: "sim-c2" });
-    insertVote(world, waltDb, { id: "sim-vote-3", userId: WALT, questionId: "sim-q1", choiceId: "sim-c1" });
-    insertVote(world, waltDb, { id: "sim-vote-4", userId: WALT, questionId: "sim-q2", choiceId: "sim-c9" });
+    insertQuestion(world, { id: "sim-q1", createdBy: VERA, choices: [{ id: "sim-c1", text: "a" }] });
+    insertQuestion(world, { id: "sim-q2", createdBy: VERA, choices: [{ id: "sim-c2", text: "b" }] });
+    insertVote(world, { id: "sim-vote-1", userId: VERA, questionId: "sim-q1", choiceId: "sim-c1" });
+    insertVote(world, { id: "sim-vote-2", userId: VERA, questionId: "sim-q2", choiceId: "sim-c2" });
+    insertVote(world, { id: "sim-vote-3", userId: WALT, questionId: "sim-q1", choiceId: "sim-c1" });
+    insertVote(world, { id: "sim-vote-4", userId: WALT, questionId: "sim-q2", choiceId: "sim-c9" });
 
     const answer = await app.call("GET", `/user/${WALT}/similarity`, { userId: VERA });
     assert.equal(answer.status, 200);
@@ -295,8 +293,7 @@ describe("GET /user/{id}/similarity", () => {
 
   it("omits the percentage when the two users have nothing in common", async () => {
     const zoe = "zoe";
-    const zoeDb = await tenantDatabase(env, zoe);
-    insertUser(world, zoeDb, { id: zoe, name: "Zoe" });
+    insertUser(world, { id: zoe, name: "Zoe" });
     const answer = await app.call("GET", `/user/${zoe}/similarity`, { userId: VERA });
     assert.equal(answer.status, 200);
     assert.deepEqual(answer.body, {});

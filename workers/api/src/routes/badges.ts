@@ -6,8 +6,8 @@
  * | ------ | ------------------- | --------------------------------------------- |
  * | GET    | /badge/{userID}     | []model.UserBadgeResponse, `null` when there is none |
  *
- * The rows live in the user's own database, so this is one registry lookup and one
- * query — no fan-out. The answer is the Go `model.UserBadgeResponse` list
+ * The rows live in `badges`: one query keyed by the user id. The answer is the Go
+ * `model.UserBadgeResponse` list
  * (`{badge, meta?, expiresAt?}`), not the stored rows: the Go repository decoded
  * the documents straight into that struct, so `id`, `user` and `createdAt` never
  * reached the client (see data/badges.ts).

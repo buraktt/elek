@@ -23,15 +23,9 @@ registerAuth(app.router);
 const restore = installFetch(world);
 after(() => restore());
 
-/** The tenant database id of a registered user. */
-function databaseOf(userId: string): string {
-  const databaseId = world.databaseOf(userId);
-  assert.ok(databaseId !== null, `no tenant database for ${userId}`);
-  return databaseId;
-}
-
-function rows(table: string, databaseId: string): Row[] {
-  return world.rows(databaseId, table);
+/** The rows of a table that belong to a user, by their user_id column. */
+function ownedRows(table: string, userId: string): Row[] {
+  return world.rows(table).filter((row) => row.user_id === userId);
 }
 
 async function register(email: string): Promise<RouteAnswer> {
@@ -60,7 +54,7 @@ describe("register", () => {
     assert.equal(errorCodeOf(answer), "INVALID_EMAIL");
   });
 
-  it("provisions the tenant database, the user row and the email identity", async () => {
+  it("creates the user row and the email identity in the data database", async () => {
     const answer = await register("anna@example.com");
     assert.equal(answer.status, 200);
     const body = answer.body as { accessToken: string; refreshToken: string };
@@ -68,35 +62,33 @@ describe("register", () => {
     assert.match(body.refreshToken, /^[0-9a-f]{64}$/);
 
     const userId = await verifyAccessToken(env, body.accessToken);
-    const databaseId = databaseOf(userId);
 
-    const [user] = rows("users", databaseId);
+    const [user] = world.rows("users").filter((row) => row.id === userId);
     assert.equal(user?.id, userId);
     assert.equal(user?.state, "register");
     assert.equal(user?.is_active, 1);
 
-    const [identity] = rows("identities", databaseId);
+    const [identity] = ownedRows("identities", userId);
     assert.equal(identity?.provider, "email");
     assert.equal(identity?.identity, "anna@example.com");
     assert.equal(identity?.user_id, userId);
     assert.match(String(identity?.password), /^pbkdf2-sha256\$/);
 
-    const tokens = rows("refresh_tokens", databaseId);
+    const tokens = ownedRows("refresh_tokens", userId);
     assert.equal(tokens.length, 1);
     assert.match(String(tokens[0]?.id), /^[0-9a-f]{64}$/);
     assert.equal(tokens[0]?.user_id, userId);
   });
 
   it("answers an empty 200 when the address already has an identity", async () => {
-    const userId = await registerUser("twice@example.com");
-    const databaseId = databaseOf(userId);
-    const before = rows("users", databaseId).length + rows("identities", databaseId).length;
+    await registerUser("twice@example.com");
+    const before = world.rows("users").length + world.rows("identities").length;
 
     const again = await register("twice@example.com");
     assert.equal(again.status, 200);
     assert.equal(again.text, "");
 
-    const afterCount = rows("users", databaseId).length + rows("identities", databaseId).length;
+    const afterCount = world.rows("users").length + world.rows("identities").length;
     assert.equal(afterCount, before);
   });
 });
@@ -130,14 +122,13 @@ describe("loginWithEmail", () => {
     const body = answer.body as { accessToken: string; refreshToken: string };
     const userId = await verifyAccessToken(env, body.accessToken);
     assert.match(body.refreshToken, /^[0-9a-f]{64}$/);
-    assert.equal(rows("refresh_tokens", databaseOf(userId)).length, 2);
+    assert.equal(ownedRows("refresh_tokens", userId).length, 2);
   });
 });
 
 describe("refreshAccessToken", () => {
   it("rotates the token and rejects the presented one afterwards", async () => {
     const userId = await registerUser("refresh@example.com");
-    const databaseId = databaseOf(userId);
 
     const login = await app.call("POST", "/user/loginWithEmail", {
       body: { email: "refresh@example.com", password: "123456" },
@@ -161,7 +152,7 @@ describe("refreshAccessToken", () => {
     assert.equal(second.status, 200);
 
     // Two logins (register, login) created two tokens; each rotation replaces one.
-    assert.equal(rows("refresh_tokens", databaseId).length, 2);
+    assert.equal(ownedRows("refresh_tokens", userId).length, 2);
   });
 
   it("rejects an unknown or empty token with INVALID_REFRESH_TOKEN", async () => {

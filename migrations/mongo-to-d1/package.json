@@ -2,7 +2,7 @@
   "name": "elek-mongo-to-d1",
   "version": "0.1.0",
   "private": true,
-  "description": "Import a MongoDB database or mongoexport dump into the elek D1 layout (control registry plus one database per user)",
+  "description": "Import a MongoDB database or mongoexport dump into the elek D1 layout (one shared data database plus the control database)",
   "type": "module",
   "engines": {
     "node": ">=20"

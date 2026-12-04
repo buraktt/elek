@@ -7,20 +7,15 @@
  */
 
 export interface Env {
-  /** Control-plane D1 database: the tenant registry and the admin users. */
+  /** Control D1 database: admin users and admin sessions. */
   CONTROL_DB: D1Database;
-  /**
-   * Local development only: one bound database stands in for every tenant
-   * database, because the D1 HTTP API has no local equivalent. Enabled by
-   * LOCAL_TENANTS=1 in wrangler.jsonc (never set in prod).
-   */
-  TENANT_DB_LOCAL?: D1Database;
-  LOCAL_TENANTS?: string;
-  /** dev | prod, used in tenant database names. */
+  /** Data D1 database: every product table, rows keyed by user_id. */
+  DATA_DB: D1Database;
+  /** dev | prod. */
   ENVIRONMENT: string;
-  /** Cloudflare account that owns the tenant databases and the Vectorize indexes. */
+  /** Cloudflare account that owns the Vectorize indexes. */
   CLOUDFLARE_ACCOUNT_ID: string;
-  /** D1 + Vectorize token; also needed to provision a tenant database at registration. */
+  /** Vectorize token. */
   CLOUDFLARE_API_TOKEN: string;
   /** Base64(PEM) RSA keys of the access tokens. */
   JWT_PRIVATE_KEY: string;

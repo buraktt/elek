@@ -1,38 +1,22 @@
 #!/usr/bin/env node
 /**
  * mongo-to-d1: import a MongoDB database (or a directory of `mongoexport`
- * output) into the elek D1 layout — the control database with the tenant
- * registry and admin accounts, plus one database per user.
+ * output) into the elek D1 layout: the shared data database `elek-<env>-data`
+ * and the control database `elek-<env>-control` with the admin accounts.
  *
  * Usage: see README.md or `node index.mjs --help`.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { COLLECTIONS, COLLECTION_NAMES, TENANT_DEPENDENCIES, collectionByName } from "./lib/collections.mjs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { COLLECTIONS, COLLECTION_NAMES, DEPENDENCIES, collectionByName } from "./lib/collections.mjs";
 import { createD1Client } from "./lib/d1-api.mjs";
-import { applyPlan, loadExistingRegistry } from "./lib/apply.mjs";
-import {
-  controlDatabaseName,
-  controlSqlFile,
-  resolveRegistryIds,
-  tenantFileNames,
-  tenantSqlFile,
-} from "./lib/emit.mjs";
+import { applyPlan } from "./lib/apply.mjs";
+import { controlDatabaseName, controlSqlFile, dataDatabaseName, dataSqlFile } from "./lib/emit.mjs";
 import { buildPlan } from "./lib/transform.mjs";
 import { readDumpDirectory, readMongoDatabase } from "./lib/source.mjs";
-import { splitSqlStatements } from "./lib/sql.mjs";
 
-const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
-const MIGRATIONS_DIR = resolve(TOOL_DIR, "../d1");
-/** Every tenant migration (`NNNN_tenant*.sql`), in order. */
-const TENANT_SCHEMA_PATHS = readdirSync(MIGRATIONS_DIR)
-  .filter((name) => /^\d{4}_tenant.*\.sql$/.test(name))
-  .sort()
-  .map((name) => join(MIGRATIONS_DIR, name));
-
-const BOOLEAN_FLAGS = new Set(["apply", "dry-run", "help", "placeholder-tenant-ids"]);
-const VALUE_FLAGS = new Set(["input", "out", "mongo-uri", "mongo-db", "only", "env", "tenant-ids"]);
+const BOOLEAN_FLAGS = new Set(["apply", "dry-run", "help"]);
+const VALUE_FLAGS = new Set(["input", "out", "mongo-uri", "mongo-db", "only", "env"]);
 
 class UsageError extends Error {}
 
@@ -48,14 +32,13 @@ Input (exactly one):
 Output:
   --out <dir>              dump directory (default: out)
   --apply                  write through the Cloudflare D1 HTTP API instead of SQL files
-                           (needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN)
-  --tenant-ids <file>      JSON map/list of tenantKey -> D1 database id for dump mode
-  --placeholder-tenant-ids dump mode without real ids: emit deterministic placeholder UUIDs
+                           (needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN; the
+                           databases must already exist)
 
 Selection and behaviour:
   --only a,b,c             import a subset of collections (default: all)
   --env dev|prod           D1 naming environment (default: dev)
-  --dry-run                report rows per collection/tenant, write nothing
+  --dry-run                report rows per collection, write nothing
   -h, --help               this text
 
 Collections: ${COLLECTION_NAMES.join(", ")}
@@ -66,7 +49,6 @@ function parseArguments(argv) {
     apply: false,
     dryRun: false,
     help: false,
-    placeholderTenantIds: false,
     only: [],
   };
   for (let index = 0; index < argv.length; index += 1) {
@@ -87,7 +69,6 @@ function parseArguments(argv) {
       if (name === "apply") options.apply = true;
       if (name === "dry-run") options.dryRun = true;
       if (name === "help") options.help = true;
-      if (name === "placeholder-tenant-ids") options.placeholderTenantIds = true;
       continue;
     }
     if (!VALUE_FLAGS.has(name)) {
@@ -125,9 +106,6 @@ function parseArguments(argv) {
         break;
       case "env":
         options.env = value;
-        break;
-      case "tenant-ids":
-        options.tenantIds = value;
         break;
       default:
         throw new UsageError(`unknown flag --${name}`);
@@ -167,12 +145,6 @@ function normalizeOptions(options) {
       only.push(collection.name);
     }
   }
-  if (options.apply && options.placeholderTenantIds) {
-    throw new UsageError("--placeholder-tenant-ids is only for dump mode; --apply creates real databases");
-  }
-  if (options.tenantIds !== undefined && !existsSync(options.tenantIds)) {
-    throw new UsageError(`--tenant-ids ${options.tenantIds} does not exist`);
-  }
   if (options.apply) {
     const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID ?? "").trim();
     const token = (process.env.CLOUDFLARE_API_TOKEN ?? "").trim();
@@ -180,68 +152,11 @@ function normalizeOptions(options) {
     if (accountId.length === 0) missing.push("CLOUDFLARE_ACCOUNT_ID");
     if (token.length === 0) missing.push("CLOUDFLARE_API_TOKEN");
     if (missing.length > 0) {
-      throw new UsageError(
-        `--apply needs ${missing.join(" and ")} in the environment (the D1 HTTP API is used to create and write databases)`,
-      );
+      throw new UsageError(`--apply needs ${missing.join(" and ")} in the environment (the D1 HTTP API is used to write rows)`);
     }
     return { ...options, input, mongoUri, env, only, accountId, token };
   }
   return { ...options, input, mongoUri, env, only };
-}
-
-function readTenantIds(path) {
-  let parsed;
-  try {
-    parsed = JSON.parse(readFileSync(path, "utf8"));
-  } catch (error) {
-    throw new UsageError(`--tenant-ids ${path} is not valid JSON: ${error.message}`);
-  }
-  const ids = new Map();
-  const add = (key, value, index) => {
-    if (typeof key !== "string" || key.length === 0) {
-      throw new UsageError(`--tenant-ids ${path}: entry ${index} has no tenant key`);
-    }
-    if (typeof value !== "string" || value.length === 0) {
-      throw new UsageError(`--tenant-ids ${path}: tenant ${key} has no database id`);
-    }
-    ids.set(key, value);
-  };
-  const readEntry = (entry, index) => {
-    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
-      throw new UsageError(`--tenant-ids ${path}: entry ${index} is not an object`);
-    }
-    add(
-      entry.tenantKey ?? entry.tenant_key ?? entry.key,
-      entry.databaseId ?? entry.d1_database_id ?? entry.database_id ?? entry.id,
-      index,
-    );
-  };
-
-  if (Array.isArray(parsed)) {
-    parsed.forEach(readEntry);
-  } else if (parsed !== null && typeof parsed === "object") {
-    for (const [key, value] of Object.entries(parsed)) {
-      if (typeof value === "string") {
-        add(key, value, key);
-      } else {
-        readEntry({ tenantKey: key, ...value }, key);
-      }
-    }
-  } else {
-    throw new UsageError(`--tenant-ids ${path}: expected a JSON object or array`);
-  }
-  return ids;
-}
-
-function schemaVersion() {
-  try {
-    return TENANT_SCHEMA_PATHS.reduce(
-      (total, path) => total + splitSqlStatements(readFileSync(path, "utf8")).length,
-      0,
-    );
-  } catch {
-    return 0;
-  }
 }
 
 function collectionReport(plan, source) {
@@ -275,14 +190,17 @@ function printCollectionSummary(plan, source, only = []) {
   }
 }
 
-function printTenantSummary(plan) {
-  const tenants = [...plan.tenants.values()].filter(
-    (tenant) => tenant.statements.length + tenant.votes.length > 0 || tenant.registry,
-  );
-  console.log(`tenants: ${tenants.length}`);
-  for (const tenant of tenants) {
-    const counts = [...tenant.counts.entries()].map(([table, count]) => `${table}=${count}`).join(" ");
-    console.log(`  ${tenant.tenantKey} -> ${tenant.databaseName} (${counts || "no rows"})`);
+function printPasswordResets(plan, filePath) {
+  const emails = [...plan.passwordResets].sort();
+  if (emails.length === 0) {
+    return;
+  }
+  console.log(`admin accounts that need a password reset: ${emails.length}${filePath ? ` (${filePath})` : ""}`);
+  for (const email of emails.slice(0, 10)) {
+    console.log(`  ${email}`);
+  }
+  if (emails.length > 10) {
+    console.log(`  ... ${emails.length - 10} more`);
   }
 }
 
@@ -300,42 +218,25 @@ function printWarnings(plan, limit = 12) {
   }
 }
 
-function printPasswordResets(plan, filePath) {
-  const emails = [...plan.passwordResets].sort();
-  if (emails.length === 0) {
-    return;
-  }
-  console.log(`admin accounts that need a password reset: ${emails.length}${filePath ? ` (${filePath})` : ""}`);
-  for (const email of emails.slice(0, 10)) {
-    console.log(`  ${email}`);
-  }
-  if (emails.length > 10) {
-    console.log(`  ... ${emails.length - 10} more`);
-  }
-}
-
 function printNotes(options, source) {
   console.log(`source: ${source.kind} ${source.label}`);
-  console.log(`environment: ${options.env} (control database ${controlDatabaseName(options.env)})`);
-  if (options.only.length > 0) {
-    for (const collection of options.only) {
-      const dependencies = TENANT_DEPENDENCIES.get(collection) ?? [];
-      const omitted = dependencies.filter((dependency) => !options.only.includes(dependency));
-      if (omitted.length > 0) {
-        console.log(
-          `note: --only ${collection} does not import ${omitted.join(", ")}; its rows apply only when those ` +
-            `rows already exist in the target tenant databases`,
-        );
-      }
+  console.log(
+    `environment: ${options.env} (data database ${dataDatabaseName(options.env)}, ` +
+      `control database ${controlDatabaseName(options.env)})`,
+  );
+  for (const collection of options.only) {
+    const dependencies = DEPENDENCIES.get(collection) ?? [];
+    const omitted = dependencies.filter((dependency) => !options.only.includes(dependency));
+    if (omitted.length > 0) {
+      console.log(
+        `note: --only ${collection} does not import ${omitted.join(", ")}; its rows apply only when those ` +
+          `rows already exist in ${dataDatabaseName(options.env)}`,
+      );
     }
   }
 }
 
-function writeReport(path, report) {
-  writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`);
-}
-
-function reportFor({ plan, source, options, registryIds = new Map(), fileNames = new Map(), mode }) {
+function reportFor({ plan, source, options, mode }) {
   return {
     tool: "migrations/mongo-to-d1",
     generatedAt: new Date().toISOString(),
@@ -343,17 +244,10 @@ function reportFor({ plan, source, options, registryIds = new Map(), fileNames =
     env: options.env,
     source: { kind: source.kind, label: source.label },
     collections: collectionReport(plan, source),
-    tenants: [...plan.tenants.values()]
-      .filter((tenant) => tenant.statements.length + tenant.votes.length > 0 || tenant.registry)
-      .map((tenant) => ({
-        tenantKey: tenant.tenantKey,
-        databaseName: tenant.databaseName,
-        databaseId: registryIds.get(tenant.tenantKey) ?? null,
-        registry: tenant.registry,
-        file: fileNames.get(tenant.tenantKey) ?? null,
-        rows: tenant.statements.length + tenant.votes.length,
-        counts: Object.fromEntries(tenant.counts),
-      })),
+    data: {
+      databaseName: dataDatabaseName(options.env),
+      counts: Object.fromEntries(plan.data.counts),
+    },
     control: {
       databaseName: controlDatabaseName(options.env),
       counts: Object.fromEntries(plan.control.counts),
@@ -363,54 +257,15 @@ function reportFor({ plan, source, options, registryIds = new Map(), fileNames =
   };
 }
 
-function writeDump({ plan, source, options, tenantIds }) {
-  const { rows: registry, missing } = resolveRegistryIds(plan, tenantIds, {
-    placeholder: options.placeholderTenantIds,
-  });
-  if (missing.length > 0) {
-    throw new UsageError(
-      `no D1 database id for ${missing.length} tenant(s): ${missing.slice(0, 10).join(", ")}` +
-        `${missing.length > 10 ? ", ..." : ""}. ` +
-        `Export the control registry with "wrangler d1 execute ${controlDatabaseName(options.env)} --remote ` +
-        `--command 'SELECT tenant_key, d1_database_id FROM tenants'" into a JSON file and pass --tenant-ids <file>, ` +
-        `or use --placeholder-tenant-ids for a rehearsal dump.`,
-    );
-  }
-
-  const outDir = resolve(options.out);
+function writeReviewFiles(plan, source, options, outDir, mode) {
   mkdirSync(outDir, { recursive: true });
-  const registryIds = new Map(registry.map((row) => [row.tenant_key, row.d1_database_id]));
-  const fileNames = tenantFileNames(plan);
-
-  writeFileSync(join(outDir, "control.sql"), controlSqlFile(plan, registry));
-  let tenantFiles = 0;
-  for (const tenant of plan.tenants.values()) {
-    if (tenant.statements.length + tenant.votes.length === 0) {
-      continue;
-    }
-    const fileName = fileNames.get(tenant.tenantKey);
-    writeFileSync(join(outDir, fileName), tenantSqlFile(plan, tenant, { fileName }));
-    tenantFiles += 1;
-  }
-
   const resetPath = join(outDir, "users-needing-password-reset.txt");
   writeFileSync(resetPath, [...plan.passwordResets].sort().map((email) => `${email}\n`).join(""));
-
-  writeReport(
+  writeFileSync(
     join(outDir, "report.json"),
-    reportFor({ plan, source, options, registryIds, fileNames, mode: "dump" }),
+    `${JSON.stringify(reportFor({ plan, source, options, mode }), null, 2)}\n`,
   );
-
-  console.log("");
-  printCollectionSummary(plan, source, options.only);
-  console.log("");
-  printTenantSummary(plan);
-  console.log("");
-  printPasswordResets(plan, resetPath);
-  printWarnings(plan);
-  console.log("");
-  console.log(`wrote control.sql and ${tenantFiles} tenant file(s) to ${outDir}`);
-  console.log(`apply a file with: wrangler d1 execute <database> --remote --file <file>`);
+  return resetPath;
 }
 
 async function run() {
@@ -426,37 +281,11 @@ async function run() {
       ? readDumpDirectory(options.input, COLLECTIONS)
       : await readMongoDatabase(options.mongoUri, options.mongoDb ?? process.env.MONGO_DB ?? "elek", COLLECTIONS);
 
-  const tenantIds = options.tenantIds !== undefined ? readTenantIds(options.tenantIds) : new Map();
-
-  let client = null;
-  let registry = new Map();
-  if (options.apply && !options.dryRun) {
-    client = createD1Client({ accountId: options.accountId, token: options.token });
-    const controlDatabaseId = await client.findDatabaseId(controlDatabaseName(options.env));
-    if (controlDatabaseId === undefined) {
-      throw new Error(
-        `control database ${controlDatabaseName(options.env)} does not exist; ` +
-          `apply migrations/d1/0001_control.sql first (mise run db-migrate-remote)`,
-      );
-    }
-    registry = await loadExistingRegistry(client, controlDatabaseId);
-  }
-
-  const plan = buildPlan({
-    source,
-    env: options.env,
-    collections: options.only,
-    extraTenantKeys: [...tenantIds.keys(), ...registry.keys()],
-    schemaVersion: schemaVersion(),
-  });
+  const plan = buildPlan({ source, env: options.env, collections: options.only });
 
   for (const collection of options.only) {
     if (!source.present.has(collection)) {
-      plan.warnings.push({
-        collection,
-        id: "",
-        reason: `collection is not in the source ${source.label}`,
-      });
+      plan.warnings.push({ collection, id: "", reason: `collection is not in the source ${source.label}` });
     }
   }
 
@@ -467,47 +296,39 @@ async function run() {
     console.log("");
     printCollectionSummary(plan, source, options.only);
     console.log("");
-    printTenantSummary(plan);
-    console.log("");
     printPasswordResets(plan, null);
     printWarnings(plan);
     return;
   }
 
+  const outDir = resolve(options.out ?? "out");
+
   if (options.apply) {
-    const result = await applyPlan({
-      client,
-      plan,
-      tenantSchemaPaths: TENANT_SCHEMA_PATHS,
-      log: (message) => console.log(message),
-    });
-    const outDir = resolve(options.out);
-    mkdirSync(outDir, { recursive: true });
-    const resetPath = join(outDir, "users-needing-password-reset.txt");
-    writeFileSync(resetPath, [...plan.passwordResets].sort().map((email) => `${email}\n`).join(""));
-    const registryIds = new Map([...result.registry.entries()].map(([key, entry]) => [key, entry.databaseId]));
-    writeReport(
-      join(outDir, "report.json"),
-      reportFor({ plan, source, options, registryIds, mode: "apply" }),
-    );
+    const client = createD1Client({ accountId: options.accountId, token: options.token });
+    await applyPlan({ client, plan, log: (message) => console.log(message) });
+    const resetPath = writeReviewFiles(plan, source, options, outDir, "apply");
 
     console.log("");
     printCollectionSummary(plan, source, options.only);
     console.log("");
-    for (const tenant of result.tenants) {
-      console.log(
-        `  ${tenant.created ? "created" : "reused "} ${tenant.databaseName} (${tenant.rows} rows, id ${tenant.databaseId})`,
-      );
-    }
-    console.log("");
     printPasswordResets(plan, resetPath);
     printWarnings(plan);
-    console.log("");
-    console.log(`applied to control database ${controlDatabaseName(options.env)} and ${result.tenants.length} tenant database(s)`);
     return;
   }
 
-  writeDump({ plan, source, options, tenantIds });
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "data.sql"), dataSqlFile(plan));
+  writeFileSync(join(outDir, "control.sql"), controlSqlFile(plan));
+  const resetPath = writeReviewFiles(plan, source, options, outDir, "dump");
+
+  console.log("");
+  printCollectionSummary(plan, source, options.only);
+  console.log("");
+  printPasswordResets(plan, resetPath);
+  printWarnings(plan);
+  console.log("");
+  console.log(`wrote data.sql and control.sql to ${outDir}`);
+  console.log(`apply with: wrangler d1 execute <database> --remote --file <file>`);
 }
 
 run().catch((error) => {

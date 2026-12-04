@@ -3,12 +3,9 @@
  *
  * The tests run the real handlers, the real data modules and the real SQL
  * against test/fake-d1.ts, so a renamed column or a wrong JSON shape fails here.
- * A "user" is a tenant database plus one row in its `users` table; questions,
- * votes, reactions and categories are inserted straight into the row arrays the
- * fake serves (the fake returns the live arrays).
+ * A "user" is one row in the `users` table of the shared DATA_DB; questions,
+ * votes, reactions and categories are inserted straight into their tables.
  */
-import type { Env } from "../src/core.ts";
-import { provisionTenant } from "../src/d1.ts";
 import type { Router } from "../src/http.ts";
 import { registerCategories } from "../src/routes/categories.ts";
 import { registerQuestions } from "../src/routes/questions.ts";
@@ -24,15 +21,10 @@ export function registerAll(router: Router): void {
   registerReactions(router);
 }
 
-/** Provision the tenant database of a user id and answer its database id. */
-export async function tenantDatabase(env: Env, userId: string): Promise<string> {
-  return (await provisionTenant(env, userId)).databaseId;
-}
-
 export interface SeedUser {
   id: string;
   name?: string;
-  /** Unix milliseconds, the tenant schema's INTEGER birthdate. */
+  /** Unix milliseconds, the schema's INTEGER birthdate. */
   birthdate?: number;
   categories?: string[];
   labels?: string[];
@@ -41,9 +33,9 @@ export interface SeedUser {
 }
 
 /** The `users` row registration writes (POST /user/register does this in auth.test.ts). */
-export function insertUser(world: World, databaseId: string, user: SeedUser): Row {
+export function insertUser(world: World, user: SeedUser): Row {
   const now = Date.now();
-  const row: Row = {
+  return world.insert("users", {
     id: user.id,
     is_active: 1,
     state: "done",
@@ -63,9 +55,7 @@ export function insertUser(world: World, databaseId: string, user: SeedUser): Ro
     notify_on_publish: 0,
     notify_on_follow: 0,
     notify_on_reply: 0,
-  };
-  world.rows(databaseId, "users").push(row);
-  return row;
+  });
 }
 
 export interface SeedQuestion {
@@ -85,9 +75,9 @@ export interface SeedQuestion {
 }
 
 /** A `questions` row and one `choices` row per choice, in the given order. */
-export function insertQuestion(world: World, databaseId: string, question: SeedQuestion): Row {
+export function insertQuestion(world: World, question: SeedQuestion): Row {
   const now = question.createdAt ?? Date.now();
-  const row: Row = {
+  const row = world.insert("questions", {
     id: question.id,
     is_active: question.isActive === false ? 0 : 1,
     text: question.text ?? `text of ${question.id}`,
@@ -105,10 +95,9 @@ export function insertQuestion(world: World, databaseId: string, question: SeedQ
     approved_by: null,
     sentence: null,
     target_label: question.targetLabel ?? null,
-  };
-  world.rows(databaseId, "questions").push(row);
+  });
   (question.choices ?? []).forEach((choice, position) => {
-    world.rows(databaseId, "choices").push({
+    world.insert("choices", {
       id: choice.id,
       question_id: question.id,
       text: choice.text,
@@ -121,27 +110,24 @@ export function insertQuestion(world: World, databaseId: string, question: SeedQ
 }
 
 /** `[id, votes]` of the question's `choices` rows, in display order. */
-export function choiceVotes(world: World, databaseId: string, questionId: string): Array<[string, number]> {
+export function choiceVotes(world: World, questionId: string): Array<[string, number]> {
   return world
-    .rows(databaseId, "choices")
+    .rows("choices")
     .filter((row) => row.question_id === questionId)
     .sort((left, right) => Number(left.position) - Number(right.position))
     .map((row) => [String(row.id), Number(row.votes)]);
 }
 
-/** A `votes` row in the voter's own database. */
+/** A `votes` row. */
 export function insertVote(
   world: World,
-  databaseId: string,
   vote: { id: string; userId: string; questionId: string; choiceId?: string; createdAt?: number },
 ): Row {
-  const row: Row = {
+  return world.insert("votes", {
     id: vote.id,
     user_id: vote.userId,
     question_id: vote.questionId,
     choice_id: vote.choiceId ?? null,
     created_at: vote.createdAt ?? Date.now(),
-  };
-  world.rows(databaseId, "votes").push(row);
-  return row;
+  });
 }

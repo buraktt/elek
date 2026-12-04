@@ -1,5 +1,5 @@
 /**
- * The `images` collection of the caller's tenant database.
+ * The `images` collection of the shared data database.
  *
  * The Go flow was two requests: `uploadImage` inserts a row and presigns an S3
  * PUT, the client uploads straight to S3, then `finalizeUploadImage` flips
@@ -9,7 +9,7 @@
  */
 import type { Env } from "../core.ts";
 import { nowMillis } from "../core.ts";
-import { exec, queryAll, queryOne } from "../d1.ts";
+import { exec, queryAll, queryOne, type Row } from "../d1.ts";
 import { flag, imageFromRow, type Image } from "../rows.ts";
 
 const COLUMNS = "id, created_by, is_uploaded, created_at, uploaded_at, path, thumbnail_path, is_safe";
@@ -25,18 +25,9 @@ export interface NewImage {
 }
 
 /** Insert a pending image row (`isUploaded` false, `isSafe` false — the Go defaults). */
-export async function createImage(env: Env, databaseId: string, input: NewImage): Promise<Image> {
+export async function createImage(env: Env, input: NewImage): Promise<Image> {
   const createdAt = nowMillis();
-  await exec(env, databaseId, INSERT, [
-    input.id,
-    input.createdBy,
-    0,
-    createdAt,
-    null,
-    input.path,
-    "",
-    0,
-  ]);
+  await exec(env, INSERT, [input.id, input.createdBy, 0, createdAt, null, input.path, "", 0]);
   return {
     id: input.id,
     createdBy: input.createdBy,
@@ -48,14 +39,14 @@ export async function createImage(env: Env, databaseId: string, input: NewImage)
 }
 
 /** The image row, or null when it does not exist (a miss is not an error). */
-export async function findImage(env: Env, databaseId: string, id: string): Promise<Image | null> {
-  const row = await queryOne(env, databaseId, SELECT_BY_ID, [id]);
+export async function findImage(env: Env, id: string): Promise<Image | null> {
+  const row = await queryOne<Row>(env, SELECT_BY_ID, [id]);
   return row === null ? null : imageFromRow(row);
 }
 
 /** Every image one user uploaded, newest first. */
-export async function findImagesByCreator(env: Env, databaseId: string, createdBy: string): Promise<Image[]> {
-  const rows = await queryAll(env, databaseId, SELECT_BY_CREATOR, [createdBy]);
+export async function findImagesByCreator(env: Env, createdBy: string): Promise<Image[]> {
+  const rows = await queryAll<Row>(env, SELECT_BY_CREATOR, [createdBy]);
   return rows.map((row) => imageFromRow(row));
 }
 
@@ -66,28 +57,22 @@ export async function findImagesByCreator(env: Env, databaseId: string, createdB
  */
 export async function markImageUploaded(
   env: Env,
-  databaseId: string,
   input: { id: string; createdBy: string; uploadedAt?: number },
 ): Promise<Image | null> {
   const uploadedAt = input.uploadedAt ?? nowMillis();
-  const changes = await exec(
-    env,
-    databaseId,
-    "UPDATE images SET is_uploaded = ?, uploaded_at = ? WHERE id = ? AND created_by = ?",
-    [1, uploadedAt, input.id, input.createdBy],
-  );
+  const changes = await exec(env, "UPDATE images SET is_uploaded = ?, uploaded_at = ? WHERE id = ? AND created_by = ?", [
+    1,
+    uploadedAt,
+    input.id,
+    input.createdBy,
+  ]);
   if (changes === 0) {
     return null;
   }
-  return findImage(env, databaseId, input.id);
+  return findImage(env, input.id);
 }
 
 /** Set the moderation verdict (used by the thumbnail/moderation worker, not by the API). */
-export async function setImageSafe(
-  env: Env,
-  databaseId: string,
-  id: string,
-  isSafe: boolean,
-): Promise<number> {
-  return exec(env, databaseId, "UPDATE images SET is_safe = ? WHERE id = ?", [flag(isSafe), id]);
+export async function setImageSafe(env: Env, id: string, isSafe: boolean): Promise<number> {
+  return exec(env, "UPDATE images SET is_safe = ? WHERE id = ?", [flag(isSafe), id]);
 }

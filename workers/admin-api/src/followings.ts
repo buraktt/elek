@@ -2,27 +2,17 @@
  * /api/followings and /api/following/<followingId>.
  *
  * Ported from admin/src/server/followings.ts. The list joins the follower's
- * name from the tenant's `users` table and falls back to the user id, like the
- * `$ifNull` in the old aggregation. The tenant schema has no `updated_at`
- * column on followings, so updates do not touch one.
+ * name from `users` and falls back to the user id, like the old `$ifNull`.
+ * The followings table has no `updated_at` column, so updates do not touch one.
  */
-import type { Env } from "./env.ts";
-import type { QueryParam, Row } from "./d1.ts";
+import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { findAcrossTenants, fanOutWithTenant } from "./fanout.ts";
-import {
-  filtersFrom,
-  intValue,
-  jsonResponse,
-  nonEmptyString,
-  notFound,
-  readJsonBody,
-  stringValue,
-} from "./http.ts";
+import { filtersFrom, intValue, jsonResponse, nonEmptyString, notFound, readJsonBody, stringValue } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
-import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIdDesc } from "./pagination.ts";
-import { readIsoOrNow, readText } from "./rows.ts";
+import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
+import { likePattern, readIsoOrNow, readText } from "./rows.ts";
+import type { Env } from "./env.ts";
 
 const FOLLOWING_COLUMNS = "id, user_id, type, parent_id, created_at";
 
@@ -43,11 +33,11 @@ export interface FollowingDetail {
   createdAt: string;
 }
 
-export function mapFollowingListItem(row: Row, userName: string): FollowingListItem {
+export function mapFollowingListItem(row: Row): FollowingListItem {
   return {
     _id: readText(row, "id"),
     user: readText(row, "user_id"),
-    userName,
+    userName: readText(row, "user_name"),
     type: readText(row, "type") || "question",
     parent: readText(row, "parent_id"),
     createdAt: readIsoOrNow(row, "created_at"),
@@ -64,16 +54,8 @@ export function mapFollowingDetail(row: Row): FollowingDetail {
   };
 }
 
-async function findFollowing(env: Env, followingId: string): Promise<{ databaseId: string; row: Row } | null> {
-  const owner = await findAcrossTenants(env, (tenant) =>
-    queryOne<Row>(env, tenant.databaseId, `SELECT ${FOLLOWING_COLUMNS} FROM followings WHERE id = ?`, [
-      followingId,
-    ]),
-  );
-  if (owner === null) {
-    return null;
-  }
-  return { databaseId: owner.tenant.databaseId, row: owner.value };
+async function findFollowing(env: Env, followingId: string): Promise<Row | null> {
+  return queryOne<Row>(env, `SELECT ${FOLLOWING_COLUMNS} FROM followings WHERE id = ?`, [followingId]);
 }
 
 export function register(router: Router): void {
@@ -84,54 +66,40 @@ export function register(router: Router): void {
       const page = clampPage(intValue(body.page, 1));
       const pageSize = clampPageSize(intValue(body.pageSize, DEFAULT_PAGE_SIZE));
       const filters = filtersFrom(body);
-      const search = nonEmptyString(filters.search)?.toLowerCase();
+      const search = nonEmptyString(filters.search);
       const type = nonEmptyString(filters.type);
       const user = nonEmptyString(filters.user);
 
-      const entries = await fanOutWithTenant(ctx.env, async (tenant) => {
-        const conditions: string[] = [];
-        const params: QueryParam[] = [];
-        if (type !== undefined && type !== "all") {
-          conditions.push("type = ?");
-          params.push(type);
-        }
-        if (user !== undefined) {
-          conditions.push("user_id = ?");
-          params.push(user);
-        }
-        const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
-        const rows = await queryAll<Row>(
-          ctx.env,
-          tenant.databaseId,
-          `SELECT ${FOLLOWING_COLUMNS} FROM followings${where}`,
-          params,
+      const conditions: string[] = [];
+      const params: Param[] = [];
+      if (type !== undefined && type !== "all") {
+        conditions.push("f.type = ?");
+        params.push(type);
+      }
+      if (user !== undefined) {
+        conditions.push("f.user_id = ?");
+        params.push(user);
+      }
+      if (search !== undefined) {
+        conditions.push(
+          "(f.user_id LIKE ? ESCAPE '\\' OR f.parent_id LIKE ? ESCAPE '\\' OR COALESCE(NULLIF(u.name, ''), f.user_id) LIKE ? ESCAPE '\\')",
         );
+        const pattern = likePattern(search);
+        params.push(pattern, pattern, pattern);
+      }
+      const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
+      const from = "FROM followings f LEFT JOIN users u ON u.id = f.user_id";
 
-        const users = await queryAll<Row>(ctx.env, tenant.databaseId, "SELECT id, name FROM users");
-        const names = new Map(users.map((entry) => [readText(entry, "id"), readText(entry, "name")]));
+      const counted = await queryOne<{ total: number }>(ctx.env, `SELECT COUNT(*) AS total ${from}${where}`, params);
+      const rows = await queryAll(
+        ctx.env,
+        `SELECT f.id, f.user_id, f.type, f.parent_id, f.created_at, COALESCE(NULLIF(u.name, ''), f.user_id) AS user_name
+         ${from}${where}
+         ORDER BY f.id DESC LIMIT ? OFFSET ?`,
+        [...params, pageSize, pageOffset(page, pageSize)],
+      );
 
-        return rows.map((row) => {
-          const userId = readText(row, "user_id");
-          const name = names.get(userId);
-          return mapFollowingListItem(row, name !== undefined && name.length > 0 ? name : userId);
-        });
-      });
-
-      const followings = entries
-        .map((entry) => entry.value)
-        .filter((following) => {
-          if (search === undefined) {
-            return true;
-          }
-          return (
-            following.user.toLowerCase().includes(search) ||
-            following.parent.toLowerCase().includes(search) ||
-            following.userName.toLowerCase().includes(search)
-          );
-        });
-
-      const sorted = sortByIdDesc(followings);
-      const result = paginate(sorted, page, pageSize);
+      const result = pageOf(rows.map(mapFollowingListItem), counted?.total ?? 0, page, pageSize);
       return jsonResponse({
         followings: result.items,
         total: result.total,
@@ -150,7 +118,7 @@ export function register(router: Router): void {
       if (found === null) {
         return notFound("Following not found");
       }
-      return jsonResponse(mapFollowingDetail(found.row));
+      return jsonResponse(mapFollowingDetail(found));
     }),
   );
 
@@ -165,7 +133,7 @@ export function register(router: Router): void {
       }
 
       const assignments: string[] = [];
-      const params: QueryParam[] = [];
+      const params: Param[] = [];
       const user = stringValue(body.user);
       if (user !== undefined) {
         assignments.push("user_id = ?");
@@ -183,20 +151,10 @@ export function register(router: Router): void {
       }
 
       if (assignments.length > 0) {
-        await exec(
-          ctx.env,
-          found.databaseId,
-          `UPDATE followings SET ${assignments.join(", ")} WHERE id = ?`,
-          [...params, followingId],
-        );
+        await exec(ctx.env, `UPDATE followings SET ${assignments.join(", ")} WHERE id = ?`, [...params, followingId]);
       }
 
-      const updated = await queryOne<Row>(
-        ctx.env,
-        found.databaseId,
-        `SELECT ${FOLLOWING_COLUMNS} FROM followings WHERE id = ?`,
-        [followingId],
-      );
+      const updated = await findFollowing(ctx.env, followingId);
       if (updated === null) {
         return notFound("Following not found");
       }
@@ -212,7 +170,7 @@ export function register(router: Router): void {
       if (found === null) {
         return notFound("Following not found");
       }
-      await exec(ctx.env, found.databaseId, "DELETE FROM followings WHERE id = ?", [followingId]);
+      await exec(ctx.env, "DELETE FROM followings WHERE id = ?", [followingId]);
       return jsonResponse({ success: true });
     }),
   );

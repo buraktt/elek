@@ -9,11 +9,9 @@
  * distance. The constants and the hash functions are kept identical to the Go
  * code so old and new vectors stay comparable; do not raise VECTOR_SIZE.
  *
- * The vectors live in the shared users index, not in a per-tenant namespace:
- * similarity compares every user of the product, which is what the Go
- * implementation did with the tenant namespace of a *shared* Mongo database.
- * `services.ts` has no namespace parameter for exactly that reason
- * (SHARED_NAMESPACE).
+ * The vectors live in the shared users index: similarity compares every user of
+ * the product, so there is no per-user namespace. `services.ts` has no namespace
+ * parameter for exactly that reason (SHARED_NAMESPACE).
  *
  * The Go service updated the vector in a goroutine after the vote was stored.
  * A Worker has no background goroutine (`Ctx` carries no ExecutionContext), so

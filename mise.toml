@@ -190,10 +190,6 @@ run = "scripts/infra-validate.sh"
 description = "Format the OpenTofu module"
 run = "scripts/infra-fmt.sh"
 
-[tasks.infra-tenant-add]
-description = "Declare a tenant, provision its D1 database and apply the tenant schema"
-run = "scripts/infra-tenant-add.sh"
-
 [tasks.workers-typecheck]
 description = "Typecheck both Workers"
 run = "scripts/workers-typecheck.sh"
@@ -219,8 +215,12 @@ description = "Apply the D1 schemas to the local databases used by `mise run dev
 run = "scripts/db-migrate.sh --local"
 
 [tasks.db-migrate-remote]
-description = "Apply the control schema to the deployed dev databases (--tenants also migrates every registered tenant)"
+description = "Apply the control and data schemas to the deployed dev databases"
 run = "scripts/db-migrate.sh --remote"
+
+[tasks.db-merge-tenants]
+description = "Merge the legacy user databases into elek-<env>-data: -- --env <env> [--dry-run]"
+run = "node scripts/merge-tenants.mjs"
 
 [tasks.migrate-mongo]
 description = "Import a MongoDB database or mongoexport dump into D1"

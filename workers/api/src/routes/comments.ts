@@ -7,12 +7,10 @@
  * | POST   | /comment/create            | 201 model.Comment                       |
  * | GET    | /comment/{type}/{parent}   | []model.Comment, `null` when there is none |
  *
- * Storage: a comment is written to the database of the user who wrote it
- * (`created_by`), while the parent it hangs off (a question, another comment, a
- * user) can belong to anybody. `GET /comment/{type}/{parent}` is therefore a
- * fan-out over every tenant database; the author's display data is a second
- * cross-tenant read per page (`data/users-read.ts`). Both costs are documented in
- * `data/comments.ts`.
+ * Storage: comments, their parents (questions, comments, users) and the votes
+ * that gate question comments all live in the shared data database, so each
+ * request is a single query over it. The authors' display data is one more read
+ * per page (`data/users-read.ts`).
  *
  * Deviations from the Go API, all documented where they happen:
  * - bluemonday's `UGCPolicy` sanitizer has no dependency-free equivalent, so the
@@ -25,7 +23,6 @@
  * - rate limiting and Sentry have no Worker equivalent and are not replaced.
  */
 import { ApiError } from "../core.ts";
-import { tenantDatabaseOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import type { Comment } from "../rows.ts";
 import { publicObjectUrl } from "../services.ts";
@@ -59,8 +56,7 @@ export function commentResponse(comment: Comment, profileImage: string): Record<
  * choice it was written from, the parent's `comments` counter is incremented and
  * the stored comment is answered with 201.
  *
- * The vote row lives in the voter's own database (data/votes.ts), so the check is
- * local to the caller's tenant — as is the comment write.
+ * The vote check is one query on the shared database, as is the comment write.
  */
 async function create(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ type?: unknown; parent?: unknown; text?: unknown }>(ctx);
@@ -71,11 +67,10 @@ async function create(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "Unauthorized", { code: "UNAUTHORIZED" });
   }
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
 
   let choice = "";
   if (commentType === QUESTION_TYPE) {
-    const vote = await findVote(ctx.env, databaseId, ctx.userId, parent);
+    const vote = await findVote(ctx.env, ctx.userId, parent);
     if (vote === null || (vote.choice ?? "").length === 0) {
       throw new ApiError(500, "user has not voted on this question");
     }
@@ -83,10 +78,10 @@ async function create(ctx: Ctx): Promise<Response> {
   }
 
   // The Go service copied the author's name and image onto the comment after the
-  // insert; the tenant schema has the columns, so they are stored with it.
+  // insert; the comments table has the columns, so they are stored with it.
   const author = await readUser(ctx.env, ctx.userId);
   const storedImage = author?.profileImage ?? "";
-  const comment = await createComment(ctx.env, databaseId, {
+  const comment = await createComment(ctx.env, {
     type: commentType,
     parent,
     text,
@@ -112,13 +107,12 @@ async function create(ctx: Ctx): Promise<Response> {
  * value, 0 means the default; a negative value is clamped to 1, which the Go
  * `$limit` refused), `before` is a comment id and walks backwards. For
  * `type=question` the caller must have voted on the question with a choice,
- * otherwise 403 NOT_VOTED "User has not voted for this question" — the vote rows
- * are in the caller's database, so the check is one local query.
+ * otherwise 403 NOT_VOTED "User has not voted for this question".
  *
  * The list keeps the Go paging: newest first, `before` exclusive, `limit` rows.
- * The author's `name` and `profileImage` are joined from their own database, with
- * the pkg/util/database.go image rule (own image always, somebody else's only when
- * it was flagged safe).
+ * The author's `name` and `profileImage` are read from the users table, with the
+ * pkg/util/database.go image rule (own image always, somebody else's only when it
+ * was flagged safe).
  */
 async function list(ctx: Ctx): Promise<Response> {
   const commentType = ctx.params.type ?? "";
@@ -130,10 +124,9 @@ async function list(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "Unauthorized", { code: "UNAUTHORIZED" });
   }
-  const databaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
 
   if (commentType === QUESTION_TYPE) {
-    const vote = await findVote(ctx.env, databaseId, ctx.userId, parent);
+    const vote = await findVote(ctx.env, ctx.userId, parent);
     if (vote === null || (vote.choice ?? "").length === 0) {
       throw new ApiError(403, "User has not voted for this question", { code: "NOT_VOTED" });
     }
@@ -151,7 +144,7 @@ async function list(ctx: Ctx): Promise<Response> {
     return json(null);
   }
 
-  // One cross-tenant read per distinct author (registry lookup + 1 query each).
+  // One read of the authors' display data per page.
   const authors = await readUsers(
     ctx.env,
     comments.map((comment) => comment.createdBy),

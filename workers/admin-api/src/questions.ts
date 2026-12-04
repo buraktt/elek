@@ -6,8 +6,8 @@
  * Ported from admin/src/server/questions.ts, admin/src/server/qdrant.ts and the
  * matching route files.
  *
- * Moderation columns: the tenant schema has no `isTransferModerated` or
- * `moderationLabels` columns. The migration path is
+ * Moderation columns: the questions table has no `isTransferModerated` or
+ * `moderationLabels` columns. The mapping is
  *   isTransferModerated  -> approved_at IS NOT NULL
  *   transferModeratedAt  -> approved_at (unix ms)
  *   transferModeratedBy  -> approved_by
@@ -16,11 +16,9 @@
  * A question counts as unmoderated while `approved_at` is NULL.
  */
 import type { Env } from "./env.ts";
-import type { QueryParam, Row } from "./d1.ts";
+import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { findAcrossTenants, fanOut, fanOutWithTenant } from "./fanout.ts";
-import { tenantByDatabaseId } from "./registry.ts";
 import { embedQuestion } from "./embeddings.ts";
 import { queryQuestionVectors } from "./vectorize.ts";
 import {
@@ -35,7 +33,7 @@ import {
   stringValue,
 } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
-import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIdDesc } from "./pagination.ts";
+import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import {
   likePattern,
   millisecondsFrom,
@@ -131,11 +129,7 @@ export function mapChoice(row: Row): QuestionChoice {
 }
 
 /** The choices of the given questions in display order, in one query. */
-async function choicesByQuestion(
-  env: Env,
-  databaseId: string,
-  questionIds: string[],
-): Promise<Map<string, QuestionChoice[]>> {
+async function choicesByQuestion(env: Env, questionIds: string[]): Promise<Map<string, QuestionChoice[]>> {
   const byQuestion = new Map<string, QuestionChoice[]>();
   if (questionIds.length === 0) {
     return byQuestion;
@@ -143,7 +137,6 @@ async function choicesByQuestion(
   const placeholders = questionIds.map(() => "?").join(", ");
   const rows = await queryAll<Row>(
     env,
-    databaseId,
     `SELECT ${CHOICE_COLUMNS} FROM choices WHERE question_id IN (${placeholders}) ORDER BY position, id`,
     questionIds,
   );
@@ -156,8 +149,8 @@ async function choicesByQuestion(
   return byQuestion;
 }
 
-async function readChoicesOf(env: Env, databaseId: string, questionId: string): Promise<QuestionChoice[]> {
-  return (await choicesByQuestion(env, databaseId, [questionId])).get(questionId) ?? [];
+async function readChoicesOf(env: Env, questionId: string): Promise<QuestionChoice[]> {
+  return (await choicesByQuestion(env, [questionId])).get(questionId) ?? [];
 }
 
 /** `moderationLabels` stored as a JSON array in `target_label`. */
@@ -211,18 +204,12 @@ export function mapUnmoderatedQuestion(row: Row, choices: QuestionChoice[]): Unm
   return { ...mapQuestionDetail(row, choices), moderationLabels: readModerationLabels(row) };
 }
 
-async function questionById(
-  env: Env,
-  questionId: string,
-): Promise<{ tenantDatabaseId: string; row: Row; choices: QuestionChoice[] } | null> {
-  const owner = await findAcrossTenants(env, (tenant) =>
-    queryOne<Row>(env, tenant.databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, [questionId]),
-  );
-  if (owner === null) {
+async function questionById(env: Env, questionId: string): Promise<{ row: Row; choices: QuestionChoice[] } | null> {
+  const row = await queryOne<Row>(env, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, [questionId]);
+  if (row === null) {
     return null;
   }
-  const tenantDatabaseId = owner.tenant.databaseId;
-  return { tenantDatabaseId, row: owner.value, choices: await readChoicesOf(env, tenantDatabaseId, questionId) };
+  return { row, choices: await readChoicesOf(env, questionId) };
 }
 
 /**
@@ -232,19 +219,13 @@ async function questionById(
  * wanted choices, never fewer. An id that belongs to another question is left
  * alone (the upsert only touches rows of this question).
  */
-async function replaceChoices(
-  env: Env,
-  databaseId: string,
-  questionId: string,
-  choices: QuestionChoice[],
-): Promise<void> {
+async function replaceChoices(env: Env, questionId: string, choices: QuestionChoice[]): Promise<void> {
   const kept: string[] = [];
   for (const [position, choice] of choices.entries()) {
     const id = choice._id.length > 0 ? choice._id : crypto.randomUUID();
     kept.push(id);
     await exec(
       env,
-      databaseId,
       "INSERT INTO choices (id, question_id, text, votes, label, position) VALUES (?, ?, ?, ?, ?, ?) " +
         "ON CONFLICT (id) DO UPDATE SET text = excluded.text, votes = excluded.votes, label = excluded.label, " +
         "position = excluded.position WHERE choices.question_id = excluded.question_id",
@@ -252,31 +233,25 @@ async function replaceChoices(
     );
   }
   const notKept = kept.length === 0 ? "" : ` AND id NOT IN (${kept.map(() => "?").join(", ")})`;
-  await exec(env, databaseId, `DELETE FROM choices WHERE question_id = ?${notKept}`, [questionId, ...kept]);
+  await exec(env, `DELETE FROM choices WHERE question_id = ?${notKept}`, [questionId, ...kept]);
 }
 
 async function updateQuestionRow(
   env: Env,
   questionId: string,
   assignments: string[],
-  params: QueryParam[],
+  params: Param[],
   choices?: QuestionChoice[],
 ): Promise<{ row: Row; choices: QuestionChoice[] } | null> {
-  const owner = await findAcrossTenants(env, (tenant) =>
-    queryOne<Row>(env, tenant.databaseId, `SELECT id FROM questions WHERE id = ?`, [questionId]),
-  );
-  if (owner === null) {
+  const existing = await queryOne<Row>(env, "SELECT id FROM questions WHERE id = ?", [questionId]);
+  if (existing === null) {
     return null;
   }
-  const databaseId = owner.tenant.databaseId;
-  await exec(env, databaseId, `UPDATE questions SET ${assignments.join(", ")} WHERE id = ?`, [...params, questionId]);
+  await exec(env, `UPDATE questions SET ${assignments.join(", ")} WHERE id = ?`, [...params, questionId]);
   if (choices !== undefined) {
-    await replaceChoices(env, databaseId, questionId, choices);
+    await replaceChoices(env, questionId, choices);
   }
-  const row = await queryOne<Row>(env, databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, [
-    questionId,
-  ]);
-  return row === null ? null : { row, choices: await readChoicesOf(env, databaseId, questionId) };
+  return questionById(env, questionId);
 }
 
 interface SimilarQuestion {
@@ -297,17 +272,11 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
     return [];
   }
 
-  const targetChoices = target.choices;
   const vector = await embedQuestion(env, {
     text: readText(target.row, "text"),
-    choices: targetChoices.map((choice) => choice.text),
+    choices: target.choices.map((choice) => choice.text),
     category: readText(target.row, "category"),
   });
-
-  const tenant = await tenantByDatabaseId(env, target.tenantDatabaseId);
-  if (tenant === null) {
-    return [];
-  }
 
   const matches = await queryQuestionVectors(env, vector, SIMILARITY_TOP_K);
 
@@ -315,8 +284,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
     .map((match) => ({
       id: match.id,
       score: match.score,
-      questionId:
-        typeof match.metadata.questionId === "string" ? match.metadata.questionId : match.id,
+      questionId: typeof match.metadata.questionId === "string" ? match.metadata.questionId : match.id,
     }))
     .filter((match) => match.questionId !== questionId && match.score >= SIMILARITY_SCORE_THRESHOLD)
     .slice(0, SIMILARITY_TOP_K - 1);
@@ -329,12 +297,11 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
   const placeholders = ids.map(() => "?").join(", ");
   const rows = await queryAll<Row>(
     env,
-    target.tenantDatabaseId,
     `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id IN (${placeholders})`,
     ids,
   );
   const rowsById = new Map(rows.map((row) => [readText(row, "id"), row]));
-  const choicesById = await choicesByQuestion(env, target.tenantDatabaseId, ids);
+  const choicesById = await choicesByQuestion(env, ids);
 
   const results: SimilarQuestion[] = [];
   for (const candidate of candidates) {
@@ -358,7 +325,6 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
   return results;
 }
 
-
 export function register(router: Router): void {
   router.post(
     "/api/questions",
@@ -372,31 +338,34 @@ export function register(router: Router): void {
       const createdBy = nonEmptyString(filters.createdBy);
       const isActive = booleanFilter(filters.isActive);
 
-      const rows = await fanOutWithTenant(ctx.env, async (tenant) => {
-        const conditions: string[] = [];
-        const params: QueryParam[] = [];
-        if (search !== undefined) {
-          conditions.push("text LIKE ? ESCAPE '\\'");
-          params.push(likePattern(search));
-        }
-        if (isActive !== undefined) {
-          conditions.push("is_active = ?");
-          params.push(isActive ? 1 : 0);
-        }
-        if (category !== undefined && category !== "all") {
-          conditions.push("category = ?");
-          params.push(category);
-        }
-        if (createdBy !== undefined) {
-          conditions.push("created_by = ?");
-          params.push(createdBy);
-        }
-        const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
-        return queryAll<Row>(ctx.env, tenant.databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions${where}`, params);
-      });
+      const conditions: string[] = [];
+      const params: Param[] = [];
+      if (search !== undefined) {
+        conditions.push("text LIKE ? ESCAPE '\\'");
+        params.push(likePattern(search));
+      }
+      if (isActive !== undefined) {
+        conditions.push("is_active = ?");
+        params.push(isActive ? 1 : 0);
+      }
+      if (category !== undefined && category !== "all") {
+        conditions.push("category = ?");
+        params.push(category);
+      }
+      if (createdBy !== undefined) {
+        conditions.push("created_by = ?");
+        params.push(createdBy);
+      }
+      const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
 
-      const questions = sortByIdDesc(rows.map((entry) => mapQuestionListItem(entry.value)));
-      const result = paginate(questions, page, pageSize);
+      const counted = await queryOne<{ total: number }>(ctx.env, `SELECT COUNT(*) AS total FROM questions${where}`, params);
+      const rows = await queryAll(
+        ctx.env,
+        `SELECT ${QUESTION_COLUMNS} FROM questions${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
+        [...params, pageSize, pageOffset(page, pageSize)],
+      );
+
+      const result = pageOf(rows.map(mapQuestionListItem), counted?.total ?? 0, page, pageSize);
       return jsonResponse({
         questions: result.items,
         total: result.total,
@@ -410,62 +379,37 @@ export function register(router: Router): void {
   router.get(
     "/api/questions/unmoderated",
     withAuth(async (ctx) => {
-      const candidates = await fanOutWithTenant(ctx.env, async (tenant) =>
-        queryAll<Row>(
-          ctx.env,
-          tenant.databaseId,
-          `SELECT ${QUESTION_COLUMNS} FROM questions WHERE approved_at IS NULL ORDER BY id ASC LIMIT 1`,
-        ),
+      const row = await queryOne<Row>(
+        ctx.env,
+        `SELECT ${QUESTION_COLUMNS} FROM questions WHERE approved_at IS NULL ORDER BY id ASC LIMIT 1`,
       );
-
-      let next: { databaseId: string; row: Row } | undefined;
-      let nextId = "";
-      for (const candidate of candidates) {
-        const candidateId = readText(candidate.value, "id");
-        if (next === undefined || candidateId < nextId) {
-          next = { databaseId: candidate.tenant.databaseId, row: candidate.value };
-          nextId = candidateId;
-        }
-      }
-      if (next === undefined) {
+      if (row === null) {
         return notFound("Question not found");
       }
-      return jsonResponse(mapUnmoderatedQuestion(next.row, await readChoicesOf(ctx.env, next.databaseId, nextId)));
+      const choices = await readChoicesOf(ctx.env, readText(row, "id"));
+      return jsonResponse(mapUnmoderatedQuestion(row, choices));
     }),
   );
 
   router.get(
     "/api/questions/unmoderated-count",
     withAuth(async (ctx) => {
-      const counts = await fanOut(ctx.env, async (tenant) =>
-        queryAll<{ count: number }>(
-          ctx.env,
-          tenant.databaseId,
-          "SELECT COUNT(*) AS count FROM questions WHERE approved_at IS NULL",
-        ),
+      const row = await queryOne<{ count: number }>(
+        ctx.env,
+        "SELECT COUNT(*) AS count FROM questions WHERE approved_at IS NULL",
       );
-      const count = counts.reduce((total, row) => total + (readNullableInt(row as unknown as Row, "count") ?? 0), 0);
-      return jsonResponse({ count });
+      return jsonResponse({ count: row?.count ?? 0 });
     }),
   );
 
   router.get(
     "/api/questions/categories",
     withAuth(async (ctx) => {
-      const rows = await fanOut(ctx.env, async (tenant) =>
-        queryAll<Row>(ctx.env, tenant.databaseId, "SELECT id, label FROM categories"),
+      const rows = await queryAll<{ label: string }>(
+        ctx.env,
+        "SELECT label FROM categories ORDER BY id DESC LIMIT 1000",
       );
-      // An admin-created category exists once per tenant; dedupe before mapping
-      // to the label list the SPA's category picker uses.
-      const labels = new Map<string, string>();
-      for (const row of rows) {
-        const id = readText(row, "id");
-        if (!labels.has(id)) {
-          labels.set(id, readText(row, "label"));
-        }
-      }
-      const categories = sortByIdDesc([...labels].map(([id, label]) => ({ _id: id, label }))).slice(0, 1000);
-      return jsonResponse([...new Set(categories.map((category) => category.label))]);
+      return jsonResponse(rows.map((row) => row.label));
     }),
   );
 
@@ -485,15 +429,12 @@ export function register(router: Router): void {
   router.post(
     "/api/random-question",
     withAuth(async (ctx) => {
-      const candidates = await fanOutWithTenant(ctx.env, async (tenant) =>
-        queryAll<Row>(ctx.env, tenant.databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions ORDER BY RANDOM() LIMIT 1`),
-      );
-      const picked = candidates[Math.floor(Math.random() * candidates.length)];
-      if (picked === undefined) {
+      const row = await queryOne<Row>(ctx.env, `SELECT ${QUESTION_COLUMNS} FROM questions ORDER BY RANDOM() LIMIT 1`);
+      if (row === null) {
         return notFound("No questions available");
       }
-      const choices = await readChoicesOf(ctx.env, picked.tenant.databaseId, readText(picked.value, "id"));
-      return jsonResponse(mapQuestionDetail(picked.value, choices));
+      const choices = await readChoicesOf(ctx.env, readText(row, "id"));
+      return jsonResponse(mapQuestionDetail(row, choices));
     }),
   );
 
@@ -516,7 +457,7 @@ export function register(router: Router): void {
       const body = await readJsonBody(ctx.request);
 
       const assignments: string[] = [];
-      const params: QueryParam[] = [];
+      const params: Param[] = [];
 
       const text = stringValue(body.text);
       if (text !== undefined) {
@@ -561,13 +502,11 @@ export function register(router: Router): void {
     "/api/question/:questionId",
     withAuth(async (ctx) => {
       const questionId = ctx.params.questionId ?? "";
-      const owner = await findAcrossTenants(ctx.env, (tenant) =>
-        queryOne<Row>(ctx.env, tenant.databaseId, "SELECT id FROM questions WHERE id = ?", [questionId]),
-      );
-      if (owner === null) {
+      const existing = await queryOne<Row>(ctx.env, "SELECT id FROM questions WHERE id = ?", [questionId]);
+      if (existing === null) {
         return notFound("Question not found");
       }
-      await exec(ctx.env, owner.tenant.databaseId, "DELETE FROM questions WHERE id = ?", [questionId]);
+      await exec(ctx.env, "DELETE FROM questions WHERE id = ?", [questionId]);
       return jsonResponse({ success: true });
     }),
   );

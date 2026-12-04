@@ -2,35 +2,33 @@
  * Protected user account routes, ported from cmd/api/handler/user/*.go and
  * pkg/service/user.go.
  *
- * The Go handlers ran against one Mongo database per API instance; here every
- * user owns a database (`d1.ts`), so:
+ * Every user's rows live in the shared data database, so:
  *
  * - the caller's own rows (onboarding state, images, refresh tokens) are written
- *   to the caller's database through data/users.ts, data/images.ts;
- * - a *public* projection of another user is a cross-tenant read
- *   (`data/users-read.ts`, `readUser`), which costs one registry lookup and one
- *   D1 query — the reason `GET /user/{id}` and `GET /user/similar` are the two
- *   most expensive routes of the Worker;
- * - `followings`, `blocked_users`, `chats` and `votes` rows are owned by the user
- *   who created them, so the viewer's rows live in the viewer's database. Those
- *   collections belong to other route modules; this module only reads the few
- *   columns it needs, with the cost noted at each query.
+ *   through data/users.ts and data/images.ts;
+ * - a *public* projection of another user is a read of `users` (`readUser`), which
+ *   is why `GET /user/{id}` and `GET /user/similar` are the two most expensive
+ *   routes of the Worker;
+ * - `followings`, `blocked_users`, `chats` and `votes` belong to other route modules;
+ *   this module only reads the few columns it needs, with the cost noted at each query.
  *
  * Rate limiting (Redis) and Sentry do not exist in the Worker (see
  * routes/auth.ts); the profile-image URLs replace the Go code's
  * `os.Getenv("S3_PUBLIC_URL") + "/" + path` with `publicObjectUrl`.
  */
 import { ApiError, ksuid, nowMillis, type Env } from "../core.ts";
-import { deleteTenant, queryAll, queryOne, tenantDatabaseOf, type Row } from "../d1.ts";
+import { queryAll, queryOne, type Row } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { presignPutUrl, publicObjectUrl, getVector, queryVectors } from "../services.ts";
 import { ageFromBirthdate, participantsFromRow, type User } from "../rows.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
+import { isBlocked } from "../data/blocked-users.ts";
 import { emptyOk, requestBody } from "./auth.ts";
 import { createImage, markImageUploaded } from "../data/images.ts";
 import {
   clearProfileImage,
   clearUserState,
+  deleteUserRows,
   setProfileImage,
   updateCategories,
   updateCommunicationSettings,
@@ -250,13 +248,8 @@ export function registerUsers(router: Router): void {
   router.delete("/user/deleteAccount", deleteAccount);
 }
 
-/** The caller's own database; 404 when the tenant was never provisioned. */
-async function ownDatabase(env: Env, userId: string): Promise<string> {
-  return tenantDatabaseOf(env, userId);
-}
-
 /**
- * The row of an authenticated caller that owns a tenant but no user row: a
+ * The row of an authenticated caller that has no user row: a
  * deleted account whose access token is still valid. The Go handlers panicked on
  * the nil user (500); a 404 is the honest answer.
  */
@@ -284,8 +277,7 @@ async function updateCategoriesRoute(ctx: Ctx): Promise<Response> {
   const categories = Array.isArray(body.categories) ? body.categories.map((item) => String(item)) : [];
   const isOnboarding = body.isOnboarding === true;
 
-  const databaseId = await ownDatabase(ctx.env, ctx.userId);
-  const user = await updateCategories(ctx.env, databaseId, ctx.userId, categories, isOnboarding);
+  const user = await updateCategories(ctx.env, ctx.userId, categories, isOnboarding);
   if (user === null) {
     throw new ApiError(500, MISSING_USER);
   }
@@ -311,8 +303,7 @@ async function updateInfoRoute(ctx: Ctx): Promise<Response> {
     throw new ApiError(400, "User must be 18 or older", { code: "USER_TOO_YOUNG" });
   }
 
-  const databaseId = await ownDatabase(ctx.env, ctx.userId);
-  const user = await updateInfo(ctx.env, databaseId, ctx.userId, name, birthdateMillis);
+  const user = await updateInfo(ctx.env, ctx.userId, name, birthdateMillis);
   if (user === null) {
     throw new ApiError(500, MISSING_USER);
   }
@@ -341,8 +332,7 @@ async function updateCommunicationSettingsRoute(ctx: Ctx): Promise<Response> {
     throw new ApiError(400, "Chat threshold must be between 0 and 100", { code: "INVALID_CHAT_THRESHOLD" });
   }
 
-  const databaseId = await ownDatabase(ctx.env, ctx.userId);
-  let user = await updateCommunicationSettings(ctx.env, databaseId, ctx.userId, {
+  let user = await updateCommunicationSettings(ctx.env, ctx.userId, {
     chatThreshold,
     notifyOnPublish: body.notifyOnPublish === true,
     notifyOnFollow: body.notifyOnFollow === true,
@@ -353,7 +343,7 @@ async function updateCommunicationSettingsRoute(ctx: Ctx): Promise<Response> {
   }
   if (body.isOnboarding === true) {
     // `{"state": null}` plus a re-read, exactly like the Go service.
-    user = (await clearUserState(ctx.env, databaseId, ctx.userId)) ?? user;
+    user = (await clearUserState(ctx.env, ctx.userId)) ?? user;
   }
   return json(communicationSettingsResponse(user));
 }
@@ -365,11 +355,10 @@ async function updateCommunicationSettingsRoute(ctx: Ctx): Promise<Response> {
  * for it. The client uploads straight to S3 and then finalizes.
  */
 async function uploadImage(ctx: Ctx): Promise<Response> {
-  const databaseId = await ownDatabase(ctx.env, ctx.userId);
   const imageId = ksuid();
   const key = profileImageKey(ctx.userId, imageId);
 
-  await createImage(ctx.env, databaseId, { id: imageId, createdBy: ctx.userId, path: key });
+  await createImage(ctx.env, { id: imageId, createdBy: ctx.userId, path: key });
   const signedUrl = await presignPutUrl(ctx.env, key, UPLOAD_URL_TTL_SECONDS);
   return json({ id: imageId, signedUrl });
 }
@@ -386,8 +375,7 @@ async function finalizeUploadImage(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ imageId?: unknown }>(ctx);
   const imageId = typeof body.imageId === "string" ? body.imageId : "";
 
-  const databaseId = await ownDatabase(ctx.env, ctx.userId);
-  const image = await markImageUploaded(ctx.env, databaseId, {
+  const image = await markImageUploaded(ctx.env, {
     id: imageId,
     createdBy: ctx.userId,
     uploadedAt: nowMillis(),
@@ -398,7 +386,7 @@ async function finalizeUploadImage(ctx: Ctx): Promise<Response> {
     throw new ApiError(500, "Image not found");
   }
 
-  await setProfileImage(ctx.env, databaseId, ctx.userId, image.path, image.isSafe);
+  await setProfileImage(ctx.env, ctx.userId, image.path, image.isSafe);
   return json({
     profileImage: publicObjectUrl(ctx.env, image.path),
     isProfileImageSafe: image.isSafe,
@@ -407,8 +395,7 @@ async function finalizeUploadImage(ctx: Ctx): Promise<Response> {
 
 /** POST /user/removeProfileImage (no body): 200 with no body, like the Go handler. */
 async function removeProfileImage(ctx: Ctx): Promise<Response> {
-  const databaseId = await ownDatabase(ctx.env, ctx.userId);
-  await clearProfileImage(ctx.env, databaseId, ctx.userId);
+  await clearProfileImage(ctx.env, ctx.userId);
   return emptyOk();
 }
 
@@ -443,8 +430,8 @@ async function similar(ctx: Ctx): Promise<Response> {
     return json([]);
   }
 
-  // One registry lookup and one query per similar user: the cost of one database
-  // per user. `readUsers` runs them in parallel.
+  // One read of `users` for all similar users, in one query.
+  // `readUsers` batches the ids.
   const users = await readUsers(ctx.env, ids);
   const response: Array<Record<string, unknown>> = [];
   for (const id of ids) {
@@ -464,11 +451,9 @@ async function similar(ctx: Ctx): Promise<Response> {
  * follow this user". For somebody else's profile it also carries the vote
  * similarity and the id of the direct chat, both with errors ignored.
  *
- * Cost of the cross-tenant reads: `readUser` (registry + 1 query in the *target*
- * database) plus, in the *caller's* database, the block check, the follow row,
- * the chat scan and the caller's votes, plus the target's votes for the
- * similarity ratio. Nothing is cached; the Go code cached the similarity in Redis
- * for an hour and there is no Redis here.
+ * Cost: `readUser` (one query) plus, in the caller's data, the block check, the follow
+ * row, the chat lookup and the votes of both users for the similarity ratio. Nothing is
+ * cached; the Go code cached the similarity in Redis for an hour and there is no Redis here.
  */
 async function getUser(ctx: Ctx): Promise<Response> {
   const { env } = ctx;
@@ -478,9 +463,8 @@ async function getUser(ctx: Ctx): Promise<Response> {
     throw new ApiError(404, "User not found", { code: "USER_NOT_FOUND" });
   }
 
-  const callerDatabaseId = await ownDatabase(env, callerId);
   const [blocked, user] = await Promise.all([
-    isBlocked(env, callerDatabaseId, callerId, targetId),
+    isBlocked(env, callerId, targetId),
     readUser(env, targetId),
   ]);
   if (user === null || blocked) {
@@ -499,13 +483,13 @@ async function getUser(ctx: Ctx): Promise<Response> {
     // The Mongo aggregation read `votes` off the user document, which never had
     // one: the counter was always 0.
     votes: 0,
-    isFollowing: await isFollowing(env, callerDatabaseId, callerId, targetId),
+    isFollowing: await isFollowing(env, callerId, targetId),
   };
 
   if (callerId !== "" && callerId !== targetId) {
     const [similarity, chatId] = await Promise.all([
-      voteSimilarity(env, callerId, callerDatabaseId, targetId),
-      directChatId(env, callerDatabaseId, callerId, targetId),
+      voteSimilarity(env, callerId, targetId),
+      directChatId(env, callerId, targetId),
     ]);
     // model.UserProfile: both fields are omitempty in Go.
     if (similarity !== null && similarity !== 0) {
@@ -528,49 +512,28 @@ async function getUser(ctx: Ctx): Promise<Response> {
  * DELETE /user/deleteAccount
  *
  * Go `UserService.DeleteAccount` deleted the user document and published a
- * `deleteUserData` job for the rest. Everything of a user — row, identities,
- * refresh tokens, votes, chats, images — lives in the user's own tenant database,
- * so dropping the database is the whole job (`deleteTenant`), and there is no
- * queue to publish to. The access token stays valid until it expires (5 minutes);
- * there is no token blocklist to add it to.
+ * `deleteUserData` job for the rest. Here the user's rows are deleted from the shared
+ * data database in one batch (`deleteUserRows`); there is no queue to publish to. The
+ * access token stays valid until it expires (5 minutes); there is no token blocklist
+ * to add it to.
  */
 async function deleteAccount(ctx: Ctx): Promise<Response> {
-  await deleteTenant(ctx.env, ctx.userId);
+  if ((await readUser(ctx.env, ctx.userId)) === null) {
+    throw new ApiError(404, "User not found", { code: "USER_NOT_FOUND" });
+  }
+  await deleteUserRows(ctx.env, ctx.userId);
   return new Response(null, { status: 204 });
 }
 
 // --- helpers that read other route modules' tables -------------------------
-// The blocked_users, followings, chats and votes tables belong to the blocked
-// users, following, chat and vote routes; these are the three questions the Go
-// user service asked of them, kept read-only and local so this module does not
-// depend on another route module's internals.
+// The followings and chats tables belong to the following and chat routes; these are
+// the questions the Go user service asked of them, kept read-only and local so this
+// module does not depend on another route module's internals.
 
-/** pkg/data/blocked_user.go `IsBlocked`, in the blocker's database. */
-export async function isBlocked(
-  env: Env,
-  callerDatabaseId: string,
-  callerId: string,
-  targetId: string,
-): Promise<boolean> {
+/** The followings lookup of the Go `GetUserProfile` aggregation. */
+async function isFollowing(env: Env, callerId: string, targetId: string): Promise<boolean> {
   const row = await queryOne<Row>(
     env,
-    callerDatabaseId,
-    "SELECT id FROM blocked_users WHERE user_id = ? AND blocked_user_id = ? LIMIT 1",
-    [callerId, targetId],
-  );
-  return row !== null;
-}
-
-/** The followings lookup of the Go `GetUserProfile` aggregation, in the follower's database. */
-export async function isFollowing(
-  env: Env,
-  callerDatabaseId: string,
-  callerId: string,
-  targetId: string,
-): Promise<boolean> {
-  const row = await queryOne<Row>(
-    env,
-    callerDatabaseId,
     "SELECT id FROM followings WHERE user_id = ? AND parent_id = ? LIMIT 1",
     [callerId, targetId],
   );
@@ -578,21 +541,18 @@ export async function isFollowing(
 }
 
 /**
- * pkg/data/chat.go `GetByParticipants([currentUserId, id])` — the direct chat of
- * two users. The rows live in the caller's database; SQLite cannot search the
- * JSON participants column for two ids without `json_each`, so the caller's chats
- * are filtered in the Worker. Cost: one query returning the caller's chat ids.
+ * pkg/data/chat.go `GetByParticipants([currentUserId, id])` — the direct chat of two
+ * users. The participants column is JSON, so a LIKE narrows the chats and the two ids
+ * are then matched exactly in the Worker.
  */
-export async function directChatId(
-  env: Env,
-  callerDatabaseId: string,
-  callerId: string,
-  targetId: string,
-): Promise<string | null> {
-  const rows = await queryAll<Row>(env, callerDatabaseId, "SELECT id, participants FROM chats");
+async function directChatId(env: Env, callerId: string, targetId: string): Promise<string | null> {
+  const rows = await queryAll<Row>(
+    env,
+    "SELECT id, participants FROM chats WHERE participants LIKE ? AND participants LIKE ?",
+    [`%${callerId}%`, `%${targetId}%`],
+  );
   for (const row of rows) {
-    const participants = participantsFromRow(row.participants);
-    const ids = new Set(participants.map((participant) => participant.userId));
+    const ids = new Set(participantsFromRow(row.participants).map((participant) => participant.userId));
     if (ids.has(callerId) && ids.has(targetId)) {
       return String(row.id);
     }
@@ -600,11 +560,10 @@ export async function directChatId(
   return null;
 }
 
-/** The votes of one user that carry a choice, from their own database. */
-async function votesOf(env: Env, databaseId: string, userId: string): Promise<VoteChoice[]> {
+/** The votes of one user that carry a choice. */
+async function votesOf(env: Env, userId: string): Promise<VoteChoice[]> {
   const rows = await queryAll<Row>(
     env,
-    databaseId,
     "SELECT question_id, choice_id FROM votes WHERE user_id = ? AND choice_id IS NOT NULL AND choice_id <> ''",
     [userId],
   );
@@ -612,23 +571,13 @@ async function votesOf(env: Env, databaseId: string, userId: string): Promise<Vo
 }
 
 /**
- * pkg/data/vote.go `GetSimilarity` over two tenant databases. The Go aggregation
- * matched the votes of both users inside one collection; the rows are now split
- * per owner, so both lists are read and compared here. Errors are ignored (the
+ * pkg/data/vote.go `GetSimilarity`. The Go aggregation matched the votes of both users
+ * inside one collection; here both lists are read and compared. Errors are ignored (the
  * service did the same, it just left the field out).
  */
-export async function voteSimilarity(
-  env: Env,
-  callerId: string,
-  callerDatabaseId: string,
-  targetId: string,
-): Promise<number | null> {
+export async function voteSimilarity(env: Env, callerId: string, targetId: string): Promise<number | null> {
   try {
-    const targetDatabaseId = await ownDatabase(env, targetId);
-    const [mine, theirs] = await Promise.all([
-      votesOf(env, callerDatabaseId, callerId),
-      votesOf(env, targetDatabaseId, targetId),
-    ]);
+    const [mine, theirs] = await Promise.all([votesOf(env, callerId), votesOf(env, targetId)]);
     return similarityPercentage(mine, theirs);
   } catch {
     return null;

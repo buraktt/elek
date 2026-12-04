@@ -10,7 +10,7 @@ import { ApiError, type Env } from "./core.ts";
 
 export interface SessionUser {
   id: string;
-  // Roles live in the control plane (admin_users), not in the tenant database.
+  // Roles live in the control plane (admin_users), not in the data database.
   isAdmin: boolean;
 }
 

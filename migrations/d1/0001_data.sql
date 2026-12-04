@@ -1,6 +1,9 @@
--- Tenant database: elek-<env>-u-<tenantKey>
--- Applied to every tenant database. One user owns exactly one database.
--- Conventions: migrations/d1 README and .agents/docs/infrastructure.md.
+-- Data database: elek-<env>-data, bound as DATA_DB by the API and admin API Workers.
+-- Holds the product tables of every user. Each user-owned row carries user_id,
+-- or the equivalent owner column (created_by, participants, ...).
+-- Applied with: wrangler d1 execute elek-<env>-data --remote --file migrations/d1/0001_data.sql
+-- Every statement is IF NOT EXISTS: this file creates a database, it never alters
+-- an existing one. Conventions: migrations/d1/README.md.
 
 CREATE TABLE IF NOT EXISTS users (
   id                    TEXT PRIMARY KEY,
@@ -70,7 +73,6 @@ CREATE TABLE IF NOT EXISTS questions (
   id           TEXT PRIMARY KEY,
   is_active    INTEGER NOT NULL DEFAULT 0,
   text         TEXT NOT NULL DEFAULT '',
-  choices      TEXT NOT NULL DEFAULT '[]',
   category     TEXT NOT NULL DEFAULT '',
   votes        INTEGER NOT NULL DEFAULT 0,
   skips        INTEGER NOT NULL DEFAULT 0,
@@ -91,6 +93,17 @@ CREATE INDEX IF NOT EXISTS idx_questions_category ON questions (category);
 CREATE INDEX IF NOT EXISTS idx_questions_active ON questions (is_active);
 CREATE INDEX IF NOT EXISTS idx_questions_created_at ON questions (created_at);
 CREATE INDEX IF NOT EXISTS idx_questions_approved_at ON questions (approved_at);
+
+CREATE TABLE IF NOT EXISTS choices (
+  id          TEXT PRIMARY KEY,
+  question_id TEXT NOT NULL REFERENCES questions (id) ON DELETE CASCADE,
+  text        TEXT NOT NULL DEFAULT '',
+  votes       INTEGER NOT NULL DEFAULT 0,
+  label       TEXT,
+  position    INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_choices_question ON choices (question_id, position);
 
 CREATE TABLE IF NOT EXISTS votes (
   id          TEXT PRIMARY KEY,
@@ -224,8 +237,3 @@ CREATE TABLE IF NOT EXISTS images (
 );
 
 CREATE INDEX IF NOT EXISTS idx_images_created_by ON images (created_by);
-
-CREATE TABLE IF NOT EXISTS schema_migrations (
-  version    INTEGER PRIMARY KEY,
-  applied_at INTEGER NOT NULL
-);

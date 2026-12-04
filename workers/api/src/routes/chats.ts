@@ -11,15 +11,12 @@
  * | POST   | /chat/{id}/messages/create    | 201 model.Message                          |
  * | POST   | /chat/{id}/view               | 204, no body                               |
  *
- * Storage and the fan-out it costs: a chat (and its messages) lives in the
- * database of the user who created it. Both participants read the same row, so
- * every lookup by chat id is a `fanoutFirst` over the tenant databases, and
- * `GET /chats` scans the chats table of every tenant to find the conversations
- * the caller takes part in. The exact cost is documented in `data/chats.ts`; the
- * messages add no fan-out of their own because they live next to their chat.
- * Participant display data (name, age, image) is a cross-tenant read per
- * participant (`data/users-read.ts`), and the push notification of a new message
- * is one more read of the recipients' device tokens in their own databases.
+ * Storage: a chat and its messages live in the shared data database. Both
+ * participants read the same row, so a lookup by chat id is one query, and
+ * `GET /chats` is one query over the chats the caller takes part in
+ * (`data/chats.ts`). Participant display data (name, age, image) is read per page
+ * from the users table (`data/users-read.ts`), and the push notification of a new
+ * message reads the recipients' device tokens.
  *
  * Deviations from the Go API, all documented where they happen:
  * - the Go service published a `sendChatNotification` task to SQS and the
@@ -31,28 +28,19 @@
  *   answer. This port drops that participant too, and answers 404 for a chat in
  *   which no participant resolves;
  * - the Go chat row stored only `lastMessageId` and joined the message text at
- *   read time; the tenant schema has `last_message_content`, so the text is
+ *   read time; the chats table has `last_message_content`, so the text is
  *   written with the chat (`data/chats.ts touchChat`);
  * - rate limiting (Redis) and Sentry have no Worker equivalent and are not
  *   replaced.
  */
 import { ApiError, type Env } from "../core.ts";
-import { tenantDatabaseOf, tenantOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { ageFromBirthdate, type Chat, type Message } from "../rows.ts";
 import { publicObjectUrl, sendPush } from "../services.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
 import { isBlocked } from "../data/blocked-users.ts";
 import { pushTokensOf } from "../data/device-tokens.ts";
-import {
-  chatBetween,
-  chatForUser,
-  chatsForUser,
-  createChat,
-  markChatViewed,
-  touchChat,
-  type OwnedChat,
-} from "../data/chats.ts";
+import { chatBetween, chatForUser, chatsForUser, createChat, markChatViewed, touchChat } from "../data/chats.ts";
 import { createMessage, messagesById, messagesOf } from "../data/messages.ts";
 import { visibleProfileImage, voteSimilarity } from "./users.ts";
 
@@ -74,10 +62,9 @@ async function chatBody<T>(ctx: Ctx): Promise<T> {
  * GetChats).
  *
  * `participants` stores only the ids and `lastViewedAt`; `name`, `age` and
- * `profileImage` come from each participant's own database, with the
- * pkg/util/database.go image rule (own image always, somebody else's only when it
- * was flagged safe). Cost: one registry lookup + one query per participant, run
- * in parallel — for a page of 20 chats that is up to 40 reads.
+ * `profileImage` come from the users table, with the pkg/util/database.go image
+ * rule (own image always, somebody else's only when it was flagged safe). Cost:
+ * one query for the whole page of participants.
  */
 export interface ChatBody {
   id: string;
@@ -173,26 +160,26 @@ async function notifyChatMessage(env: Env, chat: Chat, senderId: string, content
   }
 }
 
-/** Store a message in its chat's database, stamp the chat and notify the others. */
+/** Store a message, stamp the chat and notify the others. */
 async function postMessage(
   env: Env,
-  owned: OwnedChat,
+  chat: Chat,
   senderId: string,
   content: string,
   replyTo?: string,
 ): Promise<Message> {
-  const message = await createMessage(env, owned.databaseId, {
-    chatId: owned.chat.id,
+  const message = await createMessage(env, {
+    chatId: chat.id,
     senderId,
     content,
     ...(replyTo === undefined ? {} : { replyTo }),
   });
-  await touchChat(env, owned.databaseId, owned.chat.id, {
+  await touchChat(env, chat.id, {
     id: message.id,
     content: message.content,
     createdAt: message.createdAt === undefined ? Date.now() : Date.parse(message.createdAt),
   });
-  await notifyChatMessage(env, owned.chat, senderId, content);
+  await notifyChatMessage(env, chat, senderId, content);
   return message;
 }
 
@@ -206,9 +193,8 @@ async function postMessage(
  * internal_error for everything else, including an unknown recipient. An existing
  * direct chat is reused: the message is appended and its id answered.
  *
- * Cost: the block checks are one query in each user's database, the similarity is
- * the two vote reads of `/user/{id}/similarity`, the direct chat is a fan-out and
- * the new chat is written to the creator's database.
+ * Cost: the block checks and the similarity are a few queries on the shared
+ * database; the direct chat is one query.
  */
 async function createChatRoute(ctx: Ctx): Promise<Response> {
   const body = await chatBody<{ with?: unknown; message?: unknown }>(ctx);
@@ -228,11 +214,10 @@ async function createChatRoute(ctx: Ctx): Promise<Response> {
     throw new ApiError(400, "cannot create chat with self", { code: "invalid_request" });
   }
 
-  const callerDatabaseId = await tenantDatabaseOf(ctx.env, ctx.userId);
-  const target = await tenantOf(ctx.env, withId);
-  const blockedByCaller = await isBlocked(ctx.env, callerDatabaseId, ctx.userId, withId);
-  const blockedByTarget =
-    target === null ? false : await isBlocked(ctx.env, target.databaseId, withId, ctx.userId);
+  const [blockedByCaller, blockedByTarget] = await Promise.all([
+    isBlocked(ctx.env, ctx.userId, withId),
+    isBlocked(ctx.env, withId, ctx.userId),
+  ]);
   if (blockedByCaller || blockedByTarget) {
     throw new ApiError(403, "user is blocked", { code: "user_blocked" });
   }
@@ -244,13 +229,13 @@ async function createChatRoute(ctx: Ctx): Promise<Response> {
     } catch {
       throw new ApiError(500, "could not create chat", { code: "internal_error" });
     }
-    return json({ id: existing.chat.id }, 201);
+    return json({ id: existing.id }, 201);
   }
 
   // pkg/service/chat.go: the recipient's chatThreshold is a percentage (0-100)
   // and is compared against the vote similarity of the two users.
   const [similarity, recipient] = await Promise.all([
-    voteSimilarity(ctx.env, ctx.userId, callerDatabaseId, withId),
+    voteSimilarity(ctx.env, ctx.userId, withId),
     readUser(ctx.env, withId),
   ]);
   if (recipient === null) {
@@ -262,8 +247,8 @@ async function createChatRoute(ctx: Ctx): Promise<Response> {
   }
 
   try {
-    const chat = await createChat(ctx.env, callerDatabaseId, { createdBy: ctx.userId, with: withId });
-    await postMessage(ctx.env, { databaseId: callerDatabaseId, chat }, ctx.userId, content);
+    const chat = await createChat(ctx.env, { createdBy: ctx.userId, with: withId });
+    await postMessage(ctx.env, chat, ctx.userId, content);
     return json({ id: chat.id }, 201);
   } catch {
     throw new ApiError(500, "could not create chat", { code: "internal_error" });
@@ -282,7 +267,7 @@ async function getChats(ctx: Ctx): Promise<Response> {
     throw new ApiError(401, "unauthorized", { code: "unauthorized" });
   }
   const before = ctx.query.get("before");
-  let chats: OwnedChat[];
+  let chats: Chat[];
   try {
     chats = await chatsForUser(ctx.env, ctx.userId, before !== null && before.length > 0 ? before : null);
   } catch {
@@ -290,8 +275,8 @@ async function getChats(ctx: Ctx): Promise<Response> {
   }
 
   const response: ChatBody[] = [];
-  for (const owned of chats) {
-    const chat = await chatResponse(ctx, owned.chat);
+  for (const stored of chats) {
+    const chat = await chatResponse(ctx, stored);
     // A chat in which no participant resolves is what the Go inner join dropped.
     if (chat.participants.length > 0) {
       response.push(chat);
@@ -310,11 +295,11 @@ async function getChat(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "unauthorized", { code: "unauthorized" });
   }
-  const owned = await chatForUser(ctx.env, chatId, ctx.userId);
-  if (owned === null) {
+  const found = await chatForUser(ctx.env, chatId, ctx.userId);
+  if (found === null) {
     throw new ApiError(404, "chat not found", { code: "not_found" });
   }
-  const chat = await chatResponse(ctx, owned.chat);
+  const chat = await chatResponse(ctx, found);
   if (chat.participants.length === 0) {
     throw new ApiError(404, "chat not found", { code: "not_found" });
   }
@@ -333,20 +318,15 @@ async function getMessages(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "unauthorized", { code: "unauthorized" });
   }
-  const owned = await chatForUser(ctx.env, chatId, ctx.userId);
-  if (owned === null) {
+  const found = await chatForUser(ctx.env, chatId, ctx.userId);
+  if (found === null) {
     throw new ApiError(404, "chat not found", { code: "not_found" });
   }
 
   const before = ctx.query.get("before");
   let messages: Message[];
   try {
-    messages = await messagesOf(
-      ctx.env,
-      owned.databaseId,
-      chatId,
-      before !== null && before.length > 0 ? before : null,
-    );
+    messages = await messagesOf(ctx.env, chatId, before !== null && before.length > 0 ? before : null);
   } catch {
     throw new ApiError(500, "could not get messages", { code: "internal_error" });
   }
@@ -356,7 +336,6 @@ async function getMessages(ctx: Ctx): Promise<Response> {
 
   const replies = await messagesById(
     ctx.env,
-    owned.databaseId,
     messages.map((message) => message.replyTo ?? ""),
   );
   return json(messages.map((message) => messageResponse(message, replies)));
@@ -368,8 +347,8 @@ async function getMessages(ctx: Ctx): Promise<Response> {
  * Go `ChatHandler.CreateMessage`: 400 invalid_request for a broken body, 404
  * not_found for a chat the caller does not participate in, 500 internal_error when
  * the write fails, 201 with the stored message. The chat's `updatedAt` and its
- * last message are refreshed in the same database, and the other participants get
- * the FCM notification the Go consumer sent.
+ * last message are refreshed, and the other participants get the FCM notification
+ * the Go consumer sent.
  */
 async function createMessageRoute(ctx: Ctx): Promise<Response> {
   const chatId = ctx.params.id ?? "";
@@ -380,14 +359,14 @@ async function createMessageRoute(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "unauthorized", { code: "unauthorized" });
   }
-  const owned = await chatForUser(ctx.env, chatId, ctx.userId);
-  if (owned === null) {
+  const chat = await chatForUser(ctx.env, chatId, ctx.userId);
+  if (chat === null) {
     throw new ApiError(404, "chat not found", { code: "not_found" });
   }
 
   let message: Message;
   try {
-    message = await postMessage(ctx.env, owned, ctx.userId, content, replyTo);
+    message = await postMessage(ctx.env, chat, ctx.userId, content, replyTo);
   } catch {
     throw new ApiError(500, "could not create message", { code: "internal_error" });
   }
@@ -406,13 +385,10 @@ async function updateLastViewedAt(ctx: Ctx): Promise<Response> {
   if (ctx.userId.length === 0) {
     throw new ApiError(401, "unauthorized", { code: "unauthorized" });
   }
-  const owned = await chatForUser(ctx.env, chatId, ctx.userId);
-  if (owned !== null) {
-    try {
-      await markChatViewed(ctx.env, owned.databaseId, chatId, ctx.userId);
-    } catch {
-      throw new ApiError(500, "could not update last viewed", { code: "internal_error" });
-    }
+  try {
+    await markChatViewed(ctx.env, chatId, ctx.userId);
+  } catch {
+    throw new ApiError(500, "could not update last viewed", { code: "internal_error" });
   }
   return new Response(null, { status: 204 });
 }

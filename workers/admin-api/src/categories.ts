@@ -4,19 +4,13 @@
  * Ported from admin/src/server/categories.ts.
  *
  * `POST /api/categories` is both the list request (when `page` or `pageSize` is
- * present) and the create request, exactly like the old route.
- *
- * Categories were shared by every user before the split into one database per
- * user, so admin writes fan out to every tenant database; reads resolve the
- * first tenant that owns the id. Deletes and updates touch every copy so the
- * SPA never sees a half-applied edit.
+ * present) and the create request, exactly like the old route. Categories live
+ * once in DATA_DB, so lists filter, order and page in SQL.
  */
 import type { Env } from "./env.ts";
-import type { QueryParam, Row } from "./d1.ts";
-import { exec, queryAll } from "./d1.ts";
+import type { Param, Row } from "./d1.ts";
+import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { findAllAcrossTenants, fanOutWithTenant } from "./fanout.ts";
-import { listTenants } from "./registry.ts";
 import {
   booleanFilter,
   booleanValue,
@@ -29,11 +23,10 @@ import {
   stringValue,
 } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
-import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIdDesc } from "./pagination.ts";
+import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readBool, readIso, readIsoOrNow, readNullableInt, readText } from "./rows.ts";
 
-const CATEGORY_COLUMNS =
-  "id, label, questions, votes, skips, created_by, created_at, updated_at, is_active";
+const CATEGORY_COLUMNS = "id, label, questions, votes, skips, created_by, created_at, updated_at, is_active";
 
 export interface CategoryListItem {
   _id: string;
@@ -86,37 +79,6 @@ export function mapCategoryDetail(row: Row): CategoryDetail {
   };
 }
 
-/**
- * Categories are per tenant but were global before the split: an admin-created
- * category exists once per tenant database. Merge copies by id, summing the
- * counters (the old counters were global) and keeping the earliest creation
- * date. Without this the list would show the same category once per tenant.
- */
-export function mergeCategoryItems(items: CategoryListItem[]): CategoryListItem[] {
-  const byId = new Map<string, CategoryListItem>();
-  for (const item of items) {
-    const existing = byId.get(item._id);
-    if (existing === undefined) {
-      byId.set(item._id, { ...item });
-      continue;
-    }
-    existing.questions += item.questions;
-    existing.votes += item.votes;
-    existing.skips += item.skips;
-    existing.isActive = existing.isActive || item.isActive;
-    if (existing.label.length === 0) {
-      existing.label = item.label;
-    }
-    if (existing.createdBy.length === 0) {
-      existing.createdBy = item.createdBy;
-    }
-    if (item.createdAt !== undefined && (existing.createdAt === undefined || item.createdAt < existing.createdAt)) {
-      existing.createdAt = item.createdAt;
-    }
-  }
-  return [...byId.values()];
-}
-
 /** The old create validation, including its error messages. */
 export function validateCategoryId(categoryId: string): void {
   if (categoryId.length === 0) {
@@ -128,10 +90,7 @@ export function validateCategoryId(categoryId: string): void {
 }
 
 async function categoryById(env: Env, categoryId: string): Promise<Row | null> {
-  const owner = await findAllAcrossTenants(env, async (tenant) =>
-    queryAll<Row>(env, tenant.databaseId, `SELECT ${CATEGORY_COLUMNS} FROM categories WHERE id = ?`, [categoryId]),
-  );
-  return owner[0]?.value ?? null;
+  return queryOne<Row>(env, `SELECT ${CATEGORY_COLUMNS} FROM categories WHERE id = ?`, [categoryId]);
 }
 
 export function register(router: Router): void {
@@ -148,27 +107,34 @@ export function register(router: Router): void {
         const isActive = booleanFilter(filters.isActive);
         const createdBy = nonEmptyString(filters.createdBy);
 
-        const rows = await fanOutWithTenant(ctx.env, async (tenant) => {
-          const conditions: string[] = [];
-          const params: QueryParam[] = [];
-          if (search !== undefined) {
-            conditions.push("label LIKE ? ESCAPE '\\'");
-            params.push(likePattern(search));
-          }
-          if (isActive !== undefined) {
-            conditions.push("is_active = ?");
-            params.push(isActive ? 1 : 0);
-          }
-          if (createdBy !== undefined) {
-            conditions.push("created_by = ?");
-            params.push(createdBy);
-          }
-          const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
-          return queryAll<Row>(ctx.env, tenant.databaseId, `SELECT ${CATEGORY_COLUMNS} FROM categories${where}`, params);
-        });
+        const conditions: string[] = [];
+        const params: Param[] = [];
+        if (search !== undefined) {
+          conditions.push("label LIKE ? ESCAPE '\\'");
+          params.push(likePattern(search));
+        }
+        if (isActive !== undefined) {
+          conditions.push("is_active = ?");
+          params.push(isActive ? 1 : 0);
+        }
+        if (createdBy !== undefined) {
+          conditions.push("created_by = ?");
+          params.push(createdBy);
+        }
+        const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
 
-        const categories = sortByIdDesc(mergeCategoryItems(rows.map((entry) => mapCategoryListItem(entry.value))));
-        const result = paginate(categories, page, pageSize);
+        const counted = await queryOne<{ total: number }>(
+          ctx.env,
+          `SELECT COUNT(*) AS total FROM categories${where}`,
+          params,
+        );
+        const rows = await queryAll(
+          ctx.env,
+          `SELECT ${CATEGORY_COLUMNS} FROM categories${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
+          [...params, pageSize, pageOffset(page, pageSize)],
+        );
+
+        const result = pageOf(rows.map(mapCategoryListItem), counted?.total ?? 0, page, pageSize);
         return jsonResponse({
           categories: result.items,
           total: result.total,
@@ -194,16 +160,10 @@ export function register(router: Router): void {
       const isActive = booleanValue(body.isActive) ?? true;
       const createdBy = auth._id;
 
-      const all = await listTenants(ctx.env);
-      await Promise.all(
-        all.map((tenant) =>
-          exec(
-            ctx.env,
-            tenant.databaseId,
-            "INSERT INTO categories (id, label, questions, votes, skips, created_by, created_at, updated_at, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [categoryId, label, questions, votes, skips, createdBy, now, now, isActive ? 1 : 0],
-          ),
-        ),
+      await exec(
+        ctx.env,
+        "INSERT INTO categories (id, label, questions, votes, skips, created_by, created_at, updated_at, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [categoryId, label, questions, votes, skips, createdBy, now, now, isActive ? 1 : 0],
       );
 
       return jsonResponse(
@@ -242,7 +202,7 @@ export function register(router: Router): void {
       const body = await readJsonBody(ctx.request);
 
       const assignments: string[] = [];
-      const params: QueryParam[] = [];
+      const params: Param[] = [];
 
       const label = stringValue(body.label);
       if (label !== undefined) {
@@ -264,22 +224,11 @@ export function register(router: Router): void {
       assignments.push("updated_at = ?");
       params.push(Date.now());
 
-      const owners = await findAllAcrossTenants(ctx.env, async (tenant) =>
-        queryAll<Row>(ctx.env, tenant.databaseId, "SELECT id FROM categories WHERE id = ?", [categoryId]),
-      );
-      if (owners.length === 0) {
+      const existing = await categoryById(ctx.env, categoryId);
+      if (existing === null) {
         return notFound("Category not found");
       }
-      await Promise.all(
-        owners.map((owner) =>
-          exec(
-            ctx.env,
-            owner.tenant.databaseId,
-            `UPDATE categories SET ${assignments.join(", ")} WHERE id = ?`,
-            [...params, categoryId],
-          ),
-        ),
-      );
+      await exec(ctx.env, `UPDATE categories SET ${assignments.join(", ")} WHERE id = ?`, [...params, categoryId]);
 
       const row = await categoryById(ctx.env, categoryId);
       if (row === null) {
@@ -293,17 +242,11 @@ export function register(router: Router): void {
     "/api/category/:categoryId",
     withAuth(async (ctx) => {
       const categoryId = ctx.params.categoryId ?? "";
-      const owners = await findAllAcrossTenants(ctx.env, async (tenant) =>
-        queryAll<Row>(ctx.env, tenant.databaseId, "SELECT id FROM categories WHERE id = ?", [categoryId]),
-      );
-      if (owners.length === 0) {
+      const existing = await categoryById(ctx.env, categoryId);
+      if (existing === null) {
         return notFound("Category not found");
       }
-      await Promise.all(
-        owners.map((owner) =>
-          exec(ctx.env, owner.tenant.databaseId, "DELETE FROM categories WHERE id = ?", [categoryId]),
-        ),
-      );
+      await exec(ctx.env, "DELETE FROM categories WHERE id = ?", [categoryId]);
       return jsonResponse({ success: true });
     }),
   );

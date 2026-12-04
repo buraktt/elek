@@ -5,15 +5,14 @@ admin SPA (`admin/`, static assets only), so the UI keeps calling relative
 `/api/...` paths on the same origin and the `session` cookie stays first-party.
 
 Ported from the TanStack Start server routes in `admin/src/routes/api/**` and
-`admin/src/server/**`, with MongoDB and Qdrant replaced by D1 (one database per
-user) and Vectorize. Zero runtime npm dependencies: the router, D1 clients,
-PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
+`admin/src/server/**`, with MongoDB and Qdrant replaced by D1 (one shared data
+database per environment) and Vectorize. Zero runtime npm dependencies: the
+router, PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
 
 - Contract: [`AGENTS.md`](../../AGENTS.md),
   [`.agents/docs/infrastructure.md`](../../.agents/docs/infrastructure.md),
   [`migrations/d1/0001_control.sql`](../../migrations/d1/0001_control.sql),
-  [`migrations/d1/0001_tenant.sql`](../../migrations/d1/0001_tenant.sql) and
-  [`0002_tenant_choices.sql`](../../migrations/d1/0002_tenant_choices.sql),
+  [`migrations/d1/0001_data.sql`](../../migrations/d1/0001_data.sql),
   [`migrations/d1/README.md`](../../migrations/d1/README.md).
 - Owner of routes and bindings: the `wrangler.jsonc` of this Worker; `infra/`
   (OpenTofu) owns only the databases, indexes, DNS and secrets.
@@ -25,10 +24,8 @@ PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
 | `src/index.ts` | Worker entry, builds the router |
 | `src/router.ts` | method + path pattern router (`:param` captures), `dispatch` |
 | `src/http.ts` | JSON/error responses, body and filter helpers |
-| `src/d1.ts` | control DB (`CONTROL_DB` binding) and tenant DBs (D1 HTTP API) |
-| `src/registry.ts` | `tenants` lookups with a per-isolate TTL cache |
-| `src/fanout.ts` | fan-out over all tenants, first-hit lookups |
-| `src/pagination.ts` | page/pageSize defaults, `sort({ _id: -1 })` ordering |
+| `src/d1.ts` | data DB (`DATA_DB` binding) and control DB (`CONTROL_DB` binding) query helpers |
+| `src/pagination.ts` | page/pageSize defaults, `LIMIT`/`OFFSET` helpers, page envelope |
 | `src/rows.ts` | column → JSON conversions (0/1, unix ms, JSON text) |
 | `src/auth.ts` | PBKDF2-SHA256 hashing, `admin_users` queries |
 | `src/session.ts` | signed `session` cookie, `admin_sessions` rows |
@@ -115,51 +112,33 @@ behaved the same way).
   validates the cookie once per request and hands the user to the handler.
 - `POST /api/change-password` answers `400` (not `401`) for a wrong current
   password so the SPA can show the message instead of dropping the session.
-- `admin_sessions.tenant_key` is written as an empty string: an admin session is
-  control-plane only.
 
-## Fan-out and pagination
+## Pagination
 
-Database-per-user: every user owns one D1 database, and `tenants` in the control
-database maps `tenant_key` → database id, name and Vectorize namespace. Only the
-control database is bound (`CONTROL_DB`); tenant databases are reached over the
-D1 HTTP API with `CLOUDFLARE_ACCOUNT_ID` + the `CLOUDFLARE_D1_API_TOKEN` secret.
-No code path guesses a tenant database id: `src/registry.ts` reads `tenants`
-with a 60 s per-isolate cache, and `src/d1.ts` substitutes the id.
+All data lives in the one shared data database (`DATA_DB`). Every list is a
+single SQL statement: filters in `WHERE`, ordering in `ORDER BY`, paging with
+`LIMIT`/`OFFSET`, and a `COUNT(*)` for `total`/`totalPages`.
 
-- **Lists** (`users`, `questions`, `votes`, `chats`, `followings`,
-  `device-tokens`, `refresh-tokens`, `identities`, `statistics`) query every
-  tenant in parallel, merge the rows, then sort/filter/paginate **in memory**
-  exactly like the single MongoDB collection did:
-  `sort({_id:-1})` for users, questions, categories, followings, device tokens
+- `sort({_id:-1})` for users, questions, categories, followings, device tokens
   and refresh tokens (ids are ksuids, so descending id = newest first);
   `createdAt` descending for votes and identities; `updatedAt` descending for
-  chats. `_id` is the tie-break, `page`/`pageSize` are applied after the merge,
-  and `total`/`totalPages` describe the merged result.
-- **Single resources** resolve the owning tenant by trying each tenant until a
-  row matches, then answer `404` when none does.
-- **Writes** go to the owning tenant. Categories are the exception: they were
-  shared by every user before the split, so create/update/delete fan out to
-  every tenant database. Reads fold those copies back together by category id,
-  summing `questions`/`votes`/`skips` (the old counters were global) and keeping
-  the earliest `createdAt`, so the category list and the category picker never
-  show a category once per tenant.
-- A failing tenant database is logged and skipped so one broken database does
-  not take the admin down; if **all** tenants fail, the first error is rethrown
-  so the request still answers `500` instead of an empty list.
+  chats. `id` is the tie-break.
+- **Single resources** are one `WHERE id = ?` query; `404` when none matches.
+- Categories are unique by label in the data database, so the category list
+  and picker show each category once.
 
 ## Column mapping
 
-`migrations/d1/0001_tenant.sql` stores snake_case columns, booleans as `0/1`,
+`migrations/d1/0001_data.sql` stores snake_case columns, booleans as `0/1`,
 timestamps as unix **milliseconds** and arrays/maps as JSON text. Responses keep
 the old shapes: `_id` instead of `id`, `isActive`/`isProfileImageSafe` booleans,
 `createdAt`/`updatedAt` ISO strings, `choices`/`categories`/`participants` as
 arrays (`choices` come from the `choices` table, the rest from JSON text).
 
-Places where the tenant schema has no equivalent column, and what this Worker
+Places where the data schema has no equivalent column, and what this Worker
 does instead:
 
-| Old MongoDB field | Tenant column | Behaviour |
+| Old MongoDB field | Column | Behaviour |
 | --- | --- | --- |
 | `users.roles` | – | roles come from the control-plane `admin_users` row whose email matches the user's `email` identity; `[]` when there is none |
 | `users.votes`, `users.skips` | – | reported as `0` |
@@ -185,8 +164,7 @@ accepts `_id` **or** `id`.
 2. embeds it through `EMBEDDINGS_URL` + `/api/embeddings`
    (`EMBEDDINGS_MODEL`, default `bge-m3:latest`, 1024 dimensions);
 3. queries the Vectorize index `VECTORIZE_QUESTIONS_INDEX`
-   (`elek-<env>-questions`, 1024 dimensions, cosine) in the target question's
-   tenant namespace;
+   (`elek-<env>-questions`, 1024 dimensions, cosine);
 4. keeps matches with `score >= 0.7` (the old Qdrant threshold), drops the
    question itself, and enriches the top 20 from D1 with text, choices, category
    and moderation labels.
@@ -204,8 +182,6 @@ Caveats:
 - Vectorize matches are keyed by vector id; the question id comes from the
   vector `metadata.questionId`. Vectors without that metadata, or without a
   matching `questions` row, are skipped.
-- Only the target question's tenant namespace is searched, which is correct for
-  database-per-user but means cross-tenant similarity is not reported.
 
 ## Configuration
 
@@ -217,7 +193,8 @@ Caveats:
 | `main` | – | `src/index.ts` |
 | `compatibility_date` | – | `2025-11-01` |
 | `CONTROL_DB` | D1 binding | control database `elek-<env>-control` (placeholder `database_id`) |
-| `CLOUDFLARE_ACCOUNT_ID` | var | D1 REST + Vectorize calls (placeholder) |
+| `DATA_DB` | D1 binding | data database `elek-<env>-data` (placeholder `database_id`) |
+| `CLOUDFLARE_ACCOUNT_ID` | var | Vectorize calls (placeholder) |
 | `VECTORIZE_QUESTIONS_INDEX` | var | `elek-dev-questions` / `elek-prod-questions` |
 | `observability.enabled` | – | `true` |
 
@@ -227,7 +204,7 @@ Secrets (never committed; declared in `infra/variables.tf` and uploaded by
 | Secret | Purpose |
 | --- | --- |
 | `SESSION_SECRET` | HMAC-SHA256 key that signs the `session` cookie |
-| `CLOUDFLARE_D1_API_TOKEN` | D1 Read + D1 Write token for the tenant databases and Vectorize |
+| `CLOUDFLARE_API_TOKEN` | Vectorize token for the product-wide vector indexes |
 
 Optional vars/secrets: `EMBEDDINGS_URL` (Ollama base URL, required only for
 `/api/questions/similar`), `EMBEDDINGS_MODEL`, `ENVIRONMENT`.
@@ -247,15 +224,14 @@ npx tsc --noEmit          # typecheck (strict)
 npm test                  # node --test, pure helpers, no packages needed
 
 npx wrangler secret put SESSION_SECRET
-npx wrangler secret put CLOUDFLARE_D1_API_TOKEN
+npx wrangler secret put CLOUDFLARE_API_TOKEN
 npx wrangler deploy                 # elek-dev-admin-api
 npx wrangler deploy --env prod      # elek-prod-admin-api
 ```
 
 `mise run admin-api-deploy` wraps the deploy task. Apply
-`migrations/d1/0001_control.sql` to the control database before the first
-deploy; the tenant schema is applied per tenant by
-`mise run infra-tenant-add <userId>`.
+`migrations/d1/0001_control.sql` to the control database and
+`migrations/d1/0001_data.sql` to the data database before the first deploy.
 
 ## Seed an admin
 
@@ -281,14 +257,14 @@ admin has to be seeded again.
 npm run dev            # wrangler dev, http://localhost:8787
 ```
 
-`wrangler dev` (local mode) has no `CLOUDFLARE_ACCOUNT_ID`/token that can reach
-the real tenant databases: the D1 HTTP API needs a real account token, and local
-workerd D1 only simulates the `CONTROL_DB` binding. For a working admin use
+`wrangler dev` (local mode) cannot reach the Vectorize indexes: that needs a
+real account token. Local workerd D1 simulates the `CONTROL_DB` and `DATA_DB`
+bindings. For a working similarity search use
 
 ```bash
 npx wrangler dev --remote
 ```
 
-with `CLOUDFLARE_ACCOUNT_ID` set and `CLOUDFLARE_D1_API_TOKEN`,
+with `CLOUDFLARE_ACCOUNT_ID` set and `CLOUDFLARE_API_TOKEN`,
 `SESSION_SECRET`, `EMBEDDINGS_URL` in `.dev.vars` (gitignored) or passed as
 secrets. The unit tests (`npm test`) do not touch D1, workers, or the network.

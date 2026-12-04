@@ -37,7 +37,7 @@ resources in `infra/`; the Worker code and routes are Wrangler deployments. Full
 [`infrastructure.md`](infrastructure.md).
 
 - **Infrastructure**: `mise run infra-install` once, `mise run infra-up` for
-  every change to `infra/` or `infra/tenants.yaml`. OpenTofu state lives in R2,
+  every change to `infra/`. OpenTofu state lives in R2,
   not in the repository.
 - **API**: `mise run api-deploy` runs `wrangler deploy` in `workers/api`. The
   Worker serves every request; D1 and Vectorize are reached over HTTPS with the

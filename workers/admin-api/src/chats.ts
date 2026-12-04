@@ -2,17 +2,16 @@
  * /api/chats and /api/chat/<chatId>.
  *
  * Ported from admin/src/server/chats.ts. `participants` is JSON text in the
- * tenant schema; participant names and profile images come from the tenant's
- * `users` table, exactly like the `$lookup` in the old aggregation.
+ * chats table; participant names and profile images come from the `users`
+ * table, exactly like the `$lookup` in the old aggregation.
  */
 import type { Env } from "./env.ts";
-import type { QueryParam, Row } from "./d1.ts";
-import { queryAll } from "./d1.ts";
+import type { Param, Row } from "./d1.ts";
+import { queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { findAcrossTenants, fanOutWithTenant } from "./fanout.ts";
 import { filtersFrom, intValue, jsonResponse, nonEmptyString, notFound, readJsonBody } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
-import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIsoDesc } from "./pagination.ts";
+import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { isoTimestamp, likePattern, readIsoOrNow, readJsonArray, readNullableText, readText } from "./rows.ts";
 
 const CHAT_COLUMNS = "id, participants, created_at, updated_at, last_message_id";
@@ -48,6 +47,8 @@ interface StoredParticipant {
   userId?: unknown;
   lastViewedAt?: unknown;
 }
+
+type UserDirectory = Map<string, { name: string; profileImage: string }>;
 
 /** Participant JSON: `[{ "userId": "...", "lastViewedAt": <ms|ISO> }]`. */
 export function parseParticipants(value: unknown): ChatParticipant[] {
@@ -86,18 +87,17 @@ function readParticipants(row: Row): ChatParticipant[] {
   return parseParticipants(readJsonArray<unknown>(row, "participants"));
 }
 
-function participantIds(row: Row): string[] {
-  return readParticipants(row).map((participant) => participant.userId);
-}
-
-async function userDirectory(env: Env, databaseId: string): Promise<Map<string, { name: string; profileImage: string }>> {
-  const users = await queryAll<Row>(env, databaseId, "SELECT id, name, profile_image FROM users");
+async function userDirectory(env: Env): Promise<UserDirectory> {
+  const users = await queryAll<Row>(env, "SELECT id, name, profile_image FROM users");
   return new Map(
-    users.map((user) => [readText(user, "id"), { name: readText(user, "name"), profileImage: readText(user, "profile_image") }]),
+    users.map((user) => [
+      readText(user, "id"),
+      { name: readText(user, "name"), profileImage: readText(user, "profile_image") },
+    ]),
   );
 }
 
-function mapChat(row: Row, users: Map<string, { name: string; profileImage: string }>): ChatListItem {
+function mapChat(row: Row, users: UserDirectory): ChatListItem {
   const participants = readParticipants(row).map((participant) => {
     const user = users.get(participant.userId);
     const enriched: ChatParticipant = {
@@ -123,7 +123,7 @@ function mapChat(row: Row, users: Map<string, { name: string; profileImage: stri
   };
 }
 
-function mapMessage(row: Row, users: Map<string, { name: string; profileImage: string }>): ChatMessage {
+function mapMessage(row: Row, users: UserDirectory): ChatMessage {
   const senderId = readText(row, "sender_id");
   const sender = users.get(senderId);
   const replyTo = readNullableText(row, "reply_to");
@@ -147,19 +147,15 @@ function mapMessage(row: Row, users: Map<string, { name: string; profileImage: s
 /** Messages for one chat: newest-first window, then oldest-first for display. */
 async function loadMessages(
   env: Env,
-  databaseId: string,
   chatId: string,
   limit: number | undefined,
   offset: number | undefined,
 ): Promise<ChatMessage[]> {
   const [rows, users] = await Promise.all([
-    queryAll<Row>(
-      env,
-      databaseId,
-      `SELECT ${MESSAGE_COLUMNS} FROM messages WHERE chat_id = ? ORDER BY created_at DESC`,
-      [chatId],
-    ),
-    userDirectory(env, databaseId),
+    queryAll<Row>(env, `SELECT ${MESSAGE_COLUMNS} FROM messages WHERE chat_id = ? ORDER BY created_at DESC`, [
+      chatId,
+    ]),
+    userDirectory(env),
   ]);
 
   const start = offset !== undefined && offset > 0 ? offset : 0;
@@ -181,54 +177,40 @@ export function register(router: Router): void {
         ? filters.participants.filter((participant): participant is string => typeof participant === "string")
         : [];
 
-      const entries = await fanOutWithTenant(ctx.env, async (tenant) => {
-        const conditions: string[] = [];
-        const params: QueryParam[] = [];
-        if (search !== undefined) {
-          conditions.push("id LIKE ? ESCAPE '\\'");
-          params.push(likePattern(search));
-        }
-        const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
-        const chats = await queryAll<Row>(
-          ctx.env,
-          tenant.databaseId,
-          `SELECT ${CHAT_COLUMNS} FROM chats${where}`,
-          params,
+      const conditions: string[] = [];
+      const params: Param[] = [];
+      if (search !== undefined) {
+        conditions.push("id LIKE ? ESCAPE '\\'");
+        params.push(likePattern(search));
+      }
+      if (messageSearch !== undefined) {
+        conditions.push(
+          "id IN (SELECT chat_id FROM messages WHERE content LIKE ? ESCAPE '\\')",
         );
+        params.push(likePattern(messageSearch));
+      }
+      for (const participant of participantsFilter) {
+        conditions.push(
+          "EXISTS (SELECT 1 FROM json_each(chats.participants) WHERE CAST(json_extract(json_each.value, '$.userId') AS TEXT) = ?)",
+        );
+        params.push(participant);
+      }
+      const where = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
 
-        let messageMatches: Set<string> | null = null;
-        if (messageSearch !== undefined) {
-          const messages = await queryAll<Row>(
-            ctx.env,
-            tenant.databaseId,
-            "SELECT DISTINCT chat_id FROM messages WHERE content LIKE ? ESCAPE '\\'",
-            [likePattern(messageSearch)],
-          );
-          messageMatches = new Set(messages.map((message) => readText(message, "chat_id")));
-        }
-
-        const users = await userDirectory(ctx.env, tenant.databaseId);
-        return chats
-          .filter((chat) => {
-            if (messageMatches !== null && !messageMatches.has(readText(chat, "id"))) {
-              return false;
-            }
-            if (participantsFilter.length > 0) {
-              const ids = participantIds(chat);
-              if (!participantsFilter.every((participant) => ids.includes(participant))) {
-                return false;
-              }
-            }
-            return true;
-          })
-          .map((chat) => mapChat(chat, users));
-      });
-
-      const chats = sortByIsoDesc(
-        entries.map((entry) => entry.value),
-        (chat) => chat.updatedAt,
+      const counted = await queryOne<{ total: number }>(ctx.env, `SELECT COUNT(*) AS total FROM chats${where}`, params);
+      const rows = await queryAll<Row>(
+        ctx.env,
+        `SELECT ${CHAT_COLUMNS} FROM chats${where} ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`,
+        [...params, pageSize, pageOffset(page, pageSize)],
       );
-      const result = paginate(chats, page, pageSize);
+
+      const users = await userDirectory(ctx.env);
+      const result = pageOf(
+        rows.map((row) => mapChat(row, users)),
+        counted?.total ?? 0,
+        page,
+        pageSize,
+      );
       return jsonResponse({
         chats: result.items,
         total: result.total,
@@ -243,13 +225,8 @@ export function register(router: Router): void {
     "/api/chat/:chatId",
     withAuth(async (ctx) => {
       const chatId = ctx.params.chatId ?? "";
-      const owner = await findAcrossTenants(ctx.env, async (tenant) => {
-        const row = await queryAll<Row>(ctx.env, tenant.databaseId, `SELECT ${CHAT_COLUMNS} FROM chats WHERE id = ?`, [
-          chatId,
-        ]);
-        return row[0] ?? null;
-      });
-      if (owner === null) {
+      const row = await queryOne<Row>(ctx.env, `SELECT ${CHAT_COLUMNS} FROM chats WHERE id = ?`, [chatId]);
+      if (row === null) {
         return notFound("Chat not found");
       }
 
@@ -259,11 +236,11 @@ export function register(router: Router): void {
       const offset = offsetParam === null ? undefined : Math.max(0, intValue(offsetParam, 0));
 
       const [users, messages] = await Promise.all([
-        userDirectory(ctx.env, owner.tenant.databaseId),
-        loadMessages(ctx.env, owner.tenant.databaseId, chatId, limit, offset),
+        userDirectory(ctx.env),
+        loadMessages(ctx.env, chatId, limit, offset),
       ]);
 
-      const chat = mapChat(owner.value, users);
+      const chat = mapChat(row, users);
       return jsonResponse({ ...chat, messages });
     }),
   );

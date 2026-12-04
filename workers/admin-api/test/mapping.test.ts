@@ -18,9 +18,9 @@ import {
   normalizeChoices,
   readModerationLabels,
 } from "../src/questions.ts";
-import { mapCategoryDetail, mergeCategoryItems } from "../src/categories.ts";
+import { mapCategoryDetail } from "../src/categories.ts";
 import { parseParticipants } from "../src/chats.ts";
-import { clampPage, clampPageSize, paginate, sortByIdDesc } from "../src/pagination.ts";
+import { clampPage, clampPageSize, pageOf, pageOffset } from "../src/pagination.ts";
 
 const USER_ROW = {
   id: "2abc",
@@ -122,7 +122,7 @@ test("mapQuestionListItem and mapQuestionDetail match the old shapes", () => {
   assert.equal(detail.updatedAt, "2024-03-02T00:00:00.000Z");
 });
 
-test("moderation labels and choices survive the tenant column mapping", () => {
+test("moderation labels and choices map from question columns", () => {
   assert.deepEqual(readModerationLabels(QUESTION_ROW), ["redact", "later"]);
   assert.deepEqual(readModerationLabels({ target_label: null }), []);
   assert.deepEqual(readModerationLabels({ target_label: "not json" }), []);
@@ -154,22 +154,6 @@ test("mapCategoryDetail converts counters and dates", () => {
   });
 });
 
-test("mergeCategoryItems folds the per-tenant copies of one category", () => {
-  const merged = mergeCategoryItems([
-    { _id: "food", label: "Food", questions: 2, votes: 5, skips: 1, isActive: true, createdAt: "2024-04-02T00:00:00.000Z", createdBy: "a" },
-    { _id: "food", label: "Food", questions: 3, votes: 7, skips: 0, isActive: false, createdAt: "2024-04-01T00:00:00.000Z", createdBy: "" },
-    { _id: "music", label: "Music", questions: 1, votes: 1, skips: 0, isActive: true, createdAt: "2024-04-03T00:00:00.000Z", createdBy: "a" },
-  ]);
-  assert.equal(merged.length, 2);
-  const food = merged.find((item) => item._id === "food");
-  assert.ok(food);
-  assert.equal(food.questions, 5);
-  assert.equal(food.votes, 12);
-  assert.equal(food.skips, 1);
-  assert.equal(food.isActive, true);
-  assert.equal(food.createdAt, "2024-04-01T00:00:00.000Z");
-});
-
 test("parseParticipants reads chat participant JSON", () => {
   assert.deepEqual(
     parseParticipants([
@@ -190,21 +174,14 @@ test("pagination mirrors skip/limit with page defaults", () => {
   assert.equal(clampPage(Number.NaN), 1);
   assert.equal(clampPageSize(0), 20);
   assert.equal(clampPageSize(5000), 1000);
+  assert.equal(pageOffset(2, 2), 2);
 
-  const page = paginate([1, 2, 3, 4, 5], 2, 2);
+  const page = pageOf([3, 4], 5, 2, 2);
   assert.deepEqual(page.items, [3, 4]);
   assert.equal(page.total, 5);
   assert.equal(page.totalPages, 3);
 
-  const empty = paginate([], 1, 20);
+  const empty = pageOf([], 0, 1, 20);
   assert.deepEqual(empty.items, []);
   assert.equal(empty.totalPages, 0);
-});
-
-test("sortByIdDesc reproduces Mongo sort({ _id: -1 })", () => {
-  const sorted = sortByIdDesc([{ _id: "a" }, { _id: "c" }, { _id: "b" }]);
-  assert.deepEqual(
-    sorted.map((item) => item._id),
-    ["c", "b", "a"],
-  );
 });

@@ -1,9 +1,8 @@
 /**
  * /api/login, /api/logout and /api/change-password.
  *
- * Logged-in admin accounts moved from the tenant `identities` collection to the
- * control-plane `admin_users` table, so credentials are checked there; the
- * cookie and session behaviour is unchanged.
+ * Admin accounts live in the control-plane `admin_users` table, so credentials
+ * are checked there; the cookie and session behaviour is unchanged.
  */
 import type { Router } from "./router.ts";
 import { authenticateAdmin, findAdminById, hashPassword, updateAdminPassword, verifyPassword } from "./auth.ts";

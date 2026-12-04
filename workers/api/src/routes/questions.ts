@@ -17,7 +17,7 @@
  *
  * Differences to the Go API, all of them forced by the platform:
  * - the getNextQuestion gate on the daily vote count read and wrote Redis, which
- *   does not exist here, so only the badge gate (a row in the caller's database)
+ *   does not exist here, so only the badge gate (a row in the badges table)
  *   is checked. The Go code created the "kurtlu" badge after 100 votes a day;
  *   nothing recreates that, so in practice the gate never fires.
  * - the Go handlers answered 500 for every repository error; a D1/Vectorize
@@ -37,7 +37,6 @@ import {
   hasActiveBadge,
   nextQuestionFor,
   questionFiltersOf,
-  votedQuestionIds,
   type CallerQuestionState,
   type OwnedQuestion,
 } from "../data/questions.ts";

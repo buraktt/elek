@@ -2,10 +2,10 @@
  * The feed routes: src/routes/feeds.ts and src/data/feeds.ts, ported from
  * cmd/api/handler/feed/*.go.
  *
- * Feed items are read from the tenant databases and nothing in the Worker writes
- * them (the Go producer was the async consumer, see the module comment of
- * src/data/feeds.ts), so the rows are seeded here with the JSON `entities` and
- * `users` columns the Go `feed` documents became.
+ * Feed items are read from the data database (DATA_DB, one database for every
+ * user) and nothing in the Worker writes them (the Go producer was the async
+ * consumer, see the module comment of src/data/feeds.ts), so the rows are seeded
+ * here with the JSON `entities` and `users` columns the Go `feed` documents became.
  *
  * Run with `node --test test/feeds.test.ts`.
  */
@@ -15,7 +15,7 @@ import type { Env } from "../src/core.ts";
 import { Router } from "../src/http.ts";
 import { registerFeeds } from "../src/routes/feeds.ts";
 import { registerFollowings } from "../src/routes/followings.ts";
-import { insertQuestion, insertUser, tenantDatabase } from "./vote-fixtures.ts";
+import { insertQuestion, insertUser } from "./vote-fixtures.ts";
 import { installFetch, World, type Row } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 
@@ -32,33 +32,20 @@ const NILS = "nils-feed";
 const OLGA = "olga-feed";
 const PETE = "pete-feed";
 
-const MIA_DB = 0;
-const NILS_DB = 1;
-const OLGA_DB = 2;
-const PETE_DB = 3;
-const databases: string[] = [];
-
-function db(index: number): string {
-  return databases[index] ?? "";
-}
-
 /** A `feed_items` row, the JSON columns included (pkg/model/feed.go FeedItemDB). */
-function insertFeedItem(
-  databaseId: string,
-  item: {
-    id: string;
-    type: string;
-    entities: string[];
-    users: string[];
-    question?: string;
-    choice?: string;
-    comment?: string;
-    meta?: Record<string, unknown>;
-    createdAt?: number;
-  },
-): Row {
+function insertFeedItem(item: {
+  id: string;
+  type: string;
+  entities: string[];
+  users: string[];
+  question?: string;
+  choice?: string;
+  comment?: string;
+  meta?: Record<string, unknown>;
+  createdAt?: number;
+}): Row {
   const createdAt = item.createdAt ?? Date.UTC(2024, 0, 1);
-  const row: Row = {
+  return world.insert("feed_items", {
     id: item.id,
     type: item.type,
     entities: JSON.stringify(item.entities),
@@ -68,33 +55,28 @@ function insertFeedItem(
     comment: item.comment ?? null,
     meta: JSON.stringify(item.meta ?? {}),
     created_at: createdAt,
-  };
-  world.rows(databaseId, "feed_items").push(row);
-  return row;
+  });
 }
 
-before(async () => {
-  for (const [index, id] of [MIA, NILS, OLGA, PETE].entries()) {
-    databases[index] = await tenantDatabase(env, id);
-  }
-  insertUser(world, db(MIA_DB), { id: MIA, name: "Mia" });
-  insertUser(world, db(NILS_DB), {
+before(() => {
+  insertUser(world, { id: MIA, name: "Mia" });
+  insertUser(world, {
     id: NILS,
     name: "Nils",
     birthdate: Date.UTC(1993, 2, 3),
     profileImage: "user/nils/1.jpg",
     isProfileImageSafe: true,
   });
-  insertUser(world, db(OLGA_DB), {
+  insertUser(world, {
     id: OLGA,
     name: "Olga",
     birthdate: Date.UTC(1999, 8, 9),
     profileImage: "user/olga/1.jpg",
     isProfileImageSafe: false,
   });
-  insertUser(world, db(PETE_DB), { id: PETE, name: "Pete" });
+  insertUser(world, { id: PETE, name: "Pete" });
 
-  insertQuestion(world, db(NILS_DB), {
+  insertQuestion(world, {
     id: "feed-question",
     createdBy: NILS,
     text: "Coffee or tea?",
@@ -103,7 +85,7 @@ before(async () => {
       { id: "feed-question-b", text: "tea" },
     ],
   });
-  world.rows(db(NILS_DB), "comments").push({
+  world.insert("comments", {
     id: "feed-comment",
     type: "question",
     parent_id: "feed-question",
@@ -116,10 +98,10 @@ before(async () => {
     dislikes: 0,
     comments: 0,
     created_at: Date.UTC(2024, 0, 1),
-  } satisfies Row);
+  });
 
-  // A vote item in Olga's database (she voted on Nils' question) ...
-  insertFeedItem(db(OLGA_DB), {
+  // A vote item of Olga's (she voted on Nils' question) ...
+  insertFeedItem({
     id: "feed-c",
     type: "vote",
     entities: [MIA, OLGA],
@@ -127,8 +109,8 @@ before(async () => {
     question: "feed-question",
     choice: "feed-question-b",
   });
-  // ... a comment item in Nils' database ...
-  insertFeedItem(db(NILS_DB), {
+  // ... a comment item ...
+  insertFeedItem({
     id: "feed-b",
     type: "comment",
     entities: ["feed-question", OLGA],
@@ -136,8 +118,8 @@ before(async () => {
     question: "feed-question",
     comment: "feed-comment",
   });
-  // ... and a badge item in Mia's own database.
-  insertFeedItem(db(MIA_DB), {
+  // ... and a badge item of Mia's.
+  insertFeedItem({
     id: "feed-a",
     type: "badge",
     entities: [MIA],
@@ -145,7 +127,7 @@ before(async () => {
     meta: { badge: "kurtlu" },
   });
   // An item that belongs to Nils only, which Mia sees once she follows him.
-  insertFeedItem(db(NILS_DB), {
+  insertFeedItem({
     id: "feed-d",
     type: "following",
     entities: [NILS],

@@ -24,6 +24,7 @@ import {
 import { registerAuth } from "../src/routes/auth.ts";
 import type { User } from "../src/rows.ts";
 import { generateJwtKeys, installFetch, World, type Row } from "./fake-d1.ts";
+import { insertQuestion } from "./vote-fixtures.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 
 const world = new World();
@@ -39,10 +40,9 @@ after(() => restore());
 let anna = ""; // the caller of most tests
 let bruno = ""; // somebody else
 
-function databaseOf(userId: string): string {
-  const databaseId = world.databaseOf(userId);
-  assert.ok(databaseId !== null, `no tenant database for ${userId}`);
-  return databaseId;
+/** The rows of a table that belong to a user, by their user_id column. */
+function ownedRows(table: string, userId: string): Row[] {
+  return world.rows(table).filter((row) => row.user_id === userId);
 }
 
 async function registerUser(email: string): Promise<string> {
@@ -52,7 +52,7 @@ async function registerUser(email: string): Promise<string> {
 }
 
 function userOf(userId: string): Row {
-  const [row] = world.rows(databaseOf(userId), "users");
+  const [row] = world.rows("users").filter((candidate) => candidate.id === userId);
   assert.ok(row !== undefined, `no user row for ${userId}`);
   return row;
 }
@@ -219,7 +219,7 @@ describe("GET /user/me", () => {
     assert.equal(Object.hasOwn(body, "birthday"), false);
   });
 
-  it("404s for a tenant without a user row", async () => {
+  it("404s for a caller without a user row", async () => {
     const answer = await app.call("GET", "/user/me", { userId: "unknown-user" });
     assert.equal(answer.status, 404);
   });
@@ -306,7 +306,7 @@ describe("profile images", () => {
     assert.match(body.signedUrl, /X-Amz-Signature=/);
     assert.match(body.signedUrl, /X-Amz-Expires=900/);
 
-    const [image] = world.rows(databaseOf(anna), "images");
+    const [image] = world.rows("images").filter((row) => row.created_by === anna);
     assert.equal(image?.id, body.id);
     assert.equal(image?.created_by, anna);
     assert.equal(image?.is_uploaded, 0);
@@ -324,7 +324,7 @@ describe("profile images", () => {
       isProfileImageSafe: false,
     });
     assert.equal(userOf(anna).profile_image, `user/${anna}/${imageId}.jpg`);
-    const [image] = world.rows(databaseOf(anna), "images");
+    const [image] = world.rows("images").filter((row) => row.created_by === anna);
     assert.equal(image?.is_uploaded, 1);
     assert.notEqual(image?.uploaded_at, null);
   });
@@ -405,29 +405,25 @@ describe("GET /user/{id}", () => {
   });
 
   it("reports the follow, the chat and the vote similarity", async () => {
-    const annaDb = databaseOf(anna);
-    const brunoDb = databaseOf(bruno);
-    world.rows(annaDb, "followings").push({
+    insertQuestion(world, { id: "q1", createdBy: anna, choices: [{ id: "c1", text: "a" }, { id: "c9", text: "z" }] });
+    insertQuestion(world, { id: "q2", createdBy: anna, choices: [{ id: "c2", text: "b" }, { id: "c9x", text: "y" }] });
+    world.insert("followings", {
       id: "f1",
       user_id: anna,
       type: "user",
       parent_id: bruno,
       created_at: Date.now(),
     });
-    world.rows(annaDb, "chats").push({
+    world.insert("chats", {
       id: "chat-1",
       participants: JSON.stringify([{ userId: anna, name: "Anna" }, { userId: bruno, name: "Bruno" }]),
       created_at: Date.now(),
       updated_at: Date.now(),
     });
-    world.rows(annaDb, "votes").push(
-      { id: "v1", user_id: anna, question_id: "q1", choice_id: "c1", created_at: Date.now() },
-      { id: "v2", user_id: anna, question_id: "q2", choice_id: "c2", created_at: Date.now() },
-    );
-    world.rows(brunoDb, "votes").push(
-      { id: "v3", user_id: bruno, question_id: "q1", choice_id: "c1", created_at: Date.now() },
-      { id: "v4", user_id: bruno, question_id: "q2", choice_id: "c9", created_at: Date.now() },
-    );
+    world.insert("votes", { id: "v1", user_id: anna, question_id: "q1", choice_id: "c1", created_at: Date.now() });
+    world.insert("votes", { id: "v2", user_id: anna, question_id: "q2", choice_id: "c2", created_at: Date.now() });
+    world.insert("votes", { id: "v3", user_id: bruno, question_id: "q1", choice_id: "c1", created_at: Date.now() });
+    world.insert("votes", { id: "v4", user_id: bruno, question_id: "q2", choice_id: "c9", created_at: Date.now() });
 
     const answer = await app.call("GET", `/user/${bruno}`, { userId: anna });
     assert.equal(answer.status, 200);
@@ -439,7 +435,7 @@ describe("GET /user/{id}", () => {
 
   it("hides a blocked user behind the same 404", async () => {
     const carla = await registerUser("blocked@users.test");
-    world.rows(databaseOf(anna), "blocked_users").push({
+    world.insert("blocked_users", {
       id: "blocked-1",
       user_id: anna,
       blocked_user_id: carla,
@@ -458,15 +454,23 @@ describe("GET /user/{id}", () => {
 });
 
 describe("DELETE /user/deleteAccount", () => {
-  it("drops the tenant database and its registry row", async () => {
+  it("removes the user's owned rows and keeps the other users' rows", async () => {
     const erik = await registerUser("erik@users.test");
-    const databaseId = databaseOf(erik);
+    world.insert("followings", { id: "erik-follow", user_id: erik, type: "user", parent_id: anna, created_at: Date.now() });
+    assert.equal(ownedRows("identities", erik).length, 1);
+    assert.equal(ownedRows("refresh_tokens", erik).length, 1);
 
     const answer = await app.call("DELETE", "/user/deleteAccount", { userId: erik });
     assert.equal(answer.status, 204);
     assert.equal(answer.text, "");
-    assert.equal(world.databaseOf(erik), null);
-    assert.equal(world.rows(databaseId, "users").length, 0);
+
+    assert.equal(world.rows("users").some((row) => row.id === erik), false);
+    assert.equal(ownedRows("identities", erik).length, 0);
+    assert.equal(ownedRows("refresh_tokens", erik).length, 0);
+    assert.equal(ownedRows("followings", erik).length, 0);
+    assert.equal(ownedRows("identities", anna).length, 1);
+    assert.equal(ownedRows("followings", anna).length, 1);
+    assert.equal(world.rows("users").some((row) => row.id === bruno), true);
 
     const me = await app.call("GET", "/user/me", { userId: erik });
     assert.equal(me.status, 404);
