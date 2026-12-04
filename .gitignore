@@ -80,3 +80,11 @@ tmp/
 
 # Android Firebase config
 android/app/google-services.json
+
+# Local Wrangler state (dev D1 databases)
+.wrangler/
+
+# Wrangler local secrets
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

@@ -12,6 +12,8 @@
 // Defaults: database elek-dev-control, local execution (pass --remote for the
 // deployed database).
 import { spawnSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash, randomBytes, webcrypto } from "node:crypto";
 
 const PBKDF2_ITERATIONS = 210_000;
@@ -90,7 +92,12 @@ const sql = [
   ");",
 ].join("");
 
-const args = ["wrangler", "d1", "execute", database, remote ? "--remote" : "--local", "--command", sql];
+// Local runs must target the same databases `mise run dev` uses: the `local`
+// wrangler environment and the shared state directory at the repository root.
+const stateDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../.wrangler/state");
+const args = remote
+  ? ["wrangler", "d1", "execute", database, "--remote", "--command", sql]
+  : ["wrangler", "d1", "execute", database, "--env", "local", "--local", "--persist-to", stateDirectory, "--command", sql];
 console.log(`Seeding admin ${email} into ${database} (${remote ? "remote" : "local"})`);
 const result = spawnSync("npx", args, { stdio: "inherit" });
 

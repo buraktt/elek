@@ -39,6 +39,17 @@ interface D1Envelope {
 
 const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 
+/**
+ * `wrangler dev` cannot serve the D1 HTTP API, so in local development every
+ * tenant resolves to the single TENANT_DB_LOCAL binding. Set LOCAL_TENANTS=1 and
+ * apply migrations/d1/0001_tenant.sql to that database (`mise run db-migrate`).
+ */
+export const LOCAL_TENANT_DATABASE_ID = "local-tenant";
+
+function localTenantDatabase(env: Env): D1Database | null {
+  return env.LOCAL_TENANTS === "1" && env.TENANT_DB_LOCAL !== undefined ? env.TENANT_DB_LOCAL : null;
+}
+
 function databaseUrl(accountId: string, databaseId: string): string {
   return `${CLOUDFLARE_API}/accounts/${accountId}/d1/database/${databaseId}/query`;
 }
@@ -105,6 +116,12 @@ export async function queryAll<T = Row>(
   sql: string,
   params: Param[] = [],
 ): Promise<T[]> {
+  const local = localTenantDatabase(env);
+  if (local !== null && databaseId === LOCAL_TENANT_DATABASE_ID) {
+    const statement = local.prepare(sql);
+    const result = await (params.length > 0 ? statement.bind(...params) : statement).all<T>();
+    return result.results ?? [];
+  }
   return d1Request(env, databaseId, { sql, params }, (envelope) => (envelope.result?.[0]?.results ?? []) as T[]);
 }
 
@@ -119,6 +136,12 @@ export async function queryOne<T = Row>(
 }
 
 export async function exec(env: Env, databaseId: string, sql: string, params: Param[] = []): Promise<number> {
+  const local = localTenantDatabase(env);
+  if (local !== null && databaseId === LOCAL_TENANT_DATABASE_ID) {
+    const statement = local.prepare(sql);
+    const result = await (params.length > 0 ? statement.bind(...params) : statement).run();
+    return result.meta.changes ?? 0;
+  }
   return d1Request(env, databaseId, { sql, params }, (envelope) => envelope.result?.[0]?.meta?.changes ?? 0);
 }
 
@@ -190,6 +213,17 @@ export async function provisionTenant(env: Env, tenantKey: string): Promise<Tena
   }
 
   const databaseName = tenantDatabaseName(env, tenantKey);
+  const local = localTenantDatabase(env);
+  if (local !== null) {
+    // The shared local database already has the tenant schema (`db-migrate`).
+    await controlExec(
+      env,
+      "INSERT INTO tenants (tenant_key, d1_database_id, d1_database_name, schema_version, created_at) VALUES (?, ?, ?, ?, ?)",
+      [tenantKey, LOCAL_TENANT_DATABASE_ID, databaseName, TENANT_SCHEMA.length, Date.now()],
+    );
+    tenantCache = null;
+    return { tenantKey, databaseId: LOCAL_TENANT_DATABASE_ID, databaseName };
+  }
   const created = (await cloudflare(env, "POST", `/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/d1/database`, {
     name: databaseName,
   })) as { uuid?: string; id?: string } | null;
@@ -221,7 +255,9 @@ export async function deleteTenant(env: Env, tenantKey: string): Promise<void> {
   if (tenant === null) {
     return;
   }
-  await cloudflare(env, "DELETE", `/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/d1/database/${tenant.databaseId}`);
+  if (tenant.databaseId !== LOCAL_TENANT_DATABASE_ID) {
+    await cloudflare(env, "DELETE", `/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/d1/database/${tenant.databaseId}`);
+  }
   await controlExec(env, "DELETE FROM tenants WHERE tenant_key = ?", [tenantKey]);
   tenantCache = null;
 }

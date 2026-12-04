@@ -210,6 +210,22 @@ run = "scripts/admin-deploy.sh"
 description = "Run the Admin API Worker dev server on port 8787"
 run = "scripts/admin-api-dev.sh"
 
+# ---------------------------------------------------------------------------
+# Databases (D1 schemas)
+# ---------------------------------------------------------------------------
+
+[tasks.db-migrate]
+description = "Apply the D1 schemas to the local databases used by `mise run dev`"
+run = "scripts/db-migrate.sh --local"
+
+[tasks.db-migrate-remote]
+description = "Apply the control schema to the deployed dev databases (--tenants also migrates every registered tenant)"
+run = "scripts/db-migrate.sh --remote"
+
+[tasks.migrate-mongo]
+description = "Import a MongoDB database or mongoexport dump into D1"
+run = "scripts/migrate-mongo.sh"
+
 [tasks.admin-api-seed]
 description = "Create an admin account in the control database"
 run = "scripts/admin-api-seed.sh"
@@ -217,3 +233,7 @@ run = "scripts/admin-api-seed.sh"
 [tasks.admin-api-test]
 description = "Run Admin API Worker unit tests"
 run = "scripts/admin-api-test.sh"
+
+[tasks.dev-secrets]
+description = "Generate the gitignored dev-only secrets for `mise run dev`"
+run = "scripts/dev-secrets.sh"

@@ -30,7 +30,10 @@ mise run test         # unit tests; --brief prints only PASS/FAIL
 mise run lint         # linters and formatter checks
 mise run fmt          # apply formatters
 mise run check        # admin lint/build/test, both Workers, tofu checks (CI gate)
-mise run dev          # API Worker, Admin API Worker and admin dev servers
+mise run dev          # local D1 schemas, dev secrets, then both Workers + admin
+mise run db-migrate   # apply migrations/d1/*.sql to the local dev databases
+mise run db-migrate-remote  # control schema on the deployed databases (--tenants: every tenant)
+mise run migrate-mongo      # import a MongoDB database or mongoexport dump into D1
 mise run secrets-check
 mise run workers-typecheck  # typecheck both Workers (infra/ is HCL: tofu validate)
 mise run infra-up     # create/update D1, Vectorize, DNS, Worker secrets

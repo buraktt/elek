@@ -156,6 +156,9 @@ fan-out rules and the row helpers are documented in
 | `mise run infra-up` | `tofu apply` (D1 databases and schemas, Vectorize indexes, DNS, Worker secrets) |
 | `mise run infra-tenant-add <userId>` | declare a tenant, provision its D1, apply the schema |
 | `mise run infra-validate` | `tofu fmt -check` and, after `infra-install`, `tofu validate` |
+| `mise run db-migrate` | apply `migrations/d1/*.sql` to the local dev databases |
+| `mise run db-migrate-remote [-- --tenants]` | apply the control schema (and optionally every tenant schema) on the deployed databases |
+| `mise run migrate-mongo` | import MongoDB or `mongoexport` dumps into D1 (see `migrations/mongo-to-d1`) |
 | `mise run api-deploy` | `wrangler deploy` the API Worker |
 | `mise run admin-deploy` | build the SPA and deploy the admin assets Worker |
 | `mise run admin-api-deploy` | deploy the admin API Worker |

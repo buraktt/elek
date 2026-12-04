@@ -33,6 +33,17 @@ interface D1HttpResponse {
   result?: D1HttpResult[];
 }
 
+/**
+ * `wrangler dev` cannot serve the D1 HTTP API, so with LOCAL_TENANTS=1 every
+ * tenant resolves to the single TENANT_DB_LOCAL binding (`mise run db-migrate`
+ * applies the tenant schema to it). Never set in prod.
+ */
+export const LOCAL_TENANT_DATABASE_ID = "local-tenant";
+
+function localTenantDatabase(env: Env): D1Database | null {
+  return env.LOCAL_TENANTS === "1" && env.TENANT_DB_LOCAL !== undefined ? env.TENANT_DB_LOCAL : null;
+}
+
 /** D1 HTTP endpoint for one database: POST { sql, params }. */
 export function tenantQueryUrl(accountId: string, databaseId: string): string {
   return `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`;
@@ -45,6 +56,17 @@ async function tenantRequest<T>(
   params: QueryParam[],
   pick: (result: D1HttpResult) => T,
 ): Promise<T> {
+  const local = localTenantDatabase(env);
+  if (local !== null && databaseId === LOCAL_TENANT_DATABASE_ID) {
+    const statement = local.prepare(sql);
+    const bound = params.length > 0 ? statement.bind(...params) : statement;
+    if (sql.trimStart().slice(0, 6).toUpperCase() === "SELECT") {
+      const rows = await bound.all();
+      return pick({ results: rows.results ?? [], success: true, meta: { changes: 0 } });
+    }
+    const written = await bound.run();
+    return pick({ results: [], success: true, meta: { changes: written.meta.changes ?? 0 } });
+  }
   const response = await fetch(tenantQueryUrl(env.CLOUDFLARE_ACCOUNT_ID, databaseId), {
     method: "POST",
     headers: {

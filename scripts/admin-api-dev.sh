@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)/workers/admin-api"
 
-exec npx wrangler dev --port 8787 "$@"
+exec npx wrangler dev --env local --persist-to "$(git rev-parse --show-toplevel)/.wrangler/state" --port 8787 --inspector-port 9229 "$@"

@@ -54,6 +54,33 @@
         "VECTORIZE_USERS_INDEX": "elek-prod-votes",
         "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions"
       }
+    },
+    "local": {
+      // `mise run dev`: one bound database stands in for every tenant database
+      // (the D1 HTTP API has no local equivalent) and the schemas come from
+      // `mise run db-migrate`. Never deployed.
+      "name": "elek-dev-api-local",
+      "main": "src/index.ts",
+      "compatibility_date": "2025-11-01",
+      "d1_databases": [
+        {
+          "binding": "CONTROL_DB",
+          "database_name": "elek-dev-control",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "binding": "TENANT_DB_LOCAL",
+          "database_name": "elek-dev-tenant",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "dev",
+        "LOCAL_TENANTS": "1",
+        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+        "VECTORIZE_USERS_INDEX": "elek-dev-votes",
+        "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+      }
     }
   }
 }

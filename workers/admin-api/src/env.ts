@@ -7,6 +7,13 @@
 export interface Env {
   /** Control-plane D1 database (`elek-<env>-control`). */
   CONTROL_DB: D1Database;
+  /**
+   * Local development only: one bound database stands in for every tenant
+   * database, because the D1 HTTP API has no local equivalent. Enabled by
+   * LOCAL_TENANTS=1 in wrangler.jsonc (never set in prod).
+   */
+  TENANT_DB_LOCAL?: D1Database;
+  LOCAL_TENANTS?: string;
   /** Cloudflare account that owns the tenant D1 databases and the Vectorize indexes. */
   CLOUDFLARE_ACCOUNT_ID: string;
   /** D1 Read + D1 Write token used by the tenant D1 HTTP client. Secret. */

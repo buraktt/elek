@@ -4,7 +4,13 @@
 
 SQL applied with `wrangler d1 execute --remote --file`. There is no automatic
 runner in the request path; OpenTofu (`infra/`) applies the files when it creates
-a database.
+a database. For everything else use the tasks:
+
+```bash
+mise run db-migrate                        # local dev databases (`mise run dev` runs this)
+mise run db-migrate-remote                 # control schema on the deployed databases
+mise run db-migrate-remote -- --tenants    # every tenant registered in the control DB
+```
 
 - `0001_control.sql` runs once against `elek-<env>-control`.
 - `0001_tenant.sql` runs against every tenant database, including databases

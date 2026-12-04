@@ -16,3 +16,24 @@ Rules:
   files that are new to them, and a fresh database replays the whole directory.
 
 See `.agents/skills/api-migration/SKILL.md`.
+
+## Importing MongoDB data
+
+`mongo-to-d1/` turns an old MongoDB database (or a directory of `mongoexport`
+output) into the D1 layout: the control database with the `tenants` registry and
+admin accounts, plus one SQL file per user database. It is self-contained Node
+ESM, keeps ids unchanged and writes `INSERT OR REPLACE` so a re-run is safe.
+
+```bash
+cd migrations/mongo-to-d1 && npm install
+# the task runs the script, which cd's to migrations/mongo-to-d1: paths are
+# relative to that directory
+mise run migrate-mongo -- --input ../../dumps/elek --out ../../out --tenant-ids ../../tenants.json --dry-run
+mise run migrate-mongo -- --input ../../dumps/elek --out ../../out --tenant-ids ../../tenants.json
+# or write directly through the D1 HTTP API:
+mise run migrate-mongo -- --mongo-uri "$MONGO_URI" --mongo-db elek --apply --env prod
+```
+
+The mapping (which row lands in whose database), the bcrypt/Vectorize caveats
+and the post-import verification steps are in
+[`mongo-to-d1/README.md`](mongo-to-d1/README.md).
