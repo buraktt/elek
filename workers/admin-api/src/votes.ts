@@ -17,9 +17,7 @@ import { fanOutWithTenant } from "./fanout.ts";
 import { filtersFrom, intValue, jsonResponse, nonEmptyString, readJsonBody } from "./http.ts";
 import { withAuth } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, paginate, sortByIsoDesc } from "./pagination.ts";
-import { readIsoOrNow, readJsonArray, readNullableText, readText } from "./rows.ts";
-import { normalizeChoices } from "./questions.ts";
-import type { QuestionChoice } from "./questions.ts";
+import { readIsoOrNow, readNullableText, readText } from "./rows.ts";
 
 export interface VoteListItem {
   _id: string;
@@ -42,7 +40,12 @@ interface QuestionJoinRow {
   id: string;
   text: string;
   category: string;
-  choices: string;
+}
+
+interface ChoiceJoinRow {
+  id: string;
+  question_id: string;
+  text: string;
 }
 
 interface UserJoinRow {
@@ -50,22 +53,20 @@ interface UserJoinRow {
   name: string;
 }
 
-function choiceText(choices: QuestionChoice[], choiceId: string): string {
-  return choices.find((choice) => choice._id === choiceId)?.text ?? "";
-}
-
 async function loadTenantVotes(env: Env, databaseId: string): Promise<VoteListItem[]> {
-  const [votes, questions, users] = await Promise.all([
+  const [votes, questions, choices, users] = await Promise.all([
     queryAll<VoteRow>(
       env,
       databaseId,
       "SELECT id, user_id, question_id, choice_id, created_at FROM votes",
     ),
-    queryAll<QuestionJoinRow>(env, databaseId, "SELECT id, text, category, choices FROM questions"),
+    queryAll<QuestionJoinRow>(env, databaseId, "SELECT id, text, category FROM questions"),
+    queryAll<ChoiceJoinRow>(env, databaseId, "SELECT id, question_id, text FROM choices"),
     queryAll<UserJoinRow>(env, databaseId, "SELECT id, name FROM users"),
   ]);
 
   const questionsById = new Map(questions.map((question) => [String(question.id), question]));
+  const choicesById = new Map(choices.map((choice) => [String(choice.id), choice]));
   const usersById = new Map(users.map((user) => [String(user.id), user]));
 
   return votes.map((vote) => {
@@ -75,14 +76,15 @@ async function loadTenantVotes(env: Env, databaseId: string): Promise<VoteListIt
     const choiceId = readNullableText(row, "choice_id") ?? "";
     const question = questionsById.get(questionId);
     const user = usersById.get(userId);
-    const choices = question === undefined ? [] : normalizeChoices(readJsonArray<unknown>(question as unknown as Row, "choices"));
+    const choice = choicesById.get(choiceId);
 
     return {
       _id: readText(row, "id"),
       question: { _id: questionId, text: question?.text ?? "" },
       user: { _id: userId, name: user?.name ?? "" },
       category: question?.category ?? "",
-      choice: { _id: choiceId, text: choiceText(choices, choiceId) },
+      // A vote only names a choice of its own question.
+      choice: { _id: choiceId, text: choice?.question_id === questionId ? choice.text : "" },
       createdAt: readIsoOrNow(row, "created_at"),
     };
   });

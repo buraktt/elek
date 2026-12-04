@@ -18,15 +18,15 @@ control database is bound (`wrangler.jsonc`). `workers/api/src/d1.ts` reaches th
 tenant databases over the D1 HTTP API and resolves the id through the `tenants`
 table; the registry list is cached in the isolate for 60 s. Registration calls
 `provisionTenant`, which creates the database through the Cloudflare API, applies
-`migrations/d1/0001_tenant.sql` (`src/schema.ts` is generated from that file) and
-writes the registry row. Account deletion drops the database again.
+the tenant migrations `migrations/d1/*_tenant*.sql` (`src/schema.ts` is generated
+from those files) and writes the registry row. Account deletion drops the database again.
 
 `workers/admin-api` uses the same control database and the same fan-out rules for
 its cross-user listings.
 
 ## Tables
 
-Every table of `migrations/d1/0001_tenant.sql` is in use by the Worker.
+Every table of `migrations/d1/*_tenant*.sql` is in use by the Worker.
 
 | Collection | Table | Notes |
 | --- | --- | --- |
@@ -34,7 +34,8 @@ Every table of `migrations/d1/0001_tenant.sql` is in use by the Worker.
 | identities | `identities` | unique `(provider, identity)`, password is `pbkdf2-sha256$…` |
 | refresh_tokens | `refresh_tokens` | only the sha256 of the token is stored |
 | categories | `categories` | written to every tenant, read back folded by id |
-| questions | `questions` | `choices` is JSON; counters denormalized |
+| questions | `questions` | counters denormalized |
+| questions.choices | `choices` | one row per choice, `position` keeps the order; the Worker increments `votes` in SQL |
 | votes | `votes` | unique `(user_id, question_id)` |
 | reactions | `reactions` | |
 | comments | `comments` | |
@@ -75,6 +76,10 @@ mise run db-migrate            # local: control + the shared local tenant databa
 mise run db-migrate-remote     # control schema on the deployed databases
 mise run db-migrate-remote -- --tenants   # also every tenant registered in the control DB
 ```
+
+Tenant files go through `scripts/tenant-migrate.sh`: `0001_tenant.sql` is always
+applied, every later file once (versions recorded in `schema_migrations` are
+skipped), which is what allows steps like `DROP COLUMN`.
 
 `mise run dev` runs the local one for you. Local development has no D1 HTTP API,
 so with `LOCAL_TENANTS=1` (the `local` wrangler environment only) both Workers

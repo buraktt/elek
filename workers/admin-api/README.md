@@ -12,7 +12,8 @@ PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
 - Contract: [`AGENTS.md`](../../AGENTS.md),
   [`.agents/docs/infrastructure.md`](../../.agents/docs/infrastructure.md),
   [`migrations/d1/0001_control.sql`](../../migrations/d1/0001_control.sql),
-  [`migrations/d1/0001_tenant.sql`](../../migrations/d1/0001_tenant.sql),
+  [`migrations/d1/0001_tenant.sql`](../../migrations/d1/0001_tenant.sql) and
+  [`0002_tenant_choices.sql`](../../migrations/d1/0002_tenant_choices.sql),
   [`migrations/d1/README.md`](../../migrations/d1/README.md).
 - Owner of routes and bindings: the `wrangler.jsonc` of this Worker; `infra/`
   (OpenTofu) owns only the databases, indexes, DNS and secrets.
@@ -153,7 +154,7 @@ with a 60 s per-isolate cache, and `src/d1.ts` substitutes the id.
 timestamps as unix **milliseconds** and arrays/maps as JSON text. Responses keep
 the old shapes: `_id` instead of `id`, `isActive`/`isProfileImageSafe` booleans,
 `createdAt`/`updatedAt` ISO strings, `choices`/`categories`/`participants` as
-arrays.
+arrays (`choices` come from the `choices` table, the rest from JSON text).
 
 Places where the tenant schema has no equivalent column, and what this Worker
 does instead:
@@ -169,8 +170,11 @@ does instead:
 | `votes.category` | `questions.category` | derived from the question the vote points at |
 | `followings.updatedAt` | – | no such column; updates keep `created_at` |
 
-Question `choices` are read as `_id` **or** `id` (the Go model uses `id`) and
-written back as `_id`, which is what the SPA edits.
+Question choices live in the `choices` table (`id`, `question_id`, `text`,
+`votes`, `label`, `position`) and are returned as `_id`. `PUT /api/question/<id>`
+with `choices` makes the rows equal to the list: it upserts each choice in order
+and deletes the others; a choice without an id gets a new one. The request body
+accepts `_id` **or** `id`.
 
 ## Question similarity
 

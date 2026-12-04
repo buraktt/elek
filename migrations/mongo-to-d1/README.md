@@ -11,7 +11,8 @@ The tool is self-contained Node ESM. Its only dependency is `mongodb`
 Nothing here runs in a Worker.
 
 - Target schema: [`../d1/0001_control.sql`](../d1/0001_control.sql),
-  [`../d1/0001_tenant.sql`](../d1/0001_tenant.sql).
+  [`../d1/0001_tenant.sql`](../d1/0001_tenant.sql) and the later `NNNN_tenant*.sql`
+  files.
 - Row conventions: `workers/api/src/rows.ts` (snake_case, unix-ms INTEGER
   timestamps, booleans as 0/1, JSON text for arrays/objects).
 - Ownership rules: `workers/api/src/data/*.ts` and
@@ -97,7 +98,7 @@ node index.mjs --mongo-uri "$MONGO_URI" --mongo-db elek --apply --env prod
 
 `--apply` reads the registry from `elek-<env>-control`, creates missing tenant
 databases through `POST /accounts/{account}/d1/database`, applies
-`migrations/d1/0001_tenant.sql` to a database that is not registered yet, writes
+every `migrations/d1/*_tenant*.sql` to a database that is not registered yet, writes
 the tenant rows, then the control rows (registry + admins). Existing registry ids
 are reused, so a failed run can be retried. It fails before any network call when
 the credentials are missing.
@@ -133,7 +134,7 @@ collection. “user database” is `elek-<env>-u-<userId>`.
 | `users` | `users` | the user's own database | also one `tenants` registry row (control) |
 | `identities` | `identities` | `identity.user`'s database | `data` → JSON; password copied as-is |
 | `refresh_tokens` | `refresh_tokens` | token owner's database | `id` becomes `sha256(old _id)` (when `_id` is the old 64-hex token) because the Worker looks the row up by the hash of the presented token |
-| `questions` | `questions` | `createdBy`'s database | `choices` → JSON; `approvedAt`/`approvedBy`; `sentence`; `targetLabel`/`moderationLabels` → `target_label`; `transferModeratedAt`/`By` are accepted as fallbacks |
+| `questions` | `questions` | `createdBy`'s database | `choices` → one `choices` row each (`position` = array index; a choice without `_id` is skipped with a warning); `approvedAt`/`approvedBy`; `sentence`; `targetLabel`/`moderationLabels` → `target_label`; `transferModeratedAt`/`By` are accepted as fallbacks |
 | `votes` | `votes` | voter's database | unique `(user_id, question_id)`; the question usually lives elsewhere |
 | `categories` | `categories` | **every** known tenant database | one copy per tenant, same id/timestamps/counters (the Worker folds by id) |
 | `reactions` | `reactions` | `user`'s database | |
@@ -238,7 +239,7 @@ The test suite also applies the generated SQL to the real schemas with
 SQL for:
 
 - a user row plus the control `tenants` registry row and the identity,
-- a question in its creator's database (JSON choices, moderation fields),
+- a question in its creator's database (moderation fields) and its `choices` rows,
 - a vote in the voter's database (with the deferred foreign key),
 - the category fan-out into both tenant files,
 - a chat with two participants plus its messages in the creator's database,

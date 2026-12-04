@@ -88,7 +88,7 @@ const NOT_NULL = new Set([
 
 interface Condition {
   column: string;
-  kind: "eq" | "notNull" | "notEmpty" | "like";
+  kind: "eq" | "in" | "notNull" | "notEmpty" | "like";
   value?: unknown;
 }
 
@@ -113,6 +113,13 @@ function parseConditions(clause: string, params: unknown[], offset: number): { c
     const notEmpty = new RegExp(`^(${IDENTIFIER})\\s*<>\\s*'(.*)'$`, "i").exec(part);
     if (notEmpty !== null) {
       conditions.push({ column: notEmpty[1] as string, kind: "notEmpty" });
+      continue;
+    }
+    const inList = new RegExp(`^(${IDENTIFIER})\\s+IN\\s*\\(([?,\\s]+)\\)$`, "i").exec(part);
+    if (inList !== null) {
+      const count = (inList[2] as string).split("?").length - 1;
+      conditions.push({ column: inList[1] as string, kind: "in", value: params.slice(used, used + count) });
+      used += count;
       continue;
     }
     const equals = new RegExp(`^(${IDENTIFIER})\\s*=\\s*(\\?|'(.*)')$`, "i").exec(part);
@@ -142,6 +149,8 @@ function matches(row: Row, conditions: Condition[]): boolean {
     switch (condition.kind) {
       case "eq":
         return value === condition.value || String(value ?? "") === String(condition.value ?? "");
+      case "in":
+        return (condition.value as unknown[]).some((candidate) => String(value ?? "") === String(candidate ?? ""));
       case "notNull":
         return value !== null && value !== undefined;
       case "notEmpty":
@@ -232,11 +241,14 @@ export function execute(database: Database, sql: string, params: unknown[]): Que
   if (update !== null) {
     const table = database.table(update[1] as string);
     const assignments = splitList(update[2] as string).map((part) => {
-      const match = new RegExp(`^(${IDENTIFIER})\\s*=\\s*\\?$`, "i").exec(part);
+      const match = new RegExp(`^(${IDENTIFIER})\\s*=\\s*(?:(${IDENTIFIER})\\s*\\+\\s*)?\\?$`, "i").exec(part);
       if (match === null) {
         throw new Error(`fake d1: unsupported assignment "${part}"`);
       }
-      return match[1] as string;
+      if (match[2] !== undefined && match[2] !== match[1]) {
+        throw new Error(`fake d1: unsupported assignment "${part}"`);
+      }
+      return { column: match[1] as string, increment: match[2] !== undefined };
     });
     const { conditions, used } = parseConditions(update[3] as string, params, assignments.length);
     if (params.length !== assignments.length + used) {
@@ -247,12 +259,12 @@ export function execute(database: Database, sql: string, params: unknown[]): Que
       if (!matches(row, conditions)) {
         continue;
       }
-      assignments.forEach((column, index) => {
+      assignments.forEach(({ column, increment }, index) => {
         const value = params[index] ?? null;
         if (value === null && NOT_NULL.has(`${update[1]}.${column}`)) {
           throw new Error(`fake d1: NOT NULL constraint failed: ${update[1]}.${column}`);
         }
-        row[column] = value;
+        row[column] = increment ? Number(row[column] ?? 0) + Number(value) : value;
       });
       changes += 1;
     }

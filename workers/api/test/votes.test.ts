@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { Env } from "../src/core.ts";
-import { insertQuestion, insertUser, insertVote, registerAll, tenantDatabase } from "./vote-fixtures.ts";
+import { choiceVotes, insertQuestion, insertUser, insertVote, registerAll, tenantDatabase } from "./vote-fixtures.ts";
 import { installFetch, World } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 import { choiceTextOf, myVoteResponse } from "../src/routes/votes.ts";
@@ -124,14 +124,10 @@ describe("POST /vote/saveVote", () => {
     const [question] = world.rows(waltDb, "questions");
     assert.equal(question?.votes, 1);
     assert.equal(question?.skips, 0);
-    const choices = JSON.parse(String(question?.choices)) as Array<{ id: string; votes: number }>;
-    assert.deepEqual(
-      choices.map((choice) => [choice.id, choice.votes]),
-      [
-        ["vote-question-1-a", 1],
-        ["vote-question-1-b", 0],
-      ],
-    );
+    assert.deepEqual(choiceVotes(world, waltDb, "vote-question-1"), [
+      ["vote-question-1-a", 1],
+      ["vote-question-1-b", 0],
+    ]);
   });
 
   it("folds the answer into the shared user vector", async () => {
@@ -161,14 +157,10 @@ describe("POST /vote/saveVote", () => {
 
     const [question] = world.rows(waltDb, "questions");
     assert.equal(question?.votes, 1, "a changed choice does not count a second vote");
-    const choices = JSON.parse(String(question?.choices)) as Array<{ id: string; votes: number }>;
-    assert.deepEqual(
-      choices.map((choice) => [choice.id, choice.votes]),
-      [
-        ["vote-question-1-a", 0],
-        ["vote-question-1-b", 1],
-      ],
-    );
+    assert.deepEqual(choiceVotes(world, waltDb, "vote-question-1"), [
+      ["vote-question-1-a", 0],
+      ["vote-question-1-b", 1],
+    ]);
   });
 
   it("refuses to skip a question that already has a choice", async () => {
@@ -208,8 +200,7 @@ describe("POST /vote/saveVote", () => {
     question = world.rows(waltDb, "questions").find((row) => row.id === "vote-question-2");
     assert.equal(question?.skips, 0);
     assert.equal(question?.votes, 1);
-    const choices = JSON.parse(String(question?.choices)) as Array<{ id: string; votes: number }>;
-    assert.deepEqual(choices.map((choice) => [choice.id, choice.votes]), [["vote-question-2-a", 1]]);
+    assert.deepEqual(choiceVotes(world, waltDb, "vote-question-2"), [["vote-question-2-a", 1]]);
   });
 
   it("stores the label of a label-category choice on the voter", async () => {

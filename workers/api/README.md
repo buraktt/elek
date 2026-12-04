@@ -22,7 +22,7 @@ response bodies, so the iOS and Android apps do not change.
 | `src/d1.ts` | control binding, tenant HTTP client, provisioning, fan-out |
 | `src/rows.ts` | row ↔ JSON mappers and the API models |
 | `src/services.ts` | Vectorize, embeddings, S3 presign, Mailjet, FCM |
-| `src/schema.ts` | generated copy of `migrations/d1/0001_tenant.sql` |
+| `src/schema.ts` | generated copy of `migrations/d1/*_tenant*.sql` |
 | `src/data/*.ts` | one module per collection |
 | `src/routes/*.ts` | one module per domain, each exporting `registerX(router)` |
 | `test/` | `node --test` suites with an in-memory D1 + Vectorize fake |
@@ -35,7 +35,7 @@ npm test            # node --test "test/**/*.test.ts"
 npm run dev         # wrangler dev
 npm run dry-run     # bundle without deploying
 npm run deploy      # wrangler deploy --env prod
-npm run gen:schema  # regenerate src/schema.ts from migrations/d1/0001_tenant.sql
+npm run gen:schema  # regenerate src/schema.ts from migrations/d1/*_tenant*.sql
 ```
 
 Bindings and vars live in `wrangler.jsonc`; secrets are set with

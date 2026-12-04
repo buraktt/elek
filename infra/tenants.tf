@@ -46,20 +46,23 @@ resource "cloudflare_d1_database" "tenant" {
 }
 
 # The tenant schema is identical for every database, so one terraform_data per
-# tenant runs `wrangler d1 execute`. Re-running is safe: migrations/d1/0001_tenant.sql
-# only uses CREATE ... IF NOT EXISTS.
+# tenant runs scripts/tenant-migrate.sh, which applies the files of
+# local.tenant_migrations in order and skips the ones already recorded in the
+# database's schema_migrations table, so re-running is safe.
 resource "terraform_data" "tenant_schema" {
   for_each = local.tenants
 
   triggers_replace = {
     database_id = cloudflare_d1_database.tenant[each.key].id
-    schema      = filesha256("${local.migrations_dir}/0001_tenant.sql")
+    schema = sha256(join("", [
+      for file in local.tenant_migrations : filesha256("${local.migrations_dir}/${file}")
+    ]))
   }
 
   provisioner "local-exec" {
     working_dir = local.repository_root
-    command     = "${var.wrangler_command} d1 execute ${cloudflare_d1_database.tenant[each.key].name} --remote --yes --file migrations/d1/0001_tenant.sql"
-    environment = local.wrangler_env
+    command     = "scripts/tenant-migrate.sh ${cloudflare_d1_database.tenant[each.key].name} --remote --yes"
+    environment = merge(local.wrangler_env, { WRANGLER_COMMAND = var.wrangler_command })
   }
 }
 

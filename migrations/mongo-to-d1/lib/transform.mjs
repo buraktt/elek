@@ -314,21 +314,30 @@ function mapRefreshTokens(plan, documents, context) {
   }
 }
 
-function choicesText(value) {
+/** One `choices` row per embedded choice, in the order of the array. */
+function mapChoices(plan, owner, questionId, value) {
   const choices = Array.isArray(value) ? value : [];
-  const mapped = choices.map((choice) => {
-    const mappedChoice = {
-      id: documentId(choice),
-      text: text(choice?.text),
-      votes: intValue(choice?.votes),
-    };
-    const label = text(choice?.label);
-    if (label.length > 0) {
-      mappedChoice.label = label;
+  choices.forEach((choice, position) => {
+    const id = documentId(choice);
+    if (id.length === 0) {
+      plan.warnings.push({ collection: "questions", id: questionId, reason: `choice ${position} has no _id; not imported` });
+      return;
     }
-    return mappedChoice;
+    tenantRow(
+      plan,
+      owner,
+      "choices",
+      {
+        id,
+        question_id: questionId,
+        text: text(choice?.text),
+        votes: intValue(choice?.votes),
+        label: nullableText(choice?.label),
+        position,
+      },
+      "questions",
+    );
   });
-  return JSON.stringify(mapped);
 }
 
 function targetLabelText(document) {
@@ -351,6 +360,7 @@ function mapQuestions(plan, documents, context) {
     if (owner === null) {
       continue;
     }
+    const questionId = documentId(document);
     const createdAt = millis(document.createdAt, 0);
     const approvedAt = millis(document.approvedAt ?? document.transferModeratedAt, null);
     tenantRow(
@@ -358,10 +368,9 @@ function mapQuestions(plan, documents, context) {
       owner,
       "questions",
       {
-        id: documentId(document),
+        id: questionId,
         is_active: flag(document.isActive),
         text: text(document.text),
-        choices: choicesText(document.choices),
         category: text(document.category),
         votes: intValue(document.votes),
         skips: intValue(document.skips),
@@ -379,6 +388,7 @@ function mapQuestions(plan, documents, context) {
       },
       "questions",
     );
+    mapChoices(plan, owner, questionId, document.choices);
     imported(plan, "questions");
   }
 }

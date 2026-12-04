@@ -61,7 +61,7 @@ if [ "$mode" = "local" ]; then
   echo "==> tenant schema ($mode): $tenant_db (stands in for every tenant database)"
   (
     cd workers/api
-    execute "$tenant_db" "$root/migrations/d1/0001_tenant.sql"
+    "$root/scripts/tenant-migrate.sh" "$tenant_db" --env local --local --persist-to "$state"
   )
 elif [ "$tenants" = "1" ]; then
   echo "==> tenant schema (remote) for every registered tenant"
@@ -80,7 +80,7 @@ elif [ "$tenants" = "1" ]; then
     echo "    -> $name"
     (
       cd workers/api
-      execute "$name" "$root/migrations/d1/0001_tenant.sql"
+      "$root/scripts/tenant-migrate.sh" "$name" --remote
     )
   done <<< "$names"
 fi

@@ -6,7 +6,7 @@
  *
  * Usage: see README.md or `node index.mjs --help`.
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COLLECTIONS, COLLECTION_NAMES, TENANT_DEPENDENCIES, collectionByName } from "./lib/collections.mjs";
@@ -24,7 +24,12 @@ import { readDumpDirectory, readMongoDatabase } from "./lib/source.mjs";
 import { splitSqlStatements } from "./lib/sql.mjs";
 
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
-const TENANT_SCHEMA_PATH = resolve(TOOL_DIR, "../d1/0001_tenant.sql");
+const MIGRATIONS_DIR = resolve(TOOL_DIR, "../d1");
+/** Every tenant migration (`NNNN_tenant*.sql`), in order. */
+const TENANT_SCHEMA_PATHS = readdirSync(MIGRATIONS_DIR)
+  .filter((name) => /^\d{4}_tenant.*\.sql$/.test(name))
+  .sort()
+  .map((name) => join(MIGRATIONS_DIR, name));
 
 const BOOLEAN_FLAGS = new Set(["apply", "dry-run", "help", "placeholder-tenant-ids"]);
 const VALUE_FLAGS = new Set(["input", "out", "mongo-uri", "mongo-db", "only", "env", "tenant-ids"]);
@@ -230,7 +235,10 @@ function readTenantIds(path) {
 
 function schemaVersion() {
   try {
-    return splitSqlStatements(readFileSync(TENANT_SCHEMA_PATH, "utf8")).length;
+    return TENANT_SCHEMA_PATHS.reduce(
+      (total, path) => total + splitSqlStatements(readFileSync(path, "utf8")).length,
+      0,
+    );
   } catch {
     return 0;
   }
@@ -470,7 +478,7 @@ async function run() {
     const result = await applyPlan({
       client,
       plan,
-      tenantSchemaPath: TENANT_SCHEMA_PATH,
+      tenantSchemaPaths: TENANT_SCHEMA_PATHS,
       log: (message) => console.log(message),
     });
     const outDir = resolve(options.out);

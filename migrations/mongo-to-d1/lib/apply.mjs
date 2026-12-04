@@ -3,7 +3,7 @@
  *
  * The registry is the source of database ids. A tenant that is not registered
  * yet has its database created through the API (name `elek-<env>-u-<tenantKey>`)
- * and gets `migrations/d1/0001_tenant.sql` before any row is written.
+ * and gets every `migrations/d1/*_tenant*.sql` before any row is written.
  *
  * Every batch is `INSERT OR REPLACE`, so a failed run can be retried: existing
  * databases are reused, existing registry rows keep their id, and rows are
@@ -35,7 +35,7 @@ export async function loadExistingRegistry(client, controlDatabaseId) {
  * Apply a plan. Returns `{ registry, tenants }` where `registry` maps tenantKey
  * to the real database id and `tenants` lists what was created/reused.
  */
-export async function applyPlan({ client, plan, tenantSchemaPath, log = () => {} }) {
+export async function applyPlan({ client, plan, tenantSchemaPaths, log = () => {} }) {
   const controlDatabaseNameValue = controlDatabaseName(plan.env);
   const databases = await client.listDatabases();
   const controlDatabaseId = databases.get(controlDatabaseNameValue);
@@ -46,7 +46,7 @@ export async function applyPlan({ client, plan, tenantSchemaPath, log = () => {}
   }
 
   const registry = await loadExistingRegistry(client, controlDatabaseId);
-  const tenantSchema = splitSqlStatements(readFileSync(tenantSchemaPath, "utf8"));
+  const tenantSchema = tenantSchemaPaths.flatMap((path) => splitSqlStatements(readFileSync(path, "utf8")));
   const applied = [];
 
   for (const tenant of plan.tenants.values()) {

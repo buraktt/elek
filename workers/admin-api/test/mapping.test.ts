@@ -11,7 +11,13 @@ import {
   readText,
 } from "../src/rows.ts";
 import { mapUserDetail, mapUserListItem } from "../src/users.ts";
-import { mapQuestionDetail, mapQuestionListItem, normalizeChoices, readModerationLabels } from "../src/questions.ts";
+import {
+  mapChoice,
+  mapQuestionDetail,
+  mapQuestionListItem,
+  normalizeChoices,
+  readModerationLabels,
+} from "../src/questions.ts";
 import { mapCategoryDetail, mergeCategoryItems } from "../src/categories.ts";
 import { parseParticipants } from "../src/chats.ts";
 import { clampPage, clampPageSize, paginate, sortByIdDesc } from "../src/pagination.ts";
@@ -74,7 +80,6 @@ test("mapUserDetail maps counters and timestamps", () => {
 const QUESTION_ROW = {
   id: "2q",
   text: "Coffee or tea?",
-  choices: '[{"_id":"c1","text":"Coffee","votes":3},{"id":"c2","text":"Tea","votes":2,"label":"x"}]',
   category: "food",
   is_active: 0,
   votes: 5,
@@ -89,6 +94,11 @@ const QUESTION_ROW = {
   target_label: '["redact","later"]',
 };
 
+const CHOICE_ROWS = [
+  { id: "c1", question_id: "2q", text: "Coffee", votes: 3, label: null, position: 0 },
+  { id: "c2", question_id: "2q", text: "Tea", votes: 2, label: "x", position: 1 },
+];
+
 test("mapQuestionListItem and mapQuestionDetail match the old shapes", () => {
   const item = mapQuestionListItem(QUESTION_ROW);
   assert.deepEqual(item, {
@@ -101,7 +111,10 @@ test("mapQuestionListItem and mapQuestionDetail match the old shapes", () => {
     createdBy: "2abc",
   });
 
-  const detail = mapQuestionDetail(QUESTION_ROW);
+  const detail = mapQuestionDetail(
+    QUESTION_ROW,
+    CHOICE_ROWS.map((row) => mapChoice(row)),
+  );
   assert.deepEqual(detail.choices, [
     { _id: "c1", text: "Coffee", votes: 3 },
     { _id: "c2", text: "Tea", votes: 2, label: "x" },

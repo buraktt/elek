@@ -245,39 +245,24 @@ export interface Question {
   targetLabel?: string;
 }
 
-export function choicesFromRow(value: unknown): Choice[] {
-  if (typeof value !== "string" || value.length === 0) {
-    return [];
-  }
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed.map((item) => {
-      const choice = (item ?? {}) as Record<string, unknown>;
-      return {
-        id: str(choice.id),
-        text: str(choice.text),
-        votes: num(choice.votes),
-        ...(optStr(choice.label) === undefined ? {} : { label: str(choice.label) }),
-      };
-    });
-  } catch {
-    return [];
-  }
+/** One `choices` row; `label` is only set when the row has a non-empty one. */
+export function choiceFromRow(row: Row): Choice {
+  const label = optStr(row.label);
+  return {
+    id: str(row.id),
+    text: str(row.text),
+    votes: num(row.votes),
+    ...(label === undefined ? {} : { label }),
+  };
 }
 
-export function choicesToText(choices: Choice[]): string {
-  return JSON.stringify(choices);
-}
-
-export function questionFromRow(row: Row): Question {
+/** A `questions` row with the choices read from the `choices` table. */
+export function questionFromRow(row: Row, choices: Choice[]): Question {
   const question: Question = {
     id: str(row.id),
     isActive: bool(row.is_active),
     text: str(row.text),
-    choices: choicesFromRow(row.choices),
+    choices,
     category: str(row.category),
     votes: num(row.votes),
     skips: num(row.skips),

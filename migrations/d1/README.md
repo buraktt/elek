@@ -13,17 +13,22 @@ mise run db-migrate-remote -- --tenants    # every tenant registered in the cont
 ```
 
 - `0001_control.sql` runs once against `elek-<env>-control`.
-- `0001_tenant.sql` runs against every tenant database, including databases
-  created later. Applying it is what `mise run infra-tenant-add` does.
+- `NNNN_tenant*.sql` (`0001_tenant.sql`, `0002_tenant_choices.sql`, ...) run in
+  order against every tenant database, including databases created later.
+  Applying them is what `mise run infra-tenant-add` does. A new tenant file must
+  also be added to `local.tenant_migrations` in `infra/main.tf`.
 
 Rules:
 
 - Files are `NNNN_description.sql`; numbers are never reused.
 - A merged migration is immutable. Fix a mistake with a higher number that every
   tenant gets.
-- Tenant migrations must be idempotent (`IF NOT EXISTS`) because the runner
-  replays the whole directory into a fresh database and re-runs new files into
-  existing ones.
+- `0001_tenant.sql` must be idempotent (`IF NOT EXISTS`): it is applied every
+  time. Every later tenant file runs once per database: `scripts/tenant-migrate.sh`
+  skips versions already recorded in `schema_migrations`, so such a file may use
+  steps that cannot be replayed (`DROP COLUMN`). It is still replayed in full
+  into a fresh database, in order.
 - Column names follow the mapping in `.agents/docs/infrastructure.md`; both
   Workers read these tables directly.
-- Record the version in `schema_migrations` at the end of each tenant file.
+- Record the version in `schema_migrations` at the end of each tenant file
+  after 0001: the runner relies on it.

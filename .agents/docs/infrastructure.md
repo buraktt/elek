@@ -62,7 +62,8 @@ Tenants are declared in `infra/tenants.yaml`. Adding a user means adding a
 tenant, then `mise run infra-up`. `mise run infra-tenant-add <userId>` does both
 and applies the tenant schema.
 
-Schemas: `migrations/d1/0001_control.sql` and `migrations/d1/0001_tenant.sql`.
+Schemas: `migrations/d1/0001_control.sql` and the tenant files
+`migrations/d1/NNNN_tenant*.sql`, applied in order.
 OpenTofu applies both with `wrangler d1 execute` after creating a database — the
 control schema to `elek-<env>-control`, the tenant schema to every
 `elek-<env>-u-<tenantKey>`; it is versioned in `schema_migrations` inside each
@@ -136,7 +137,7 @@ const matches = await queryVectors(env, "votes", values, 10);
 
 The tenant client posts SQL to `/accounts/{account}/d1/database/{database}/query`
 and returns rows as `Record<string, unknown>`. `provisionTenant` creates the
-database through the same API, applies `0001_tenant.sql` (`src/schema.ts`) and
+database through the same API, applies the tenant migrations (`src/schema.ts`) and
 writes the registry row; `deleteTenant` drops it again. Vectorize calls post
 NDJSON on upsert and JSON elsewhere. Callers own retries; the clients return
 errors unchanged so a caller can branch on status 429.

@@ -45,7 +45,16 @@ export async function listTenants(env: Env): Promise<Tenant[]> {
     env,
     "SELECT tenant_key, d1_database_id, d1_database_name FROM tenants ORDER BY created_at ASC",
   );
-  const tenants = rows.map(mapTenantRow);
+  // Local dev maps every tenant to one shared database; reading it once per
+  // registry row would repeat every row. Real tenants have unique database ids.
+  const seen = new Set<string>();
+  const tenants = rows.map(mapTenantRow).filter((tenant) => {
+    if (seen.has(tenant.databaseId)) {
+      return false;
+    }
+    seen.add(tenant.databaseId);
+    return true;
+  });
   cache = { tenants, loadedAt: now };
   return tenants;
 }

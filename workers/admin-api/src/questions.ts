@@ -42,15 +42,17 @@ import {
   readBool,
   readIso,
   readIsoOrNow,
-  readJsonArray,
   readNullableInt,
   readNullableText,
   readText,
   toJsonText,
 } from "./rows.ts";
 
+/** The columns of `questions` the admin reads; the choices live in their own table. */
 const QUESTION_COLUMNS =
-  "id, text, choices, category, is_active, votes, skips, likes, dislikes, comments, created_at, created_by, updated_at, approved_at, approved_by, target_label";
+  "id, text, category, is_active, votes, skips, likes, dislikes, comments, created_at, created_by, updated_at, approved_at, approved_by, target_label";
+
+const CHOICE_COLUMNS = "id, question_id, text, votes, label";
 
 /** Similarity threshold the Qdrant query used. */
 const SIMILARITY_SCORE_THRESHOLD = 0.7;
@@ -93,8 +95,9 @@ export interface UnmoderatedQuestion extends QuestionDetail {
 }
 
 /**
- * Choices are JSON text. The admin writes `_id`; a Go-written row may use `id`,
- * so both are accepted on read and `_id` is written back.
+ * Parse the `choices` of a request body. The admin SPA sends `_id`; `id` is
+ * accepted too. A choice without an id keeps the empty id here and gets a new
+ * one when it is written (`replaceChoices`).
  */
 export function normalizeChoices(value: unknown): QuestionChoice[] {
   const source = Array.isArray(value) ? value : [];
@@ -116,8 +119,45 @@ export function normalizeChoices(value: unknown): QuestionChoice[] {
   return choices;
 }
 
-export function readChoices(row: Row): QuestionChoice[] {
-  return normalizeChoices(readJsonArray<unknown>(row, "choices"));
+/** One `choices` row. */
+export function mapChoice(row: Row): QuestionChoice {
+  const label = readNullableText(row, "label");
+  return {
+    _id: readText(row, "id"),
+    text: readText(row, "text"),
+    votes: readNullableInt(row, "votes") ?? 0,
+    ...(label === null || label.length === 0 ? {} : { label }),
+  };
+}
+
+/** The choices of the given questions in display order, in one query. */
+async function choicesByQuestion(
+  env: Env,
+  databaseId: string,
+  questionIds: string[],
+): Promise<Map<string, QuestionChoice[]>> {
+  const byQuestion = new Map<string, QuestionChoice[]>();
+  if (questionIds.length === 0) {
+    return byQuestion;
+  }
+  const placeholders = questionIds.map(() => "?").join(", ");
+  const rows = await queryAll<Row>(
+    env,
+    databaseId,
+    `SELECT ${CHOICE_COLUMNS} FROM choices WHERE question_id IN (${placeholders}) ORDER BY position, id`,
+    questionIds,
+  );
+  for (const row of rows) {
+    const questionId = readText(row, "question_id");
+    const choices = byQuestion.get(questionId) ?? [];
+    choices.push(mapChoice(row));
+    byQuestion.set(questionId, choices);
+  }
+  return byQuestion;
+}
+
+async function readChoicesOf(env: Env, databaseId: string, questionId: string): Promise<QuestionChoice[]> {
+  return (await choicesByQuestion(env, databaseId, [questionId])).get(questionId) ?? [];
 }
 
 /** `moderationLabels` stored as a JSON array in `target_label`. */
@@ -150,11 +190,11 @@ export function mapQuestionListItem(row: Row): QuestionListItem {
   };
 }
 
-export function mapQuestionDetail(row: Row): QuestionDetail {
+export function mapQuestionDetail(row: Row, choices: QuestionChoice[]): QuestionDetail {
   return {
     _id: readText(row, "id"),
     text: readText(row, "text"),
-    choices: readChoices(row),
+    choices,
     category: readText(row, "category"),
     isActive: readBool(row, "is_active", true),
     votes: readNullableInt(row, "votes") ?? 0,
@@ -167,18 +207,52 @@ export function mapQuestionDetail(row: Row): QuestionDetail {
   };
 }
 
-export function mapUnmoderatedQuestion(row: Row): UnmoderatedQuestion {
-  return { ...mapQuestionDetail(row), moderationLabels: readModerationLabels(row) };
+export function mapUnmoderatedQuestion(row: Row, choices: QuestionChoice[]): UnmoderatedQuestion {
+  return { ...mapQuestionDetail(row, choices), moderationLabels: readModerationLabels(row) };
 }
 
-async function questionById(env: Env, questionId: string): Promise<{ tenantDatabaseId: string; row: Row } | null> {
+async function questionById(
+  env: Env,
+  questionId: string,
+): Promise<{ tenantDatabaseId: string; row: Row; choices: QuestionChoice[] } | null> {
   const owner = await findAcrossTenants(env, (tenant) =>
     queryOne<Row>(env, tenant.databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, [questionId]),
   );
   if (owner === null) {
     return null;
   }
-  return { tenantDatabaseId: owner.tenant.databaseId, row: owner.value };
+  const tenantDatabaseId = owner.tenant.databaseId;
+  return { tenantDatabaseId, row: owner.value, choices: await readChoicesOf(env, tenantDatabaseId, questionId) };
+}
+
+/**
+ * Make the question's `choices` rows equal to `choices`: upsert each one in
+ * order, then delete the rest. A choice without an id gets a new one. The
+ * statements are not atomic, so a failure part way leaves a superset of the
+ * wanted choices, never fewer. An id that belongs to another question is left
+ * alone (the upsert only touches rows of this question).
+ */
+async function replaceChoices(
+  env: Env,
+  databaseId: string,
+  questionId: string,
+  choices: QuestionChoice[],
+): Promise<void> {
+  const kept: string[] = [];
+  for (const [position, choice] of choices.entries()) {
+    const id = choice._id.length > 0 ? choice._id : crypto.randomUUID();
+    kept.push(id);
+    await exec(
+      env,
+      databaseId,
+      "INSERT INTO choices (id, question_id, text, votes, label, position) VALUES (?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT (id) DO UPDATE SET text = excluded.text, votes = excluded.votes, label = excluded.label, " +
+        "position = excluded.position WHERE choices.question_id = excluded.question_id",
+      [id, questionId, choice.text, choice.votes, choice.label ?? null, position],
+    );
+  }
+  const notKept = kept.length === 0 ? "" : ` AND id NOT IN (${kept.map(() => "?").join(", ")})`;
+  await exec(env, databaseId, `DELETE FROM choices WHERE question_id = ?${notKept}`, [questionId, ...kept]);
 }
 
 async function updateQuestionRow(
@@ -186,20 +260,23 @@ async function updateQuestionRow(
   questionId: string,
   assignments: string[],
   params: QueryParam[],
-): Promise<Row | null> {
+  choices?: QuestionChoice[],
+): Promise<{ row: Row; choices: QuestionChoice[] } | null> {
   const owner = await findAcrossTenants(env, (tenant) =>
     queryOne<Row>(env, tenant.databaseId, `SELECT id FROM questions WHERE id = ?`, [questionId]),
   );
   if (owner === null) {
     return null;
   }
-  await exec(env, owner.tenant.databaseId, `UPDATE questions SET ${assignments.join(", ")} WHERE id = ?`, [
-    ...params,
+  const databaseId = owner.tenant.databaseId;
+  await exec(env, databaseId, `UPDATE questions SET ${assignments.join(", ")} WHERE id = ?`, [...params, questionId]);
+  if (choices !== undefined) {
+    await replaceChoices(env, databaseId, questionId, choices);
+  }
+  const row = await queryOne<Row>(env, databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, [
     questionId,
   ]);
-  return queryOne<Row>(env, owner.tenant.databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, [
-    questionId,
-  ]);
+  return row === null ? null : { row, choices: await readChoicesOf(env, databaseId, questionId) };
 }
 
 interface SimilarQuestion {
@@ -220,7 +297,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
     return [];
   }
 
-  const targetChoices = readChoices(target.row);
+  const targetChoices = target.choices;
   const vector = await embedQuestion(env, {
     text: readText(target.row, "text"),
     choices: targetChoices.map((choice) => choice.text),
@@ -257,6 +334,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
     ids,
   );
   const rowsById = new Map(rows.map((row) => [readText(row, "id"), row]));
+  const choicesById = await choicesByQuestion(env, target.tenantDatabaseId, ids);
 
   const results: SimilarQuestion[] = [];
   for (const candidate of candidates) {
@@ -271,7 +349,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
       payload: {
         questionId: candidate.questionId,
         text: readText(row, "text"),
-        choices: readChoices(row),
+        choices: choicesById.get(candidate.questionId) ?? [],
         category: readText(row, "category"),
         moderationLabels: readModerationLabels(row),
       },
@@ -332,7 +410,7 @@ export function register(router: Router): void {
   router.get(
     "/api/questions/unmoderated",
     withAuth(async (ctx) => {
-      const candidates = await fanOut(ctx.env, async (tenant) =>
+      const candidates = await fanOutWithTenant(ctx.env, async (tenant) =>
         queryAll<Row>(
           ctx.env,
           tenant.databaseId,
@@ -340,19 +418,19 @@ export function register(router: Router): void {
         ),
       );
 
-      let next: Row | undefined;
+      let next: { databaseId: string; row: Row } | undefined;
       let nextId = "";
       for (const candidate of candidates) {
-        const candidateId = readText(candidate, "id");
+        const candidateId = readText(candidate.value, "id");
         if (next === undefined || candidateId < nextId) {
-          next = candidate;
+          next = { databaseId: candidate.tenant.databaseId, row: candidate.value };
           nextId = candidateId;
         }
       }
       if (next === undefined) {
         return notFound("Question not found");
       }
-      return jsonResponse(mapUnmoderatedQuestion(next));
+      return jsonResponse(mapUnmoderatedQuestion(next.row, await readChoicesOf(ctx.env, next.databaseId, nextId)));
     }),
   );
 
@@ -407,14 +485,15 @@ export function register(router: Router): void {
   router.post(
     "/api/random-question",
     withAuth(async (ctx) => {
-      const rows = await fanOut(ctx.env, async (tenant) =>
+      const candidates = await fanOutWithTenant(ctx.env, async (tenant) =>
         queryAll<Row>(ctx.env, tenant.databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions ORDER BY RANDOM() LIMIT 1`),
       );
-      const row = rows[Math.floor(Math.random() * rows.length)];
-      if (row === undefined) {
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      if (picked === undefined) {
         return notFound("No questions available");
       }
-      return jsonResponse(mapQuestionDetail(row));
+      const choices = await readChoicesOf(ctx.env, picked.tenant.databaseId, readText(picked.value, "id"));
+      return jsonResponse(mapQuestionDetail(picked.value, choices));
     }),
   );
 
@@ -426,7 +505,7 @@ export function register(router: Router): void {
       if (owner === null) {
         return notFound("Question not found");
       }
-      return jsonResponse(mapQuestionDetail(owner.row));
+      return jsonResponse(mapQuestionDetail(owner.row, owner.choices));
     }),
   );
 
@@ -443,10 +522,6 @@ export function register(router: Router): void {
       if (text !== undefined) {
         assignments.push("text = ?");
         params.push(text);
-      }
-      if (body.choices !== undefined) {
-        assignments.push("choices = ?");
-        params.push(toJsonText(normalizeChoices(body.choices), "[]"));
       }
       const category = stringValue(body.category);
       if (category !== undefined) {
@@ -468,11 +543,17 @@ export function register(router: Router): void {
       assignments.push("updated_at = ?");
       params.push(Date.now());
 
-      const updated = await updateQuestionRow(ctx.env, questionId, assignments, params);
+      const updated = await updateQuestionRow(
+        ctx.env,
+        questionId,
+        assignments,
+        params,
+        body.choices === undefined ? undefined : normalizeChoices(body.choices),
+      );
       if (updated === null) {
         return notFound("Question not found");
       }
-      return jsonResponse(mapQuestionDetail(updated));
+      return jsonResponse(mapQuestionDetail(updated.row, updated.choices));
     }),
   );
 
@@ -513,8 +594,7 @@ export function register(router: Router): void {
       if (updated === null) {
         return notFound("Question not found");
       }
-      const detail = mapQuestionDetail(updated);
-      return jsonResponse(detail);
+      return jsonResponse(mapQuestionDetail(updated.row, updated.choices));
     }),
   );
 }

@@ -84,21 +84,13 @@ export interface SeedQuestion {
   targetLabel?: string;
 }
 
-/** A `questions` row, the JSON `choices` column included. */
+/** A `questions` row and one `choices` row per choice, in the given order. */
 export function insertQuestion(world: World, databaseId: string, question: SeedQuestion): Row {
   const now = question.createdAt ?? Date.now();
   const row: Row = {
     id: question.id,
     is_active: question.isActive === false ? 0 : 1,
     text: question.text ?? `text of ${question.id}`,
-    choices: JSON.stringify(
-      (question.choices ?? []).map((choice) => ({
-        id: choice.id,
-        text: choice.text,
-        votes: choice.votes ?? 0,
-        ...(choice.label === undefined ? {} : { label: choice.label }),
-      })),
-    ),
     category: question.category ?? "general",
     votes: question.votes ?? 0,
     skips: question.skips ?? 0,
@@ -115,7 +107,26 @@ export function insertQuestion(world: World, databaseId: string, question: SeedQ
     target_label: question.targetLabel ?? null,
   };
   world.rows(databaseId, "questions").push(row);
+  (question.choices ?? []).forEach((choice, position) => {
+    world.rows(databaseId, "choices").push({
+      id: choice.id,
+      question_id: question.id,
+      text: choice.text,
+      votes: choice.votes ?? 0,
+      label: choice.label ?? null,
+      position,
+    });
+  });
   return row;
+}
+
+/** `[id, votes]` of the question's `choices` rows, in display order. */
+export function choiceVotes(world: World, databaseId: string, questionId: string): Array<[string, number]> {
+  return world
+    .rows(databaseId, "choices")
+    .filter((row) => row.question_id === questionId)
+    .sort((left, right) => Number(left.position) - Number(right.position))
+    .map((row) => [String(row.id), Number(row.votes)]);
 }
 
 /** A `votes` row in the voter's own database. */

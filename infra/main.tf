@@ -26,6 +26,10 @@ locals {
   # Applied in order to the control database.
   control_migrations = ["0001_control.sql"]
 
+  # Applied in order to every tenant database. Add a new tenant migration here:
+  # the tenant schema trigger hashes this list.
+  tenant_migrations = ["0001_tenant.sql", "0002_tenant_choices.sql", "0003_tenant_drop_question_choices_json.sql"]
+
   # Environment of every `wrangler` command: same account and token as the
   # provider.
   wrangler_env = {

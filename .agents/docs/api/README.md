@@ -12,7 +12,7 @@ on `api.<zone>`; start here for API work.
   `workers/api/src/auth.ts`.
 - Data layer: `workers/api/src/d1.ts` (control binding plus the tenant D1 HTTP
   client) and `workers/api/src/rows.ts`; the tenant schema is generated into
-  `workers/api/src/schema.ts` from `migrations/d1/0001_tenant.sql`. Layout and
+  `workers/api/src/schema.ts` from `migrations/d1/*_tenant*.sql`. Layout and
   table rules: [`d1-migration.md`](d1-migration.md).
 - Vectorize, embeddings, S3 presigning, email and push clients:
   `workers/api/src/services.ts`.

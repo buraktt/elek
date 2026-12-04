@@ -18,7 +18,7 @@
 import type { Env } from "../core.ts";
 import { exec, fanout, fanoutFirst, queryAll, queryOne, type Param, type Row } from "../d1.ts";
 import {
-  choicesToText,
+  choiceFromRow,
   jsonArray,
   questionFromRow,
   str,
@@ -26,10 +26,13 @@ import {
   type Question,
 } from "../rows.ts";
 
-/** Every column of `questions`, in the order of migrations/d1/0001_tenant.sql. */
+/** Every column of `questions` that is still in use, in the order of migrations/d1/0001_tenant.sql. */
 export const QUESTION_COLUMNS =
-  "id, is_active, text, choices, category, votes, skips, likes, dislikes, comments, " +
+  "id, is_active, text, category, votes, skips, likes, dislikes, comments, " +
   "created_at, created_by, updated_at, updated_by, approved_at, approved_by, sentence, target_label";
+
+/** Every column of `choices` (migrations/d1/0002_tenant_choices.sql). */
+const CHOICE_COLUMNS = "id, question_id, text, votes, label";
 
 /**
  * Candidates read per page when looking for the next unanswered question. The
@@ -40,12 +43,47 @@ const NEXT_QUESTION_PAGE = 50;
 /** Pages per tenant and category before the scan gives up (50 * 20 questions). */
 const NEXT_QUESTION_MAX_PAGES = 20;
 
+/**
+ * The choices of the given questions, in display order, from one database.
+ * One query for the whole set, so a page of questions costs one extra read.
+ */
+async function choicesByQuestion(env: Env, databaseId: string, questionIds: string[]): Promise<Map<string, Choice[]>> {
+  const byQuestion = new Map<string, Choice[]>();
+  if (questionIds.length === 0) {
+    return byQuestion;
+  }
+  const placeholders = questionIds.map(() => "?").join(", ");
+  const rows = await queryAll<Row>(
+    env,
+    databaseId,
+    `SELECT ${CHOICE_COLUMNS} FROM choices WHERE question_id IN (${placeholders}) ORDER BY position, id`,
+    questionIds,
+  );
+  for (const row of rows) {
+    const questionId = str(row.question_id);
+    const choices = byQuestion.get(questionId) ?? [];
+    choices.push(choiceFromRow(row));
+    byQuestion.set(questionId, choices);
+  }
+  return byQuestion;
+}
+
+/** Questions from their rows, with the choices of all of them read in one query. */
+async function withChoices(env: Env, databaseId: string, rows: Row[]): Promise<Question[]> {
+  const choices = await choicesByQuestion(
+    env,
+    databaseId,
+    rows.map((row) => str(row.id)),
+  );
+  return rows.map((row) => questionFromRow(row, choices.get(str(row.id)) ?? []));
+}
+
 /** Read one question from one database. The caller knows it is the owner's. */
 export async function questionIn(env: Env, databaseId: string, id: string): Promise<Question | null> {
   const row = await queryOne<Row>(env, databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ? LIMIT 1`, [
     id,
   ]);
-  return row === null ? null : questionFromRow(row);
+  return row === null ? null : ((await withChoices(env, databaseId, [row]))[0] ?? null);
 }
 
 /** A question together with the database that holds it (the creator's). */
@@ -85,11 +123,14 @@ export async function readQuestions(env: Env, ids: string[]): Promise<Map<string
     return found;
   }
   const placeholders = unique.map(() => "?").join(", ");
-  const rows = await fanout<Row>(env, (databaseId) =>
-    queryAll<Row>(env, databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id IN (${placeholders})`, unique),
+  const questions = await fanout<Question>(env, async (databaseId) =>
+    withChoices(
+      env,
+      databaseId,
+      await queryAll<Row>(env, databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id IN (${placeholders})`, unique),
+    ),
   );
-  for (const row of rows) {
-    const question = questionFromRow(row);
+  for (const question of questions) {
     found.set(question.id, question);
   }
   return found;
@@ -160,7 +201,7 @@ async function nextQuestionInTenant(
       ` ORDER BY id LIMIT ${NEXT_QUESTION_PAGE}`;
     const rows = await queryAll<Row>(env, databaseId, sql, params);
     for (const row of rows) {
-      const question = questionFromRow(row);
+      const question = questionFromRow(row, []);
       if (voted.has(question.id)) {
         continue;
       }
@@ -168,7 +209,8 @@ async function nextQuestionInTenant(
       if (target.length > 0 && !wanted.has(target)) {
         continue;
       }
-      return question;
+      const choices = await choicesByQuestion(env, databaseId, [question.id]);
+      return { ...question, choices: choices.get(question.id) ?? [] };
     }
     if (rows.length < NEXT_QUESTION_PAGE) {
       return null;
@@ -273,22 +315,18 @@ export interface QuestionCounterDelta {
   skips?: number;
   likes?: number;
   dislikes?: number;
-  /** Vote counters of choices, stored inside the `choices` JSON column. */
+  /** Vote counters of choices, kept in the `choices` table. */
   choiceVotes?: Array<{ choiceId: string; delta: number }>;
 }
 
 /**
- * Apply a counter delta to a question and answer the row after it.
+ * Apply a counter delta to a question and answer the question after it.
  *
- * The Go repository used `findOneAndUpdate` with `$inc`, which SQLite has no
- * shorthand for through the D1 HTTP API, so the row is read, changed and written
- * back. Two writers of the same question can therefore lose one increment; the
- * Go code serialised them with a package mutex, which a Worker (many isolates)
- * cannot do. D1 batches would not help either: a read-modify-write over the
- * `choices` JSON is not expressible in one statement.
- *
- * The `choices` column is rewritten from the mapped list, so unknown keys of a
- * hand-edited document are dropped — the same projection the admin API writes.
+ * The Go repository used `findOneAndUpdate` with `$inc`. The question counters
+ * are read, changed and written back, so two writers of the same question can
+ * lose one increment; the Go code serialised them with a package mutex, which a
+ * Worker (many isolates) cannot do. The choice counters are incremented in SQL
+ * (`votes = votes + ?`), so they do not have that problem.
  */
 export async function adjustQuestionCounters(
   env: Env,
@@ -319,58 +357,37 @@ export async function adjustQuestionCounters(
   if (delta.dislikes !== undefined) {
     setCounter("dislikes", question.dislikes + delta.dislikes);
   }
+  const choiceVotes = delta.choiceVotes ?? [];
 
-  let choices: Choice[] = question.choices;
-  if (delta.choiceVotes !== undefined) {
-    for (const change of delta.choiceVotes) {
-      choices = choices.map((choice) =>
-        choice.id === change.choiceId ? { ...choice, votes: choice.votes + change.delta } : choice,
-      );
-    }
-    assignments.push("choices = ?");
-    params.push(choicesToText(choices));
-  }
-
-  if (assignments.length === 0) {
+  if (assignments.length === 0 && choiceVotes.length === 0) {
     return question;
   }
-  params.push(questionId);
-  await exec(env, databaseId, `UPDATE questions SET ${assignments.join(", ")} WHERE id = ?`, params);
-  return questionFromRow(await questionRowAfter(env, databaseId, questionId, question, delta));
+  if (assignments.length > 0) {
+    params.push(questionId);
+    await exec(env, databaseId, `UPDATE questions SET ${assignments.join(", ")} WHERE id = ?`, params);
+  }
+  for (const change of choiceVotes) {
+    await exec(env, databaseId, "UPDATE choices SET votes = votes + ? WHERE id = ? AND question_id = ?", [
+      change.delta,
+      change.choiceId,
+      questionId,
+    ]);
+  }
+  return (await questionIn(env, databaseId, questionId)) ?? appliedLocally(question, delta);
 }
 
-/** Re-read the row after the update; falls back to the local copy when it vanished. */
-async function questionRowAfter(
-  env: Env,
-  databaseId: string,
-  questionId: string,
-  before: Question,
-  delta: QuestionCounterDelta,
-): Promise<Row> {
-  const row = await queryOne<Row>(env, databaseId, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ? LIMIT 1`, [
-    questionId,
-  ]);
-  if (row !== null) {
-    return row;
+/** The question with the delta applied in memory, for a row that vanished after the update. */
+function appliedLocally(before: Question, delta: QuestionCounterDelta): Question {
+  const choiceDeltas = new Map<string, number>();
+  for (const change of delta.choiceVotes ?? []) {
+    choiceDeltas.set(change.choiceId, (choiceDeltas.get(change.choiceId) ?? 0) + change.delta);
   }
   return {
-    id: before.id,
-    is_active: before.isActive ? 1 : 0,
-    text: before.text,
-    choices: choicesToText(before.choices),
-    category: before.category,
+    ...before,
     votes: before.votes + (delta.votes ?? 0),
     skips: before.skips + (delta.skips ?? 0),
     likes: before.likes + (delta.likes ?? 0),
     dislikes: before.dislikes + (delta.dislikes ?? 0),
-    comments: before.comments,
-    created_at: before.createdAt === undefined ? null : Date.parse(before.createdAt),
-    created_by: before.createdBy,
-    updated_at: before.updatedAt === undefined ? null : Date.parse(before.updatedAt),
-    updated_by: before.updatedBy ?? null,
-    approved_at: before.approvedAt === undefined ? null : Date.parse(before.approvedAt),
-    approved_by: before.approvedBy ?? null,
-    sentence: before.sentence ?? null,
-    target_label: before.targetLabel ?? null,
+    choices: before.choices.map((choice) => ({ ...choice, votes: choice.votes + (choiceDeltas.get(choice.id) ?? 0) })),
   };
 }

@@ -79,7 +79,7 @@ environment and set `environment = "prod"` for the production state.
 | Control D1 database | `elek-<env>-control` | `cloudflare_d1_database` |
 | Control schema | `migrations/d1/0001_control.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the file |
 | Tenant D1 database | `elek-<env>-u-<tenantKey>`, one per `tenants.yaml` entry | `cloudflare_d1_database` with `for_each` over the parsed file |
-| Tenant schema | `migrations/d1/0001_tenant.sql` | `terraform_data` per tenant + `wrangler d1 execute --file` |
+| Tenant schema | `migrations/d1/*_tenant*.sql`, listed in `local.tenant_migrations` | `terraform_data` per tenant + `scripts/tenant-migrate.sh` (one `wrangler d1 execute --file` per file not yet recorded in `schema_migrations`) |
 | `tenants` registry row | `tenant_key -> database id`, also the Vectorize namespace | `terraform_data` + `wrangler d1 execute --command` (`INSERT OR REPLACE`) |
 | Vectorize index | `elek-<env>-votes` (1536, `dot-product`) | `terraform_data` + `wrangler vectorize create` (no provider resource, see below) |
 | Vectorize index | `elek-<env>-questions` (1024, `cosine`) | same |

@@ -2,7 +2,7 @@
 # Declare one tenant and provision its database.
 #
 # A tenant is one user and one D1 database. OpenTofu creates
-# elek-<env>-u-<key>, applies migrations/d1/0001_tenant.sql and records the row
+# elek-<env>-u-<key>, applies migrations/d1/*_tenant*.sql and records the row
 # in the control `tenants` table; this script edits tenants.yaml and runs the
 # apply.
 # Usage: mise run infra-tenant-add <userId> [email]
@@ -39,8 +39,9 @@ env=$(cd infra && tofu output -raw environment)
 database="elek-${env}-u-${tenant_key}"
 
 # OpenTofu already applied the schema; the statements are idempotent and this
-# repeat is the belt-and-braces check that the database is reachable.
+# repeat is the belt-and-braces check that the database is reachable (migrations
+# already recorded in schema_migrations are skipped).
 echo "Re-applying the tenant schema to ${database}"
-npx --yes wrangler d1 execute "${database}" --remote --file migrations/d1/0001_tenant.sql
+scripts/tenant-migrate.sh "${database}" --remote
 
 echo "Tenant ${tenant_key} is ready"

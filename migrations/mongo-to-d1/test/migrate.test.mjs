@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,8 +19,12 @@ const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 const INDEX = resolve(TOOL_DIR, "../index.mjs");
 const FIXTURES = resolve(TOOL_DIR, "fixtures");
 const TENANT_IDS = join(FIXTURES, "tenant-ids.json");
-const TENANT_SCHEMA = resolve(TOOL_DIR, "../../d1/0001_tenant.sql");
-const CONTROL_SCHEMA = resolve(TOOL_DIR, "../../d1/0001_control.sql");
+const MIGRATIONS = resolve(TOOL_DIR, "../../d1");
+const TENANT_SCHEMA = readdirSync(MIGRATIONS)
+  .filter((name) => /^\d{4}_tenant.*\.sql$/.test(name))
+  .sort()
+  .map((name) => join(MIGRATIONS, name));
+const CONTROL_SCHEMA = join(MIGRATIONS, "0001_control.sql");
 
 function runCli(args, extraEnv = {}) {
   const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: "", CLOUDFLARE_API_TOKEN: "", ...extraEnv };
@@ -63,9 +67,9 @@ test("writes a user row and the control registry entry for that user", () => {
     const control = readOut(out, "control.sql");
     assert.match(
       control,
-      /INSERT OR REPLACE INTO tenants \(tenant_key, d1_database_id, d1_database_name, schema_version, created_at\) VALUES \('u_alice', '11111111-1111-4111-8111-111111111111', 'elek-dev-u-u_alice', 44, 1704067200000\);/,
+      /INSERT OR REPLACE INTO tenants \(tenant_key, d1_database_id, d1_database_name, schema_version, created_at\) VALUES \('u_alice', '11111111-1111-4111-8111-111111111111', 'elek-dev-u-u_alice', 50, 1704067200000\);/,
     );
-    assert.match(control, /'elek-dev-u-u_bob', 44/);
+    assert.match(control, /'elek-dev-u-u_bob', 50/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -86,16 +90,22 @@ test("writes the identity into the user's own database", () => {
   }
 });
 
-test("writes a question into its creator's database with JSON choices and dates in unix ms", () => {
+test("writes a question into its creator's database with one choices row per choice and dates in unix ms", () => {
   const { out } = importFixtures();
   try {
     const alice = readOut(out, "u_alice.sql");
     assert.match(
       alice,
-      /INSERT OR REPLACE INTO questions .* VALUES \('q1', 1, 'Which do you prefer\?', '\[\{"id":"c1a","text":"A","votes":2,"label":"a"\},\{"id":"c1b","text":"B","votes":1\}\]', 'cat1', 3, 1, 2, 0, 1, 1704326400000, 'u_alice', 1704412800000, NULL, 1704499200000, 'admin1', 'A is more popular', '\["safe","opinion"\]'\);/,
+      /INSERT OR REPLACE INTO questions \(id, is_active, text, category, votes, skips, likes, dislikes, comments, created_at, created_by, updated_at, updated_by, approved_at, approved_by, sentence, target_label\) VALUES \('q1', 1, 'Which do you prefer\?', 'cat1', 3, 1, 2, 0, 1, 1704326400000, 'u_alice', 1704412800000, NULL, 1704499200000, 'admin1', 'A is more popular', '\["safe","opinion"\]'\);/,
     );
-    // A question belongs to exactly one tenant database.
-    assert.doesNotMatch(readOut(out, "u_bob.sql"), /INSERT OR REPLACE INTO questions/);
+    // Choices keep their order in `position` and follow their question.
+    assert.match(
+      alice,
+      /INSERT OR REPLACE INTO choices \(id, question_id, text, votes, label, position\) VALUES \('c1a', 'q1', 'A', 2, 'a', 0\);\nINSERT OR REPLACE INTO choices \(id, question_id, text, votes, label, position\) VALUES \('c1b', 'q1', 'B', 1, NULL, 1\);/,
+    );
+    assert.ok(alice.indexOf("INTO questions") < alice.indexOf("INTO choices"));
+    // A question belongs to exactly one tenant database, and so do its choices.
+    assert.doesNotMatch(readOut(out, "u_bob.sql"), /INSERT OR REPLACE INTO (questions|choices)/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -308,7 +318,7 @@ test("the generated SQL applies to the real D1 schemas", async () => {
   }
   const { out } = importFixtures();
   try {
-    const tenantSchema = readFileSync(TENANT_SCHEMA, "utf8");
+    const tenantSchema = TENANT_SCHEMA.map((file) => readFileSync(file, "utf8")).join("\n");
     for (const file of ["u_alice.sql", "u_bob.sql"]) {
       const database = new DatabaseSync(":memory:");
       database.exec(tenantSchema);
