@@ -8,9 +8,11 @@ response bodies, so the iOS and Android apps do not change.
   table, rows keyed by `user_id`; `CONTROL_DB` (`elek-<env>-control`) holds the
   admin users and sessions. Schema: every `migrations/d1/NNNN_data*.sql` and
   `NNNN_control*.sql` file, applied in numeric order.
-- **Vectors**: one product-wide Cloudflare Vectorize index for question vectors,
-  through the Worker binding. User similarity (`GET /user/similar`) is an exact
-  SQL query over `votes`, not a vector search.
+- **Vectors**: a product-wide Cloudflare Vectorize index for question vectors,
+  bound as `VECTORIZE_QUESTIONS`. Similar *questions* are answered by
+  `workers/admin-api`, which owns the embedding and the index writes; this Worker
+  binds the index but no route here calls it. Similar *users*
+  (`GET /user/similar`) are an exact SQL query over `votes`, not a vector search.
 - **Admin**: a separate Worker, `workers/admin-api`; the SPA is `admin/`.
 - **Infrastructure**: OpenTofu in `infra/`.
 
@@ -24,7 +26,7 @@ response bodies, so the iOS and Android apps do not change.
 | `src/auth.ts` | RS256 access tokens, PBKDF2 passwords, Google/Apple ID tokens |
 | `src/d1.ts` | `DATA_DB` and `CONTROL_DB` query helpers (`queryAll`, `queryOne`, `exec`, `controlQueryAll`, `controlQueryOne`, `controlExec`) |
 | `src/rows.ts` | row ↔ JSON mappers and the API models |
-| `src/services.ts` | Vectorize, embeddings, S3 presign, Mailjet, FCM |
+| `src/services.ts` | Vectorize, S3 presign, Mailjet, FCM |
 | `src/data/*.ts` | one module per collection |
 | `src/routes/*.ts` | one module per domain, each exporting `registerX(router)` |
 | `test/` | `node --test` suites with an in-memory D1 (real SQLite with the migrations applied) |

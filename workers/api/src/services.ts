@@ -105,40 +105,6 @@ export async function getVector(env: Env, index: VectorizeIndex, ids: string[]):
   return found;
 }
 
-// --- embeddings ------------------------------------------------------------
-
-export interface EmbeddingOptions {
-  url?: string;
-  model?: string;
-  dimensions: number;
-}
-
-/**
- * Embed a prompt with the Ollama-compatible endpoint the question generator
- * uses (`/api/embeddings`, `bge-m3` for questions). Optional: without a URL the
- * caller falls back to whatever is stored locally.
- */
-export async function embedText(env: Env, prompt: string, options: EmbeddingOptions): Promise<number[]> {
-  const baseUrl = options.url ?? env.EMBEDDINGS_URL;
-  if (baseUrl === undefined || baseUrl.length === 0) {
-    throw new ApiError(503, "EMBEDDINGS_URL is not configured");
-  }
-  const response = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/embeddings`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ model: options.model ?? env.EMBEDDINGS_MODEL ?? "bge-m3:latest", prompt }),
-  });
-  if (!response.ok) {
-    throw new ApiError(502, `embeddings: status ${response.status}`);
-  }
-  const body = (await response.json()) as { embedding?: unknown };
-  const embedding = body.embedding;
-  if (!Array.isArray(embedding) || embedding.length !== options.dimensions) {
-    throw new ApiError(502, `embeddings: expected ${options.dimensions} dimensions`);
-  }
-  return embedding.map((value) => Number(value));
-}
-
 // --- S3 presigned uploads --------------------------------------------------
 
 function amzDate(date: Date): { amz: string; stamp: string } {

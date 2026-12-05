@@ -4,8 +4,8 @@
  * wrangler binds each secret (`secrets_store_secrets`); every request reads them
  * with `get()`, so a rotated value applies to the next request with no redeploy.
  * SESSION_SECRET is required and fails the request when the store cannot answer.
- * The Qdrant values resolve to undefined when the store has no value; the Qdrant
- * client then fails with a configuration error.
+ * OPENROUTER_API_KEY resolves to undefined while the store holds no value; saving
+ * a question's text then fails with a configuration error.
  */
 import type { Bindings, Env, Secrets, Vars } from "./env.ts";
 
@@ -26,12 +26,11 @@ async function optional(name: string, binding: SecretsStoreSecret): Promise<stri
 }
 
 async function readSecrets(bindings: Bindings): Promise<Secrets> {
-  const [SESSION_SECRET, QDRANT_HOSTNAME, QDRANT_API_KEY] = await Promise.all([
+  const [SESSION_SECRET, OPENROUTER_API_KEY] = await Promise.all([
     bindings.SESSION_SECRET.get(),
-    optional("QDRANT_HOSTNAME", bindings.QDRANT_HOSTNAME),
-    optional("QDRANT_API_KEY", bindings.QDRANT_API_KEY),
+    optional("OPENROUTER_API_KEY", bindings.OPENROUTER_API_KEY),
   ]);
-  return { SESSION_SECRET, QDRANT_HOSTNAME, QDRANT_API_KEY };
+  return { SESSION_SECRET, OPENROUTER_API_KEY };
 }
 
 /** Resolve the request's Env: vars as wrangler set them, secrets read from the store. */

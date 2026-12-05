@@ -272,7 +272,7 @@ function ModerateTransferContent() {
         <Card>
           <CardHeader>
             <CardTitle>Similar Questions ({similarQuestions.length})</CardTitle>
-            <CardDescription>Questions found in Qdrant with similarity scores</CardDescription>
+            <CardDescription>Questions found by similarity with their scores</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -305,7 +305,7 @@ function ModerateTransferContent() {
               {similarError ? "Similar Questions Unavailable" : "No Similar Questions Found"}
             </CardTitle>
             <CardDescription>
-              {similarError ?? "No similar questions were found in Qdrant for this question"}
+              {similarError ?? "No similar questions were found for this question"}
             </CardDescription>
           </CardHeader>
         </Card>

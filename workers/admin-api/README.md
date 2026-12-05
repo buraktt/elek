@@ -6,7 +6,7 @@ admin SPA (`admin/`, static assets only), so the UI keeps calling relative
 
 Ported from the TanStack Start server routes in `admin/src/routes/api/**` and
 `admin/src/server/**`, with MongoDB replaced by D1 (one shared data
-database per environment); question similarity stays on Qdrant. Zero runtime npm dependencies: the
+database per environment); question similarity runs on Vectorize. Zero runtime npm dependencies: the
 router, PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
 
 - Contract: [`AGENTS.md`](../../AGENTS.md),
@@ -41,7 +41,7 @@ router, PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
 | `src/refresh-tokens.ts` | refresh tokens list/detail/delete |
 | `src/identities.ts` | identities list/create/providers/detail |
 | `src/statistics.ts` | dashboard counters |
-| `src/qdrant.ts` | Qdrant REST client: stored vector and similar questions |
+| `src/vectorize.ts` | Vectorize query: stored vector and similar questions |
 
 ## Endpoints
 
@@ -159,24 +159,35 @@ accepts `_id` **or** `id`.
 
 `GET /api/questions/similar/<questionId>`:
 
-1. looks the question up in the Qdrant collection `questions_bgem3` (one point
-   per question, payload `questionId`) and reads its stored vector;
-2. searches the collection with that vector (`score_threshold` 0.7, top 20),
-   excluding the question itself;
+1. reads the stored vector of the question from the Vectorize index
+   `elek-<env>-questions` (`getByIds`);
+2. queries the index with that vector (top 21, no metadata), drops the question
+   itself and keeps the matches with score ≥ 0.7, at most 20 (Vectorize has no
+   score threshold parameter);
 3. enriches the matches from D1 with text, choices, category and moderation
    labels.
 
 Response shape: `[{ id, score, payload: { questionId, text, choices, category,
-moderationLabels } }]`.
+moderationLabels } }]`; `id` is the question id.
 
 Notes:
 
-- Nothing is embedded in the Worker: Qdrant already stores the vector of each
-  question. A question without a point, or without a matching `questions` row
-  in D1, is skipped; an unconfigured or unreachable Qdrant is a 500.
-- A Worker cannot open Qdrant's gRPC port, so `src/qdrant.ts` uses the REST API
-  with `fetch`. That is the only vector: the API Worker's user similarity is an
-  exact SQL query and stores no vectors.
+- The index follows D1. `PUT /api/question/<id>` with `text` or `choices` embeds
+  the question (`text`, then the choices joined by `, `, via OpenRouter
+  `baai/bge-m3`) and upserts its vector; `DELETE /api/question/<id>` removes it.
+  The vector is written after the D1 write: if embedding or the index fails, the
+  answer is a 500 that says so, the D1 change stays, and saving again repeats the
+  index write. A request that sends neither field (flags, counters, category)
+  embeds nothing.
+- This Worker cannot create questions; whatever does (the question generator)
+  must upsert the vector itself, with the question id as vector id, or the
+  question has no similar questions.
+- A question without a vector, or without a matching `questions` row in D1, is
+  skipped in the results.
+- The first vectors were seeded from the old Qdrant collection with
+  `scripts/qdrant-to-vectorize.mjs`.
+- These are the only vectors of the stack. The API Worker's similar users
+  (`GET /user/similar`) is an exact SQL query over `votes` and stores none.
 
 ## Configuration
 
@@ -189,8 +200,7 @@ Notes:
 | `compatibility_date` | – | `2025-11-01` |
 | `CONTROL_DB` | D1 binding | control database `elek-<env>-control` (placeholder `database_id`) |
 | `DATA_DB` | D1 binding | data database `elek-<env>-data` (placeholder `database_id`) |
-| `QDRANT_HOSTNAME` | var | host of the Qdrant instance (REST, port 6333; no scheme) |
-| `QDRANT_TLS_ENABLED` | var | `true` for https, `false` for http |
+| `VECTORIZE_QUESTIONS` | Vectorize binding | index `elek-<env>-questions` (1024 dimensions, cosine), vector id = question id |
 | `observability.enabled` | – | `true` |
 
 Secrets (never committed; declared in `infra/variables.tf` and uploaded by
@@ -199,7 +209,7 @@ Secrets (never committed; declared in `infra/variables.tf` and uploaded by
 | Secret | Purpose |
 | --- | --- |
 | `SESSION_SECRET` | HMAC-SHA256 key that signs the `session` cookie |
-| `QDRANT_API_KEY` | API key of the Qdrant instance behind similar questions |
+| `OPENROUTER_API_KEY` | OpenRouter key for question embeddings (`baai/bge-m3`); while unset, saving a question's text or choices fails after the D1 write |
 
 Optional var: `ENVIRONMENT`.
 
@@ -251,9 +261,8 @@ admin has to be seeded again.
 npm run dev            # wrangler dev, http://localhost:8787
 ```
 
-Local workerd D1 simulates the `CONTROL_DB` and `DATA_DB` bindings. Similar
-questions need a reachable Qdrant that holds the `questions_bgem3` collection:
-set `QDRANT_HOSTNAME` / `QDRANT_API_KEY` in the root `.env`; `mise run dev-secrets` seeds
-them into the `local-dev` Secrets Store. `QDRANT_TLS_ENABLED` is a var in the `local` section of
-`wrangler.jsonc`, overridable from `.env`. The unit
-tests (`npm test`) do not touch D1, Qdrant, or the network.
+Local workerd D1 simulates the `CONTROL_DB` and `DATA_DB` bindings. Vectorize has
+no local simulator: `VECTORIZE_QUESTIONS` in the `local` section points at the
+deployed `elek-dev-questions` index, so similar questions need Cloudflare
+credentials (`wrangler login`). The unit tests (`npm test`) do not touch D1,
+Vectorize, or the network.
