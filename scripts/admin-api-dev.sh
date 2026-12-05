@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Admin API Worker dev server. The admin SPA proxies /api/* here.
-# QDRANT_HOSTNAME, QDRANT_TLS_ENABLED and QDRANT_API_KEY come from the root .env
-# (loaded by mise) and override the `local` defaults of wrangler.jsonc.
+# QDRANT_HOSTNAME and QDRANT_API_KEY are secret bindings of the local-dev Secrets
+# Store (scripts/dev-secrets.sh seeds them from the root .env). QDRANT_TLS_ENABLED
+# is a plain var: the root .env value overrides the `local` default of wrangler.jsonc.
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)/workers/admin-api"
+root="$(git rev-parse --show-toplevel)"
+cd "$root/workers/admin-api"
 
-qdrant_vars=()
-for name in QDRANT_HOSTNAME QDRANT_TLS_ENABLED QDRANT_API_KEY; do
-  if [ -n "${!name:-}" ]; then
-    qdrant_vars+=(--var "$name:${!name}")
-  fi
-done
+args=(--env local --persist-to "$root/.wrangler/state" --port 8787 --inspector-port 9229)
+if [ -n "${QDRANT_TLS_ENABLED:-}" ]; then
+  args+=(--var "QDRANT_TLS_ENABLED:${QDRANT_TLS_ENABLED}")
+fi
 
-exec npx wrangler dev --env local --persist-to "$(git rev-parse --show-toplevel)/.wrangler/state" --port 8787 --inspector-port 9229 "${qdrant_vars[@]}" "$@"
+exec npx wrangler dev "${args[@]}" "$@"

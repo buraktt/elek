@@ -38,5 +38,6 @@ npm run dry-run     # bundle without deploying
 npm run deploy      # wrangler deploy --env prod
 ```
 
-Bindings and vars live in `wrangler.jsonc`; secrets are set with
-`wrangler secret put` (list in the file and in `.env.example`).
+Bindings and vars live in `wrangler.jsonc`. Secrets are bound from the
+account Secrets Store (`secrets_store_secrets`, names `<env>_<name>`) and
+written from `secrets/<env>/` by `mise run secrets-sync -- <env>`.

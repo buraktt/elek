@@ -1,7 +1,8 @@
 # Cloudflare resources of the elek stack: the data plane (D1, Vectorize), DNS,
-# and the assets bucket. Worker scripts, routes, custom domains and Worker
-# secrets stay with each Worker's deploy (wrangler.jsonc and
-# scripts/worker-secrets.sh); see README.md and .agents/docs/infrastructure.md.
+# the assets bucket and the Secrets Store. Worker scripts, routes and custom
+# domains stay with each Worker's deploy (wrangler.jsonc); secret values are
+# written by scripts/secrets-store-sync.sh, never by tofu, so they stay out of
+# the state. See README.md and .agents/docs/infrastructure.md.
 
 provider "cloudflare" {
   api_token = var.cloudflare_api_token
@@ -196,3 +197,13 @@ resource "cloudflare_r2_custom_domain" "assets" {
   zone_id     = var.cloudflare_zone_id
   enabled     = true
 }
+
+# ---------------------------------------------------------------------------
+# 5. Secrets Store
+# ---------------------------------------------------------------------------
+# Cloudflare allows one Secrets Store per account, so the account store is an
+# input (`secrets_store_id`), not a resource: creating it here would fail on the
+# second environment. Both Workers bind it through secrets_store_secrets in
+# wrangler.jsonc, and secret names carry the environment prefix (<env>_<name>)
+# so staging and prod values coexist. scripts/secrets-store-sync.sh writes the
+# values from secrets/<env>/; they never enter state.

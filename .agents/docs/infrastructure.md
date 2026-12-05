@@ -39,7 +39,7 @@ to the R2 bucket; clients read the objects from the assets host.
 | Vectorize indexes `elek-<env>-questions` and `elek-<env>-votes` | `infra/main.tf` (`terraform_data` + `wrangler vectorize`, the provider has no index resource) |
 | R2 bucket `elek-<env>-assets` and its custom domain | `infra/main.tf` (`cloudflare_r2_bucket`, `cloudflare_r2_custom_domain`) |
 | DNS records of the Workers | Cloudflare, from each `wrangler.jsonc` Custom Domain; `infra/main.tf` only with `dns_mode = "workers_dev"` |
-| Worker secrets (`CLOUDFLARE_API_TOKEN`, `SESSION_SECRET`, `QDRANT_*`, ...) | not in OpenTofu: `scripts/worker-secrets.sh` in the deploy workflow, values from GitHub environment secrets |
+| Worker secrets (`cloudflare_api_token`, `session_secret`, `qdrant_*`, ...) | the account Secrets Store (one per account; id is the `secrets_store_id` input, names are `<env>_<name>`); values written by `scripts/secrets-store-sync.sh` from `secrets/<env>/`, never in OpenTofu state |
 | Account id and D1 ids in `wrangler.jsonc` | `scripts/wrangler-bind.mjs` in the deploy workflow, from `tofu output` |
 | Worker scripts, routes and custom domains | each `wrangler.jsonc` + `wrangler deploy` |
 
@@ -93,9 +93,10 @@ distance. Do not raise the dimension count.
 Worker bindings and plain vars live in each worker's `wrangler.jsonc`, per
 environment (`env.staging`, `env.prod`). The account id and D1 database ids are
 placeholders in git; `scripts/wrangler-bind.mjs` writes the real values in the CI
-checkout only. Secrets are never in git or in OpenTofu: the deploy workflow passes
-them from GitHub environment secrets to `scripts/worker-secrets.sh`, which runs
-`wrangler secret put`.
+checkout only. Secrets are never in git or in OpenTofu state. The Workers bind
+them through `secrets_store_secrets` to the account Secrets Store, with names
+prefixed per environment (`<env>_<name>`), which
+`scripts/secrets-store-sync.sh` fills from `secrets/<env>/` on the operator's machine.
 
 | Name | Where | Purpose |
 | --- | --- | --- |

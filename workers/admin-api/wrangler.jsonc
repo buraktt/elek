@@ -9,11 +9,11 @@
 // (sifter-<env>.elek.app) and this more specific /api/* pattern wins for API
 // calls. Do not give the admin API its own hostname.
 //
-// Secrets (uploaded by scripts/worker-secrets.sh in CI, or with
-// `npx wrangler secret put <NAME>` by hand):
-//   SESSION_SECRET            HMAC key for the `session` cookie
-//   QDRANT_API_KEY            Qdrant API key (similar questions)
-//   QDRANT_HOSTNAME           Qdrant host (REST, port 6333; no scheme)
+// Secrets are read from the account Secrets Store (one store per account,
+// bound below as secrets_store_secrets): SESSION_SECRET, QDRANT_API_KEY and
+// QDRANT_HOSTNAME. Their names carry the environment prefix (<env>_<name>);
+// values come from secrets/<env>/ via scripts/secrets-store-sync.sh.
+// Never put a secret in this file.
 //
 // Plain vars (see `vars` below): ENVIRONMENT, QDRANT_TLS_ENABLED.
 {
@@ -39,9 +39,6 @@
     }
   ],
   "vars": {
-    // Placeholder: the host of the Qdrant instance that holds `questions_bgem3`
-    // (REST, port 6333; no scheme).
-    "QDRANT_HOSTNAME": "qdrant.example.com",
     "QDRANT_TLS_ENABLED": "true"
   },
   // Routes: see the env blocks; the dev Worker has none.
@@ -66,6 +63,11 @@
           "database_name": "elek-staging-data",
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
+      ],
+      "secrets_store_secrets": [
+        { "binding": "SESSION_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "staging_session_secret" },
+        { "binding": "QDRANT_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "staging_qdrant_api_key" },
+        { "binding": "QDRANT_HOSTNAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "staging_qdrant_hostname" }
       ],
       "vars": {
         "ENVIRONMENT": "staging",
@@ -93,6 +95,11 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "secrets_store_secrets": [
+        { "binding": "SESSION_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "prod_session_secret" },
+        { "binding": "QDRANT_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "prod_qdrant_api_key" },
+        { "binding": "QDRANT_HOSTNAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "prod_qdrant_hostname" }
+      ],
       "vars": {
         "ENVIRONMENT": "prod",
         "QDRANT_TLS_ENABLED": "true"
@@ -116,9 +123,13 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "secrets_store_secrets": [
+        { "binding": "SESSION_SECRET", "store_id": "local-dev", "secret_name": "session_secret" },
+        { "binding": "QDRANT_API_KEY", "store_id": "local-dev", "secret_name": "qdrant_api_key" },
+        { "binding": "QDRANT_HOSTNAME", "store_id": "local-dev", "secret_name": "qdrant_hostname" }
+      ],
       "vars": {
         "ENVIRONMENT": "dev",
-        "QDRANT_HOSTNAME": "localhost",
         "QDRANT_TLS_ENABLED": "false"
       }
     }
