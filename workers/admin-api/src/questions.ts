@@ -23,7 +23,7 @@ import type { Env } from "./env.ts";
 import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { similarQuestionMatches } from "./qdrant.ts";
+import { removeQuestionVector, similarQuestionMatches, syncQuestionVector } from "./vectorize.ts";
 import {
   booleanFilter,
   booleanValue,
@@ -61,7 +61,7 @@ const IS_TRANSFER_MODERATED_COLUMN =
 
 const CHOICE_COLUMNS = "id, question_id, text, votes, label";
 
-/** Qdrant search: the score floor and the number of similar questions listed. */
+/** Vectorize search: the score floor and the number of similar questions listed. */
 const SIMILARITY_SCORE_THRESHOLD = 0.7;
 const SIMILARITY_LIMIT = 20;
 
@@ -263,6 +263,20 @@ async function updateQuestionRow(
   return questionById(env, questionId);
 }
 
+/**
+ * The similarity index follows D1: run the write after the D1 write succeeded. A
+ * failure is reported to the admin (the D1 change stays), and saving again
+ * repeats the index write.
+ */
+async function updateIndex(write: () => Promise<void>): Promise<void> {
+  try {
+    await write();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`The database was updated, but the similar-questions index was not: ${reason}`);
+  }
+}
+
 interface SimilarQuestion {
   id: string;
   score: number;
@@ -299,7 +313,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
       continue;
     }
     results.push({
-      id: candidate.id,
+      id: candidate.questionId,
       score: candidate.score,
       payload: {
         questionId: candidate.questionId,
@@ -483,6 +497,13 @@ export function register(router: Router): void {
       if (updated === null) {
         return notFound("Question not found");
       }
+      // The vector depends only on the text and the choices: a request that sends
+      // neither (a flag or counter edit) embeds nothing.
+      if (text !== undefined || body.choices !== undefined) {
+        await updateIndex(() =>
+          syncQuestionVector(ctx.env, questionId, readText(updated.row, "text"), updated.choices.map((choice) => choice.text)),
+        );
+      }
       return jsonResponse(mapQuestionDetail(updated.row, updated.choices));
     }),
   );
@@ -496,6 +517,7 @@ export function register(router: Router): void {
         return notFound("Question not found");
       }
       await exec(ctx.env, "DELETE FROM questions WHERE id = ?", [questionId]);
+      await updateIndex(() => removeQuestionVector(ctx.env, questionId));
       return jsonResponse({ success: true });
     }),
   );

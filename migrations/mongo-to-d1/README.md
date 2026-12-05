@@ -94,7 +94,7 @@ every statement is `INSERT OR REPLACE`.
 | --- | --- |
 | `--only users,identities,...` | import a subset of collections |
 | `--dry-run` | print rows per collection, write nothing |
-| `--env dev\|prod` | database naming, default `dev` |
+| `--env dev\|staging\|prod` | database naming, default `dev` |
 | `--mongo-db <name>` | Mongo database name, default `$DB_NAME`, then `$MONGO_DB`, then `elek` |
 | `--out <dir>` | dump/report directory, default `out` |
 

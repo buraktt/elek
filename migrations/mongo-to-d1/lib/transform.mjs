@@ -834,7 +834,7 @@ const MAPPERS = new Map([
  *
  * @param {object} options
  * @param {ReturnType<import("./source.mjs").readDumpDirectory>} options.source
- * @param {string} options.env dev|prod
+ * @param {string} options.env dev|staging|prod
  * @param {string[]} options.collections collections to import (all when empty)
  */
 export function buildPlan({ source, env, collections, startedAt = Date.now() }) {

@@ -81,7 +81,7 @@ uses the shared (empty) namespace because user similarity compares every user:
 
 | Index | Dimensions | Metric | Used for |
 | --- | --- | --- | --- |
-| `elek-<env>-questions` | 1024 | cosine | Not used: question similarity in the admin runs on Qdrant (`questions_bgem3`, `QDRANT_*` on admin-api) |
+| `elek-<env>-questions` | 1024 | cosine | Question similarity (admin-api reads it; vector id = question id). Seeded from the old Qdrant collection with `scripts/qdrant-to-vectorize.mjs` |
 | `elek-<env>-votes` | 1536 | dot-product | User similarity from votes |
 
 Vectorize caps a vector at 1536, so vote vectors are 1536 dimensions with a hash
@@ -103,14 +103,13 @@ and `secrets/shared/` on the operator's machine.
 | --- | --- | --- |
 | `DATA_DB` | api and admin-api binding | Data D1 |
 | `CONTROL_DB` | api and admin-api binding | Control D1 (admin accounts and sessions) |
-| `SESSION_SECRET` (store `ELEK_<ENV>_SESSION_SECRET`) | admin-api secret | Signing the `session` cookie |
-| `QDRANT_API_KEY`, `QDRANT_HOSTNAME` (store `ELEK_<ENV>_*`) | admin-api secrets | Qdrant (similar questions) |
-| `QDRANT_TLS_ENABLED`, `ENVIRONMENT` | admin-api vars | Qdrant scheme; environment name |
+| `SESSION_SECRET`, `OPENROUTER_API_KEY` (store `ELEK_<ENV>_*`) | admin-api secrets | Signing the `session` cookie; question embeddings (`baai/bge-m3` on OpenRouter) |
+| `ENVIRONMENT` | admin-api var | Environment name |
+| `VECTORIZE_QUESTIONS` | admin-api binding | Vectorize index `elek-<env>-questions` (similar questions) |
 | `VECTORIZE_USERS`, `VECTORIZE_QUESTIONS` | api bindings | Vectorize indexes (`elek-<env>-votes`, `elek-<env>-questions`); no API token needed |
 | `ENVIRONMENT`, `ADMIN_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_PUBLIC_URL` | api vars | Environment, browser origin, R2 presigning and the public assets host |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (store `ELEK_<ENV>_*`) | api secrets | R2 S3 credentials for presigned URLs |
 | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID` (store `ELEK_<ENV>_*`) | api secrets | Access-token keys and OAuth audiences |
-| `EMBEDDINGS_URL`, `EMBEDDINGS_MODEL` (store `ELEK_<ENV>_*`) | api secrets | Question embedding endpoint |
 | `MAILJET_*` (shared), `FCM_SERVICE_ACCOUNT_JSON` (store `ELEK_<ENV>_*`) | api secrets | Optional email and push |
 
 Every other API variable in `.env.example` keeps its name;

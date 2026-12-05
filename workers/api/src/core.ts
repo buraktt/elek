@@ -36,9 +36,6 @@ export interface Secrets {
   APPLE_CLIENT_ID?: string;
   S3_ACCESS_KEY_ID?: string;
   S3_SECRET_ACCESS_KEY?: string;
-  /** Prompt embedding endpoint (Ollama compatible) for question vectors. */
-  EMBEDDINGS_URL?: string;
-  EMBEDDINGS_MODEL?: string;
   /** Firebase service account JSON for push notifications (optional). */
   FCM_SERVICE_ACCOUNT_JSON?: string;
   /** Optional Mailjet transactional email. */

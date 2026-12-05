@@ -496,7 +496,7 @@ The admin is a separate Worker and SPA. Admins live in the control database
 - search/read users and update name, birthdate, active flag, image-safety flag;
 - list questions, edit text/category/active flag/choices, delete;
 - moderate transfer: label a question and mark it moderated;
-- find similar questions (Qdrant `questions_bgem3`, stored vector, score ≥ 0.7);
+- find similar questions (Vectorize `elek-<env>-questions`, stored vector, score ≥ 0.7);
 - read votes, chats, followings, device tokens, refresh tokens, identities;
 - read three dashboard counts (active users, active questions, users created in
   the last week); failures answer zeros.
