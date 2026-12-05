@@ -216,8 +216,8 @@ npm install
 npx tsc --noEmit          # typecheck (strict)
 npm test                  # node --test, pure helpers, no packages needed
 
-npx wrangler secret put SESSION_SECRET
-npx wrangler secret put CLOUDFLARE_API_TOKEN
+# secrets are bound from the account Secrets Store (<env>_<name>); write them with
+# mise run secrets-sync -- <env> (see infra/README.md, "Worker secrets")
 npx wrangler deploy                 # elek-dev-admin-api
 npx wrangler deploy --env prod      # elek-prod-admin-api
 ```
@@ -252,6 +252,7 @@ npm run dev            # wrangler dev, http://localhost:8787
 
 Local workerd D1 simulates the `CONTROL_DB` and `DATA_DB` bindings. Similar
 questions need a reachable Qdrant that holds the `questions_bgem3` collection:
-set `QDRANT_HOSTNAME` / `QDRANT_TLS_ENABLED` (vars in the `local` section of
-`wrangler.jsonc`) and `QDRANT_API_KEY` (`.dev.vars`, gitignored) for it. The unit
+set `QDRANT_HOSTNAME` / `QDRANT_API_KEY` in the root `.env`; `mise run dev-secrets` seeds
+them into the `local-dev` Secrets Store. `QDRANT_TLS_ENABLED` is a var in the `local` section of
+`wrangler.jsonc`, overridable from `.env`. The unit
 tests (`npm test`) do not touch D1, Qdrant, or the network.

@@ -235,5 +235,9 @@ description = "Run Admin API Worker unit tests"
 run = "scripts/admin-api-test.sh"
 
 [tasks.dev-secrets]
-description = "Generate the gitignored dev-only secrets for `mise run dev`"
+description = "Seed the local-dev Secrets Store for `mise run dev` (dev-only values)"
 run = "scripts/dev-secrets.sh"
+
+[tasks.secrets-sync]
+description = "Write secrets/<env>/ into the Secrets Store elek-<env>: mise run secrets-sync -- <staging|prod>"
+run = "scripts/secrets-store-sync.sh"

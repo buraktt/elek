@@ -8,7 +8,7 @@
  * - Mailjet replaces the Mongo `email` queue consumer for transactional mail.
  * - Firebase Cloud Messaging replaces the `notification` queue consumer.
  */
-import { ApiError, bytesToHex, hmacSha256, utf8, type Env } from "./core.ts";
+import { ApiError, bytesToHex, configured, hmacSha256, utf8, type Env } from "./core.ts";
 
 // --- Vectorize -------------------------------------------------------------
 
@@ -63,7 +63,7 @@ async function vectorizeFetch(
   const response = await fetch(vectorizeUrl(env, index, action), {
     method: "POST",
     headers: {
-      authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`,
+      authorization: `Bearer ${configured(env.CLOUDFLARE_API_TOKEN, "CLOUDFLARE_API_TOKEN")}`,
       "content-type": "application/json",
     },
     body: typeof body === "string" ? body : JSON.stringify(body),
@@ -144,7 +144,7 @@ export async function getVector(env: Env, index: VectorizeIndex, ids: string[]):
   const response = await fetch(vectorizeUrl(env, index, "get_by_ids"), {
     method: "POST",
     headers: {
-      authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`,
+      authorization: `Bearer ${configured(env.CLOUDFLARE_API_TOKEN, "CLOUDFLARE_API_TOKEN")}`,
       "content-type": "application/json",
     },
     body: JSON.stringify({ ids }),
