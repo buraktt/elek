@@ -424,53 +424,6 @@
     "path": "/work/elek-bvs4qql92t/admin/node_modules/@sentry/vite-plugin",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@sentry/vite-plugin/LICENSE"
   },
-  "@solid-primitives/event-listener@2.4.3": {
-    "licenses": "MIT",
-    "repository": "https://github.com/solidjs-community/solid-primitives",
-    "publisher": "David Di Biase",
-    "email": "dave.dibiase@gmail.com",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/event-listener",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/event-listener/LICENSE"
-  },
-  "@solid-primitives/keyboard@1.3.3": {
-    "licenses": "MIT",
-    "repository": "https://github.com/solidjs-community/solid-primitives",
-    "publisher": "Damian Tarnwski",
-    "email": "gthetarnav@gmail.com",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/keyboard",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/keyboard/LICENSE"
-  },
-  "@solid-primitives/resize-observer@2.1.3": {
-    "licenses": "MIT",
-    "repository": "https://github.com/solidjs-community/solid-primitives",
-    "publisher": "Moshe Udimar",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/resize-observer",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/resize-observer/LICENSE"
-  },
-  "@solid-primitives/rootless@1.5.2": {
-    "licenses": "MIT",
-    "repository": "https://github.com/solidjs-community/solid-primitives",
-    "publisher": "Damian Tarnawski @thetarnav",
-    "email": "gthetarnav@gmail.com",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/rootless",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/rootless/LICENSE"
-  },
-  "@solid-primitives/static-store@0.1.2": {
-    "licenses": "MIT",
-    "repository": "https://github.com/solidjs-community/solid-primitives",
-    "publisher": "Damian Tarnawski",
-    "email": "gthetarnav@gmail.com",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/static-store",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/static-store/LICENSE"
-  },
-  "@solid-primitives/utils@6.3.2": {
-    "licenses": "MIT",
-    "repository": "https://github.com/solidjs-community/solid-primitives",
-    "publisher": "Damian Tarnawski @thetarnav",
-    "email": "gthetarnav@gmail.com",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/utils",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@solid-primitives/utils/LICENSE"
-  },
   "@tailwindcss/node@4.1.16": {
     "licenses": "MIT",
     "repository": "https://github.com/tailwindlabs/tailwindcss",
@@ -501,41 +454,6 @@
     "path": "/work/elek-bvs4qql92t/admin/node_modules/@tailwindcss/vite",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tailwindcss/vite/LICENSE"
   },
-  "@tanstack/devtools-client@0.0.3": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/devtools",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-client",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-client/LICENSE"
-  },
-  "@tanstack/devtools-event-bus@0.3.3": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/devtools",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-event-bus",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-event-bus/LICENSE"
-  },
-  "@tanstack/devtools-event-client@0.3.4": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/devtools",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-event-client",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-event-client/LICENSE"
-  },
-  "@tanstack/devtools-ui@0.4.4": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/devtools",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-ui",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools-ui/LICENSE"
-  },
-  "@tanstack/devtools@0.7.0": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/devtools",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/devtools/LICENSE"
-  },
   "@tanstack/directive-functions-plugin@1.133.19": {
     "licenses": "MIT",
     "repository": "https://github.com/TanStack/router",
@@ -557,26 +475,12 @@
     "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/query-core",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/query-core/LICENSE"
   },
-  "@tanstack/react-devtools@0.7.11": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/devtools",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/react-devtools",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/react-devtools/LICENSE"
-  },
   "@tanstack/react-query@5.90.5": {
     "licenses": "MIT",
     "repository": "https://github.com/TanStack/query",
     "publisher": "tannerlinsley",
     "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/react-query",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/react-query/LICENSE"
-  },
-  "@tanstack/react-router-devtools@1.133.36": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/router",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/react-router-devtools",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/react-router-devtools/LICENSE"
   },
   "@tanstack/react-router-ssr-query@1.133.36": {
     "licenses": "MIT",
@@ -626,13 +530,6 @@
     "publisher": "Tanner Linsley",
     "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/router-core",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/router-core/LICENSE"
-  },
-  "@tanstack/router-devtools-core@1.133.36": {
-    "licenses": "MIT",
-    "repository": "https://github.com/TanStack/router",
-    "publisher": "Tanner Linsley",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/router-devtools-core",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@tanstack/router-devtools-core/LICENSE"
   },
   "@tanstack/router-generator@1.133.36": {
     "licenses": "MIT",
@@ -722,12 +619,6 @@
     "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
     "path": "/work/elek-bvs4qql92t/admin/node_modules/@types/node",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@types/node/LICENSE"
-  },
-  "@types/react-dom@19.2.2": {
-    "licenses": "MIT",
-    "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/@types/react-dom",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/@types/react-dom/LICENSE"
   },
   "@types/react@19.2.2": {
     "licenses": "MIT",
@@ -1065,8 +956,8 @@
     "repository": "https://github.com/thecodrr/fdir",
     "publisher": "thecodrr",
     "email": "thecodrr@protonmail.com",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/vite/node_modules/fdir",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/vite/node_modules/fdir/LICENSE"
+    "path": "/work/elek-bvs4qql92t/admin/node_modules/tinyglobby/node_modules/fdir",
+    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/tinyglobby/node_modules/fdir/LICENSE"
   },
   "fetchdts@0.1.7": {
     "licenses": "MIT",
@@ -1143,14 +1034,6 @@
     "publisher": "Terkel Gjervig",
     "path": "/work/elek-bvs4qql92t/admin/node_modules/globrex",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/globrex/license"
-  },
-  "goober@2.1.18": {
-    "licenses": "MIT",
-    "repository": "https://github.com/cristianbote/goober",
-    "publisher": "Cristian",
-    "email": "botecristian@yahoo.com",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/goober",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/goober/LICENSE"
   },
   "graceful-fs@4.2.11": {
     "licenses": "ISC",
@@ -1507,8 +1390,8 @@
     "repository": "https://github.com/micromatch/picomatch",
     "publisher": "Jon Schlinkert",
     "url": "https://github.com/jonschlinkert",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/vite/node_modules/picomatch",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/vite/node_modules/picomatch/LICENSE"
+    "path": "/work/elek-bvs4qql92t/admin/node_modules/unplugin/node_modules/picomatch",
+    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/unplugin/node_modules/picomatch/LICENSE"
   },
   "picomatch@4.0.7": {
     "licenses": "MIT",
@@ -1641,13 +1524,6 @@
     "publisher": "Alexis Munsayac",
     "path": "/work/elek-bvs4qql92t/admin/node_modules/seroval",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/seroval/LICENSE"
-  },
-  "solid-js@1.9.10": {
-    "licenses": "MIT",
-    "repository": "https://github.com/solidjs/solid",
-    "publisher": "Ryan Carniato",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/solid-js",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/solid-js/LICENSE"
   },
   "source-map-js@1.2.1": {
     "licenses": "BSD-3-Clause",
@@ -1903,15 +1779,6 @@
     "url": "http://blog.izs.me",
     "path": "/work/elek-bvs4qql92t/admin/node_modules/which",
     "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/which/LICENSE"
-  },
-  "ws@8.21.0": {
-    "licenses": "MIT",
-    "repository": "https://github.com/websockets/ws",
-    "publisher": "Einar Otto Stangvik",
-    "email": "einaros@gmail.com",
-    "url": "http://2x.io",
-    "path": "/work/elek-bvs4qql92t/admin/node_modules/ws",
-    "licenseFile": "/work/elek-bvs4qql92t/admin/node_modules/ws/LICENSE"
   },
   "xmlbuilder2@3.1.1": {
     "licenses": "MIT",
