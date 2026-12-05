@@ -7,7 +7,7 @@
  * Worker uses (prepare / bind / all / first / run / batch) is a thin adapter
  * over them. Vectorize is served by one `fetch` stub.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { bytesToBase64, type Env } from "../src/core.ts";
 
@@ -15,8 +15,18 @@ export type Row = Record<string, unknown>;
 
 type Bindable = string | number | bigint | null | Uint8Array;
 
-const DATA_SCHEMA = readFileSync(new URL("../../../migrations/d1/0001_data.sql", import.meta.url), "utf8");
-const CONTROL_SCHEMA = readFileSync(new URL("../../../migrations/d1/0001_control.sql", import.meta.url), "utf8");
+/** Every migration of one database, in numeric order (`0001`, `0002`, ...). */
+function schemaOf(kind: "data" | "control"): string {
+  const directory = new URL("../../../migrations/d1/", import.meta.url);
+  return readdirSync(directory)
+    .filter((name) => new RegExp(`^\\d+_${kind}(\\.|_)`).test(name))
+    .sort()
+    .map((name) => readFileSync(new URL(name, directory), "utf8"))
+    .join("\n");
+}
+
+const DATA_SCHEMA = schemaOf("data");
+const CONTROL_SCHEMA = schemaOf("control");
 
 function openDatabase(schema: string): DatabaseSync {
   const db = new DatabaseSync(":memory:");

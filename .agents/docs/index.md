@@ -9,8 +9,12 @@
 
 Cross-cutting docs:
 
-- [`infrastructure.md`](infrastructure.md): Cloudflare topology, D1 database per
-  user, Vectorize indexes, Workers, OpenTofu and Wrangler boundaries.
+- [`../../ELEK.md`](../../ELEK.md): what the product is and how every concept
+  (accounts, questions, labels, votes, comments, feed, chats, similarity)
+  is processed.
+- [`infrastructure.md`](infrastructure.md): Cloudflare topology, the shared D1
+  data database and the control database, Vectorize indexes, Workers, OpenTofu
+  and Wrangler boundaries.
 - [`testing.md`](testing.md): test levels, commands and the test rule.
 - [`releases.md`](releases.md): build, release, versioning and deploy.
 - [`licenses/`](licenses/): generated dependency license reports.

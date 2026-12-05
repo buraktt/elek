@@ -74,9 +74,9 @@ environment and set `environment = "prod"` for the production state.
 | Resource | Name | How |
 | --- | --- | --- |
 | Control D1 database | `elek-<env>-control` | `cloudflare_d1_database`, bound as `CONTROL_DB` |
-| Control schema | `migrations/d1/0001_control.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the file |
+| Control schema | every `migrations/d1/NNNN_control*.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the files |
 | Data D1 database | `elek-<env>-data` | `cloudflare_d1_database`, bound as `DATA_DB` |
-| Data schema | `migrations/d1/0001_data.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the file |
+| Data schema | every `migrations/d1/NNNN_data*.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the files |
 | Vectorize index | `elek-<env>-votes` (1536, `dot-product`) | `terraform_data` + `wrangler vectorize create` (no provider resource, see below) |
 | Vectorize index | `elek-<env>-questions` (1024, `cosine`) | same |
 | DNS records | `api.`, `admin.`, `admin-api.` hostnames | `cloudflare_dns_record`, only when `dns_mode = "workers_dev"` |
@@ -156,12 +156,15 @@ user, declared in the state as `cloudflare_d1_database.tenant[...]`, with
    address from `tofu state list` that names a per-user database or its schema or
    registry entry. Without this step the next `tofu apply` plans to destroy those
    databases and their data. The databases stay in Cloudflare.
-2. `mise run infra-up` creates `elek-<env>-data` and applies
-   `migrations/d1/0001_data.sql`.
+2. `mise run infra-up` creates `elek-<env>-data` and applies every
+   `migrations/d1/NNNN_data*.sql` file in order.
 3. `mise run db-merge-tenants -- --env <env> --dry-run`, then the same command
    without `--dry-run`. It reads the legacy databases listed in the control
    registry and inserts their rows into `elek-<env>-data`. It never modifies or
-   deletes a source, and a repeated run inserts nothing twice.
+   deletes a source, and a repeated run inserts nothing twice. Re-run
+   `migrations/d1/0002_data_question_moderation.sql` afterwards: the merge copies
+   rows verbatim, so moderation labels that an older import folded into
+   `target_label` are repaired only by that idempotent file.
 4. After the merge and before the Workers deploy, drop the registry and the
    admin session column that referenced it:
    ```bash

@@ -15,6 +15,7 @@ import { registerAll, insertQuestion, insertUser, insertVote } from "./vote-fixt
 import { installFetch, World } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 import { myQuestionResponse, nextQuestionResponse } from "../src/routes/questions.ts";
+import { nextQuestionAcrossCategories } from "../src/data/questions.ts";
 import type { Question, User } from "../src/rows.ts";
 
 const world = new World();
@@ -324,6 +325,72 @@ describe("GET /question/getNextQuestion", () => {
     const second = await app.call("GET", "/question/getNextQuestion", { userId: dora });
     assert.equal(second.status, 200);
     assert.equal((second.body as { id: string }).id, "books-2-new");
+  });
+
+  it("visits the selected categories in random order", async () => {
+    const gina = "gina";
+    insertUser(world, { id: gina, name: "Gina", categories: ["alpha", "beta"] });
+    insertQuestion(world, {
+      id: "alpha-1",
+      createdBy: gina,
+      category: "alpha",
+      choices: [{ id: "alpha-1-a", text: "a" }],
+    });
+    insertQuestion(world, {
+      id: "beta-1",
+      createdBy: gina,
+      category: "beta",
+      choices: [{ id: "beta-1-a", text: "a" }],
+    });
+
+    // Fisher-Yates with 0 swaps index 1 with 0: ["beta","alpha"]. With 0.999
+    // nothing moves: ["alpha","beta"].
+    const first = await nextQuestionAcrossCategories(env, gina, ["alpha", "beta"], [], () => 0);
+    const second = await nextQuestionAcrossCategories(env, gina, ["alpha", "beta"], [], () => 0.999);
+    assert.equal(first?.category, "beta");
+    assert.equal(second?.category, "alpha");
+  });
+
+  it("stops a non-moderator after 30 votes in 24 hours", async () => {
+    const hank = "hank";
+    insertUser(world, { id: hank, name: "Hank", categories: ["music"] });
+    for (let index = 0; index < 30; index += 1) {
+      const questionId = `hank-question-${index}`;
+      insertQuestion(world, {
+        id: questionId,
+        createdBy: hank,
+        category: "music",
+        choices: [{ id: `${questionId}-a`, text: "a" }],
+      });
+      insertVote(world, {
+        id: `hank-vote-${index}`,
+        userId: hank,
+        questionId,
+        choiceId: `${questionId}-a`,
+        createdAt: Date.now() - index * 1000,
+      });
+    }
+
+    const answer = await app.call("GET", "/question/getNextQuestion", { userId: hank });
+    assert.equal(answer.status, 400);
+    assert.equal(errorCodeOf(answer), "BADGE_NOT_SATISFIED");
+
+    insertQuestion(world, {
+      id: "hank-unanswered",
+      createdBy: hank,
+      category: "music",
+      choices: [{ id: "hank-unanswered-a", text: "a" }],
+    });
+    world.insert("badges", {
+      id: "hank-moderator",
+      user_id: hank,
+      badge: "origamici",
+      meta: "{}",
+      created_at: Date.now(),
+      expires_at: null,
+    });
+    const moderator = await app.call("GET", "/question/getNextQuestion", { userId: hank });
+    assert.equal(moderator.status, 200);
   });
 
   it("answers 400 BADGE_NOT_SATISFIED while the vote-not-allowed badge is active", async () => {

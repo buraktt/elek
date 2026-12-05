@@ -27,7 +27,7 @@ locals {
   control_migrations = ["0001_control.sql"]
 
   # Applied in order to the data database.
-  data_migrations = ["0001_data.sql"]
+  data_migrations = ["0001_data.sql", "0002_data_question_moderation.sql"]
 
   # Environment of every `wrangler` command: same account and token as the
   # provider.
@@ -49,8 +49,8 @@ resource "cloudflare_d1_database" "control" {
 
 # The provider creates databases but cannot run SQL against them, so the
 # control schema is applied with `wrangler d1 execute`. The trigger hash of the
-# migration files re-runs the statements when a file changes; every statement in
-# migrations/d1/*.sql is `IF NOT EXISTS`, so re-applying is safe.
+# migration files re-runs the statements when a file changes; the migrations are
+# written to be idempotent, so re-applying is safe.
 resource "terraform_data" "control_schema" {
   triggers_replace = {
     database_id = cloudflare_d1_database.control.id
@@ -70,7 +70,7 @@ resource "terraform_data" "control_schema" {
 }
 
 # The data database holds the product data of every user, one per environment,
-# bound as DATA_DB. Its schema is migrations/d1/0001_data.sql.
+# bound as DATA_DB. Its schema is migrations/d1/*_data.sql, applied in order.
 resource "cloudflare_d1_database" "data" {
   account_id = var.cloudflare_account_id
   name       = "${local.name_prefix}-data"

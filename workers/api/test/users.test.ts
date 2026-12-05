@@ -431,6 +431,7 @@ describe("GET /user/{id}", () => {
     assert.equal(body.isFollowing, true);
     assert.equal(body.chatId, "chat-1");
     assert.equal(body.similarity, 50);
+    assert.equal(body.votes, 2, "the two questions Bruno answered");
   });
 
   it("hides a blocked user behind the same 404", async () => {
@@ -457,6 +458,16 @@ describe("DELETE /user/deleteAccount", () => {
   it("removes the user's owned rows and keeps the other users' rows", async () => {
     const erik = await registerUser("erik@users.test");
     world.insert("followings", { id: "erik-follow", user_id: erik, type: "user", parent_id: anna, created_at: Date.now() });
+    world.insert("followings", { id: "anna-follows-erik", user_id: anna, type: "user", parent_id: erik, created_at: Date.now() });
+    world.insert("blocked_users", { id: "anna-blocks-erik", user_id: anna, blocked_user_id: erik, created_at: Date.now() });
+    world.insert("feed_items", {
+      id: "erik-feed",
+      type: "badge",
+      entities: "[]",
+      users: JSON.stringify([erik]),
+      meta: "{}",
+      created_at: Date.now(),
+    });
     assert.equal(ownedRows("identities", erik).length, 1);
     assert.equal(ownedRows("refresh_tokens", erik).length, 1);
 
@@ -468,6 +479,9 @@ describe("DELETE /user/deleteAccount", () => {
     assert.equal(ownedRows("identities", erik).length, 0);
     assert.equal(ownedRows("refresh_tokens", erik).length, 0);
     assert.equal(ownedRows("followings", erik).length, 0);
+    assert.equal(world.rows("followings").some((row) => row.parent_id === erik), false);
+    assert.equal(world.rows("blocked_users").some((row) => row.blocked_user_id === erik), false);
+    assert.equal(world.rows("feed_items").some((row) => row.id === "erik-feed"), false);
     assert.equal(ownedRows("identities", anna).length, 1);
     assert.equal(ownedRows("followings", anna).length, 1);
     assert.equal(world.rows("users").some((row) => row.id === bruno), true);

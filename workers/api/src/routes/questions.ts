@@ -14,10 +14,9 @@
  * (`callerQuestionState`).
  *
  * Differences to the Go API, all of them forced by the platform:
- * - the getNextQuestion gate on the daily vote count read and wrote Redis, which
- *   does not exist here, so only the badge gate (a row in the badges table)
- *   is checked. The Go code created the "kurtlu" badge after 100 votes a day;
- *   nothing recreates that, so in practice the gate never fires.
+ * - the daily vote counter lived in Redis. D1 counts the user's vote rows of
+ *   the last 24 hours instead (`data/votes.ts votesInLast24h`), which is the
+ *   same number because every vote is a row.
  * - the Go handlers answered 500 for every repository error; a D1/Vectorize
  *   failure surfaces as 502 from `d1.ts`/`services.ts`. Everything the handlers
  *   decided themselves (400/403/404 and the error codes) is identical.
@@ -32,18 +31,21 @@ import {
   callerQuestionState,
   findQuestion,
   hasActiveBadge,
-  nextQuestionFor,
+  nextQuestionAcrossCategories,
   questionFiltersOf,
   type CallerQuestionState,
 } from "../data/questions.ts";
-import { latestVote } from "../data/votes.ts";
+import { BADGE_MODERATOR, BADGE_VOTE_NOT_ALLOWED } from "../data/badges.ts";
+import { latestVote, votesInLast24h } from "../data/votes.ts";
 
 /** model.BadgeVoteNotAllowed: the badge that stops a user from voting. */
-export const BADGE_VOTE_NOT_ALLOWED = "kurtlu";
+export { BADGE_VOTE_NOT_ALLOWED };
 /** model.ErrBadge's message, the body of the 400 the Go handler wrote. */
 const BADGE_ERROR_MESSAGE = "badge error";
 /** Error code of the Go `model.ErrCodeBadgeNotSatisfied`. */
 const BADGE_NOT_SATISFIED = "BADGE_NOT_SATISFIED";
+/** `QuestionService.GetNextQuestion` stopped non-moderators at this count. */
+export const DAILY_VOTE_GATE = 30;
 
 /** model.NextQuestion (GET /question/getNextQuestion, /question/{id}/forVote). */
 export function nextQuestionResponse(question: Question): Record<string, unknown> {
@@ -147,9 +149,10 @@ async function getLastQuestion(ctx: Ctx): Promise<Response> {
  * Go `QuestionService.GetNextQuestion`:
  * 1. a user holding the "kurtlu" (vote-not-allowed) badge gets
  *    400 BADGE_NOT_SATISFIED with `{"mustNotHave": ["kurtlu"]}`;
- * 2. the Redis vote counter stopped the user after the daily limit — no Redis in
- *    a Worker, see the module comment;
- * 3. the user's onboarding categories and labels pick the question;
+ * 2. 30 votes in the last 24 hours stop a user who does not hold the
+ *    "origamici" moderator badge, with the same 400;
+ * 3. the user's onboarding categories are visited in random order and the
+ *    labels filter the questions inside them;
  * 4. no question left answers 404 NO_MORE_QUESTIONS.
  */
 async function getNextQuestion(ctx: Ctx): Promise<Response> {
@@ -165,8 +168,18 @@ async function getNextQuestion(ctx: Ctx): Promise<Response> {
     });
   }
 
+  if (
+    (await votesInLast24h(env, ctx.userId)) >= DAILY_VOTE_GATE &&
+    !(await hasActiveBadge(env, ctx.userId, BADGE_MODERATOR))
+  ) {
+    throw new ApiError(400, BADGE_ERROR_MESSAGE, {
+      code: BADGE_NOT_SATISFIED,
+      data: { mustNotHave: [BADGE_VOTE_NOT_ALLOWED] },
+    });
+  }
+
   const filters = await questionFiltersOf(env, ctx.userId);
-  const question = await nextQuestionFor(env, ctx.userId, filters.categories, filters.labels);
+  const question = await nextQuestionAcrossCategories(env, ctx.userId, filters.categories, filters.labels);
   if (question === null) {
     throw new ApiError(404, "No more questions available in the selected categories.", {
       code: "NO_MORE_QUESTIONS",

@@ -6,14 +6,18 @@
  * Ported from admin/src/server/questions.ts, admin/src/server/qdrant.ts and the
  * matching route files.
  *
- * Moderation columns: the questions table has no `isTransferModerated` or
- * `moderationLabels` columns. The mapping is
- *   isTransferModerated  -> approved_at IS NOT NULL
- *   transferModeratedAt  -> approved_at (unix ms)
- *   transferModeratedBy  -> approved_by
- *   moderationLabels     -> target_label (JSON array; `json:"-"` on the Go model,
- *                           so the product API never exposes it)
- * A question counts as unmoderated while `approved_at` is NULL.
+ * Moderation is its own table (`question_moderation`, migration 0002), because
+ * it is not question approval and not `questions.target_label`:
+ *
+ *   isTransferModerated  -> transfer_moderated
+ *   transferModeratedAt  -> transfer_moderated_at (unix ms)
+ *   transferModeratedBy  -> transfer_moderated_by
+ *   moderationLabels     -> moderation_labels (JSON array)
+ *
+ * `approved_at`/`approved_by` stay the generation/approval fields of the Go
+ * model. `target_label` stays the single label the mobile API uses to choose
+ * recipients. A question is unmoderated while no moderation row is marked
+ * `transfer_moderated = 1`.
  */
 import type { Env } from "./env.ts";
 import type { Param, Row } from "./d1.ts";
@@ -49,6 +53,12 @@ import {
 /** The columns of `questions` the admin reads; the choices live in their own table. */
 const QUESTION_COLUMNS =
   "id, text, category, is_active, votes, skips, likes, dislikes, comments, created_at, created_by, updated_at, approved_at, approved_by, target_label";
+
+/** The moderation row of the question in the same result row. */
+const MODERATION_LABELS_COLUMN =
+  "(SELECT moderation_labels FROM question_moderation WHERE question_id = questions.id) AS moderation_labels";
+const IS_TRANSFER_MODERATED_COLUMN =
+  "COALESCE((SELECT transfer_moderated FROM question_moderation WHERE question_id = questions.id), 0)";
 
 const CHOICE_COLUMNS = "id, question_id, text, votes, label";
 
@@ -153,9 +163,9 @@ async function readChoicesOf(env: Env, questionId: string): Promise<QuestionChoi
   return (await choicesByQuestion(env, [questionId])).get(questionId) ?? [];
 }
 
-/** `moderationLabels` stored as a JSON array in `target_label`. */
+/** `moderationLabels` stored as a JSON array in `question_moderation`. */
 export function readModerationLabels(row: Row): string[] {
-  const stored = readNullableText(row, "target_label");
+  const stored = readNullableText(row, "moderation_labels");
   if (stored === null || stored.trim().length === 0) {
     return [];
   }
@@ -297,7 +307,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
   const placeholders = ids.map(() => "?").join(", ");
   const rows = await queryAll<Row>(
     env,
-    `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id IN (${placeholders})`,
+    `SELECT ${QUESTION_COLUMNS}, ${MODERATION_LABELS_COLUMN} FROM questions WHERE id IN (${placeholders})`,
     ids,
   );
   const rowsById = new Map(rows.map((row) => [readText(row, "id"), row]));
@@ -381,7 +391,8 @@ export function register(router: Router): void {
     withAuth(async (ctx) => {
       const row = await queryOne<Row>(
         ctx.env,
-        `SELECT ${QUESTION_COLUMNS} FROM questions WHERE approved_at IS NULL ORDER BY id ASC LIMIT 1`,
+        `SELECT ${QUESTION_COLUMNS}, ${MODERATION_LABELS_COLUMN} FROM questions ` +
+          `WHERE ${IS_TRANSFER_MODERATED_COLUMN} = 0 ORDER BY id ASC LIMIT 1`,
       );
       if (row === null) {
         return notFound("Question not found");
@@ -396,7 +407,7 @@ export function register(router: Router): void {
     withAuth(async (ctx) => {
       const row = await queryOne<{ count: number }>(
         ctx.env,
-        "SELECT COUNT(*) AS count FROM questions WHERE approved_at IS NULL",
+        `SELECT COUNT(*) AS count FROM questions WHERE ${IS_TRANSFER_MODERATED_COLUMN} = 0`,
       );
       return jsonResponse({ count: row?.count ?? 0 });
     }),
@@ -524,12 +535,24 @@ export function register(router: Router): void {
       const moderatedAt = moderated ? (millisecondsFrom(body.transferModeratedAt) ?? Date.now()) : null;
       const moderatedBy = moderated ? (stringValue(body.transferModeratedBy) ?? "") : null;
 
-      const updated = await updateQuestionRow(
+      const existing = await queryOne<Row>(ctx.env, "SELECT id FROM questions WHERE id = ?", [questionId]);
+      if (existing === null) {
+        return notFound("Question not found");
+      }
+      await exec(ctx.env, "UPDATE questions SET updated_at = ? WHERE id = ?", [Date.now(), questionId]);
+      await exec(
         ctx.env,
-        questionId,
-        ["approved_at = ?", "approved_by = ?", "target_label = ?", "updated_at = ?"],
-        [moderatedAt, moderatedBy, toJsonText(labels, "[]"), Date.now()],
+        "INSERT INTO question_moderation " +
+          "(question_id, transfer_moderated, transfer_moderated_at, transfer_moderated_by, moderation_labels) " +
+          "VALUES (?, ?, ?, ?, ?) " +
+          "ON CONFLICT (question_id) DO UPDATE SET transfer_moderated = excluded.transfer_moderated, " +
+          "transfer_moderated_at = excluded.transfer_moderated_at, " +
+          "transfer_moderated_by = excluded.transfer_moderated_by, " +
+          "moderation_labels = excluded.moderation_labels",
+        [questionId, moderated ? 1 : 0, moderatedAt, moderatedBy, toJsonText(labels, "[]")],
       );
+
+      const updated = await questionById(ctx.env, questionId);
       if (updated === null) {
         return notFound("Question not found");
       }

@@ -6,8 +6,8 @@ response bodies, so the iOS and Android apps do not change.
 
 - **Data**: two D1 bindings. `DATA_DB` (`elek-<env>-data`) holds every product
   table, rows keyed by `user_id`; `CONTROL_DB` (`elek-<env>-control`) holds the
-  admin users and sessions. Schema: `migrations/d1/0001_data.sql` and
-  `migrations/d1/0001_control.sql`.
+  admin users and sessions. Schema: every `migrations/d1/NNNN_data*.sql` and
+  `NNNN_control*.sql` file, applied in numeric order.
 - **Vectors**: Cloudflare Vectorize, product-wide (one index for user similarity,
   one for question similarity) instead of Qdrant. Auth uses `CLOUDFLARE_API_TOKEN`.
 - **Admin**: a separate Worker, `workers/admin-api`; the SPA is `admin/`.

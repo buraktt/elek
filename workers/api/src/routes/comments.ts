@@ -103,11 +103,13 @@ async function create(ctx: Ctx): Promise<Response> {
 /**
  * GET /comment/{type}/{parent}?before=&limit=
  *
- * Go `CommentHandler.List`: `limit` defaults to 10 (`strconv.Atoi` of the query
- * value, 0 means the default; a negative value is clamped to 1, which the Go
- * `$limit` refused), `before` is a comment id and walks backwards. For
- * `type=question` the caller must have voted on the question with a choice,
- * otherwise 403 NOT_VOTED "User has not voted for this question".
+ * Go `CommentHandler.List`: `before` is a comment id and walks backwards,
+ * `limit=0` (or no limit) is the default page and a negative value is clamped
+ * to 1, which the Go `$limit` refused. The default is 20 here, not the Go
+ * handler's 10, because both clients treat a page smaller than 20 as the end
+ * of the list (`data/comments.ts COMMENT_PAGE_SIZE`). For `type=question` the
+ * caller must have voted on the question with a choice, otherwise 403 NOT_VOTED
+ * "User has not voted for this question".
  *
  * The list keeps the Go paging: newest first, `before` exclusive, `limit` rows.
  * The author's `name` and `profileImage` are read from the users table, with the

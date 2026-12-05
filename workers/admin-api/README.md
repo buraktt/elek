@@ -129,7 +129,7 @@ single SQL statement: filters in `WHERE`, ordering in `ORDER BY`, paging with
 
 ## Column mapping
 
-`migrations/d1/0001_data.sql` stores snake_case columns, booleans as `0/1`,
+`migrations/d1/NNNN_data*.sql` stores snake_case columns, booleans as `0/1`,
 timestamps as unix **milliseconds** and arrays/maps as JSON text. Responses keep
 the old shapes: `_id` instead of `id`, `isActive`/`isProfileImageSafe` booleans,
 `createdAt`/`updatedAt` ISO strings, `choices`/`categories`/`participants` as
@@ -141,11 +141,12 @@ does instead:
 | Old MongoDB field | Column | Behaviour |
 | --- | --- | --- |
 | `users.roles` | – | roles come from the control-plane `admin_users` row whose email matches the user's `email` identity; `[]` when there is none |
-| `users.votes`, `users.skips` | – | reported as `0` |
-| `questions.isTransferModerated` | `approved_at IS NOT NULL` | a question is unmoderated while `approved_at IS NULL` |
-| `questions.transferModeratedAt` | `approved_at` | ISO in, milliseconds stored |
-| `questions.transferModeratedBy` | `approved_by` | |
-| `questions.moderationLabels` | `target_label` | JSON array; `json:"-"` in the Go model, so it never reaches product clients |
+| `users.votes`, `users.skips` | `votes` rows | derived: the user's vote rows with and without a choice, which is the same count the Go vote repository maintained |
+| `questions.isTransferModerated` | `question_moderation.transfer_moderated` | a question is unmoderated while no row is marked `1` |
+| `questions.transferModeratedAt` | `question_moderation.transfer_moderated_at` | ISO in, milliseconds stored |
+| `questions.transferModeratedBy` | `question_moderation.transfer_moderated_by` | |
+| `questions.moderationLabels` | `question_moderation.moderation_labels` | JSON array; unrelated to `questions.target_label` |
+| `questions.targetLabel` | `questions.target_label` | the single product label that restricts who receives the question; not shown in the SPA |
 | `votes.category` | `questions.category` | derived from the question the vote points at |
 | `followings.updatedAt` | – | no such column; updates keep `created_at` |
 
@@ -229,9 +230,9 @@ npx wrangler deploy                 # elek-dev-admin-api
 npx wrangler deploy --env prod      # elek-prod-admin-api
 ```
 
-`mise run admin-api-deploy` wraps the deploy task. Apply
-`migrations/d1/0001_control.sql` to the control database and
-`migrations/d1/0001_data.sql` to the data database before the first deploy.
+`mise run admin-api-deploy` wraps the deploy task. Apply every
+`migrations/d1/NNNN_control*.sql` to the control database and every
+`NNNN_data*.sql` to the data database, in numeric order, before the first deploy.
 
 ## Seed an admin
 

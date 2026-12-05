@@ -7,13 +7,16 @@ description: Add a numbered D1 migration that is never edited after it is merged
 
 Schemas live in `migrations/d1/`:
 
-- `0001_data.sql` is the schema of the data database (`elek-<env>-data`, binding
-  `DATA_DB`). Every user-owned row carries a `user_id`.
-- `0001_control.sql` is the schema of the control database (`elek-<env>-control`,
-  binding `CONTROL_DB`): admin accounts and admin sessions.
+- `0001_data.sql` is the base schema of the data database (`elek-<env>-data`,
+  binding `DATA_DB`). Later files are `NNNN_data*.sql`. Every user-owned row
+  carries a `user_id`.
+- `0001_control.sql` is the base schema of the control database
+  (`elek-<env>-control`, binding `CONTROL_DB`): admin accounts and admin
+  sessions. Later files are `NNNN_control*.sql`.
 
-The Worker has no migration runner: apply the files with
-`wrangler d1 execute <database> --remote --file <file>`.
+The Worker has no runtime migration runner: the files are applied with
+`wrangler d1 execute <database> --remote --file <file>`, and
+`scripts/db-migrate.sh` applies every file in numeric order.
 
 1. Find the highest number in `migrations/d1/` and add the next one, named
    `NNNN_<area>_<change>.sql` for the database it changes (for example
@@ -26,6 +29,10 @@ The Worker has no migration runner: apply the files with
 ```bash
 npx wrangler d1 execute elek-<env>-data --remote --file migrations/d1/0002_data_question_indexes.sql
 ```
+
+   If the whole file is replay-safe, add it to `data_migrations` or
+   `control_migrations` in `infra/main.tf` so a fresh environment applies it too.
+   A file with a one-way `ALTER`/`DROP` stays manual.
 
 4. Follow the column conventions in `.agents/docs/infrastructure.md`.
 5. Run the Worker tests because a schema change can break the data modules:

@@ -118,6 +118,40 @@ export async function nextQuestionFor(
   return rows.length === 0 ? null : ((await withChoices(env, rows))[0] ?? null);
 }
 
+/** Fisher-Yates shuffle; `random` is injectable for tests. */
+export function shuffled<T>(items: T[], random: () => number = Math.random): T[] {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    const value = copy[index] as T;
+    copy[index] = copy[swap] as T;
+    copy[swap] = value;
+  }
+  return copy;
+}
+
+/**
+ * `QuestionService.getQuestion`: visit the user's categories in random order
+ * and answer the oldest unanswered question of the first category that has one.
+ * Without this, the category that happens to own the oldest question would be
+ * served until it is exhausted.
+ */
+export async function nextQuestionAcrossCategories(
+  env: Env,
+  userId: string,
+  categories: string[],
+  labels: string[],
+  random: () => number = Math.random,
+): Promise<Question | null> {
+  for (const category of shuffled(categories, random)) {
+    const question = await nextQuestionFor(env, userId, [category], labels);
+    if (question !== null) {
+      return question;
+    }
+  }
+  return null;
+}
+
 /** What the caller did with a question: their choice, their reaction, their follow. */
 export interface CallerQuestionState {
   /** The choice of the caller's vote row; undefined when they did not vote or skipped. */

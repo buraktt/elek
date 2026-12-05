@@ -50,9 +50,9 @@ of an environment is sequenced.
   sessions only.
 
 Both are bound in each `wrangler.jsonc`, so the Workers reach them without an
-HTTP client. Schemas: `migrations/d1/0001_data.sql` and
-`migrations/d1/0001_control.sql`. Later changes are new numbered files; see
-`migrations/README.md`.
+HTTP client. Schemas: every `migrations/d1/NNNN_data*.sql` and
+`NNNN_control*.sql` file, applied in numeric order; `0001_data.sql` and
+`0001_control.sql` are the base schemas. See `migrations/README.md`.
 
 ### Column conventions
 

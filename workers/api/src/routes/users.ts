@@ -23,6 +23,7 @@ import { presignPutUrl, publicObjectUrl, getVector, queryVectors } from "../serv
 import { ageFromBirthdate, participantsFromRow, type User } from "../rows.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
 import { isBlocked } from "../data/blocked-users.ts";
+import { voteCountersOf } from "../data/votes.ts";
 import { emptyOk, requestBody } from "./auth.ts";
 import { createImage, markImageUploaded } from "../data/images.ts";
 import {
@@ -472,6 +473,13 @@ async function getUser(ctx: Ctx): Promise<Response> {
   }
 
   const profileImage = visibleProfileImage(user, callerId, env);
+  // The Go document carried `votes`/`skips` counters the vote repository moved
+  // on the first answer; the same numbers are the user's vote rows with and
+  // without a choice.
+  const [following, counters] = await Promise.all([
+    isFollowing(env, callerId, targetId),
+    voteCountersOf(env, targetId),
+  ]);
   const response: Record<string, unknown> = {
     id: user.id,
     name: user.name,
@@ -480,10 +488,8 @@ async function getUser(ctx: Ctx): Promise<Response> {
     comments: user.comments,
     likes: user.likes,
     dislikes: user.dislikes,
-    // The Mongo aggregation read `votes` off the user document, which never had
-    // one: the counter was always 0.
-    votes: 0,
-    isFollowing: await isFollowing(env, callerId, targetId),
+    votes: counters.votes,
+    isFollowing: following,
   };
 
   if (callerId !== "" && callerId !== targetId) {
