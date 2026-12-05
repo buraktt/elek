@@ -3,8 +3,7 @@
 # secrets_store_secrets (both Workers use store_id "local-dev").
 #
 # Development values only: a throwaway RSA key pair for the API access tokens,
-# fixed dummy client ids, and a random session secret. Qdrant comes from the
-# root .env (QDRANT_HOSTNAME, QDRANT_API_KEY) when those are set. A secret that
+# fixed dummy client ids, and a random session secret. A secret that
 # already exists is left alone, so restarts keep the same keys. To reset:
 #   rm -rf .wrangler/state/v3/secrets-store/local-dev
 #
@@ -49,10 +48,7 @@ fi
 seed ELEK_LOCAL_GOOGLE_CLIENT_ID "local-dev-google-client"
 seed ELEK_LOCAL_APPLE_CLIENT_ID "local-dev-apple-client"
 seed ELEK_LOCAL_SESSION_SECRET "$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
+if [ -n "${OPENROUTER_API_KEY:-}" ]; then
+  seed ELEK_LOCAL_OPENROUTER_API_KEY "$OPENROUTER_API_KEY"
+fi
 
-if [ -n "${QDRANT_HOSTNAME:-}" ]; then
-  seed ELEK_LOCAL_QDRANT_HOSTNAME "$QDRANT_HOSTNAME"
-fi
-if [ -n "${QDRANT_API_KEY:-}" ]; then
-  seed ELEK_LOCAL_QDRANT_API_KEY "$QDRANT_API_KEY"
-fi

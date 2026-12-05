@@ -10,15 +10,14 @@
  * | GET    | /user/{id}/similarity     | model.SimilarityResponse               |
  *
  * Storage: a vote row is unique on user_id + question_id in the shared data
- * database, the counters it moves belong to the question (see data/votes.ts
- * saveVote) and the similarity vector of the user lives in the shared Vectorize
- * users index (data/user-vectors.ts).
+ * database and the counters it moves belong to the question (see data/votes.ts
+ * saveVote). Nothing else is written: GET /user/similar reads the same vote rows
+ * with an exact query (data/similar-users.ts).
  *
  * Deviations from the Go API, all documented where they happen:
- * - the Go service updated the user vector, the Redis vote counter and the feed
- *   in goroutines; a Worker has none, so the vector update is awaited with its
- *   error logged and the Redis/feed side effects are dropped (no Redis, and the
- *   feed table belongs to another route module);
+ * - the Go service updated the Redis vote counter and the feed in goroutines; a
+ *   Worker has none, so those side effects are dropped (no Redis, and the feed
+ *   table belongs to another route module);
  * - the Go handler ignored the `after` parameter of getMyVotes and this port
  *   keeps it: the id of the newest vote is not a usable cursor there, the
  *   clients send `after` and get the newest page again;
@@ -26,8 +25,8 @@
  *   declares `{id}`, so the Go code always compared against the empty string and
  *   answered `{}`. This port uses the id from the path. The percentage itself is
  *   the Go `pkg/data/vote.go GetSimilarity` ratio (the same number the profile
- *   route puts in `similarity`, see routes/users.ts), not a Vectorize score: the
- *   users index ranks candidates for /user/similar, it is not this percentage.
+ *   route puts in `similarity`, see routes/users.ts). It is not the ranking of
+ *   /user/similar: that route counts shared answers, this ratio is a percentage.
  * - rate limiting and Sentry have no Worker equivalent and are not replaced.
  */
 import { ApiError } from "../core.ts";

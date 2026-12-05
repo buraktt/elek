@@ -8,7 +8,7 @@ direct chat. The clients are iOS (`ios/`) and Android (`android/`); a back-offic
 SPA (`admin/`) moderates the question bank and reads the product data.
 
 The API is one Cloudflare Worker (`workers/api/`). It reads and writes one shared
-D1 data database per environment (`DATA_DB`) and stores similarity vectors in
+D1 data database per environment (`DATA_DB`) and keeps question vectors in
 Cloudflare Vectorize. There is no MongoDB and no server outside Cloudflare.
 
 ## Where the pieces live
@@ -219,8 +219,6 @@ clients that explicitly vote with no choice.
 After a vote, the Worker also:
 - adds the selected choice's `label` to the user when the question's category is
   the literal string `label` (see “Labels”),
-- updates the user's vote vector in Vectorize (best effort; a failure does not
-  fail the vote),
 - past the 100th vote in the 24-hour window, gives a non-moderator `kurtlu` for
   24 hours.
 
@@ -426,18 +424,21 @@ the wrong path parameter and always answered `{}`; the Worker uses the id.
 
 ### Similar-people ranking
 
-`GET /user/similar?limit=N` reads the caller's vote vector from the Vectorize
-users index and searches it. Matches below 0.2 are dropped, the caller is
-excluded, and the remainder are returned as public user projections in score
-order. No vector means `[]`.
+`GET /user/similar?limit=N` answers the users who gave the **same answers** as
+the caller, most shared answers first, as public user projections. It is one SQL
+query over `votes`: take the caller's 50 rarest answers (rarest = fewest voters of
+the chosen choice, kept in `choices.votes`), join them against everybody who
+answered the same way, keep the users with at least 3 shared answers, order by the
+count (ties on user id) and cut at `limit`. The caller is excluded. A caller
+without answers, or without 3 shared answers with anybody, gets `[]`; a user
+whose row is gone is skipped.
 
-The vector has 1536 dimensions. Each answered question hashes (FNV-1a 64-bit)
-into a slot, and the chosen choice hashes (FNV-1a 32-bit) to a value in
-`[-1,1]`. Several questions can collide in a slot, so this is a ranking signal,
-not a distance. The Go Qdrant vector had 12288 dimensions; Vectorize caps a
-vector at 1536, so the two are not numerically comparable. A vote updates the
-vector in place; changing an answer overwrites the slot. Skips are not folded
-(deliberate: the Go code wrote `hash("")` for skips, making all skippers alike).
+Nothing is stored per user: a changed answer changes the ranking immediately.
+The only cache is a 5-minute per-caller list of ids (Workers Cache API), so a
+client can see a candidate that is a few minutes stale. The former Go version
+ranked with Qdrant vectors; the Worker tried hashed 1536-dimension vote vectors
+and replaced them with this exact overlap, because hash slots collided and a
+re-vote overwrote the previous value.
 
 ### Blocking
 
@@ -496,7 +497,7 @@ The admin is a separate Worker and SPA. Admins live in the control database
 - search/read users and update name, birthdate, active flag, image-safety flag;
 - list questions, edit text/category/active flag/choices, delete;
 - moderate transfer: label a question and mark it moderated;
-- find similar questions (Qdrant `questions_bgem3`, stored vector, score ≥ 0.7);
+- find similar questions (Vectorize `elek-<env>-questions`, stored vector, score ≥ 0.7);
 - read votes, chats, followings, device tokens, refresh tokens, identities;
 - read three dashboard counts (active users, active questions, users created in
   the last week); failures answer zeros.
@@ -513,7 +514,6 @@ shared with the mobile API.
 | Rate limiting / Sentry | Redis limiter, Sentry middleware | Missing; use a Cloudflare rule and Worker logs |
 | Daily vote limit | Redis counter | Count of vote rows in the last 24h; repeated identical votes do not count |
 | Comment default page | 10 | 20, because both clients treat 20 as the page size |
-| Skip in similarity vector | Wrote `hash("")` into the question slot | Skip does not touch the vector |
 | `/user/{id}/similarity` | Path bug always answered `{}` | Uses the id and answers the real percentage |
 | `/badge/{userID}` | Read the wrong path key, always `null` | Uses the id |
 | Question moderation | Separate Mongo fields | `question_moderation` table; older imported rows repaired by migration 0002 |

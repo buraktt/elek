@@ -10,12 +10,13 @@
 // calls. Do not give the admin API its own hostname.
 //
 // Secrets are read from the account Secrets Store (one store per account,
-// bound below as secrets_store_secrets): SESSION_SECRET, QDRANT_API_KEY and
-// QDRANT_HOSTNAME. Their names carry the environment prefix (ELEK_<ENV>_<NAME>);
-// values come from secrets/<env>/ via scripts/secrets-store-sync.sh.
-// Never put a secret in this file.
+// bound below as secrets_store_secrets): SESSION_SECRET and OPENROUTER_API_KEY
+// (question embeddings). Names carry the environment prefix (ELEK_<ENV>_<NAME>);
+// values come from secrets/<env>/ via scripts/secrets-store-sync.sh. Never put a
+// secret in this file.
 //
-// Plain vars (see `vars` below): ENVIRONMENT, QDRANT_TLS_ENABLED.
+// Similar questions read the Vectorize index elek-<env>-questions (binding
+// VECTORIZE_QUESTIONS), the same index the API Worker binds.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "elek-dev-admin-api",
@@ -38,9 +39,7 @@
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
   ],
-  "vars": {
-    "QDRANT_TLS_ENABLED": "true"
-  },
+  "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }],
   // Routes: see the env blocks; the dev Worker has none.
   "env": {
     "staging": {
@@ -64,14 +63,13 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-staging-questions" }],
       "secrets_store_secrets": [
         { "binding": "SESSION_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_SESSION_SECRET" },
-        { "binding": "QDRANT_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_QDRANT_API_KEY" },
-        { "binding": "QDRANT_HOSTNAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_QDRANT_HOSTNAME" }
+        { "binding": "OPENROUTER_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_OPENROUTER_API_KEY" }
       ],
       "vars": {
-        "ENVIRONMENT": "staging",
-        "QDRANT_TLS_ENABLED": "true"
+        "ENVIRONMENT": "staging"
       }
     },
     "prod": {
@@ -95,14 +93,13 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-prod-questions" }],
       "secrets_store_secrets": [
         { "binding": "SESSION_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_SESSION_SECRET" },
-        { "binding": "QDRANT_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_QDRANT_API_KEY" },
-        { "binding": "QDRANT_HOSTNAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_QDRANT_HOSTNAME" }
+        { "binding": "OPENROUTER_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_OPENROUTER_API_KEY" }
       ],
       "vars": {
-        "ENVIRONMENT": "prod",
-        "QDRANT_TLS_ENABLED": "true"
+        "ENVIRONMENT": "prod"
       }
     },
     "local": {
@@ -123,14 +120,13 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }],
       "secrets_store_secrets": [
         { "binding": "SESSION_SECRET", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_SESSION_SECRET" },
-        { "binding": "QDRANT_API_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_QDRANT_API_KEY" },
-        { "binding": "QDRANT_HOSTNAME", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_QDRANT_HOSTNAME" }
+        { "binding": "OPENROUTER_API_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_OPENROUTER_API_KEY" }
       ],
       "vars": {
-        "ENVIRONMENT": "dev",
-        "QDRANT_TLS_ENABLED": "false"
+        "ENVIRONMENT": "dev"
       }
     }
   }

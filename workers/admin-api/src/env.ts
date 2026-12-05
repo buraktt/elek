@@ -12,8 +12,8 @@ export interface Vars {
   CONTROL_DB: D1Database;
   /** Per-environment data database (`elek-<env>-data`); every product table lives here. */
   DATA_DB: D1Database;
-  /** "true" for https. */
-  QDRANT_TLS_ENABLED: string;
+  /** Vectorize index `elek-<env>-questions`: one vector per question, id = question id. */
+  VECTORIZE_QUESTIONS: Vectorize;
   /** Free-form environment tag, for logs only. */
   ENVIRONMENT?: string;
 }
@@ -22,10 +22,8 @@ export interface Vars {
 export interface Secrets {
   /** HMAC-SHA256 key that signs the `session` cookie. Required. */
   SESSION_SECRET: string;
-  /** Qdrant host (no scheme, no port; REST port 6333). Unset: Qdrant calls fail. */
-  QDRANT_HOSTNAME?: string;
-  /** Qdrant API key. Unset: Qdrant calls fail. */
-  QDRANT_API_KEY?: string;
+  /** OpenRouter API key for question embeddings (`baai/bge-m3`). Unset: saving a question's text fails. */
+  OPENROUTER_API_KEY?: string;
 }
 
 /** The environment the handlers read: vars plus resolved secrets. */
@@ -33,6 +31,3 @@ export type Env = Vars & Secrets;
 
 /** What wrangler passes to fetch(): secrets are Secrets Store bindings. */
 export type Bindings = Vars & { [K in keyof Secrets]-?: SecretsStoreSecret };
-
-/** The Qdrant collection with one point per question (payload `questionId`). */
-export const QDRANT_QUESTIONS_COLLECTION = "questions_bgem3";

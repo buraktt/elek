@@ -1,9 +1,10 @@
 /**
  * External services of the API Worker, all over plain `fetch` (no SDKs).
  *
- * - Vectorize replaces Qdrant. The vectors are **shared**: user similarity
- *   compares every user of the product, so all user vectors live in one index
- *   in the default namespace, and question vectors in a second index.
+ * - Vectorize replaces Qdrant for **question** vectors only. User similarity is
+ *   an exact D1 query (data/similar-users.ts) and owns no vector: hashed vote
+ *   vectors collided and lost answers on re-vote. The question index is
+ *   product-wide and uses the default namespace.
  * - S3 presigned uploads replace the AWS SDK presigner (SigV4, query string).
  * - Mailjet replaces the Mongo `email` queue consumer for transactional mail.
  * - Firebase Cloud Messaging replaces the `notification` queue consumer.
@@ -18,13 +19,14 @@ export interface VectorizeMatch {
   metadata: Record<string, unknown>;
 }
 
-export type VectorizeIndex = "users" | "questions";
+/** The only Vectorize index of the API Worker (user similarity is SQL). */
+export type VectorizeIndex = "questions";
 
 /** Shared namespace: one product-wide vector space per index. */
 export const SHARED_NAMESPACE = "";
 
-function indexOf(env: Env, index: VectorizeIndex): Vectorize {
-  return index === "users" ? env.VECTORIZE_USERS : env.VECTORIZE_QUESTIONS;
+function indexOf(env: Env, _index: VectorizeIndex): Vectorize {
+  return env.VECTORIZE_QUESTIONS;
 }
 
 /** One binding call, surfacing a Vectorize failure as a 502. */
@@ -88,7 +90,7 @@ export async function deleteVectors(env: Env, index: VectorizeIndex, ids: string
   return ids.length;
 }
 
-/** Fetch the stored vector of an id (used to read a user's vote vector back). */
+/** Fetch the stored vector of an id. */
 export async function getVector(env: Env, index: VectorizeIndex, ids: string[]): Promise<Map<string, number[]>> {
   const found = new Map<string, number[]>();
   if (ids.length === 0) {
@@ -101,40 +103,6 @@ export async function getVector(env: Env, index: VectorizeIndex, ids: string[]):
     }
   }
   return found;
-}
-
-// --- embeddings ------------------------------------------------------------
-
-export interface EmbeddingOptions {
-  url?: string;
-  model?: string;
-  dimensions: number;
-}
-
-/**
- * Embed a prompt with the Ollama-compatible endpoint the question generator
- * uses (`/api/embeddings`, `bge-m3` for questions). Optional: without a URL the
- * caller falls back to whatever is stored locally.
- */
-export async function embedText(env: Env, prompt: string, options: EmbeddingOptions): Promise<number[]> {
-  const baseUrl = options.url ?? env.EMBEDDINGS_URL;
-  if (baseUrl === undefined || baseUrl.length === 0) {
-    throw new ApiError(503, "EMBEDDINGS_URL is not configured");
-  }
-  const response = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/embeddings`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ model: options.model ?? env.EMBEDDINGS_MODEL ?? "bge-m3:latest", prompt }),
-  });
-  if (!response.ok) {
-    throw new ApiError(502, `embeddings: status ${response.status}`);
-  }
-  const body = (await response.json()) as { embedding?: unknown };
-  const embedding = body.embedding;
-  if (!Array.isArray(embedding) || embedding.length !== options.dimensions) {
-    throw new ApiError(502, `embeddings: expected ${options.dimensions} dimensions`);
-  }
-  return embedding.map((value) => Number(value));
 }
 
 // --- S3 presigned uploads --------------------------------------------------

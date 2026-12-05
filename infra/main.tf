@@ -30,7 +30,7 @@ locals {
   control_migrations = ["0001_control.sql"]
 
   # Applied in order to the data database.
-  data_migrations = ["0001_data.sql", "0002_data_question_moderation.sql"]
+  data_migrations = ["0001_data.sql", "0002_data_question_moderation.sql", "0003_data_votes_similarity_index.sql"]
 
   # Environment of every `wrangler` command: same account and token as the
   # provider.
@@ -98,16 +98,16 @@ resource "terraform_data" "data_schema" {
 }
 
 # ---------------------------------------------------------------------------
-# 2. Vectorize indexes
+# 2. Vectorize index
 # ---------------------------------------------------------------------------
-# Product-wide: one index of each kind for the whole environment, shared by every user.
+# One index, product-wide: the question vectors. User similarity is an exact SQL
+# query over `votes` in the data database and needs no vector index.
 #
-# The Cloudflare provider (5.29) has no Vectorize index resource, so the two
-# indexes are created through `wrangler vectorize` — the same Cloudflare API.
+# The Cloudflare provider (5.29) has no Vectorize index resource, so the index is
+# created through `wrangler vectorize` — the same Cloudflare API.
 # A missing index is not an error: `tofu apply` is expected to be repeatable.
 locals {
   vectorize_indexes = {
-    votes     = { dimensions = 1536, metric = "dot-product" }
     questions = { dimensions = 1024, metric = "cosine" }
   }
 }
