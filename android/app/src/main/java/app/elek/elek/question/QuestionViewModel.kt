@@ -1,72 +1,121 @@
 package app.elek.elek.question
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.elek.elek.answer.Question
-import app.elek.elek.api.ApiService
-import app.elek.elek.api.dto.CreateReactionRequest
-import app.elek.elek.api.dto.ReactionResponse
+import app.elek.elek.data.ApiService
+import app.elek.elek.data.NavigationState
+import app.elek.elek.data.Question
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-sealed class QuestionUiState {
-    object Loading : QuestionUiState()
-    data class Success(val question: Question) : QuestionUiState()
-    data class Error(val message: String) : QuestionUiState()
+data class QuestionUiState(
+    val question: Question? = null,
+    /** Server error of the last load; the screen shows it as an overlay. */
+    val loadError: String? = null,
+    /** The user has not answered the requested question (API code `NOT_VOTED`). */
+    val isNotVoted: Boolean = false,
+    /** Question the user may answer to unlock it; null when the last question was requested. */
+    val notVotedQuestionId: String? = null,
+    /** One-shot error of a reaction or follow request. */
+    val actionError: String? = null
+) {
+    val hasLoadError: Boolean get() = isNotVoted || loadError != null
 }
 
-class QuestionViewModel(private val apiService: ApiService) : ViewModel() {
-    private val _uiState = MutableStateFlow<QuestionUiState>(QuestionUiState.Loading)
-    val uiState: StateFlow<QuestionUiState> = _uiState
+/**
+ * State of [QuestionScreen]. In the tab ([embeddedInTab]) the question comes from
+ * `navigationState.votedQuestionId`, the question last shown or the last answered question.
+ */
+class QuestionViewModel(
+    private val api: ApiService,
+    private val navigationState: NavigationState,
+    private val embeddedInTab: Boolean
+) : ViewModel() {
+    private val _state = MutableStateFlow(QuestionUiState())
+    val state: StateFlow<QuestionUiState> = _state
 
-    fun loadQuestion(questionId: String) {
-        viewModelScope.launch {
-            _uiState.value = QuestionUiState.Loading
-            try {
-                val question = apiService.getQuestion(questionId)
-                _uiState.value = QuestionUiState.Success(question)
-            } catch (e: Exception) {
-                _uiState.value = QuestionUiState.Error("Failed to load question: ${e.message}")
+    private var requestedId: String? = null
+    private var displayedId: String? = null
+    private var loadJob: Job? = null
+
+    init {
+        if (embeddedInTab) {
+            viewModelScope.launch {
+                navigationState.votedQuestionId.collect { if (it != null) load() }
             }
         }
     }
 
-    fun createReaction(questionId: String, reaction: String) {
-        viewModelScope.launch {
-            println("createReaction called with questionId: $questionId, reaction: $reaction")
-            try {
-                val currentState = _uiState.value
-                println("Current state: $currentState")
-                if (currentState is QuestionUiState.Success) {
-                    val request = CreateReactionRequest(
-                        type = "question",
-                        parent = questionId,
-                        reaction = reaction
-                    )
-                    println("Creating reaction: $request")
-                    val response = apiService.createReaction(request)
-                    println("Raw API response: $response")
+    /** The screen appeared or its `questionId` argument changed. */
+    fun onAppear(questionId: String?) {
+        requestedId = questionId
+        load()
+    }
 
-                    // Keep the current question data and only update reaction-related fields
-                    val currentQuestion = currentState.question
-                    val questionWithNewReaction = currentQuestion.copy(
-                        reaction =
-                            response?.reaction
-                                ?: if (currentQuestion.reaction == reaction) null else reaction,
-                        likes = response?.likes ?: currentQuestion.likes,
-                        dislikes = response?.dislikes ?: currentQuestion.dislikes
+    /** Priority as on iOS: id chosen after voting, then the argument, then the question shown before. */
+    fun load() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            _state.update { it.copy(loadError = null, isNotVoted = false, notVotedQuestionId = null) }
+            val votedId = if (embeddedInTab) navigationState.votedQuestionId.value else null
+            val id = votedId ?: requestedId ?: displayedId
+            val result = apiCall { if (id != null) api.getQuestion(id) else api.getLastQuestion() }
+            result.onSuccess { question ->
+                displayedId = question.id
+                _state.update { it.copy(question = question) }
+                if (id != null && votedId == id) navigationState.setVotedQuestionId(null)
+            }.onFailure { error ->
+                val notVoted = error.apiCode() == CODE_NOT_VOTED
+                _state.update {
+                    it.copy(
+                        loadError = if (notVoted) null else error.message.orEmpty(),
+                        isNotVoted = notVoted,
+                        notVotedQuestionId = if (notVoted) id else null
                     )
-                    println("Updated question with new reaction: $questionWithNewReaction")
-                    _uiState.value = QuestionUiState.Success(questionWithNewReaction)
-                } else {
-                    println("Cannot create reaction: current state is not Success")
                 }
-            } catch (e: Exception) {
-                println("Error creating reaction: ${e.message}")
-                e.printStackTrace()
             }
         }
+    }
+
+    fun toggleFollow() {
+        val question = _state.value.question ?: return
+        viewModelScope.launch {
+            val following = question.isFollowing ?: false
+            val result = apiCall {
+                if (following) api.unfollow("question", question.id) else api.follow("question", question.id)
+            }
+            result.onSuccess { update { it.copy(isFollowing = !following) } }
+                .onFailure { reportError(it) }
+        }
+    }
+
+    fun like() = react("like")
+
+    fun dislike() = react("dislike")
+
+    fun consumeActionError() {
+        _state.update { it.copy(actionError = null) }
+    }
+
+    private fun react(reaction: String) {
+        val question = _state.value.question ?: return
+        viewModelScope.launch {
+            apiCall { api.createReaction("question", question.id, reaction) }
+                .onSuccess { response ->
+                    if (response != null) update { it.copy(likes = response.likes, dislikes = response.dislikes, reaction = reaction) }
+                }
+                .onFailure { reportError(it) }
+        }
+    }
+
+    private fun update(transform: (Question) -> Question) {
+        _state.update { state -> state.copy(question = state.question?.let(transform)) }
+    }
+
+    private fun reportError(error: Throwable) {
+        _state.update { it.copy(actionError = error.message.orEmpty()) }
     }
 }

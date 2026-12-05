@@ -15,21 +15,6 @@ keys/
 *.mobileprovision
 *.provisionprofile
 
-# Go
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-*.test
-*.out
-coverage.*
-*.coverprofile
-profile.cov
-go.work
-go.work.sum
-bin/
-
 # Xcode / Swift
 xcuserdata/
 *.hmap
@@ -54,6 +39,22 @@ android/build/
 android/app/build/
 android/app/src/main/assets/open_source_licenses.html
 
+# OpenTofu / Terraform (infra/). The lock file IS committed: it pins the
+# cloudflare provider. State never is; terraform.tfvars holds secrets.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
 # Node
 node_modules/
 admin/.output/
@@ -73,6 +74,17 @@ admin/todos.json
 !.vscode/extensions.json
 .DS_Store
 
-# Local build output
+# Local build output (ios-build.sh writes build/ios)
 build/
 tmp/
+
+# Android Firebase config
+android/app/google-services.json
+
+# Local Wrangler state (dev D1 databases)
+.wrangler/
+
+# Wrangler local secrets
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

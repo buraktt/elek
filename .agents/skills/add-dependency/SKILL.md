@@ -10,7 +10,10 @@ description: Add a dependency to any product after checking its license, then co
    GPL, AGPL, LGPL, source-available, non-commercial and unlicensed are not. If
    it is not allowed, do not add it.
 2. Add it with the product's manager:
-   - API: `mise exec -- go get <module>@<version>`, then `go mod tidy`.
+   - API: `npm --prefix workers/api install <package>`; commit
+     `workers/api/package-lock.json`.
+   - Admin API: `npm --prefix workers/admin-api install <package>`; commit
+     `workers/admin-api/package-lock.json`.
    - Admin: `npm --prefix admin install <package>`, which updates
      `package-lock.json`.
    - Android: add a version and library to `android/gradle/libs.versions.toml`,

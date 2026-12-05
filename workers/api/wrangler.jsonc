@@ -1,0 +1,94 @@
+{
+  // elek API Worker: the mobile clients' API. Everything it needs lives in
+  // Cloudflare: the control and data D1 databases are bound here, and vectors
+  // go to Vectorize (src/services.ts). The resources themselves are created by
+  // OpenTofu (infra/).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elek-dev-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "observability": {
+    "enabled": true
+  },
+  // api.<zone>: the record and the certificate come from infra/, the Worker
+  // route from here. Uncomment once the zone is configured.
+  // "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "elek-dev-control",
+      // Copy from `tofu output -raw control_database_id` (or the dashboard).
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "binding": "DATA_DB",
+      "database_name": "elek-dev-data",
+      // Copy from `tofu output -raw data_database_id` (or the dashboard).
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "dev",
+    "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+    "VECTORIZE_USERS_INDEX": "elek-dev-votes",
+    "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+  },
+  // Secrets, set with `wrangler secret put` (see .env.example):
+  // CLOUDFLARE_API_TOKEN (Vectorize), JWT_PRIVATE_KEY,
+  // JWT_PUBLIC_KEY, GOOGLE_CLIENT_ID, APPLE_CLIENT_ID, S3_*, MAILJET_*,
+  // EMBEDDINGS_URL, FCM_SERVICE_ACCOUNT_JSON, ADMIN_ORIGIN.
+  "env": {
+    "prod": {
+      "name": "elek-prod-api",
+      "main": "src/index.ts",
+      "compatibility_date": "2025-11-01",
+      "observability": {
+        "enabled": true
+      },
+      // "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "CONTROL_DB",
+          "database_name": "elek-prod-control",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "binding": "DATA_DB",
+          "database_name": "elek-prod-data",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "prod",
+        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+        "VECTORIZE_USERS_INDEX": "elek-prod-votes",
+        "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions"
+      }
+    },
+    "local": {
+      // `mise run dev`: local D1 databases, schemas from `mise run db-migrate`.
+      // Never deployed.
+      "name": "elek-dev-api-local",
+      "main": "src/index.ts",
+      "compatibility_date": "2025-11-01",
+      "d1_databases": [
+        {
+          "binding": "CONTROL_DB",
+          "database_name": "elek-dev-control",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "binding": "DATA_DB",
+          "database_name": "elek-dev-data",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "dev",
+        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+        "VECTORIZE_USERS_INDEX": "elek-dev-votes",
+        "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+      }
+    }
+  }
+}

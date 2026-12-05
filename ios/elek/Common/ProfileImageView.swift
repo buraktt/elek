@@ -4,26 +4,49 @@ struct ProfileImageView: View {
     let imageUrl: String?
     let size: CGFloat
     var useThumbnail: Bool = false
+    /// Draws a thin flat ring around the picture (avatars in lists and profiles).
+    var ring: Bool = false
 
     var body: some View {
         let url = useThumbnail ? getThumbnailURL(from: imageUrl) : URL(string: imageUrl ?? "")
+        picture(url: url)
+            .frame(width: size, height: size)
+            .clipShape(Circle())
+            .overlay {
+                if ring {
+                    ringStroke
+                }
+            }
+    }
 
-        if let url = url, let imageUrl = imageUrl, !imageUrl.isEmpty {
+    @ViewBuilder
+    private func picture(url: URL?) -> some View {
+        if let url, let imageUrl, !imageUrl.isEmpty {
             AsyncImage(url: url) { image in
                 image.resizable()
             } placeholder: {
-                Image(systemName: "person.circle.fill")
-                    .resizable()
-                    .foregroundColor(.teal)
+                placeholder
             }
             .scaledToFill()
-            .frame(width: size, height: size)
-            .clipShape(Circle())
         } else {
-            Image(systemName: "person.circle.fill")
-                .resizable()
-                .foregroundColor(.teal)
-                .frame(width: size, height: size)
+            placeholder
         }
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            Circle().fill(ElekColor.pinkMist)
+            Image(systemName: "person.fill")
+                .resizable()
+                .scaledToFit()
+                .padding(size * 0.28)
+                .foregroundColor(ElekColor.pinkDeep.opacity(0.7))
+        }
+        .frame(width: size, height: size)
+    }
+
+    private var ringStroke: some View {
+        Circle()
+            .strokeBorder(ElekColor.pink, lineWidth: max(2, size * 0.05))
     }
 }

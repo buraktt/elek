@@ -11,9 +11,9 @@ struct ErrorView: View {
                 .scaledToFit()
                 .frame(width: 200, height: 200)
             Text(message)
-                .font(.system(size: 11))
-                .fontDesign(.monospaced)
+                .font(.elekMonoSmall)
                 .fontWeight(.regular)
+                .foregroundColor(ElekColor.inkSoft)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
         }

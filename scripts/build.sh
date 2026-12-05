@@ -15,7 +15,6 @@ run() {
   fi
 }
 
-run api scripts/api-build.sh
 if [[ "$(uname -s)" == "Darwin" ]]; then
   run ios scripts/ios-build.sh
 else
@@ -23,5 +22,6 @@ else
 fi
 run android scripts/android.sh build
 run admin scripts/admin-build.sh
+run workers scripts/workers-typecheck.sh
 
 exit $rc

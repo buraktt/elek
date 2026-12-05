@@ -1,182 +1,240 @@
 package app.elek.elek.question
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.elek.elek.answer.Question
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.elek.elek.R
+import app.elek.elek.common.LocalAppContainer
+import app.elek.elek.common.appViewModel
+import app.elek.elek.data.HomeTab
+import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
+import app.elek.elek.ui.components.ElekTopBar
+import app.elek.elek.ui.components.PastelCard
+import app.elek.elek.ui.components.RaisedButton
+import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 
+/**
+ * A question with its answers, reactions and stats. In the tab ([embeddedInTab]) it shows the question chosen after
+ * voting, the one shown before or the last answered question; otherwise it is a pushed screen with a back button.
+ */
 @Composable
-fun QuestionScreen(viewModel: QuestionViewModel, questionId: String) {
-    val uiState by viewModel.uiState.collectAsState()
+fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigator) {
+    val container = LocalAppContainer.current
+    val vm = appViewModel { c -> QuestionViewModel(c.api, c.navigationState, embeddedInTab) }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val selectedTab by container.navigationState.selectedTab.collectAsStateWithLifecycle()
+    var voteQuestionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showMyQuestions by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val initialQuestionId = remember { questionId }
 
+    OnScreenAppear(if (embeddedInTab) HomeTab.QUESTION else null) { vm.onAppear(questionId) }
     LaunchedEffect(questionId) {
-        viewModel.loadQuestion(questionId)
+        if (questionId != null && questionId != initialQuestionId) vm.onAppear(questionId)
+    }
+    LaunchedEffect(state.actionError) {
+        state.actionError?.let {
+            snackbar.showSnackbar(it)
+            vm.consumeActionError()
+        }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        when (val state = uiState) {
-            is QuestionUiState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            if (embeddedInTab) {
+                ElekScreenHeader(
+                    title = stringResource(R.string.home_tab_question),
+                    modifier = Modifier.statusBarsPadding(),
+                    accent = ElekColors.Pink,
+                    trailing = {
+                        if (selectedTab == HomeTab.QUESTION) {
+                            IconButton(onClick = { showMyQuestions = true }) {
+                                Icon(
+                                    imageVector = Icons.Filled.History,
+                                    contentDescription = stringResource(R.string.questions_my_votes),
+                                    tint = ElekColors.PinkDeep
+                                )
+                            }
+                        }
+                    }
+                )
+            } else {
+                // Pushed screen: the bar keeps the back arrow, the header owns the title.
+                ElekTopBar(title = "", onBack = nav::back)
             }
-
-            is QuestionUiState.Success -> {
-                QuestionContent(
-                    question = state.question,
-                    viewModel = viewModel,
-                    questionId = questionId
+        },
+        snackbarHost = {
+            SnackbarHost(snackbar) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = ElekColors.PinkMist,
+                    contentColor = ElekColors.Ink,
+                    shape = RoundedCornerShape(ElekRadius.Card)
                 )
             }
-
-            is QuestionUiState.Error -> {
-                Text(
-                    text = state.message,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.Center)
+        }
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (!embeddedInTab) {
+                    ElekScreenHeader(
+                        title = stringResource(R.string.home_tab_question),
+                        accent = ElekColors.Pink
+                    )
+                }
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    QuestionBody(
+                        state = state,
+                        nav = nav,
+                        onLike = vm::like,
+                        onDislike = vm::dislike,
+                        onToggleFollow = vm::toggleFollow
+                    )
+                }
+            }
+            if (state.hasLoadError) {
+                LoadErrorOverlay(
+                    message = if (state.isNotVoted) stringResource(R.string.questions_not_voted) else state.loadError.orEmpty(),
+                    onAnswer = state.notVotedQuestionId?.let { id -> { voteQuestionId = id } },
+                    onRetry = vm::load.takeIf { !state.isNotVoted }
                 )
             }
         }
     }
-}
 
-@Composable
-fun ReactionButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    count: Int,
-    isHighlighted: Boolean,
-    onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable(onClick = onClick)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = count.toString(),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    voteQuestionId?.let { id ->
+        VoteSheet(questionId = id, onDismiss = { voteQuestionId = null }, onVoted = { vm.load() }, nav = nav)
+    }
+    if (showMyQuestions) {
+        MyQuestionsSheet(
+            onDismiss = { showMyQuestions = false },
+            onSelectQuestion = { id ->
+                showMyQuestions = false
+                container.navigationState.setVotedQuestionId(id)
+                container.navigationState.selectTab(HomeTab.QUESTION)
+            }
         )
     }
 }
 
 @Composable
-fun QuestionContent(question: Question, viewModel: QuestionViewModel, questionId: String) {
+private fun QuestionBody(
+    state: QuestionUiState,
+    nav: AppNavigator,
+    onLike: () -> Unit,
+    onDislike: () -> Unit,
+    onToggleFollow: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
     ) {
-        // Category
-        Text(
-            text = question.category,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Question Label
-        Text(
-            text = question.label,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Choices
-        question.choices.forEach { choice ->
-            val percentage = if ((question.votes ?: 0) > 0) {
-                ((choice.votes ?: 0).toFloat() / (question.votes ?: 0).toFloat()) * 100
-            } else {
-                0f
+        val question = state.question
+        if (question != null) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CategoryTag(question.category)
             }
-
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(text = choice.label)
-                    Text(
-                        text = "${choice.votes ?: 0} votes (${String.format("%.1f", percentage)}%)"
-                    )
-                }
-
-                // Progress bar
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(percentage / 100f)
-                            .height(4.dp)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                }
+            QuestionContent(question, nav, onLike, onDislike, onToggleFollow)
+        } else if (!state.hasLoadError) {
+            Box(modifier = Modifier.fillMaxWidth().padding(ElekSpacing.Xxl), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
             }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Stats
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StatItem("Votes", question.votes ?: 0)
-            StatItem("Skips", question.skips ?: 0)
-            ReactionButton(
-                icon = Icons.Default.ThumbUp,
-                count = question.likes ?: 0,
-                isHighlighted = question.reaction == "like",
-                onClick = { viewModel.createReaction(questionId, "like") }
-            )
-            ReactionButton(
-                icon = Icons.Default.ThumbDown,
-                count = question.dislikes ?: 0,
-                isHighlighted = question.reaction == "dislike",
-                onClick = { viewModel.createReaction(questionId, "dislike") }
-            )
         }
     }
 }
 
+/** Pastel sheet over the whole screen when the question cannot be shown (iOS error overlay). */
 @Composable
-fun StatItem(label: String, value: Int) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value.toString(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+private fun LoadErrorOverlay(message: String, onAnswer: (() -> Unit)?, onRetry: (() -> Unit)?) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(ElekColors.Canvas.copy(alpha = 0.96f)),
+        contentAlignment = Alignment.Center
+    ) {
+        PastelCard(
+            modifier = Modifier.padding(horizontal = ElekSpacing.Xl),
+            padding = PaddingValues(ElekSpacing.Xl)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.img_wind),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(ElekColors.InkFaint),
+                    modifier = Modifier.size(56.dp)
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = ElekColors.Ink,
+                    textAlign = TextAlign.Center
+                )
+                if (onAnswer != null) {
+                    RaisedButton(
+                        title = stringResource(R.string.questions_answer_button),
+                        backgroundColor = ElekColors.Pink,
+                        onClick = onAnswer,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (onRetry != null) {
+                    TextButton(onClick = onRetry) {
+                        Text(
+                            text = stringResource(R.string.common_retry),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = ElekColors.PinkDeep
+                        )
+                    }
+                }
+            }
+        }
     }
 }

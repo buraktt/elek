@@ -1,0 +1,20 @@
+{
+  "name": "elek-admin-api-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Admin API Worker for the elek admin SPA; deployed separately from the static admin app",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "seed-admin": "node scripts/seed-admin.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.50.0",
+    "@types/node": "^24.10.1"
+  }
+}

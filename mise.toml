@@ -2,24 +2,20 @@
 env_file = ".env"
 
 [env]
-# Code in cmd/ and pkg/ imports encoding/json/v2, which requires this experiment.
-GOEXPERIMENT = "jsonv2"
-API_URL = "http://localhost:8080"
+API_URL = "http://localhost:8788"
 ADMIN_PORT = "3000"
 IOS_SCHEME = "development"
 IOS_DESTINATION = "platform=iOS Simulator,name=iPhone 16"
 IOS_BUILD_DIR = "build/ios"
 
 [tools]
-go = "1.25.0"
 node = "24.11.0"
 java = "17.0.13+11"
-golangci-lint = "2.15.0"
 gitleaks = "8.30.1"
 ktlint = "1.8.0"
 swiftformat = "0.64.7"
-air = "1.67.4"
 "npm:license-checker" = "25.0.1"
+opentofu = "1.13.11"
 
 # ---------------------------------------------------------------------------
 # Aggregate tasks
@@ -42,11 +38,11 @@ description = "Apply every formatter"
 run = "scripts/fmt.sh"
 
 [tasks.check]
-description = "Run lint and test for every product (CI entry point)"
-depends = ["lint", "test"]
+description = "Admin lint/build/test, both Workers typecheck/test, infra validate (CI entry point)"
+run = "scripts/check.sh"
 
 [tasks.dev]
-description = "Start the API and the admin app together"
+description = "Start both Workers and the admin dev server together"
 run = "scripts/dev.sh"
 
 [tasks.clean]
@@ -66,36 +62,21 @@ description = "Point git at the versioned hooks in .githooks"
 run = "scripts/hooks-install.sh"
 
 # ---------------------------------------------------------------------------
-# API (Go, repository root)
+# API Worker (workers/api). Bindings and vars are in its wrangler.jsonc; the
+# D1 databases, Vectorize indexes and secrets come from infra/.
 # ---------------------------------------------------------------------------
 
-[tasks.api-build]
-description = "Build ./cmd/api into bin/"
-run = "scripts/api-build.sh"
-
-[tasks.api-run]
-description = "Run the API locally"
-run = "scripts/api-run.sh"
-
 [tasks.api-dev]
-description = "Run the API with live reload (air)"
+description = "Run the API Worker dev server on port 8788"
 run = "scripts/api-dev.sh"
 
 [tasks.api-test]
-description = "Run Go unit tests (GOFLAGS defaults to -count=1)"
+description = "Run API Worker unit tests"
 run = "scripts/api-test.sh"
 
-[tasks.api-lint]
-description = "Run golangci-lint and the gofmt check"
-run = "scripts/api-lint.sh"
-
-[tasks.api-fmt]
-description = "Format Go code with gofmt"
-run = "scripts/api-fmt.sh"
-
-[tasks.api-docker-build]
-description = "Build the API container image from the root Dockerfile"
-run = "scripts/api-docker-build.sh"
+[tasks.api-deploy]
+description = "Deploy the API Worker with wrangler"
+run = "scripts/api-deploy.sh"
 
 # ---------------------------------------------------------------------------
 # iOS (ios/). xcodebuild only exists on macOS.
@@ -185,10 +166,74 @@ run = "scripts/admin-lint.sh"
 description = "Format admin sources with Prettier"
 run = "scripts/admin-fmt.sh"
 
-[tasks.admin-generate-embeddings]
-description = "Generate question embeddings"
-run = "scripts/admin-generate-embeddings.sh"
+# ---------------------------------------------------------------------------
+# Infrastructure (infra/ OpenTofu module, workers/)
+# ---------------------------------------------------------------------------
 
-[tasks.admin-docker-build]
-description = "Build the admin container image from admin/Dockerfile"
-run = "scripts/admin-docker-build.sh"
+[tasks.infra-install]
+description = "Download the Cloudflare provider with tofu init"
+run = "scripts/infra-install.sh"
+
+[tasks.infra-preview]
+description = "Preview the Cloudflare stack changes (tofu plan)"
+run = "scripts/infra-preview.sh"
+
+[tasks.infra-up]
+description = "Create or update D1 databases, Vectorize indexes, DNS and Worker secrets (tofu apply)"
+run = "scripts/infra-up.sh"
+
+[tasks.infra-validate]
+description = "Check the formatting and the plan schema of the OpenTofu module"
+run = "scripts/infra-validate.sh"
+
+[tasks.infra-fmt]
+description = "Format the OpenTofu module"
+run = "scripts/infra-fmt.sh"
+
+[tasks.workers-typecheck]
+description = "Typecheck both Workers"
+run = "scripts/workers-typecheck.sh"
+
+[tasks.admin-api-deploy]
+description = "Deploy the Admin API Worker with wrangler"
+run = "scripts/admin-api-deploy.sh"
+
+[tasks.admin-deploy]
+description = "Build the admin SPA and deploy it as a Workers static-assets site"
+run = "scripts/admin-deploy.sh"
+
+[tasks.admin-api-dev]
+description = "Run the Admin API Worker dev server on port 8787"
+run = "scripts/admin-api-dev.sh"
+
+# ---------------------------------------------------------------------------
+# Databases (D1 schemas)
+# ---------------------------------------------------------------------------
+
+[tasks.db-migrate]
+description = "Apply the D1 schemas to the local databases used by `mise run dev`"
+run = "scripts/db-migrate.sh --local"
+
+[tasks.db-migrate-remote]
+description = "Apply the control and data schemas to the deployed dev databases"
+run = "scripts/db-migrate.sh --remote"
+
+[tasks.db-merge-tenants]
+description = "Merge the legacy user databases into elek-<env>-data: -- --env <env> [--dry-run]"
+run = "node scripts/merge-tenants.mjs"
+
+[tasks.migrate-mongo]
+description = "Import a MongoDB database or mongoexport dump into D1"
+run = "scripts/migrate-mongo.sh"
+
+[tasks.admin-api-seed]
+description = "Create an admin account in the control database"
+run = "scripts/admin-api-seed.sh"
+
+[tasks.admin-api-test]
+description = "Run Admin API Worker unit tests"
+run = "scripts/admin-api-test.sh"
+
+[tasks.dev-secrets]
+description = "Generate the gitignored dev-only secrets for `mise run dev`"
+run = "scripts/dev-secrets.sh"

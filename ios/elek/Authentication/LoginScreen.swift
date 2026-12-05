@@ -23,83 +23,115 @@ struct LoginScreen: View {
     }
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image("elek")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 160, height: 160)
+        ScrollView {
+            VStack(spacing: ElekSpacing.xl) {
+                loginMark
 
-            Text(LocalizedStrings.Login.welcome)
-                .font(.largeTitle)
-                .fontWeight(.bold)
+                Text(LocalizedStrings.Login.welcome)
+                    .font(.elekDisplay)
+                    .tracking(-1)
+                    .foregroundColor(ElekColor.ink)
 
-            TextField(LocalizedStrings.Login.emailPlaceholder, text: $email)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                .padding(.horizontal)
-                .autocapitalization(.none)
-                .keyboardType(.emailAddress)
+                Capsule()
+                    .fill(ElekColor.pink)
+                    .frame(width: 28, height: 3)
 
-            if let errorMessage = errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
-                    .padding(.horizontal)
-            }
+                // One white card holds the whole form; the actions stay full width and flat.
+                PastelCard {
+                    emailField
 
-            Button(action: {
-                validateAndRegister()
-            }) {
-                Text(LocalizedStrings.Login.loginRegisterButton)
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.blue)
-                    .cornerRadius(10)
-                    .padding(.horizontal)
-            }
-            .sheet(isPresented: $showPasswordModal) {
-                PasswordModal(isPresented: $showPasswordModal, onLoginSuccess: onLoginSuccess, email: email)
-                    .environmentObject(userStore)
-            }
-
-            Button(action: {
-                signInWithGoogle()
-            }) {
-                HStack {
-                    Image(systemName: "g.circle.fill")
-                        .foregroundColor(.red)
-                    Text("Sign in with Google")
-                        .font(.headline)
-                        .foregroundColor(.black)
-                }
-                .padding()
-                .frame(maxWidth: .infinity)
-                .background(Color.white)
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.gray, lineWidth: 1)
-                )
-                .padding(.horizontal)
-            }
-
-            SignInWithAppleButton(.signIn) { request in
-                request.requestedScopes = [.fullName, .email]
-            } onCompletion: { result in
-                switch result {
-                case let .success(authResults):
-                    handleAppleSignIn(authResults)
-                case let .failure(error):
-                    DispatchQueue.main.async {
-                        self.errorMessage = error.localizedDescription
+                    if let errorMessage = errorMessage {
+                        Text(errorMessage)
+                            .font(.elekBodySmall)
+                            .foregroundColor(ElekColor.error)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
+
+                    RaisedButton(title: LocalizedStrings.Login.loginRegisterButton, backgroundColor: ElekColor.pink) {
+                        validateAndRegister()
+                    }
+                    .sheet(isPresented: $showPasswordModal) {
+                        PasswordModal(isPresented: $showPasswordModal, onLoginSuccess: onLoginSuccess, email: email)
+                            .environmentObject(userStore)
+                    }
+
+                    googleButton
+
+                    SignInWithAppleButton(.signIn) { request in
+                        request.requestedScopes = [.fullName, .email]
+                    } onCompletion: { result in
+                        switch result {
+                        case let .success(authResults):
+                            handleAppleSignIn(authResults)
+                        case let .failure(error):
+                            DispatchQueue.main.async {
+                                self.errorMessage = error.localizedDescription
+                            }
+                        }
+                    }
+                    .signInWithAppleButtonStyle(.whiteOutline)
+                    .frame(height: 48)
+                    .padding(.top, ElekSpacing.xs)
                 }
             }
-            .signInWithAppleButtonStyle(.black)
-            .frame(height: 50)
-            .padding(.horizontal)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.vertical, ElekSpacing.xxl)
         }
-        .padding()
+        .elekCanvas()
+    }
+
+    /// The app mark, flat on the canvas: no ring, no decoration under the oversized wordmark.
+    private var loginMark: some View {
+        Image("elek")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 104, height: 104)
+    }
+
+    /// Muted pastel input: rounded button shape, hairline border and ink text.
+    private var emailField: some View {
+        TextField(LocalizedStrings.Login.emailPlaceholder, text: $email)
+            .font(.elekBody)
+            .foregroundColor(ElekColor.ink)
+            .autocapitalization(.none)
+            .keyboardType(.emailAddress)
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.vertical, ElekSpacing.md)
+            .background(
+                RoundedRectangle(cornerRadius: ElekRadius.button)
+                    .fill(ElekColor.surfaceMuted)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: ElekRadius.button)
+                    .stroke(ElekColor.hairline, lineWidth: 1)
+            )
+    }
+
+    /// Surface fill with a hairline border, so it stays quiet next to the pink primary action.
+    private var googleButton: some View {
+        Button(action: {
+            signInWithGoogle()
+        }) {
+            HStack(spacing: ElekSpacing.sm) {
+                Image(systemName: "g.circle.fill")
+                    .foregroundColor(ElekColor.pinkDeep)
+                Text("Sign in with Google")
+                    .font(.elekButton)
+                    .foregroundColor(ElekColor.ink)
+            }
+            .padding(.vertical, ElekSpacing.md)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: ElekRadius.button)
+                    .fill(ElekColor.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: ElekRadius.button)
+                    .stroke(ElekColor.hairline, lineWidth: 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
     }
 
     func validateAndRegister() {

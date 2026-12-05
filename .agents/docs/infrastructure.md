@@ -1,0 +1,145 @@
+# Infrastructure
+
+[Back to the docs map](index.md).
+
+Cloudflare stack. Data resources and DNS are declared in the OpenTofu module in
+`infra/`; Worker code, bindings and routes are declared in each `wrangler.jsonc`
+and deployed with Wrangler. Never create these resources by hand in the
+dashboard.
+
+## Topology
+
+| Public host | Worker | What it is |
+| --- | --- | --- |
+| `api.<zone>` | `elek-<env>-api` | API for the mobile clients (`workers/api/`) |
+| `admin.<zone>` | `elek-<env>-admin` | Admin SPA, static assets only (`admin/`) |
+| `admin.<zone>/api/*` | `elek-<env>-admin-api` | Admin API, separate deployment (`workers/admin-api/`) |
+
+`admin.<zone>/api/*` is a more specific route than `admin.<zone>/*`, so the
+admin UI and its API share an origin. The UI keeps calling relative `/api/...`
+paths and the session cookie stays first-party. Do not move the admin API to its
+own hostname unless you add CORS and a `Domain=` cookie; the SPA has no
+credential handling for that.
+
+The API is a Worker: `wrangler deploy` in `workers/api` publishes it, and it
+serves every request itself. There is no container and no server outside
+Cloudflare. Vectorize and the Cloudflare API (for Vectorize calls) are reached
+over HTTPS with the Worker's vars and secrets.
+
+## Declared where
+
+| Resource | Declared in |
+| --- | --- |
+| D1 databases `elek-<env>-data` and `elek-<env>-control`, with their schemas | `infra/` (`cloudflare_d1_database` + `terraform_data` running `wrangler d1 execute`) |
+| Vectorize indexes `elek-<env>-questions` and `elek-<env>-votes` | `infra/main.tf` (`terraform_data` + `wrangler vectorize`, the provider has no index resource) |
+| Worker secrets `SESSION_SECRET`, `CLOUDFLARE_API_TOKEN` | `infra/main.tf` (`terraform_data` + `wrangler secret put`), values from `infra/variables.tf` |
+| DNS records of `api.`, `admin.`, `admin-api.<base_domain>` | `infra/main.tf` (`cloudflare_dns_record`), only when `dns_mode = "workers_dev"` |
+| Worker scripts, routes and custom domains | each `wrangler.jsonc` + `wrangler deploy` |
+
+`infra/README.md` documents why the two fallbacks exist and how a first deploy
+of an environment is sequenced.
+
+## Data model
+
+### Two databases per environment
+
+- Data: `elek-<env>-data`, binding `DATA_DB`. Every product table. A row a user
+  owns carries that user's id in its owner column (`user_id`, or `created_by` /
+  `user_id` as listed in `.agents/docs/api/d1-migration.md`).
+- Control: `elek-<env>-control`, binding `CONTROL_DB`. Admin accounts and admin
+  sessions only.
+
+Both are bound in each `wrangler.jsonc`, so the Workers reach them without an
+HTTP client. Schemas: `migrations/d1/0001_data.sql` and
+`migrations/d1/0001_control.sql`. Later changes are new numbered files; see
+`migrations/README.md`.
+
+### Column conventions
+
+Keep these mappings: the Worker, the schemas and the admin queries all rely on
+them.
+
+- The document id is `id TEXT PRIMARY KEY` (ksuid).
+- Columns are `snake_case`; JSON answers keep the camelCase field names.
+- Timestamps are `INTEGER` unix milliseconds, suffixed `_at`.
+- Booleans become `INTEGER` 0/1.
+- Arrays and free-form maps become JSON `TEXT` (`'[]'`, `'{}'` defaults).
+- References keep the target suffix: `question` → `question_id`,
+  `parent` → `parent_id`.
+- Owner columns are `user_id` for user-owned rows.
+
+### Vectors
+
+Vectors live in Vectorize indexes. Indexes are per environment, and the Worker
+uses the shared (empty) namespace because user similarity compares every user:
+
+| Index | Dimensions | Metric | Used for |
+| --- | --- | --- | --- |
+| `elek-<env>-questions` | 1024 | cosine | Question similarity in the admin |
+| `elek-<env>-votes` | 1536 | dot-product | User similarity from votes |
+
+Vectorize caps a vector at 1536, so vote vectors are 1536 dimensions with a hash
+scheme; expect hash collisions and treat similarity as a ranking, not a
+distance. Do not raise the dimension count.
+
+## Configuration
+
+Worker bindings and plain vars live in each worker's `wrangler.jsonc`; secrets
+are declared in `infra/variables.tf` and read from `terraform.tfvars` or
+`TF_VAR_*`, never committed. They are uploaded with `wrangler secret put` by a
+`terraform_data` step, because the provider has no Worker-secret resource.
+
+| Name | Where | Purpose |
+| --- | --- | --- |
+| `DATA_DB` | api and admin-api binding | Data D1 |
+| `CONTROL_DB` | api and admin-api binding | Control D1 (admin accounts and sessions) |
+| `SESSION_SECRET` | admin-api secret | Signing the `session` cookie |
+| `CLOUDFLARE_API_TOKEN` | api secret | Vectorize REST calls |
+| `CLOUDFLARE_ACCOUNT_ID` | api var | Account that owns the indexes |
+| `VECTORIZE_USERS_INDEX` / `VECTORIZE_QUESTIONS_INDEX` | api vars | Index names |
+
+Every other API variable in `.env.example` keeps its name;
+`workers/api/src/core.ts` (`Env`) is the list the Worker reads.
+
+## Cloudflare clients
+
+`workers/api/src/d1.ts` is the only data-layer module; it wraps the bindings.
+Vectorize is called over REST from `workers/api/src/services.ts`. Do not add a
+second HTTP client.
+
+```ts
+const users = await queryAll<UserRow>(env, "SELECT * FROM users WHERE id = ?", [id]);
+await exec(env, "UPDATE users SET name = ? WHERE id = ?", [name, id]);
+const admins = await controlQueryAll<AdminRow>(env, "SELECT * FROM admin_users");
+
+await upsertVectors(env, "votes", [{ id: userId, values }]);
+const matches = await queryVectors(env, "votes", values, 10);
+```
+
+Vectorize calls post NDJSON on upsert and JSON elsewhere. Callers own retries;
+the clients return errors unchanged so a caller can branch on status 429.
+
+## Data layer
+
+D1 is the only data layer. The table layout and the ownership rules are documented
+in [`.agents/docs/api/d1-migration.md`](api/d1-migration.md).
+
+## Commands
+
+| Task | What it does |
+| --- | --- |
+| `mise run infra-install` | download the Cloudflare provider (`tofu init`) |
+| `mise run infra-preview` | `tofu plan` for the configured environment |
+| `mise run infra-up` | `tofu apply` (D1 databases and schemas, Vectorize indexes, DNS, Worker secrets) |
+| `mise run infra-validate` | `tofu fmt -check` and, after `infra-install`, `tofu validate` |
+| `mise run db-migrate` | apply `migrations/d1/` schemas to the local dev databases |
+| `mise run db-migrate-remote` | apply the schemas to the deployed data and control databases |
+| `mise run migrate-mongo` | import MongoDB or `mongoexport` dumps into D1 (see `migrations/mongo-to-d1`) |
+| `mise run api-deploy` | `wrangler deploy` the API Worker |
+| `mise run admin-deploy` | build the SPA and deploy the admin assets Worker |
+| `mise run admin-api-deploy` | deploy the admin API Worker |
+
+OpenTofu state lives in the `elek-tofu-state` R2 bucket through the `s3`
+backend (`infra/versions.tf`), one state key per environment, never in the
+repository. `infra/README.md` has the resource list, the migration/secrets/DNS
+wiring and the provider limits.
