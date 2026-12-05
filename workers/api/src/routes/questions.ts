@@ -9,11 +9,9 @@
  * | GET    | /question/{questionId}/forVote      | model.NextQuestion            |
  * | GET    | /question/{questionId}              | model.MyQuestion              |
  *
- * Questions are user content and live in the creator's database, so two of the
- * four routes are cross-tenant reads (`data/questions.ts findQuestion` is a
- * fan-out over every tenant database) and the per-user fields of MyQuestion —
- * the caller's vote, reaction and follow — are three lookups in the caller's own
- * database (`callerQuestionState`).
+ * Questions live in the shared data database. The per-user fields of MyQuestion
+ * (the caller's vote, reaction and follow) are three lookups by user id
+ * (`callerQuestionState`).
  *
  * Differences to the Go API, all of them forced by the platform:
  * - the getNextQuestion gate on the daily vote count read and wrote Redis, which
@@ -26,7 +24,6 @@
  * - rate limiting and Sentry have no Worker equivalent and are not replaced.
  */
 import { ApiError, type Env } from "../core.ts";
-import { tenantDatabaseOf } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import type { Question, User } from "../rows.ts";
 import { readUser } from "../data/users-read.ts";
@@ -38,7 +35,6 @@ import {
   nextQuestionFor,
   questionFiltersOf,
   type CallerQuestionState,
-  type OwnedQuestion,
 } from "../data/questions.ts";
 import { latestVote } from "../data/votes.ts";
 
@@ -102,28 +98,21 @@ export function myQuestionResponse(
   };
 }
 
-/** The caller's database; 404 when the tenant was never provisioned. */
-async function ownDatabase(env: Env, userId: string): Promise<string> {
-  return tenantDatabaseOf(env, userId);
-}
-
 /**
- * The MyQuestion body of one question: the creator (a cross-tenant read: one
- * registry lookup and one query in the creator's database) plus the caller's own
- * state, which the caller may already have read.
+ * The MyQuestion body of one question: the creator plus the caller's own state,
+ * which the caller may already have read.
  */
 async function loadMyQuestion(
   env: Env,
   callerId: string,
-  owned: OwnedQuestion,
+  question: Question,
   known?: CallerQuestionState,
 ): Promise<Record<string, unknown>> {
-  const callerDatabaseId = await ownDatabase(env, callerId);
   const [creator, state] = await Promise.all([
-    readUser(env, owned.question.createdBy),
-    known ?? callerQuestionState(env, callerDatabaseId, callerId, owned.question.id),
+    readUser(env, question.createdBy),
+    known ?? callerQuestionState(env, callerId, question.id),
   ]);
-  return myQuestionResponse(env, owned.question, creator, callerId, state);
+  return myQuestionResponse(env, question, creator, callerId, state);
 }
 
 /**
@@ -135,13 +124,12 @@ async function loadMyQuestion(
  * a `choice` as null). A question that no longer exists was an error (500).
  */
 async function getLastQuestion(ctx: Ctx): Promise<Response> {
-  const databaseId = await ownDatabase(ctx.env, ctx.userId);
-  const vote = await latestVote(ctx.env, databaseId, ctx.userId);
+  const vote = await latestVote(ctx.env, ctx.userId);
   if (vote === null || vote.question.length === 0) {
     return json(null);
   }
-  const owned = await findQuestion(ctx.env, vote.question);
-  if (owned === null) {
+  const question = await findQuestion(ctx.env, vote.question);
+  if (question === null) {
     // pkg/service/question.go: a repository error became
     // 500 INTERNAL_SERVER_ERROR "Error retrieving question".
     throw new ApiError(500, "Error retrieving question");
@@ -150,7 +138,7 @@ async function getLastQuestion(ctx: Ctx): Promise<Response> {
     // The vote was a skip: the Go aggregation answered nil, the handler `null`.
     return json(null);
   }
-  return json(await loadMyQuestion(ctx.env, ctx.userId, owned));
+  return json(await loadMyQuestion(ctx.env, ctx.userId, question));
 }
 
 /**
@@ -170,20 +158,15 @@ async function getNextQuestion(ctx: Ctx): Promise<Response> {
     throw new ApiError(401, "Unauthorized");
   }
 
-  const databaseId = await ownDatabase(env, ctx.userId);
-  if (await hasActiveBadge(env, databaseId, ctx.userId, BADGE_VOTE_NOT_ALLOWED)) {
+  if (await hasActiveBadge(env, ctx.userId, BADGE_VOTE_NOT_ALLOWED)) {
     throw new ApiError(400, BADGE_ERROR_MESSAGE, {
       code: BADGE_NOT_SATISFIED,
       data: { mustNotHave: [BADGE_VOTE_NOT_ALLOWED] },
     });
   }
 
-  const [filters, voted] = await Promise.all([
-    questionFiltersOf(env, databaseId, ctx.userId),
-    votedQuestionIds(env, databaseId, ctx.userId),
-  ]);
-
-  const question = await nextQuestionFor(env, filters.categories, filters.labels, voted);
+  const filters = await questionFiltersOf(env, ctx.userId);
+  const question = await nextQuestionFor(env, ctx.userId, filters.categories, filters.labels);
   if (question === null) {
     throw new ApiError(404, "No more questions available in the selected categories.", {
       code: "NO_MORE_QUESTIONS",
@@ -200,11 +183,11 @@ async function getNextQuestion(ctx: Ctx): Promise<Response> {
  */
 async function getQuestionForVote(ctx: Ctx): Promise<Response> {
   const questionId = ctx.params.questionId ?? "";
-  const owned = await findQuestion(ctx.env, questionId);
-  if (owned === null) {
+  const question = await findQuestion(ctx.env, questionId);
+  if (question === null) {
     throw new ApiError(404, "Question not found", { code: "QUESTION_NOT_FOUND" });
   }
-  return json(nextQuestionResponse(owned.question));
+  return json(nextQuestionResponse(question));
 }
 
 /**
@@ -216,16 +199,15 @@ async function getQuestionForVote(ctx: Ctx): Promise<Response> {
  */
 async function getQuestion(ctx: Ctx): Promise<Response> {
   const questionId = ctx.params.questionId ?? "";
-  const owned = await findQuestion(ctx.env, questionId);
-  if (owned === null) {
+  const question = await findQuestion(ctx.env, questionId);
+  if (question === null) {
     throw new ApiError(404, "Question not found", { code: "QUESTION_NOT_FOUND" });
   }
-  const callerDatabaseId = await ownDatabase(ctx.env, ctx.userId);
-  const state = await callerQuestionState(ctx.env, callerDatabaseId, ctx.userId, owned.question.id);
+  const state = await callerQuestionState(ctx.env, ctx.userId, question.id);
   if (state.choice === undefined) {
     throw new ApiError(403, "User has not voted for this question", { code: "NOT_VOTED" });
   }
-  return json(await loadMyQuestion(ctx.env, ctx.userId, owned, state));
+  return json(await loadMyQuestion(ctx.env, ctx.userId, question, state));
 }
 
 export function registerQuestions(router: Router): void {
