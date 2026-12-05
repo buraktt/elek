@@ -17,14 +17,39 @@
  *   does the same when it decides whether a badge counts).
  */
 import type { Env } from "../core.ts";
-import { queryAll, type Row } from "../d1.ts";
+import { ksuid, nowMillis } from "../core.ts";
+import { exec, queryAll, type Param, type Row } from "../d1.ts";
 import { str } from "../rows.ts";
+
+/** pkg/model/constant.go `BadgeVoteNotAllowed`: blocks the next question. */
+export const BADGE_VOTE_NOT_ALLOWED = "kurtlu";
+/** pkg/model/constant.go `BadgeModerator`: bypasses the daily vote gate. */
+export const BADGE_MODERATOR = "origamici";
 
 /** model.UserBadgeResponse: the only badge fields the Go API answered. */
 export interface UserBadgeResponse {
   badge: string;
   meta?: unknown;
   expiresAt?: string;
+}
+
+/**
+ * Insert a badge (pkg/service/badge.go `Create`). `meta` is stored as JSON text;
+ * `expiresAtMillis` null means the badge never expires.
+ */
+export async function createBadge(
+  env: Env,
+  input: { userId: string; badge: string; meta?: unknown; expiresAtMillis?: number | null },
+): Promise<void> {
+  const meta: Param = JSON.stringify(input.meta ?? {});
+  await exec(env, "INSERT INTO badges (id, user_id, badge, meta, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)", [
+    ksuid(),
+    input.userId,
+    input.badge,
+    meta,
+    nowMillis(),
+    input.expiresAtMillis ?? null,
+  ]);
 }
 
 /** Every badge row of a user. */

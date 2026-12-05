@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/select";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
@@ -106,8 +107,8 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
-            <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-            <span className="text-gray-400">Loading device token...</span>
+            <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+            <span className="text-ink-faint">Loading device token...</span>
           </div>
         </div>
       </div>
@@ -144,7 +145,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
       {/* Title */}
       <div>
         <Heading>Edit Device Token</Heading>
-        <p className="text-gray-400 mt-2">Device Token ID: {deviceTokenId}</p>
+        <p className="text-ink-soft mt-2">Device Token ID: {deviceTokenId}</p>
       </div>
 
       {/* Edit Form */}
@@ -156,17 +157,17 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Timestamps */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div className="border-t border-line pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  <p className="text-ink-soft font-medium">Created At</p>
+                  <p className="text-ink mt-1">
                     {new Date(deviceToken.createdAt).toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Last Updated</p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  <p className="text-ink-soft font-medium">Last Updated</p>
+                  <p className="text-ink mt-1">
                     {new Date(deviceToken.updatedAt).toLocaleString()}
                   </p>
                 </div>
@@ -174,24 +175,18 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
             </div>
 
             {/* Read-Only Information */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-                Read-Only Information
-              </h3>
+            <div className="border-t border-line pt-6">
+              <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Information</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">User ID</p>
-                  <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                    {deviceToken.user}
-                  </p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">User ID</p>
+                  <p className="text-sm font-bold text-ink">{deviceToken.user}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Device</p>
-                  <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                    {deviceToken.device}
-                  </p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Device</p>
+                  <p className="text-sm font-bold text-ink">{deviceToken.device}</p>
                 </div>
               </div>
             </div>
@@ -200,14 +195,11 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Platform */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Platform
-                </label>
-                <select
+                <label className="block text-sm font-medium text-ink-soft">Platform</label>
+                <Select
                   name="platform"
                   value={formData.platform || ""}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-cyan-600 focus:border-cyan-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100"
                 >
                   <option value="">Select a platform</option>
                   {availablePlatforms.map((platform) => (
@@ -215,21 +207,19 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
                       {platform}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* Token */}
               <div className="space-y-2 md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Token
-                </label>
+                <label className="block text-sm font-medium text-ink-soft">Token</label>
                 <Input
                   type="text"
                   name="token"
                   value={formData.token || ""}
                   onChange={handleInputChange}
                   placeholder="Enter device token"
-                  className="bg-white dark:bg-slate-900"
+                  className="bg-surface"
                 />
               </div>
             </div>
@@ -241,12 +231,8 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
             {error && <ErrorCard error={error} />}
 
             {/* Form Actions */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-              <Button
-                type="submit"
-                disabled={saving}
-                className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-              >
+            <div className="border-t border-line pt-6 flex gap-3">
+              <Button type="submit" disabled={saving} className="flex items-center gap-2">
                 {saving ? (
                   <>
                     <Loader className="w-4 h-4 animate-spin" />
@@ -281,7 +267,7 @@ function DeviceTokenEditPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <DeviceTokenEditContent deviceTokenId={deviceTokenId} />
       </div>
     </ProtectedRoute>

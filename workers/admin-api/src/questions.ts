@@ -6,21 +6,24 @@
  * Ported from admin/src/server/questions.ts, admin/src/server/qdrant.ts and the
  * matching route files.
  *
- * Moderation columns: the questions table has no `isTransferModerated` or
- * `moderationLabels` columns. The mapping is
- *   isTransferModerated  -> approved_at IS NOT NULL
- *   transferModeratedAt  -> approved_at (unix ms)
- *   transferModeratedBy  -> approved_by
- *   moderationLabels     -> target_label (JSON array; `json:"-"` on the Go model,
- *                           so the product API never exposes it)
- * A question counts as unmoderated while `approved_at` is NULL.
+ * Moderation is its own table (`question_moderation`, migration 0002), because
+ * it is not question approval and not `questions.target_label`:
+ *
+ *   isTransferModerated  -> transfer_moderated
+ *   transferModeratedAt  -> transfer_moderated_at (unix ms)
+ *   transferModeratedBy  -> transfer_moderated_by
+ *   moderationLabels     -> moderation_labels (JSON array)
+ *
+ * `approved_at`/`approved_by` stay the generation/approval fields of the Go
+ * model. `target_label` stays the single label the mobile API uses to choose
+ * recipients. A question is unmoderated while no moderation row is marked
+ * `transfer_moderated = 1`.
  */
 import type { Env } from "./env.ts";
 import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { embedQuestion } from "./embeddings.ts";
-import { queryQuestionVectors } from "./vectorize.ts";
+import { similarQuestionMatches } from "./qdrant.ts";
 import {
   booleanFilter,
   booleanValue,
@@ -50,11 +53,17 @@ import {
 const QUESTION_COLUMNS =
   "id, text, category, is_active, votes, skips, likes, dislikes, comments, created_at, created_by, updated_at, approved_at, approved_by, target_label";
 
+/** The moderation row of the question in the same result row. */
+const MODERATION_LABELS_COLUMN =
+  "(SELECT moderation_labels FROM question_moderation WHERE question_id = questions.id) AS moderation_labels";
+const IS_TRANSFER_MODERATED_COLUMN =
+  "COALESCE((SELECT transfer_moderated FROM question_moderation WHERE question_id = questions.id), 0)";
+
 const CHOICE_COLUMNS = "id, question_id, text, votes, label";
 
-/** Similarity threshold the Qdrant query used. */
+/** Qdrant search: the score floor and the number of similar questions listed. */
 const SIMILARITY_SCORE_THRESHOLD = 0.7;
-const SIMILARITY_TOP_K = 21;
+const SIMILARITY_LIMIT = 20;
 
 export interface QuestionChoice {
   _id: string;
@@ -153,9 +162,9 @@ async function readChoicesOf(env: Env, questionId: string): Promise<QuestionChoi
   return (await choicesByQuestion(env, [questionId])).get(questionId) ?? [];
 }
 
-/** `moderationLabels` stored as a JSON array in `target_label`. */
+/** `moderationLabels` stored as a JSON array in `question_moderation`. */
 export function readModerationLabels(row: Row): string[] {
-  const stored = readNullableText(row, "target_label");
+  const stored = readNullableText(row, "moderation_labels");
   if (stored === null || stored.trim().length === 0) {
     return [];
   }
@@ -267,28 +276,7 @@ interface SimilarQuestion {
 }
 
 async function findSimilarQuestions(env: Env, questionId: string): Promise<SimilarQuestion[]> {
-  const target = await questionById(env, questionId);
-  if (target === null) {
-    return [];
-  }
-
-  const vector = await embedQuestion(env, {
-    text: readText(target.row, "text"),
-    choices: target.choices.map((choice) => choice.text),
-    category: readText(target.row, "category"),
-  });
-
-  const matches = await queryQuestionVectors(env, vector, SIMILARITY_TOP_K);
-
-  const candidates = matches
-    .map((match) => ({
-      id: match.id,
-      score: match.score,
-      questionId: typeof match.metadata.questionId === "string" ? match.metadata.questionId : match.id,
-    }))
-    .filter((match) => match.questionId !== questionId && match.score >= SIMILARITY_SCORE_THRESHOLD)
-    .slice(0, SIMILARITY_TOP_K - 1);
-
+  const candidates = await similarQuestionMatches(env, questionId, SIMILARITY_LIMIT, SIMILARITY_SCORE_THRESHOLD);
   if (candidates.length === 0) {
     return [];
   }
@@ -297,7 +285,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
   const placeholders = ids.map(() => "?").join(", ");
   const rows = await queryAll<Row>(
     env,
-    `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id IN (${placeholders})`,
+    `SELECT ${QUESTION_COLUMNS}, ${MODERATION_LABELS_COLUMN} FROM questions WHERE id IN (${placeholders})`,
     ids,
   );
   const rowsById = new Map(rows.map((row) => [readText(row, "id"), row]));
@@ -381,7 +369,8 @@ export function register(router: Router): void {
     withAuth(async (ctx) => {
       const row = await queryOne<Row>(
         ctx.env,
-        `SELECT ${QUESTION_COLUMNS} FROM questions WHERE approved_at IS NULL ORDER BY id ASC LIMIT 1`,
+        `SELECT ${QUESTION_COLUMNS}, ${MODERATION_LABELS_COLUMN} FROM questions ` +
+          `WHERE ${IS_TRANSFER_MODERATED_COLUMN} = 0 ORDER BY id ASC LIMIT 1`,
       );
       if (row === null) {
         return notFound("Question not found");
@@ -396,7 +385,7 @@ export function register(router: Router): void {
     withAuth(async (ctx) => {
       const row = await queryOne<{ count: number }>(
         ctx.env,
-        "SELECT COUNT(*) AS count FROM questions WHERE approved_at IS NULL",
+        `SELECT COUNT(*) AS count FROM questions WHERE ${IS_TRANSFER_MODERATED_COLUMN} = 0`,
       );
       return jsonResponse({ count: row?.count ?? 0 });
     }),
@@ -524,12 +513,24 @@ export function register(router: Router): void {
       const moderatedAt = moderated ? (millisecondsFrom(body.transferModeratedAt) ?? Date.now()) : null;
       const moderatedBy = moderated ? (stringValue(body.transferModeratedBy) ?? "") : null;
 
-      const updated = await updateQuestionRow(
+      const existing = await queryOne<Row>(ctx.env, "SELECT id FROM questions WHERE id = ?", [questionId]);
+      if (existing === null) {
+        return notFound("Question not found");
+      }
+      await exec(ctx.env, "UPDATE questions SET updated_at = ? WHERE id = ?", [Date.now(), questionId]);
+      await exec(
         ctx.env,
-        questionId,
-        ["approved_at = ?", "approved_by = ?", "target_label = ?", "updated_at = ?"],
-        [moderatedAt, moderatedBy, toJsonText(labels, "[]"), Date.now()],
+        "INSERT INTO question_moderation " +
+          "(question_id, transfer_moderated, transfer_moderated_at, transfer_moderated_by, moderation_labels) " +
+          "VALUES (?, ?, ?, ?, ?) " +
+          "ON CONFLICT (question_id) DO UPDATE SET transfer_moderated = excluded.transfer_moderated, " +
+          "transfer_moderated_at = excluded.transfer_moderated_at, " +
+          "transfer_moderated_by = excluded.transfer_moderated_by, " +
+          "moderation_labels = excluded.moderation_labels",
+        [questionId, moderated ? 1 : 0, moderatedAt, moderatedBy, toJsonText(labels, "[]")],
       );
+
+      const updated = await questionById(ctx.env, questionId);
       if (updated === null) {
         return notFound("Question not found");
       }

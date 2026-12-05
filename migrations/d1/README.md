@@ -2,13 +2,15 @@
 
 [Infrastructure](../.agents/docs/infrastructure.md) · [Docs map](../.agents/docs/index.md)
 
-Each environment has two D1 databases, one schema file each. OpenTofu (`infra/`)
-creates the databases and applies the files; the tasks below apply them by hand.
+Each environment has two D1 databases. OpenTofu (`infra/`) creates the databases
+and applies every `NNNN_control*.sql` / `NNNN_data*.sql` file in numeric order;
+the tasks below apply them by hand.
 
 | File | Database | Binding | Used by |
 | --- | --- | --- | --- |
 | `0001_control.sql` | `elek-<env>-control` | `CONTROL_DB` | admin API Worker: admin accounts and sessions |
 | `0001_data.sql` | `elek-<env>-data` | `DATA_DB` | API and admin API Workers: every product table |
+| `0002_data_question_moderation.sql` | `elek-<env>-data` | `DATA_DB` | separates admin transfer moderation/labels from the product's `target_label`; repairs rows an older importer folded together |
 
 ```bash
 mise run db-migrate            # local dev databases (`mise run dev` runs this)
@@ -19,11 +21,12 @@ Rules:
 
 - Files are `NNNN_description.sql`; numbers are never reused.
 - A merged file is immutable. Fix a mistake with a higher number.
-- Every statement is `IF NOT EXISTS`, so a file can run again. Running it does not
-  change a table that already exists. A change to an existing environment is a new
-  numbered file with `ALTER` statements, run by hand against that environment, and
-  not added to `control_migrations` or `data_migrations` in `infra/main.tf`, which
-  re-run every file they name.
+- A file is replay-safe: `CREATE ... IF NOT EXISTS`, `INSERT OR IGNORE`, and
+  `UPDATE`s that only match the rows they are meant to repair. Running it twice
+  is not an error. `infra/main.tf` lists the replay-safe files it applies to a
+  fresh database; a file with a one-way `ALTER`/`DROP` stays manual and is not
+  added to those lists. `scripts/db-migrate.sh` applies every file in numeric
+  order.
 - Every user-owned row carries `user_id`, or the equivalent owner column. Both
   Workers read these tables directly. Column names follow
   [`.agents/docs/infrastructure.md`](../.agents/docs/infrastructure.md).

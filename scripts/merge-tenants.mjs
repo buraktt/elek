@@ -25,6 +25,7 @@ const TABLES = [
   "refresh_tokens",
   "device_tokens",
   "questions",
+  "question_moderation",
   "choices",
   "votes",
   "reactions",
@@ -63,7 +64,7 @@ async function main() {
   const targetTables = new Set(await tableNames(cf, dataId));
   const absent = [...TABLES, CATEGORIES].filter((table) => !targetTables.has(table));
   if (absent.length > 0) {
-    throw new Error(`elek-${env}-data lacks ${absent.join(", ")}: apply migrations/d1/0001_data.sql first`);
+    throw new Error(`elek-${env}-data lacks ${absent.join(", ")}: apply migrations/d1/NNNN_data*.sql first`);
   }
   const targetColumns = new Map();
   for (const table of [...TABLES, CATEGORIES]) {

@@ -40,7 +40,9 @@ import {
 } from "./rows.ts";
 
 const USER_COLUMNS =
-  "id, name, birthdate, is_active, categories, likes, dislikes, comments, created_at, updated_at, profile_image, is_profile_image_safe";
+  "id, name, birthdate, is_active, categories, likes, dislikes, comments, created_at, updated_at, profile_image, is_profile_image_safe, " +
+  "(SELECT COUNT(*) FROM votes v WHERE v.user_id = users.id AND v.choice_id IS NOT NULL AND v.choice_id <> '') AS votes, " +
+  "(SELECT COUNT(*) FROM votes v WHERE v.user_id = users.id AND (v.choice_id IS NULL OR v.choice_id = '')) AS skips";
 
 export interface UserListItem {
   _id: string;
@@ -86,8 +88,9 @@ export function mapUserListItem(row: Row, roles: string[]): UserListItem {
 }
 
 /**
- * `votes` and `skips` were counters on the Mongo user document; the users
- * table has no such columns, so they report 0. Everything else maps 1:1.
+ * `votes` and `skips` were counters on the Mongo user document. The Go API
+ * maintained them on the first answer (not when a choice changed), which is
+ * exactly the number of this user's vote rows with and without a choice.
  */
 export function mapUserDetail(row: Row): UserDetail {
   const birthdate = readIso(row, "birthdate");
@@ -99,8 +102,8 @@ export function mapUserDetail(row: Row): UserDetail {
     isActive: readBool(row, "is_active", true),
     isProfileImageSafe: readBool(row, "is_profile_image_safe", true),
     ...(profileImage.length === 0 ? {} : { profileImage }),
-    votes: 0,
-    skips: 0,
+    votes: readNullableInt(row, "votes") ?? 0,
+    skips: readNullableInt(row, "skips") ?? 0,
     likes: readNullableInt(row, "likes") ?? 0,
     dislikes: readNullableInt(row, "dislikes") ?? 0,
     categories: readJsonArray<string>(row, "categories"),

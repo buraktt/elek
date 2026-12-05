@@ -5,9 +5,10 @@
  * schema of migrations/d1/0001_data.sql and 0001_control.sql applied, so the
  * NOT NULL and UNIQUE constraints are D1's own. The D1 binding surface the
  * Worker uses (prepare / bind / all / first / run / batch) is a thin adapter
- * over them. Vectorize is served by one `fetch` stub.
+ * over them. Vectorize is an in-memory binding that records its calls; the
+ * remaining outbound calls (FCM, embeddings) go through `fetch`.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { bytesToBase64, type Env } from "../src/core.ts";
 
@@ -15,8 +16,18 @@ export type Row = Record<string, unknown>;
 
 type Bindable = string | number | bigint | null | Uint8Array;
 
-const DATA_SCHEMA = readFileSync(new URL("../../../migrations/d1/0001_data.sql", import.meta.url), "utf8");
-const CONTROL_SCHEMA = readFileSync(new URL("../../../migrations/d1/0001_control.sql", import.meta.url), "utf8");
+/** Every migration of one database, in numeric order (`0001`, `0002`, ...). */
+function schemaOf(kind: "data" | "control"): string {
+  const directory = new URL("../../../migrations/d1/", import.meta.url);
+  return readdirSync(directory)
+    .filter((name) => new RegExp(`^\\d+_${kind}(\\.|_)`).test(name))
+    .sort()
+    .map((name) => readFileSync(new URL(name, directory), "utf8"))
+    .join("\n");
+}
+
+const DATA_SCHEMA = schemaOf("data");
+const CONTROL_SCHEMA = schemaOf("control");
 
 function openDatabase(schema: string): DatabaseSync {
   const db = new DatabaseSync(":memory:");
@@ -73,15 +84,58 @@ export class World {
   readonly control = openDatabase(CONTROL_SCHEMA);
   /** Vectors of the shared users index, keyed by id. */
   readonly vectors = new Map<string, number[]>();
+  /** Every Vectorize binding call, in order. */
+  readonly vectorizeCalls: Array<{ index: string; action: string; payload: unknown }> = [];
+  /** Set to make every Vectorize call reject (the "is down" cases). */
+  failVectorize = false;
   readonly requests: Array<{ url: string; method: string; body: unknown }> = [];
+
+  /** The binding surface `env.VECTORIZE_USERS` / `env.VECTORIZE_QUESTIONS`. */
+  private vectorize(index: "users" | "questions"): Vectorize {
+    const record = async (action: string, payload: unknown): Promise<void> => {
+      if (this.failVectorize) {
+        throw new Error("vectorize is down");
+      }
+      this.vectorizeCalls.push({ index, action, payload });
+    };
+    return {
+      upsert: async (vectors: VectorizeVector[]) => {
+        await record("upsert", vectors);
+        for (const vector of vectors) {
+          this.vectors.set(vector.id, [...vector.values]);
+        }
+        return { mutationId: "mutation" };
+      },
+      getByIds: async (ids: string[]) => {
+        await record("getByIds", ids);
+        return ids.flatMap((id) => {
+          const values = this.vectors.get(id);
+          return values === undefined ? [] : [{ id, values }];
+        });
+      },
+      query: async (vector: number[], options?: VectorizeQueryOptions) => {
+        await record("query", { vector, options });
+        const matches = [...this.vectors.entries()]
+          .map(([id, values]) => ({ id, score: cosine(vector, values), metadata: {} }))
+          .sort((left, right) => right.score - left.score)
+          .slice(0, options?.topK ?? 10);
+        return { matches };
+      },
+      deleteByIds: async (ids: string[]) => {
+        await record("deleteByIds", ids);
+        for (const id of ids) {
+          this.vectors.delete(id);
+        }
+        return { mutationId: "mutation" };
+      },
+    } as unknown as Vectorize;
+  }
 
   env(): Env {
     return {
       DATA_DB: binding(this.data),
       CONTROL_DB: binding(this.control),
       ENVIRONMENT: "test",
-      CLOUDFLARE_ACCOUNT_ID: "account",
-      CLOUDFLARE_API_TOKEN: "token",
       JWT_PRIVATE_KEY: "",
       JWT_PUBLIC_KEY: "",
       GOOGLE_CLIENT_ID: "google-client",
@@ -92,7 +146,8 @@ export class World {
       S3_ACCESS_KEY_ID: "key",
       S3_SECRET_ACCESS_KEY: "secret",
       S3_PUBLIC_URL: "https://cdn.example.com",
-      VECTORIZE_USERS_INDEX: "elek-test-votes",
+      VECTORIZE_USERS: this.vectorize("users"),
+      VECTORIZE_QUESTIONS: this.vectorize("questions"),
     } as Env;
   }
 
@@ -119,6 +174,8 @@ export class World {
       this.data.exec(`DELETE FROM ${name}`);
     }
     this.vectors.clear();
+    this.vectorizeCalls.length = 0;
+    this.failVectorize = false;
     this.requests.length = 0;
   }
 
@@ -129,36 +186,7 @@ export class World {
     const body: unknown = raw === undefined ? undefined : JSON.parse(raw);
     this.requests.push({ url, method, body });
 
-    const parsed = new URL(url);
-    const vectorize = /\/vectorize\/v2\/indexes\/[^/]+\/([a-z_]+)$/.exec(parsed.pathname);
-    if (vectorize !== null) {
-      return Promise.resolve(this.vectorize(vectorize[1] as string, body));
-    }
-
     throw new Error(`fake fetch: unexpected request ${method} ${url}`);
-  }
-
-  private vectorize(action: string, body: unknown): Response {
-    if (action === "get_by_ids") {
-      const request: { ids?: string[] } = body as { ids?: string[] };
-      const result: Array<{ id: string; values: number[] }> = [];
-      for (const id of request.ids ?? []) {
-        const values = this.vectors.get(id);
-        if (values !== undefined) {
-          result.push({ id, values });
-        }
-      }
-      return jsonResponse({ success: true, errors: [], result });
-    }
-    if (action === "query") {
-      const request: { vector?: number[]; topK?: number } = body as { vector?: number[]; topK?: number };
-      const matches = [...this.vectors.entries()]
-        .map(([id, values]) => ({ id, score: cosine(request.vector ?? [], values), metadata: {} }))
-        .sort((left, right) => right.score - left.score)
-        .slice(0, request.topK ?? 10);
-      return jsonResponse({ success: true, errors: [], result: { matches } });
-    }
-    return jsonResponse({ success: true, errors: [], result: { count: 0 } });
   }
 }
 
@@ -176,13 +204,6 @@ function cosine(left: number[], right: number[]): number {
     return 0;
   }
   return dot / (Math.sqrt(normLeft) * Math.sqrt(normRight));
-}
-
-function jsonResponse(value: unknown): Response {
-  return new Response(JSON.stringify(value), {
-    status: 200,
-    headers: { "content-type": "application/json" },
-  });
 }
 
 /** Install the world as `fetch`; answers the restore function. */

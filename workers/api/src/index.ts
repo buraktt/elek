@@ -10,7 +10,8 @@
  * protected routes -> handler. Handlers throw `ApiError`; the dispatcher writes
  * the same `{code, message, data}` body the Go API wrote.
  */
-import { ApiError, type Env } from "./core.ts";
+import { ApiError, type Bindings, type Env } from "./core.ts";
+import { resolveEnv } from "./secrets.ts";
 import {
   Router,
   corsHeaders,
@@ -115,7 +116,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  fetch(request: Request, env: Env): Promise<Response> {
-    return handle(request, env);
+  async fetch(request: Request, bindings: Bindings): Promise<Response> {
+    return handle(request, await resolveEnv(bindings));
   },
 };

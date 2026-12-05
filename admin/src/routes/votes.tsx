@@ -5,7 +5,7 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { Loader, Vote } from "lucide-react";
+import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchQuestionsList } from "@/lib/api/questions";
@@ -241,11 +241,8 @@ function VotesContent() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <Vote className="w-8 h-8 text-cyan-600" />
-          <Heading>Votes</Heading>
-        </div>
-        <p className="text-gray-400">View and manage user votes on questions.</p>
+        <Heading className="mb-2">Votes</Heading>
+        <p className="text-ink-soft">View and manage user votes on questions.</p>
       </div>
 
       <FilterBar
@@ -274,8 +271,8 @@ function VotesContent() {
           {loading && votes.length === 0 ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading votes...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading votes...</span>
               </div>
             </div>
           ) : (
@@ -286,16 +283,16 @@ function VotesContent() {
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <span className="font-medium text-cyan-600">{vote.user?.name}</span>
-                          <span className="text-sm text-gray-500">voted on</span>
+                          <span className="font-medium text-accent-ink">{vote.user?.name}</span>
+                          <span className="text-sm text-ink-soft">voted on</span>
                           <span className="font-medium">{vote.category}</span>
                         </div>
 
-                        <p className="text-sm text-gray-600 mb-2">
+                        <p className="text-sm text-ink-soft mb-2">
                           Question: {vote.question?.text}
                         </p>
-                        <p className="text-sm text-gray-600 mb-2">Choice: {vote.choice?.text}</p>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-sm text-ink-soft mb-2">Choice: {vote.choice?.text}</p>
+                        <p className="text-xs text-ink-faint">
                           {new Date(vote.createdAt).toLocaleString()}
                         </p>
                       </div>
@@ -304,7 +301,7 @@ function VotesContent() {
                 ))}
 
                 {votes.length === 0 && !loading && (
-                  <div className="text-center py-8 text-gray-500">No votes found.</div>
+                  <div className="text-center py-8 text-ink-soft">No votes found.</div>
                 )}
 
                 {totalPages > 1 && (
@@ -330,7 +327,7 @@ function VotesContent() {
 function VotesPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <VotesContent />
       </div>
     </ProtectedRoute>

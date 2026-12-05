@@ -1,6 +1,8 @@
-# Cloudflare resources of the elek stack: the data plane (D1, Vectorize), DNS
-# and Worker secrets. Worker scripts, routes and custom domains stay in each
-# worker's wrangler.jsonc; see README.md and .agents/docs/infrastructure.md.
+# Cloudflare resources of the elek stack: the data plane (D1, Vectorize), DNS,
+# the assets bucket and the Secrets Store. Worker scripts, routes and custom
+# domains stay with each Worker's deploy (wrangler.jsonc); secret values are
+# written by scripts/secrets-store-sync.sh, never by tofu, so they stay out of
+# the state. See README.md and .agents/docs/infrastructure.md.
 
 provider "cloudflare" {
   api_token = var.cloudflare_api_token
@@ -17,6 +19,7 @@ locals {
   api_hostname       = var.api_hostname == null ? "api.${var.base_domain}" : var.api_hostname
   admin_hostname     = var.admin_hostname == null ? "admin.${var.base_domain}" : var.admin_hostname
   admin_api_hostname = var.admin_api_hostname == null ? "admin-api.${var.base_domain}" : var.admin_api_hostname
+  assets_hostname    = var.assets_hostname == null ? "assets.${var.base_domain}" : var.assets_hostname
 
   # Wrangler runs from the repository root, so the migration paths below match
   # the ones the scripts and migrations/d1/README.md use.
@@ -27,7 +30,7 @@ locals {
   control_migrations = ["0001_control.sql"]
 
   # Applied in order to the data database.
-  data_migrations = ["0001_data.sql"]
+  data_migrations = ["0001_data.sql", "0002_data_question_moderation.sql"]
 
   # Environment of every `wrangler` command: same account and token as the
   # provider.
@@ -49,8 +52,8 @@ resource "cloudflare_d1_database" "control" {
 
 # The provider creates databases but cannot run SQL against them, so the
 # control schema is applied with `wrangler d1 execute`. The trigger hash of the
-# migration files re-runs the statements when a file changes; every statement in
-# migrations/d1/*.sql is `IF NOT EXISTS`, so re-applying is safe.
+# migration files re-runs the statements when a file changes; the migrations are
+# written to be idempotent, so re-applying is safe.
 resource "terraform_data" "control_schema" {
   triggers_replace = {
     database_id = cloudflare_d1_database.control.id
@@ -70,7 +73,7 @@ resource "terraform_data" "control_schema" {
 }
 
 # The data database holds the product data of every user, one per environment,
-# bound as DATA_DB. Its schema is migrations/d1/0001_data.sql.
+# bound as DATA_DB. Its schema is migrations/d1/*_data.sql, applied in order.
 resource "cloudflare_d1_database" "data" {
   account_id = var.cloudflare_account_id
   name       = "${local.name_prefix}-data"
@@ -161,11 +164,6 @@ check "dns_configuration" {
     condition     = var.dns_mode != "workers_dev" || var.workers_dev_subdomain != ""
     error_message = "dns_mode = \"workers_dev\" needs workers_dev_subdomain (the account workers.dev subdomain), otherwise there is no CNAME target."
   }
-
-  assert {
-    condition     = var.dns_mode != "workers_dev" || var.cloudflare_zone_id != ""
-    error_message = "dns_mode = \"workers_dev\" needs cloudflare_zone_id, the zone the three hostnames live in."
-  }
 }
 
 resource "cloudflare_dns_record" "host" {
@@ -181,47 +179,31 @@ resource "cloudflare_dns_record" "host" {
 }
 
 # ---------------------------------------------------------------------------
-# 4. Worker secrets
+# 4. Assets bucket
 # ---------------------------------------------------------------------------
-# The Cloudflare provider has no Worker-secret resource, so the secrets are
-# uploaded with `wrangler secret put`, the value on stdin so it never appears on
-# a command line. Only a SHA-256 digest of the value is kept in the state, as a
-# trigger that re-uploads a changed secret.
-#
-# An empty variable skips its secret: a new environment has no Workers to
-# upload to yet (README.md, "First deploy of an environment").
-locals {
-  worker_secret_values = {
-    "${local.admin_api_worker_name}/SESSION_SECRET"       = var.admin_api_session_secret
-    "${local.admin_api_worker_name}/CLOUDFLARE_API_TOKEN" = var.admin_api_cloudflare_api_token
-    "${local.api_worker_name}/CLOUDFLARE_API_TOKEN"       = var.api_cloudflare_api_token
-  }
+# Object storage behind the API's S3-compatible presigned URLs. The API signs
+# against the account's R2 endpoint and serves objects through assets_hostname,
+# so that custom domain is declared here, next to the bucket.
 
-  # <worker>/<NAME> is the state key; the values are looked up per key so no
-  # secret is part of the for_each argument.
-  worker_secrets = {
-    for key, value in local.worker_secret_values : key => {
-      worker = split("/", key)[0]
-      name   = split("/", key)[1]
-    }
-    if nonsensitive(length(value) > 0)
-  }
+resource "cloudflare_r2_bucket" "assets" {
+  account_id = var.cloudflare_account_id
+  name       = "elek-${var.environment}-assets"
 }
 
-resource "terraform_data" "worker_secret" {
-  for_each = local.worker_secrets
-
-  triggers_replace = {
-    worker       = each.value.worker
-    name         = each.value.name
-    value_sha256 = sha256(local.worker_secret_values[each.key])
-  }
-
-  provisioner "local-exec" {
-    working_dir = local.repository_root
-    command     = "printf '%s' \"$ELEK_WORKER_SECRET\" | ${var.wrangler_command} secret put ${each.value.name} --name ${each.value.worker}"
-    environment = merge(local.wrangler_env, {
-      ELEK_WORKER_SECRET = local.worker_secret_values[each.key]
-    })
-  }
+resource "cloudflare_r2_custom_domain" "assets" {
+  account_id  = var.cloudflare_account_id
+  bucket_name = cloudflare_r2_bucket.assets.name
+  domain      = local.assets_hostname
+  zone_id     = var.cloudflare_zone_id
+  enabled     = true
 }
+
+# ---------------------------------------------------------------------------
+# 5. Secrets Store
+# ---------------------------------------------------------------------------
+# Cloudflare allows one Secrets Store per account, so the account store is an
+# input (`secrets_store_id`), not a resource: creating it here would fail on the
+# second environment. Both Workers bind it through secrets_store_secrets in
+# wrangler.jsonc, and secret names carry the environment prefix (<env>_<name>)
+# so staging and prod values coexist. scripts/secrets-store-sync.sh writes the
+# values from secrets/<env>/; they never enter state.

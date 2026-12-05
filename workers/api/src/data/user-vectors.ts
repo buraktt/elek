@@ -72,8 +72,9 @@ export function answerValue(choiceId: string): number {
 
 /**
  * Fold one answer into values and answer the same array. An answer with an
- * empty choice is not folded: the Go `UpdateUserVector` was only called when a
- * choice was picked, and a skip must not overwrite the slot.
+ * empty choice is not folded. The Go service called `UpdateUserVector` for a
+ * skip too, which wrote `hash("")` into the question's slot and made every user
+ * who skipped the same question look alike; that is deliberately not repeated.
  */
 export function foldAnswer(values: number[], questionId: string, choiceId: string): number[] {
   if (choiceId.length === 0) {

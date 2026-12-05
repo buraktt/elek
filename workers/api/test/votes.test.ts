@@ -126,13 +126,9 @@ describe("POST /vote/saveVote", () => {
   });
 
   it("folds the answer into the shared user vector", async () => {
-    const upsert = world.requests
-      .filter((request) => request.url.endsWith("/upsert"))
-      .map((request) =>
-        typeof request.body === "string"
-          ? (JSON.parse(request.body) as { id: string; values: number[] })
-          : (request.body as { id: string; values: number[] }),
-      )
+    const upsert = world.vectorizeCalls
+      .filter((call) => call.action === "upsert")
+      .flatMap((call) => call.payload as Array<{ id: string; values: number[] }>)
       .find((body) => body.id === VERA);
     assert.ok(upsert !== undefined, "no vector written for the voter");
     assert.equal(upsert.values.length, 1536);

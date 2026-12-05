@@ -5,8 +5,8 @@ admin SPA (`admin/`, static assets only), so the UI keeps calling relative
 `/api/...` paths on the same origin and the `session` cookie stays first-party.
 
 Ported from the TanStack Start server routes in `admin/src/routes/api/**` and
-`admin/src/server/**`, with MongoDB and Qdrant replaced by D1 (one shared data
-database per environment) and Vectorize. Zero runtime npm dependencies: the
+`admin/src/server/**`, with MongoDB replaced by D1 (one shared data
+database per environment); question similarity stays on Qdrant. Zero runtime npm dependencies: the
 router, PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
 
 - Contract: [`AGENTS.md`](../../AGENTS.md),
@@ -41,8 +41,7 @@ router, PBKDF2 and HMAC helpers are built on WebCrypto and `fetch`.
 | `src/refresh-tokens.ts` | refresh tokens list/detail/delete |
 | `src/identities.ts` | identities list/create/providers/detail |
 | `src/statistics.ts` | dashboard counters |
-| `src/embeddings.ts` | question embedding through `EMBEDDINGS_URL` |
-| `src/vectorize.ts` | Vectorize v2 query client |
+| `src/qdrant.ts` | Qdrant REST client: stored vector and similar questions |
 
 ## Endpoints
 
@@ -129,7 +128,7 @@ single SQL statement: filters in `WHERE`, ordering in `ORDER BY`, paging with
 
 ## Column mapping
 
-`migrations/d1/0001_data.sql` stores snake_case columns, booleans as `0/1`,
+`migrations/d1/NNNN_data*.sql` stores snake_case columns, booleans as `0/1`,
 timestamps as unix **milliseconds** and arrays/maps as JSON text. Responses keep
 the old shapes: `_id` instead of `id`, `isActive`/`isProfileImageSafe` booleans,
 `createdAt`/`updatedAt` ISO strings, `choices`/`categories`/`participants` as
@@ -141,11 +140,12 @@ does instead:
 | Old MongoDB field | Column | Behaviour |
 | --- | --- | --- |
 | `users.roles` | – | roles come from the control-plane `admin_users` row whose email matches the user's `email` identity; `[]` when there is none |
-| `users.votes`, `users.skips` | – | reported as `0` |
-| `questions.isTransferModerated` | `approved_at IS NOT NULL` | a question is unmoderated while `approved_at IS NULL` |
-| `questions.transferModeratedAt` | `approved_at` | ISO in, milliseconds stored |
-| `questions.transferModeratedBy` | `approved_by` | |
-| `questions.moderationLabels` | `target_label` | JSON array; `json:"-"` in the Go model, so it never reaches product clients |
+| `users.votes`, `users.skips` | `votes` rows | derived: the user's vote rows with and without a choice, which is the same count the Go vote repository maintained |
+| `questions.isTransferModerated` | `question_moderation.transfer_moderated` | a question is unmoderated while no row is marked `1` |
+| `questions.transferModeratedAt` | `question_moderation.transfer_moderated_at` | ISO in, milliseconds stored |
+| `questions.transferModeratedBy` | `question_moderation.transfer_moderated_by` | |
+| `questions.moderationLabels` | `question_moderation.moderation_labels` | JSON array; unrelated to `questions.target_label` |
+| `questions.targetLabel` | `questions.target_label` | the single product label that restricts who receives the question; not shown in the SPA |
 | `votes.category` | `questions.category` | derived from the question the vote points at |
 | `followings.updatedAt` | – | no such column; updates keep `created_at` |
 
@@ -159,29 +159,23 @@ accepts `_id` **or** `id`.
 
 `GET /api/questions/similar/<questionId>`:
 
-1. resolves the question and builds the same prompt the embedding script used:
-   `Question: <text>\nChoices: <comma separated>\nCategory: <id>`;
-2. embeds it through `EMBEDDINGS_URL` + `/api/embeddings`
-   (`EMBEDDINGS_MODEL`, default `bge-m3:latest`, 1024 dimensions);
-3. queries the Vectorize index `VECTORIZE_QUESTIONS_INDEX`
-   (`elek-<env>-questions`, 1024 dimensions, cosine);
-4. keeps matches with `score >= 0.7` (the old Qdrant threshold), drops the
-   question itself, and enriches the top 20 from D1 with text, choices, category
-   and moderation labels.
+1. looks the question up in the Qdrant collection `questions_bgem3` (one point
+   per question, payload `questionId`) and reads its stored vector;
+2. searches the collection with that vector (`score_threshold` 0.7, top 20),
+   excluding the question itself;
+3. enriches the matches from D1 with text, choices, category and moderation
+   labels.
 
-Response shape is unchanged: `[{ id, score, payload: { questionId, text,
-choices, category, moderationLabels } }]`.
+Response shape: `[{ id, score, payload: { questionId, text, choices, category,
+moderationLabels } }]`.
 
-Caveats:
+Notes:
 
-- Qdrant kept one point per question and searched by the stored vector. There is
-  no stored-vector lookup here, so the question **text is embedded again on
-  every request**. Similarity is therefore identical only if `EMBEDDINGS_URL`
-  serves the same model the index was built with; a different model makes the
-  scores meaningless.
-- Vectorize matches are keyed by vector id; the question id comes from the
-  vector `metadata.questionId`. Vectors without that metadata, or without a
-  matching `questions` row, are skipped.
+- Nothing is embedded in the Worker: Qdrant already stores the vector of each
+  question. A question without a point, or without a matching `questions` row
+  in D1, is skipped; an unconfigured or unreachable Qdrant is a 500.
+- A Worker cannot open Qdrant's gRPC port, so `src/qdrant.ts` uses the REST API
+  with `fetch`. Every other vector (votes, users) stays in Cloudflare Vectorize.
 
 ## Configuration
 
@@ -194,8 +188,8 @@ Caveats:
 | `compatibility_date` | – | `2025-11-01` |
 | `CONTROL_DB` | D1 binding | control database `elek-<env>-control` (placeholder `database_id`) |
 | `DATA_DB` | D1 binding | data database `elek-<env>-data` (placeholder `database_id`) |
-| `CLOUDFLARE_ACCOUNT_ID` | var | Vectorize calls (placeholder) |
-| `VECTORIZE_QUESTIONS_INDEX` | var | `elek-dev-questions` / `elek-prod-questions` |
+| `QDRANT_HOSTNAME` | var | host of the Qdrant instance (REST, port 6333; no scheme) |
+| `QDRANT_TLS_ENABLED` | var | `true` for https, `false` for http |
 | `observability.enabled` | – | `true` |
 
 Secrets (never committed; declared in `infra/variables.tf` and uploaded by
@@ -204,10 +198,9 @@ Secrets (never committed; declared in `infra/variables.tf` and uploaded by
 | Secret | Purpose |
 | --- | --- |
 | `SESSION_SECRET` | HMAC-SHA256 key that signs the `session` cookie |
-| `CLOUDFLARE_API_TOKEN` | Vectorize token for the product-wide vector indexes |
+| `QDRANT_API_KEY` | API key of the Qdrant instance behind similar questions |
 
-Optional vars/secrets: `EMBEDDINGS_URL` (Ollama base URL, required only for
-`/api/questions/similar`), `EMBEDDINGS_MODEL`, `ENVIRONMENT`.
+Optional var: `ENVIRONMENT`.
 
 `admin.<zone>/api/*` → `elek-<env>-admin-api` is a more specific route than
 `admin.<zone>/*` (the SPA), which is why the two deployments share an origin
@@ -223,15 +216,15 @@ npm install
 npx tsc --noEmit          # typecheck (strict)
 npm test                  # node --test, pure helpers, no packages needed
 
-npx wrangler secret put SESSION_SECRET
-npx wrangler secret put CLOUDFLARE_API_TOKEN
+# secrets are bound from the account Secrets Store (<env>_<name>); write them with
+# mise run secrets-sync -- <env> (see infra/README.md, "Worker secrets")
 npx wrangler deploy                 # elek-dev-admin-api
 npx wrangler deploy --env prod      # elek-prod-admin-api
 ```
 
-`mise run admin-api-deploy` wraps the deploy task. Apply
-`migrations/d1/0001_control.sql` to the control database and
-`migrations/d1/0001_data.sql` to the data database before the first deploy.
+`mise run admin-api-deploy` wraps the deploy task. Apply every
+`migrations/d1/NNNN_control*.sql` to the control database and every
+`NNNN_data*.sql` to the data database, in numeric order, before the first deploy.
 
 ## Seed an admin
 
@@ -257,14 +250,9 @@ admin has to be seeded again.
 npm run dev            # wrangler dev, http://localhost:8787
 ```
 
-`wrangler dev` (local mode) cannot reach the Vectorize indexes: that needs a
-real account token. Local workerd D1 simulates the `CONTROL_DB` and `DATA_DB`
-bindings. For a working similarity search use
-
-```bash
-npx wrangler dev --remote
-```
-
-with `CLOUDFLARE_ACCOUNT_ID` set and `CLOUDFLARE_API_TOKEN`,
-`SESSION_SECRET`, `EMBEDDINGS_URL` in `.dev.vars` (gitignored) or passed as
-secrets. The unit tests (`npm test`) do not touch D1, workers, or the network.
+Local workerd D1 simulates the `CONTROL_DB` and `DATA_DB` bindings. Similar
+questions need a reachable Qdrant that holds the `questions_bgem3` collection:
+set `QDRANT_HOSTNAME` / `QDRANT_API_KEY` in the root `.env`; `mise run dev-secrets` seeds
+them into the `local-dev` Secrets Store. `QDRANT_TLS_ENABLED` is a var in the `local` section of
+`wrangler.jsonc`, overridable from `.env`. The unit
+tests (`npm test`) do not touch D1, Qdrant, or the network.

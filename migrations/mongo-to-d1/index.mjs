@@ -27,7 +27,7 @@ Import MongoDB data into the elek D1 layout.
 Input (exactly one):
   --input <dir>            mongoexport output: <collection>.json, NDJSON or JSON array
   --mongo-uri <uri>        live MongoDB connection string (needs the mongodb driver)
-  --mongo-db <name>        database name for --mongo-uri (default: $MONGO_DB or "elek")
+  --mongo-db <name>        database name for --mongo-uri (default: $DB_NAME, then $MONGO_DB, then "elek")
 
 Output:
   --out <dir>              dump directory (default: out)
@@ -279,7 +279,7 @@ async function run() {
   const source =
     options.input !== undefined
       ? readDumpDirectory(options.input, COLLECTIONS)
-      : await readMongoDatabase(options.mongoUri, options.mongoDb ?? process.env.MONGO_DB ?? "elek", COLLECTIONS);
+      : await readMongoDatabase(options.mongoUri, options.mongoDb ?? process.env.DB_NAME ?? process.env.MONGO_DB ?? "elek", COLLECTIONS);
 
   const plan = buildPlan({ source, env: options.env, collections: options.only });
 

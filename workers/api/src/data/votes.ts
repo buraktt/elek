@@ -11,11 +11,31 @@
 import { ApiError, ksuid, nowMillis, type Env } from "../core.ts";
 import { exec, queryAll, queryOne, type Param, type Row } from "../d1.ts";
 import { jsonArray, str, voteFromRow, type Vote } from "../rows.ts";
-import { adjustQuestionCounters, findQuestion } from "./questions.ts";
+import { adjustQuestionCounters, findQuestion, hasActiveBadge } from "./questions.ts";
 import { updateUserVectorQuietly } from "./user-vectors.ts";
+import { BADGE_MODERATOR, BADGE_VOTE_NOT_ALLOWED, createBadge } from "./badges.ts";
 
 /** The page size of GET /vote/getMyVotes and GET /vote/{choiceId}/voters (Go passed 10). */
 export const VOTE_PAGE_SIZE = 10;
+
+/** The rolling window of the Go Redis vote counter (`USER_VOTE_COUNT`). */
+export const VOTE_WINDOW_MS = 24 * 60 * 60 * 1000;
+/** pkg/model/constant.go `DailyVoteLimit`: past this many votes the badge is issued. */
+export const DAILY_VOTE_LIMIT = 100;
+
+/**
+ * Votes the user cast in the last 24 hours. The Go service kept this number in
+ * Redis to gate `getNextQuestion` and to hand out the "kurtlu" badge; the vote
+ * rows carry the same timestamps, so one indexed count replaces the counter.
+ */
+export async function votesInLast24h(env: Env, userId: string, now = Date.now()): Promise<number> {
+  const row = await queryOne<Row>(
+    env,
+    "SELECT COUNT(*) AS count FROM votes WHERE user_id = ? AND created_at > ?",
+    [userId, now - VOTE_WINDOW_MS],
+  );
+  return Number(row?.count ?? 0);
+}
 
 /** The vote row of one user for one question. */
 export async function findVote(env: Env, userId: string, questionId: string): Promise<Vote | null> {
@@ -94,6 +114,29 @@ export async function votersOf(
   return rows.map((row) => ({ voteId: str(row.id), userId: str(row.user_id) }));
 }
 
+/**
+ * The counters of model.UserProfile: how many questions the user answered and
+ * how many they only skipped. The Go API kept `users.votes`/`users.skips` and
+ * moved them on the first answer, which is the same number as the user's vote
+ * rows with and without a choice.
+ */
+export interface UserVoteCounters {
+  votes: number;
+  skips: number;
+}
+
+export async function voteCountersOf(env: Env, userId: string): Promise<UserVoteCounters> {
+  const row = await queryOne<Row>(
+    env,
+    "SELECT " +
+      "COALESCE(SUM(CASE WHEN choice_id IS NOT NULL AND choice_id <> '' THEN 1 ELSE 0 END), 0) AS votes, " +
+      "COALESCE(SUM(CASE WHEN choice_id IS NULL OR choice_id = '' THEN 1 ELSE 0 END), 0) AS skips " +
+      "FROM votes WHERE user_id = ?",
+    [userId],
+  );
+  return { votes: Number(row?.votes ?? 0), skips: Number(row?.skips ?? 0) };
+}
+
 /** The answers of one user, for the pairwise similarity of GET /user/{id}/similarity. */
 export interface VoteChoice {
   question: string;
@@ -167,8 +210,34 @@ export async function saveVote(
   }
 
   await updateUserVectorQuietly(env, userId, questionId, choiceId);
+  await applyDailyVoteLimit(env, userId);
 
   return { previous, created };
+}
+
+/**
+ * The badge half of pkg/service/vote.go `SaveVote`: past 100 votes in the
+ * window, a user who does not hold the "origamici" moderator badge gets
+ * "kurtlu" for 24 hours, which stops `getNextQuestion`. Best effort, like the
+ * Go goroutine: a badge write must not fail the vote.
+ */
+async function applyDailyVoteLimit(env: Env, userId: string): Promise<void> {
+  try {
+    const count = await votesInLast24h(env, userId);
+    if (count <= DAILY_VOTE_LIMIT || (await hasActiveBadge(env, userId, BADGE_MODERATOR))) {
+      return;
+    }
+    await createBadge(env, {
+      userId,
+      badge: BADGE_VOTE_NOT_ALLOWED,
+      expiresAtMillis: nowMillis() + VOTE_WINDOW_MS,
+    });
+  } catch (error) {
+    console.error(
+      `votes: daily limit for ${userId}:`,
+      error instanceof Error ? error.message : String(error),
+    );
+  }
 }
 
 /**

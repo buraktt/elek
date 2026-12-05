@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/select";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { fetchFollowing, updateFollowing } from "@/lib/api/followings";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Heart, Loader, Save } from "lucide-react";
+import { Loader, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Following {
@@ -97,8 +98,8 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex items-center gap-3">
-          <Loader className="w-6 h-6 animate-spin text-cyan-600" />
-          <span className="text-gray-400">Loading following...</span>
+          <Loader className="w-6 h-6 animate-spin text-accent-ink" />
+          <span className="text-ink-faint">Loading following...</span>
         </div>
       </div>
     );
@@ -106,7 +107,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
 
   if (error && !following) {
     return (
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <ErrorCard error={error} />
       </div>
     );
@@ -121,11 +122,8 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
 
       {/* Title */}
       <div>
-        <div className="flex items-center gap-3">
-          <Heart className="w-8 h-8 text-cyan-600" />
-          <Heading>Edit Following</Heading>
-        </div>
-        <p className="text-gray-400 mt-2">Following ID: {followingId}</p>
+        <Heading>Edit Following</Heading>
+        <p className="text-ink-soft mt-2">Following ID: {followingId}</p>
       </div>
 
       {/* Success/Error Messages */}
@@ -141,14 +139,12 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Timestamps */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-                Timestamps
-              </h3>
+            <div className="border-t border-line pt-6">
+              <h3 className="text-sm font-semibold text-ink mb-4">Timestamps</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  <p className="text-ink-soft font-medium">Created At</p>
+                  <p className="text-ink mt-1">
                     {following ? new Date(following.createdAt).toLocaleString() : ""}
                   </p>
                 </div>
@@ -159,9 +155,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
             <div className="grid grid-cols-1 gap-6">
               {/* User */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  User
-                </label>
+                <label className="block text-sm font-medium text-ink mb-2">User</label>
                 <Input
                   value={formData.user || ""}
                   onChange={(e) => handleInputChange("user", e.target.value)}
@@ -171,25 +165,20 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
 
               {/* Type */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Type
-                </label>
-                <select
+                <label className="block text-sm font-medium text-ink mb-2">Type</label>
+                <Select
                   value={formData.type || ""}
                   onChange={(e) => handleInputChange("type", e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
                 >
                   <option value="">Select type...</option>
                   <option value="question">Question</option>
                   <option value="user">User</option>
-                </select>
+                </Select>
               </div>
 
               {/* Parent */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Parent
-                </label>
+                <label className="block text-sm font-medium text-ink mb-2">Parent</label>
                 <Input
                   value={formData.parent || ""}
                   onChange={(e) => handleInputChange("parent", e.target.value)}
@@ -199,12 +188,8 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
             </div>
 
             {/* Form Actions */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-              <Button
-                type="submit"
-                disabled={saving}
-                className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-              >
+            <div className="border-t border-line pt-6 flex gap-3">
+              <Button type="submit" disabled={saving} className="flex items-center gap-2">
                 {saving ? (
                   <Loader className="w-4 h-4 animate-spin" />
                 ) : (
@@ -231,7 +216,7 @@ function FollowingEditPage() {
   const { followingId } = Route.useParams();
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <FollowingEditContent followingId={followingId} />
       </div>
     </ProtectedRoute>

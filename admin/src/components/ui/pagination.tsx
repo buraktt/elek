@@ -70,14 +70,14 @@ export function Pagination({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-sm text-gray-600 dark:text-gray-400">
+        <div className="text-sm text-ink-soft">
           Showing {startItem} to {endItem} of {totalItems} results
         </div>
 
         <div className="flex items-center gap-2">
           <Button
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="icon"
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
             title="First page"
@@ -86,8 +86,8 @@ export function Pagination({
           </Button>
 
           <Button
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="icon"
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
             title="Previous page"
@@ -100,11 +100,10 @@ export function Pagination({
             {getPageNumbers().map((page, idx) => (
               <Button
                 key={idx}
-                variant={page === currentPage ? "default" : "outline"}
-                size="sm"
+                variant={page === currentPage ? "default" : "ghost"}
+                size="icon"
                 onClick={() => typeof page === "number" && handlePageChange(page)}
                 disabled={page === "..."}
-                className={page === currentPage ? "bg-cyan-600 hover:bg-cyan-700" : ""}
               >
                 {page}
               </Button>
@@ -112,8 +111,8 @@ export function Pagination({
           </div>
 
           <Button
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="icon"
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
             title="Next page"
@@ -122,8 +121,8 @@ export function Pagination({
           </Button>
 
           <Button
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="icon"
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
             title="Last page"

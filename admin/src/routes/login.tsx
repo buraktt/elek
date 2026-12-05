@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
@@ -64,22 +65,18 @@ function LoginPage() {
   const displayError = error || localError;
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-zinc-900 to-black p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Login</CardTitle>
+          <CardTitle className="text-xl">elek admin</CardTitle>
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {displayError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm">
-                {displayError}
-              </div>
-            )}
+            {displayError && <ErrorCard error={displayError} />}
 
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium">
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="text-sm font-medium text-ink-soft">
                 Email
               </label>
               <Input
@@ -93,8 +90,8 @@ function LoginPage() {
               />
             </div>
 
-            <div className="space-y-2">
-              <label htmlFor="password" className="text-sm font-medium">
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-sm font-medium text-ink-soft">
                 Password
               </label>
               <Input

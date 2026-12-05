@@ -12,7 +12,10 @@ routing, Nitro output, npm.
   relative `/api/...` paths served by `workers/admin-api`.
 - Deployment: static assets Worker from `admin/wrangler.jsonc`; see
   [`../infrastructure.md`](../infrastructure.md).
-- UI primitives: `admin/src/components/ui/`.
+- UI primitives: `admin/src/components/ui/`. The palette is defined once in
+  `admin/src/styles.css` (`@theme` + `--elek-*` tokens, light and dark) and every
+  page uses those token utilities only; rules are in `admin/AGENTS.md` (§
+  Styling).
 - Environment variables: `VITE_S3_PUBLIC_URL` (build), `ADMIN_API_URL` (dev
   proxy only). The Admin API Worker's own variables are documented in
   `workers/admin-api/README.md`. Names only are in `.env.example`.

@@ -270,13 +270,26 @@ function mapChoices(plan, questionId, value) {
   });
 }
 
+/**
+ * `targetLabel` is a single label that restricts who receives the question. It
+ * is unrelated to `moderationLabels`, which are the admin workflow tags
+ * ("later", "delete", "redact", ...) stored in `question_moderation`.
+ *
+ * The earlier importer folded both fields into `target_label`; that made every
+ * moderation-labelled question unreachable for the mobile clients. Keep them
+ * apart here. An array in a legacy `targetLabel` is reduced to its first entry
+ * because the product API compares one label.
+ */
 function targetLabelText(document) {
-  const raw = document.targetLabel ?? document.target_label ?? document.moderationLabels;
+  const raw = document.targetLabel ?? document.target_label;
   if (Array.isArray(raw)) {
-    return JSON.stringify(raw.map((item) => String(item)));
+    return raw.length > 0 ? text(raw[0]) : null;
   }
-  if (typeof raw === "string" && raw.length > 0) {
-    return raw;
+  if (typeof raw === "string") {
+    return raw.length > 0 ? raw : null;
+  }
+  if (typeof raw === "number" || typeof raw === "boolean") {
+    return String(raw);
   }
   if (raw !== null && raw !== undefined) {
     return JSON.stringify(raw);
@@ -284,15 +297,42 @@ function targetLabelText(document) {
   return null;
 }
 
+/**
+ * The moderation row of a question, or null when the source document has no
+ * moderation fields. `isTransferModerated` is the old admin flag; a saved
+ * moderation always has `transferModeratedAt`/`By`.
+ */
+function moderationRow(questionId, document) {
+  const labels = stringArray(document.moderationLabels);
+  const moderatedAt = millis(document.transferModeratedAt, null);
+  const moderatedBy = nullableText(document.transferModeratedBy);
+  const explicit = document.isTransferModerated;
+  if (explicit === undefined && moderatedAt === null && moderatedBy === null && labels.length === 0) {
+    return null;
+  }
+  const transferModerated =
+    explicit !== undefined ? explicit === true : moderatedAt !== null || moderatedBy !== null || labels.length > 0;
+  return {
+    question_id: questionId,
+    transfer_moderated: flag(transferModerated),
+    transfer_moderated_at: moderatedAt,
+    transfer_moderated_by: moderatedBy,
+    moderation_labels: jsonArrayText(labels),
+  };
+}
+
 function mapQuestions(plan, documents, context) {
   for (const document of documents) {
-    const owner = ownerOrSkip(plan, "questions", document, text(document.createdBy), context, "createdBy");
-    if (owner === null) {
+    // questions.created_by has no foreign key: seeded questions are authored by
+    // a system account that is not in `users`, and they must still import.
+    const owner = text(document.createdBy);
+    if (owner.length === 0) {
+      skipped(plan, "questions", documentId(document), "createdBy is empty");
       continue;
     }
     const questionId = documentId(document);
     const createdAt = millis(document.createdAt, 0);
-    const approvedAt = millis(document.approvedAt ?? document.transferModeratedAt, null);
+    const approvedAt = millis(document.approvedAt, null);
     dataRow(plan, "questions", {
       id: questionId,
       is_active: flag(document.isActive),
@@ -308,11 +348,15 @@ function mapQuestions(plan, documents, context) {
       updated_at: millis(document.updatedAt, createdAt),
       updated_by: nullableText(document.updatedBy),
       approved_at: approvedAt,
-      approved_by: nullableText(document.approvedBy ?? document.transferModeratedBy),
+      approved_by: nullableText(document.approvedBy),
       sentence: nullableText(document.sentence),
       target_label: targetLabelText(document),
     });
     mapChoices(plan, questionId, document.choices);
+    const moderation = moderationRow(questionId, document);
+    if (moderation !== null) {
+      dataRow(plan, "question_moderation", moderation);
+    }
     imported(plan, "questions");
   }
 }

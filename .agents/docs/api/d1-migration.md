@@ -21,7 +21,7 @@ Both are bound in `wrangler.jsonc`. `workers/api/src/d1.ts` exposes `queryAll`,
 
 ## Tables
 
-Every table of `migrations/d1/0001_data.sql` is in use by the Worker.
+Every table of `migrations/d1/NNNN_data*.sql` is in use by the Worker; `0001_data.sql` is the base schema and later numbered files add to it.
 
 | Collection | Table | Owner column and notes |
 | --- | --- | --- |
@@ -29,9 +29,10 @@ Every table of `migrations/d1/0001_data.sql` is in use by the Worker.
 | identities | `identities` | `user_id`; unique `(provider, identity)`; password is `pbkdf2-sha256$...` |
 | refresh_tokens | `refresh_tokens` | `user_id`; only the sha256 of the token is stored |
 | categories | `categories` | shared; unique `label` |
-| questions | `questions` | `created_by`; counters denormalized |
-| questions.choices | `choices` | one row per choice; `position` keeps the order; the Worker increments `votes` in SQL |
-| votes | `votes` | `user_id`; unique `(user_id, question_id)` |
+| questions | `questions` | `created_by`; counters denormalized; `target_label` is the single product label that restricts recipients |
+| questions.choices | `choices` | one row per choice; `position` keeps the order; the Worker increments `votes` in SQL; `label` is the user label the choice grants on a `label`-category question |
+| questions.moderation | `question_moderation` | `question_id`; admin transfer moderation (`transfer_moderated`, when/who) and `moderation_labels`; not the same as `target_label` |
+| votes | `votes` | `user_id`; unique `(user_id, question_id)`; the user profile's `votes`/`skips` counts derive from the choice being present |
 | reactions | `reactions` | `user_id` |
 | comments | `comments` | `created_by` |
 | chats | `chats` | participants JSON; `created_by` |
@@ -64,8 +65,9 @@ mise run db-migrate            # local: data and control schemas on the dev data
 mise run db-migrate-remote     # data and control schemas on the deployed databases
 ```
 
-`0001_data.sql` and `0001_control.sql` are the full schemas. Later changes are
-new numbered files applied with `wrangler d1 execute` to the database they change.
+`0001_data.sql` and `0001_control.sql` are the base schemas. Later changes are
+new numbered files (`NNNN_data*.sql` or `NNNN_control*.sql`) applied in order
+with `wrangler d1 execute` to the database they change.
 
 Legacy data from the old layout is merged into `elek-<env>-data` by
 `scripts/merge-tenants.mjs`. It is a one-off migration tool; the Workers read only the shared databases.
@@ -108,5 +110,6 @@ No Worker equivalent yet; each is marked with a comment at the call site.
 - **Similarity vectors of imported users.** The importer cannot rebuild them:
   `workers/api` recomputes a user's vector on their next vote, so imported users
   are invisible to similarity until then (backfill is a follow-up).
-- **Brute-force protection on the vote counters** and the daily vote badge were
-  tied to Redis counters and are not implemented.
+- **Daily vote gate.** D1 derives the count from `votes.created_at` rows of the
+  last 24 hours. A repeated vote for the same choice does not add a row, so it
+  does not advance the Go Redis counter; every distinct vote does.

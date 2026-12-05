@@ -23,7 +23,7 @@
  *   already read an optional `refreshToken` from that response, so the extra
  *   field is compatible.
  */
-import { ApiError, ksuid, type Env } from "../core.ts";
+import { ApiError, configured, ksuid, type Env } from "../core.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { hashPassword, signAccessToken, verifyIdToken, verifyPassword } from "../auth.ts";
 import { createIdentity, findIdentity, PROVIDER } from "../data/identities.ts";
@@ -182,7 +182,7 @@ async function loginWithGoogle(ctx: Ctx): Promise<Response> {
   const claims = await verifyIdToken(idToken, {
     jwksUrl: GOOGLE_JWKS_URL,
     issuer: GOOGLE_ISSUER,
-    audience: ctx.env.GOOGLE_CLIENT_ID,
+    audience: configured(ctx.env.GOOGLE_CLIENT_ID, "GOOGLE_CLIENT_ID"),
   });
 
   const identity = await findIdentity(ctx.env, claims.sub);
@@ -211,7 +211,7 @@ async function loginWithApple(ctx: Ctx): Promise<Response> {
   const claims = await verifyIdToken(idToken, {
     jwksUrl: APPLE_JWKS_URL,
     issuer: APPLE_ISSUER,
-    audience: ctx.env.APPLE_CLIENT_ID,
+    audience: configured(ctx.env.APPLE_CLIENT_ID, "APPLE_CLIENT_ID"),
     emailFromApple: true,
   });
 

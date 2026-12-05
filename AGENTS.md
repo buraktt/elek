@@ -3,15 +3,15 @@
 One repository for the elek products. The API is the TypeScript Cloudflare
 Worker in `workers/api`; the clients live in their own folders.
 
-| Path | Product | Stack |
-| --- | --- | --- |
-| `workers/api/` | API for the mobile clients | TypeScript, Cloudflare Workers, D1, Vectorize, Wrangler |
-| `workers/admin-api/` | Admin API (separate Worker) | TypeScript, Wrangler |
-| `admin/` | Admin web app (Workers static assets) | TanStack Start SPA, React, TypeScript, npm |
-| `ios/` | iOS app | Swift 5, SwiftUI, Xcode |
-| `android/` | Android app | Kotlin, Jetpack Compose, Gradle |
-| `infra/` | Infrastructure as code | OpenTofu, HCL |
-| `migrations/d1/` | D1 schemas (data and control) | SQL |
+| Path                 | Product                               | Stack                                                   |
+| -------------------- | ------------------------------------- | ------------------------------------------------------- |
+| `workers/api/`       | API for the mobile clients            | TypeScript, Cloudflare Workers, D1, Vectorize, Wrangler |
+| `workers/admin-api/` | Admin API (separate Worker)           | TypeScript, Wrangler                                    |
+| `admin/`             | Admin web app (Workers static assets) | TanStack Start SPA, React, TypeScript, npm              |
+| `ios/`               | iOS app                               | Swift 5, SwiftUI, Xcode                                 |
+| `android/`           | Android app                           | Kotlin, Jetpack Compose, Gradle                         |
+| `infra/`             | Infrastructure as code                | OpenTofu, HCL                                           |
+| `migrations/d1/`     | D1 schemas (data and control)         | SQL                                                     |
 
 There is no server to run outside Cloudflare. Data lives in D1: one shared data
 database per environment (`elek-<env>-data`, binding `DATA_DB`) where every
@@ -52,14 +52,20 @@ SDK (the scripts use `ANDROID_HOME`).
 
 ## Git rules
 
-- Branches: `feat/<name>`, `fix/<name>`, `chore/<name>`.
-- Commits: Conventional Commits with a product scope, for example
-  `feat(ios): add badge screen`, `fix(api): refresh token timeout`,
-  `chore(admin): bump vite`. Put a tracking link on its own line in the body if
-  the team uses one.
-- Run `mise run hooks-install` once per clone. The pre-commit hook checks
-  formatting of staged files and scans the staged diff for secrets.
-- Do not commit `.env`, `GoogleService-Info.plist`, signing material or keys.
+- Move or delete files with filesystem tools, never `git mv` or `git rm`.
+- Commit or push only when the user asks.
+- At the end of every task on a `task/*` branch, push the branch and create a pull request after the push. Use the GitHub REST API with `curl`. Do not rely on the `gh` command.
+- The token is the `GITHUB_PULL_REQUEST_TOKEN` variable in the `.env` file in the repository root. Never read the token. Do not print, `cat`, `grep`, `echo` or open `.env`. Do not write the token in a message or a log.
+- Let the shell load the token. Run `set -a; . ./.env; set +a` in the same command as `curl`. Send the header `Authorization: Bearer $GITHUB_PULL_REQUEST_TOKEN`. Do not use `curl -v`, `set -x` or any option that prints request headers.
+- Send `POST https://api.github.com/repos/buraktt/elek/pulls` with a JSON body. The body has the keys `title`, `head` (the current branch), `base` and `body`. The `base` is the base branch of the task: the branch that the task branch started from, and that you sync with. Get it with `git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'`. Do not use `main` unless it is the base branch.
+- Read the state of the pull request of the task BEFORE every push, not only before you create a pull request. This includes a push of a later commit, a fix after a user message, and a push in a task that you continue. Do not assume that the pull request is still open. A user can merge it at any time. Do it in this order:
+  1. Find the pull request of the task. Use the earlier messages, or `GET https://api.github.com/repos/buraktt/elek/pulls?head=buraktt:<branch>&state=all`. Use the same token rule.
+  2. Read its state with `GET https://api.github.com/repos/buraktt/elek/pulls/<number>`.
+  3. If the `merged` field is `true`, or the state is `closed`, do not push to it. A merged pull request does not take more commits. Run `git fetch origin`, merge `origin/<base>` into the task branch, and commit. Then push, and create a new pull request for the new commits.
+  4. If the pull request is still open, push to the branch. Do not create a second one.
+  5. After the push, read the state again. If a user merged the pull request while you pushed, create a new pull request for the commits that are not in `origin/<base>`.
+     A user message about a merge does not replace this check. It shows that you did not check.
+- Show the `html_url` field of the response in the final message. If the request fails, report the HTTP status and the `message` field. Do not search other files for a token.
 
 ## License policy
 

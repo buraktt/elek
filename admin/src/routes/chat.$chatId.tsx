@@ -10,29 +10,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, User } from "lucide-react";
 import { useEffect, useState } from "react";
 
-// Color palette for participant backgrounds
-const PARTICIPANT_COLORS = [
-  "bg-blue-50 dark:bg-blue-950/30",
-  "bg-green-50 dark:bg-green-950/30",
-  "bg-purple-50 dark:bg-purple-950/30",
-  "bg-orange-50 dark:bg-orange-950/30",
-  "bg-pink-50 dark:bg-pink-950/30",
-  "bg-indigo-50 dark:bg-indigo-950/30",
-  "bg-teal-50 dark:bg-teal-950/30",
-  "bg-yellow-50 dark:bg-yellow-950/30",
-];
-
-// Function to get consistent color for a participant
-function getParticipantColor(senderId: string): string {
-  // Use a simple hash of the senderId to get consistent colors
-  let hash = 0;
-  for (let i = 0; i < senderId.length; i++) {
-    hash = (hash << 5) - hash + senderId.charCodeAt(i);
-    hash = hash & hash; // Convert to 32-bit integer
-  }
-  return PARTICIPANT_COLORS[Math.abs(hash) % PARTICIPANT_COLORS.length];
-}
-
 export const Route = createFileRoute("/chat/$chatId")({
   component: ChatDetailPage,
 });
@@ -94,8 +71,8 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="flex items-center gap-3">
-          <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-          <span className="text-gray-400">Loading chat...</span>
+          <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+          <span className="text-ink-faint">Loading chat...</span>
         </div>
       </div>
     );
@@ -119,7 +96,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
       {/* Title */}
       <div>
         <Heading>Chat Details</Heading>
-        <p className="text-gray-400 mt-2">Chat ID: {chat._id}</p>
+        <p className="text-ink-soft mt-2">Chat ID: {chat._id}</p>
       </div>
 
       {/* Chat Info */}
@@ -131,44 +108,30 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Created At
-              </label>
-              <p className="text-gray-900 dark:text-gray-100">
-                {new Date(chat.createdAt).toLocaleString()}
-              </p>
+              <label className="text-sm font-medium text-ink-soft">Created At</label>
+              <p className="text-ink">{new Date(chat.createdAt).toLocaleString()}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Updated At
-              </label>
-              <p className="text-gray-900 dark:text-gray-100">
-                {new Date(chat.updatedAt).toLocaleString()}
-              </p>
+              <label className="text-sm font-medium text-ink-soft">Updated At</label>
+              <p className="text-ink">{new Date(chat.updatedAt).toLocaleString()}</p>
             </div>
             {chat.lastMessageId && (
               <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Last Message ID
-                </label>
-                <p className="text-gray-900 dark:text-gray-100 font-mono text-sm">
-                  {chat.lastMessageId}
-                </p>
+                <label className="text-sm font-medium text-ink-soft">Last Message ID</label>
+                <p className="text-ink font-mono text-sm">{chat.lastMessageId}</p>
               </div>
             )}
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+            <label className="text-sm font-medium text-ink mb-2 block">
               Participants ({chat.participants.length})
             </label>
             <div className="space-y-2">
               {chat.participants.map((participant, index) => (
                 <div
                   key={index}
-                  className={`flex items-center gap-3 p-3 rounded-lg ${getParticipantColor(
-                    participant.userId,
-                  )}`}
+                  className="flex items-center gap-3 rounded-lg bg-surface-muted p-3"
                 >
                   <div className="flex-shrink-0">
                     {participant.profileImage ? (
@@ -178,21 +141,21 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                         className="w-8 h-8 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center">
-                        <User className="w-4 h-4 text-white" />
+                      <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-on-solid" />
                       </div>
                     )}
                   </div>
                   <div className="flex-1">
                     <button
                       onClick={() => navigate({ to: `/user/${participant.userId}` })}
-                      className="text-sm text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors font-medium"
+                      className="text-sm text-accent-ink hover:text-accent-ink transition-colors font-medium"
                       title={participant.userId}
                     >
                       {participant.userName || participant.userId}
                     </button>
                     {participant.lastViewedAt && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                      <p className="text-xs text-ink-soft">
                         Last viewed: {new Date(participant.lastViewedAt).toLocaleString()}
                       </p>
                     )}
@@ -216,7 +179,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
         <CardContent>
           {messages.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">No messages in this chat</p>
+              <p className="text-ink-soft">No messages in this chat</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -225,7 +188,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                   <button
                     onClick={loadMoreMessages}
                     disabled={loadingMore}
-                    className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-400 text-white rounded-md transition-colors flex items-center gap-2 mx-auto"
+                    className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:bg-accent-soft text-on-solid rounded-lg transition-colors flex items-center gap-2 mx-auto"
                   >
                     {loadingMore ? (
                       <>
@@ -239,10 +202,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                 </div>
               )}
               {messages.map((message) => (
-                <div
-                  key={message._id}
-                  className={`p-4 rounded-lg ${getParticipantColor(message.senderId)}`}
-                >
+                <div key={message._id} className="rounded-lg bg-surface-muted p-4">
                   <div className="flex items-start gap-3">
                     <div className="flex-shrink-0">
                       {message.senderProfileImage ? (
@@ -252,8 +212,8 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                           className="w-8 h-8 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center">
-                          <User className="w-4 h-4 text-white" />
+                        <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                          <User className="w-4 h-4 text-on-solid" />
                         </div>
                       )}
                     </div>
@@ -261,27 +221,23 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                       <div className="flex items-center gap-2 mb-1">
                         <button
                           onClick={() => navigate({ to: `/user/${message.senderId}` })}
-                          className="text-sm text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors font-medium"
+                          className="text-sm text-accent-ink hover:text-accent-ink transition-colors font-medium"
                           title={message.senderId}
                         >
                           {message.senderName || message.senderId}
                         </button>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="text-xs text-ink-soft">
                           {new Date(message.createdAt).toLocaleString()}
                         </p>
                         {message.replyTo && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-muted text-ink-soft">
                             Reply
                           </span>
                         )}
                       </div>
-                      <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
-                        {message.content}
-                      </p>
+                      <p className="text-ink whitespace-pre-wrap">{message.content}</p>
                       {message.replyTo && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          Reply to: {message.replyTo}
-                        </p>
+                        <p className="text-xs text-ink-soft mt-1">Reply to: {message.replyTo}</p>
                       )}
                     </div>
                   </div>
@@ -300,7 +256,7 @@ function ChatDetailPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <ChatDetailContent chatId={chatId} />
       </div>
     </ProtectedRoute>

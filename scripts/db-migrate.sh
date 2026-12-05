@@ -4,9 +4,9 @@
 #   mise run db-migrate            # local databases used by `mise run dev`
 #   mise run db-migrate-remote     # the deployed dev databases
 #
-# Two databases, one schema file each: 0001_control.sql goes to elek-dev-control,
-# 0001_data.sql to elek-dev-data. Locally both live in the state directory
-# ./.wrangler/state that the Workers' dev servers share.
+# Two databases: every *_control.sql file (in numeric order) goes to
+# elek-dev-control, every *_data.sql file to elek-dev-data. Locally both live in
+# the state directory ./.wrangler/state that the Workers' dev servers share.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -40,16 +40,23 @@ execute() {
   fi
 }
 
+control_files=("$root"/migrations/d1/*_control*.sql)
+data_files=("$root"/migrations/d1/*_data*.sql)
+
 echo "==> control schema ($mode): elek-dev-control"
 (
   cd workers/admin-api
-  execute elek-dev-control "$root/migrations/d1/0001_control.sql"
+  for file in "${control_files[@]}"; do
+    execute elek-dev-control "$file"
+  done
 )
 
 echo "==> data schema ($mode): elek-dev-data"
 (
   cd workers/api
-  execute elek-dev-data "$root/migrations/d1/0001_data.sql"
+  for file in "${data_files[@]}"; do
+    execute elek-dev-data "$file"
+  done
 )
 
 echo "==> done ($mode)"

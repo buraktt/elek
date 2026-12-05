@@ -1,20 +1,21 @@
-// Admin API Worker: the JSON API behind admin.<zone>/api/*.
+// Admin API Worker: the JSON API behind the /api/* path of the admin origin.
 //
 // The admin SPA is a separate Worker (static assets). This Worker only serves
 // /api/* and is deployed on its own:
-//   npx wrangler deploy            # dev (elek-dev-admin-api)
-//   npx wrangler deploy --env prod # prod (elek-prod-admin-api)
+//   npx wrangler deploy --env staging   # elek-staging-admin-api
+//   npx wrangler deploy --env prod      # elek-prod-admin-api
 //
-// The route lives here, not in OpenTofu: admin.<zone> is served by the admin SPA
-// Worker and this more specific pattern wins for /api/*. Set the real zone and
-// uncomment the block below before the first deploy.
+// The route lives here, not in OpenTofu: the admin SPA Worker owns the origin
+// (sifter-<env>.elek.app) and this more specific /api/* pattern wins for API
+// calls. Do not give the admin API its own hostname.
 //
-// Secrets (set with `npx wrangler secret put <NAME>`):
-//   SESSION_SECRET            HMAC key for the `session` cookie
-//   CLOUDFLARE_API_TOKEN      Vectorize token for the product-wide vector indexes
+// Secrets are read from the account Secrets Store (one store per account,
+// bound below as secrets_store_secrets): SESSION_SECRET, QDRANT_API_KEY and
+// QDRANT_HOSTNAME. Their names carry the environment prefix (ELEK_<ENV>_<NAME>);
+// values come from secrets/<env>/ via scripts/secrets-store-sync.sh.
+// Never put a secret in this file.
 //
-// Plain vars (see `vars` below): CLOUDFLARE_ACCOUNT_ID, VECTORIZE_QUESTIONS_INDEX,
-// EMBEDDINGS_URL, EMBEDDINGS_MODEL.
+// Plain vars (see `vars` below): ENVIRONMENT, QDRANT_TLS_ENABLED.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "elek-dev-admin-api",
@@ -38,14 +39,41 @@
     }
   ],
   "vars": {
-    // Placeholder: the Cloudflare account that owns the D1 databases and the
-    // Vectorize index.
-    "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-    "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+    "QDRANT_TLS_ENABLED": "true"
   },
-  // Route: admin.<zone>/api/*  ->  elek-<env>-admin-api
-  // "routes": [{ "pattern": "admin.example.com/api/*", "zone_name": "example.com" }],
+  // Routes: see the env blocks; the dev Worker has none.
   "env": {
+    "staging": {
+      "name": "elek-staging-admin-api",
+      "main": "src/index.ts",
+      "compatibility_date": "2025-11-01",
+      "workers_dev": false,
+      "observability": {
+        "enabled": true
+      },
+      "routes": [{ "pattern": "sifter-staging.elek.app/api/*", "zone_name": "elek.app" }],
+      "d1_databases": [
+        {
+          "binding": "CONTROL_DB",
+          "database_name": "elek-staging-control",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "binding": "DATA_DB",
+          "database_name": "elek-staging-data",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "secrets_store_secrets": [
+        { "binding": "SESSION_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_SESSION_SECRET" },
+        { "binding": "QDRANT_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_QDRANT_API_KEY" },
+        { "binding": "QDRANT_HOSTNAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_QDRANT_HOSTNAME" }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "QDRANT_TLS_ENABLED": "true"
+      }
+    },
     "prod": {
       "name": "elek-prod-admin-api",
       "main": "src/index.ts",
@@ -54,7 +82,7 @@
       "observability": {
         "enabled": true
       },
-      // "routes": [{ "pattern": "admin.example.com/api/*", "zone_name": "example.com" }],
+      "routes": [{ "pattern": "sifter.elek.app/api/*", "zone_name": "elek.app" }],
       "d1_databases": [
         {
           "binding": "CONTROL_DB",
@@ -67,9 +95,14 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "secrets_store_secrets": [
+        { "binding": "SESSION_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_SESSION_SECRET" },
+        { "binding": "QDRANT_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_QDRANT_API_KEY" },
+        { "binding": "QDRANT_HOSTNAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_QDRANT_HOSTNAME" }
+      ],
       "vars": {
-        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions"
+        "ENVIRONMENT": "prod",
+        "QDRANT_TLS_ENABLED": "true"
       }
     },
     "local": {
@@ -90,11 +123,14 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "secrets_store_secrets": [
+        { "binding": "SESSION_SECRET", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_SESSION_SECRET" },
+        { "binding": "QDRANT_API_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_QDRANT_API_KEY" },
+        { "binding": "QDRANT_HOSTNAME", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_QDRANT_HOSTNAME" }
+      ],
       "vars": {
         "ENVIRONMENT": "dev",
-        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-        "VECTORIZE_USERS_INDEX": "elek-dev-votes",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+        "QDRANT_TLS_ENABLED": "false"
       }
     }
   }

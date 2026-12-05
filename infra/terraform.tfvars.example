@@ -1,6 +1,6 @@
-# Copy to terraform.tfvars (git ignored) or pass the values as TF_VAR_*.
-# Everything except the account, the token, the zone and the secrets has a
-# default; see README.md.
+# Copy to terraform.tfvars (git ignored) to run tofu by hand, or pass
+# -var-file=environments/<env>.tfvars. The account, token and zone can come
+# from TF_VAR_* instead (CI does that). See README.md.
 
 cloudflare_api_token  = "replace-with-a-deploy-token"
 cloudflare_account_id = "00000000000000000000000000000000"
@@ -9,23 +9,19 @@ cloudflare_zone_id    = "00000000000000000000000000000000"
 environment = "dev"
 base_domain = "example.com"
 
-# The hostnames default to api./admin./admin-api.<base_domain>; set them only
-# when a host lives somewhere else.
+# The hostnames default to api./admin./admin-api./assets.<base_domain>; set
+# them only when a host lives somewhere else. admin_api_hostname is the host
+# the admin SPA serves /api/* on, which is admin_hostname itself.
 # api_hostname       = "api.example.com"
 # admin_hostname     = "admin.example.com"
-# admin_api_hostname = "admin-api.example.com"
+# admin_api_hostname = "admin.example.com"
+# assets_hostname    = "assets.example.com"
 
 # DNS. "wrangler" (default) leaves the records to the `custom_domain` route of
 # each wrangler.jsonc. "workers_dev" makes OpenTofu own proxied CNAMEs to
-# <worker>.<workers_dev_subdomain>.workers.dev for all three hostnames.
+# <worker>.<workers_dev_subdomain>.workers.dev for the API and admin hosts.
 # dns_mode              = "wrangler"
 # workers_dev_subdomain = "example"
 
 # Command used for the operations the provider cannot model.
 # wrangler_command = "npx --yes wrangler"
-
-# Worker secrets. Leave empty until the Workers exist (README.md, "First deploy
-# of an environment"): an empty value skips that secret.
-# admin_api_session_secret = "output of: openssl rand -base64 32"
-# admin_api_cloudflare_api_token = "scoped Vectorize token"
-# api_cloudflare_api_token = "scoped Vectorize token"

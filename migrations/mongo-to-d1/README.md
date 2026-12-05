@@ -10,8 +10,9 @@ The tool is self-contained Node ESM. Its only dependency is `mongodb`
 `--mongo-uri`; `--input` (dump) mode works without it and without a network.
 Nothing here runs in a Worker.
 
-- Target schema: [`../d1/0001_data.sql`](../d1/0001_data.sql) and
-  [`../d1/0001_control.sql`](../d1/0001_control.sql).
+- Target schema: every [`../d1/NNNN_data*.sql`](../d1/) and
+  [`NNNN_control*.sql`](../d1/) file, applied in numeric order; `0001` files are
+  the base schemas.
 - Row conventions: `workers/api/src/rows.ts` (snake_case, unix-ms INTEGER
   timestamps, booleans as 0/1, JSON text for arrays/objects).
 - Ownership rules: `workers/api/src/data/*.ts` and
@@ -68,8 +69,7 @@ wrangler d1 execute elek-dev-data    --remote --file out/data.sql
 wrangler d1 execute elek-dev-control --remote --file out/control.sql
 ```
 
-Both databases must exist and have their schema applied first
-(`0001_data.sql` and `0001_control.sql`).
+Both databases must exist and have every data/control migration applied first.
 
 ## Apply mode (D1 HTTP API)
 
@@ -95,7 +95,7 @@ every statement is `INSERT OR REPLACE`.
 | `--only users,identities,...` | import a subset of collections |
 | `--dry-run` | print rows per collection, write nothing |
 | `--env dev\|prod` | database naming, default `dev` |
-| `--mongo-db <name>` | Mongo database name, default `$MONGO_DB` or `elek` |
+| `--mongo-db <name>` | Mongo database name, default `$DB_NAME`, then `$MONGO_DB`, then `elek` |
 | `--out <dir>` | dump/report directory, default `out` |
 
 `--only` does not pull in dependencies. Importing `identities`, `refresh_tokens`,
@@ -114,7 +114,7 @@ the equivalent owner column), not a database placement.
 | `users` | `users` | `id` | |
 | `identities` | `identities` | `user_id` (from `identity.user`) | `data` → JSON; password copied as-is |
 | `refresh_tokens` | `refresh_tokens` | `user_id` | `id` becomes `sha256(old _id)` (when `_id` is the old 64-hex token) because the Worker looks the row up by the hash of the presented token |
-| `questions` | `questions` | `created_by` | `choices` → one `choices` row each (`position` = array index; a choice without `_id` is skipped with a warning); `approvedAt`/`approvedBy`; `sentence`; `targetLabel`/`moderationLabels` → `target_label`; `transferModeratedAt`/`By` are accepted as fallbacks |
+| `questions` | `questions` + `question_moderation` | `created_by` | `choices` → one `choices` row each (`position` = array index; a choice without `_id` is skipped with a warning); `approvedAt`/`approvedBy`; `sentence`; `targetLabel` → `questions.target_label`; `moderationLabels`, `isTransferModerated`, `transferModeratedAt`/`By` → `question_moderation`. The two label fields are different concepts and are never merged |
 | `votes` | `votes` | `user_id` | unique `(user_id, question_id)` |
 | `categories` | `categories` | none (shared) | one row per label; ids and counters kept |
 | `reactions` | `reactions` | `user_id` | |

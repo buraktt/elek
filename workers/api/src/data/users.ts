@@ -277,11 +277,26 @@ export async function clearProfileImage(env: Env, userId: string): Promise<User 
  * Delete every row a user owns, in one D1 batch (which runs as a transaction).
  * The statements are ordered child tables first, so the foreign keys to `users`
  * are never violated.
+ *
+ * Rows that point *at* the user are deleted too, matching the Go
+ * `deleteUserData` consumer: followings of the user as a parent, blocks where
+ * they are the blocked side, and feed items that list them. Chats and messages
+ * are kept, as in Go (they belong to both participants).
  */
 export async function deleteUserRows(env: Env, userId: string): Promise<void> {
-  await env.DATA_DB.batch(
-    OWNED_ROWS.map(([table, column]) =>
-      env.DATA_DB.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(userId),
-    ),
+  const statements = OWNED_ROWS.filter(([table]) => table !== "users").map(([table, column]) =>
+    env.DATA_DB.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(userId),
   );
+  statements.push(
+    env.DATA_DB.prepare("DELETE FROM followings WHERE parent_id = ?").bind(userId),
+    env.DATA_DB.prepare("DELETE FROM blocked_users WHERE blocked_user_id = ?").bind(userId),
+    env.DATA_DB
+      .prepare(
+        "DELETE FROM feed_items WHERE EXISTS " +
+          "(SELECT 1 FROM json_each(feed_items.users) WHERE json_each.value = ?)",
+      )
+      .bind(userId),
+    env.DATA_DB.prepare("DELETE FROM users WHERE id = ?").bind(userId),
+  );
+  await env.DATA_DB.batch(statements);
 }

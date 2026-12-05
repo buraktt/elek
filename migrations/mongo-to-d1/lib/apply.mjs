@@ -14,10 +14,10 @@ export async function applyPlan({ client, plan, log = () => {} }) {
   const dataId = databases.get(dataName);
   const controlId = databases.get(controlName);
   if (dataId === undefined) {
-    throw new Error(`data database ${dataName} does not exist; create it and apply migrations/d1/0001_data.sql first`);
+    throw new Error(`data database ${dataName} does not exist; create it and apply migrations/d1/NNNN_data*.sql first`);
   }
   if (controlId === undefined) {
-    throw new Error(`control database ${controlName} does not exist; apply migrations/d1/0001_control.sql first`);
+    throw new Error(`control database ${controlName} does not exist; apply migrations/d1/NNNN_control*.sql first`);
   }
 
   for (const batch of dataBatches(plan)) {
