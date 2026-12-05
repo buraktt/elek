@@ -286,8 +286,11 @@ function targetLabelText(document) {
 
 function mapQuestions(plan, documents, context) {
   for (const document of documents) {
-    const owner = ownerOrSkip(plan, "questions", document, text(document.createdBy), context, "createdBy");
-    if (owner === null) {
+    // questions.created_by has no foreign key: seeded questions are authored by
+    // a system account that is not in `users`, and they must still import.
+    const owner = text(document.createdBy);
+    if (owner.length === 0) {
+      skipped(plan, "questions", documentId(document), "createdBy is empty");
       continue;
     }
     const questionId = documentId(document);
