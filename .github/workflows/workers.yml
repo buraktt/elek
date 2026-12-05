@@ -1,29 +1,9 @@
 name: Workers and infrastructure CI
 
 on:
-  pull_request:
-    paths:
-      - "infra/**"
-      - "workers/**"
-      - "migrations/d1/**"
-      - "mise.toml"
-      - "scripts/infra-*.sh"
-      - "scripts/api-*.sh"
-      - "scripts/workers-*.sh"
-      - "scripts/*-deploy.sh"
-      - ".github/workflows/workers.yml"
-  push:
-    branches: [main]
-    paths:
-      - "infra/**"
-      - "workers/**"
-      - "migrations/d1/**"
-      - "mise.toml"
-      - "scripts/infra-*.sh"
-      - "scripts/api-*.sh"
-      - "scripts/workers-*.sh"
-      - "scripts/*-deploy.sh"
-      - ".github/workflows/workers.yml"
+  # Manual only: nothing runs automatically. Pick any branch under
+  # "Use workflow from" when starting the run.
+  workflow_dispatch:
 
 jobs:
   workers:
