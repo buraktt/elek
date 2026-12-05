@@ -39,7 +39,7 @@ to the R2 bucket; clients read the objects from the assets host.
 | Vectorize indexes `elek-<env>-questions` and `elek-<env>-votes` | `infra/main.tf` (`terraform_data` + `wrangler vectorize`, the provider has no index resource) |
 | R2 bucket `elek-<env>-assets` and its custom domain | `infra/main.tf` (`cloudflare_r2_bucket`, `cloudflare_r2_custom_domain`) |
 | DNS records of the Workers | Cloudflare, from each `wrangler.jsonc` Custom Domain; `infra/main.tf` only with `dns_mode = "workers_dev"` |
-| Worker secrets (`cloudflare_api_token`, `session_secret`, `qdrant_*`, ...) | the account Secrets Store (one per account; id is the `secrets_store_id` input, names are `<env>_<name>`); values written by `scripts/secrets-store-sync.sh` from `secrets/<env>/`, never in OpenTofu state |
+| Worker secrets (`ELEK_<ENV>_*`, shared `MAILJET_*`) | the account Secrets Store (one per account; id is the `secrets_store_id` input, names are `ELEK_<ENV>_<NAME>` or unprefixed for values shared by both environments); values written by `scripts/secrets-store-sync.sh` from `secrets/<env>/` and `secrets/shared/`, never in OpenTofu state |
 | Account id and D1 ids in `wrangler.jsonc` | `scripts/wrangler-bind.mjs` in the deploy workflow, from `tofu output` |
 | Worker scripts, routes and custom domains | each `wrangler.jsonc` + `wrangler deploy` |
 
@@ -95,24 +95,23 @@ environment (`env.staging`, `env.prod`). The account id and D1 database ids are
 placeholders in git; `scripts/wrangler-bind.mjs` writes the real values in the CI
 checkout only. Secrets are never in git or in OpenTofu state. The Workers bind
 them through `secrets_store_secrets` to the account Secrets Store, with names
-prefixed per environment (`<env>_<name>`), which
-`scripts/secrets-store-sync.sh` fills from `secrets/<env>/` on the operator's machine.
+prefixed per environment (`ELEK_<ENV>_<NAME>`; the Mailjet values are shared and
+unprefixed), which `scripts/secrets-store-sync.sh` fills from `secrets/<env>/`
+and `secrets/shared/` on the operator's machine.
 
 | Name | Where | Purpose |
 | --- | --- | --- |
 | `DATA_DB` | api and admin-api binding | Data D1 |
 | `CONTROL_DB` | api and admin-api binding | Control D1 (admin accounts and sessions) |
-| `SESSION_SECRET` | admin-api secret | Signing the `session` cookie |
-| `QDRANT_API_KEY`, `QDRANT_HOSTNAME` | admin-api secrets | Qdrant (similar questions) |
+| `SESSION_SECRET` (store `ELEK_<ENV>_SESSION_SECRET`) | admin-api secret | Signing the `session` cookie |
+| `QDRANT_API_KEY`, `QDRANT_HOSTNAME` (store `ELEK_<ENV>_*`) | admin-api secrets | Qdrant (similar questions) |
 | `QDRANT_TLS_ENABLED`, `ENVIRONMENT` | admin-api vars | Qdrant scheme; environment name |
-| `CLOUDFLARE_API_TOKEN` | api secret | Vectorize REST calls (GitHub secret `VECTORIZE_API_TOKEN`) |
-| `CLOUDFLARE_ACCOUNT_ID` | api var | Account that owns the indexes (bound in CI) |
-| `VECTORIZE_USERS_INDEX` / `VECTORIZE_QUESTIONS_INDEX` | api vars | Index names (`elek-<env>-votes`, `elek-<env>-questions`) |
+| `VECTORIZE_USERS`, `VECTORIZE_QUESTIONS` | api bindings | Vectorize indexes (`elek-<env>-votes`, `elek-<env>-questions`); no API token needed |
 | `ENVIRONMENT`, `ADMIN_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_PUBLIC_URL` | api vars | Environment, browser origin, R2 presigning and the public assets host |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api secrets | R2 S3 credentials for presigned URLs |
-| `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID` | api secrets | Access-token keys and OAuth audiences |
-| `EMBEDDINGS_URL`, `EMBEDDINGS_MODEL` | api secrets | Question embedding endpoint |
-| `MAILJET_*`, `FCM_SERVICE_ACCOUNT_JSON` | api secrets | Optional email and push |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (store `ELEK_<ENV>_*`) | api secrets | R2 S3 credentials for presigned URLs |
+| `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID` (store `ELEK_<ENV>_*`) | api secrets | Access-token keys and OAuth audiences |
+| `EMBEDDINGS_URL`, `EMBEDDINGS_MODEL` (store `ELEK_<ENV>_*`) | api secrets | Question embedding endpoint |
+| `MAILJET_*` (shared), `FCM_SERVICE_ACCOUNT_JSON` (store `ELEK_<ENV>_*`) | api secrets | Optional email and push |
 
 Every other API variable in `.env.example` keeps its name;
 `workers/api/src/core.ts` (`Env`) is the list the Worker reads.
@@ -120,8 +119,8 @@ Every other API variable in `.env.example` keeps its name;
 ## Cloudflare clients
 
 `workers/api/src/d1.ts` is the only data-layer module; it wraps the bindings.
-Vectorize is called over REST from `workers/api/src/services.ts`. Do not add a
-second HTTP client.
+Vectorize is called through its Worker binding from `workers/api/src/services.ts`.
+Do not add a second HTTP client.
 
 ```ts
 const users = await queryAll<UserRow>(env, "SELECT * FROM users WHERE id = ?", [id]);

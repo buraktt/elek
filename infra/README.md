@@ -126,9 +126,14 @@ Not managed here, on purpose: the secret values never go through OpenTofu, so th
 never reach the state. Cloudflare allows one Secrets Store per account, so the
 store is not a resource either: its id is the `secrets_store_id` input of each
 environment. Both environments share the store and namespace their secrets as
-`<env>_<name>` (`staging_jwt_private_key`, `prod_jwt_private_key`).
-`scripts/secrets-store-sync.sh <env>` writes the values from `secrets/<env>/` once
-the infrastructure is applied.
+`ELEK_<ENV>_<NAME>` (`ELEK_STAGING_JWT_PRIVATE_KEY`); the Mailjet values are the
+same for both and stay unprefixed. `scripts/secrets-store-sync.sh <env>` writes
+the values from `secrets/<env>/` and `secrets/shared/` once the infrastructure is
+applied.
+
+The R2 S3 credentials stay operator-supplied: API tokens created for R2 return
+401 from the S3 API (verified with the documented bucket-scoped policy), so the
+sync script is what fills `ELEK_<ENV>_S3_ACCESS_KEY_ID` and its secret.
 
 ### DNS
 

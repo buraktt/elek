@@ -9,7 +9,7 @@ response bodies, so the iOS and Android apps do not change.
   admin users and sessions. Schema: every `migrations/d1/NNNN_data*.sql` and
   `NNNN_control*.sql` file, applied in numeric order.
 - **Vectors**: Cloudflare Vectorize, product-wide (one index for user similarity,
-  one for question similarity) instead of Qdrant. Auth uses `CLOUDFLARE_API_TOKEN`.
+  one for question similarity) instead of Qdrant, through the Worker binding.
 - **Admin**: a separate Worker, `workers/admin-api`; the SPA is `admin/`.
 - **Infrastructure**: OpenTofu in `infra/`.
 

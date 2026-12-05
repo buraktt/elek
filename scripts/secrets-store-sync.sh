@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Write secrets/<env>/<NAME> into the account Secrets Store, the store both
-# Workers bind through secrets_store_secrets. The account has one store (a beta
-# limit), so names carry the environment prefix: <env>_<name>. Run by an
-# operator from a machine that has the files; CI never sees these values.
+# Write secrets/<env>/* into the account Secrets Store, the store both Workers
+# bind through secrets_store_secrets. The account has one store (a beta limit),
+# so names carry the environment prefix: ELEK_<ENV>_<NAME>. secrets/shared/* is
+# written unprefixed: those values (Mailjet) are the same for every environment.
+# Run by an operator from a machine that has the files; CI never sees them.
 #
 # Usage: scripts/secrets-store-sync.sh <staging|prod>
 #   CLOUDFLARE_ACCOUNT_ID  account id
 #   CLOUDFLARE_API_TOKEN   token with Secrets Store Write
 #   STORE_ID               store id; read from `tofu output` when unset
 #
-# Each file becomes <env>_<lowercase file name>. An existing secret gets the new
-# value (PATCH); a missing one is created (POST). An empty file never touches an
-# existing value, and creates the secret only when it is missing: a bound secret
-# must exist before wrangler deploys and the store rejects empty values, so the
-# value is the `unset` sentinel, which both Workers' `optional()` reads back as
-# unset. Values are never printed.
+# An existing secret gets the new value (PATCH); a missing one is created (POST).
+# An empty file never touches an existing value, and creates the secret only when
+# it is missing: a bound secret must exist before wrangler deploys and the store
+# rejects empty values, so the value is the `unset` sentinel, which both Workers'
+# `optional()` reads back as unset. Values are never printed.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -57,17 +57,16 @@ status="$(curl_auth -o "$resp" -w '%{http_code}' "$base?per_page=100")"
 existing="$(jq -r '.result[] | select(.status != "deleted") | "\(.name) \(.id)"' "$resp")"
 
 synced=0
-for file in "secrets/$env"/*; do
-  [ -f "$file" ] || continue
-  upper="$(basename "$file")"
-  [[ "$upper" =~ ^[A-Z][A-Z0-9_]*$ ]] || die "secret file name must be UPPER_SNAKE_CASE: $upper"
-  name="${env}_$(printf '%s' "$upper" | tr '[:upper:]' '[:lower:]')"
 
+# sync_file <path> <secret name>: create when missing, patch when present; an
+# empty file leaves an existing value alone and seeds the sentinel otherwise.
+sync_file() {
+  local file="$1" name="$2" id status verb
   id="$(printf '%s\n' "$existing" | awk -v n="$name" '$1 == n { print $2 }')"
   if [ ! -s "$file" ]; then
     if [ -n "$id" ]; then
       echo "skipped $name (empty file, value kept)"
-      continue
+      return
     fi
     jq -n --arg name "$name" --arg value "$UNSET" \
       '[{name: $name, value: $value, scopes: ["workers"]}]' > "$body"
@@ -78,7 +77,7 @@ for file in "secrets/$env"/*; do
     esac
     echo "created $name (unset)"
     synced=$((synced + 1))
-    continue
+    return
   fi
   if [ -n "$id" ]; then
     jq -n --rawfile value "$file" '{value: ($value | rtrimstr("\n")), scopes: ["workers"]}' > "$body"
@@ -90,13 +89,28 @@ for file in "secrets/$env"/*; do
     status="$(curl_auth -X POST --data-binary "@$body" -o "$resp" -w '%{http_code}' "$base")"
     verb=created
   fi
-
   case "$status" in
     2??) jq -e '.success == true' "$resp" >/dev/null || die "$verb $name: API reported failure: $(api_error)" ;;
     *) die "$verb $name failed (HTTP $status): $(api_error)" ;;
   esac
   echo "$verb $name"
   synced=$((synced + 1))
+}
+
+prefix="ELEK_$(printf '%s' "$env" | tr '[:lower:]' '[:upper:]')_"
+for file in "secrets/$env"/*; do
+  [ -f "$file" ] || continue
+  upper="$(basename "$file")"
+  [[ "$upper" =~ ^[A-Z][A-Z0-9_]*$ ]] || die "secret file name must be UPPER_SNAKE_CASE: $upper"
+  sync_file "$file" "${prefix}${upper}"
+done
+
+# Shared values (Mailjet) are the same for every environment: no prefix.
+for file in "secrets/shared"/*; do
+  [ -f "$file" ] || continue
+  upper="$(basename "$file")"
+  [[ "$upper" =~ ^[A-Z][A-Z0-9_]*$ ]] || die "shared secret file name must be UPPER_SNAKE_CASE: $upper"
+  sync_file "$file" "$upper"
 done
 
 echo "synced $synced secret(s) for $env"

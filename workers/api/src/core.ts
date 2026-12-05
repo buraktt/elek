@@ -14,24 +14,20 @@ export interface Vars {
   DATA_DB: D1Database;
   /** dev | prod. */
   ENVIRONMENT: string;
-  /** Cloudflare account that owns the Vectorize indexes. */
-  CLOUDFLARE_ACCOUNT_ID: string;
   /** S3 bucket for uploads (presigned URLs). */
   S3_ENDPOINT?: string;
   S3_REGION?: string;
   S3_BUCKET_NAME?: string;
   S3_PUBLIC_URL?: string;
   /** Vectorize indexes. Vectors are shared: user similarity compares every user. */
-  VECTORIZE_USERS_INDEX?: string;
-  VECTORIZE_QUESTIONS_INDEX?: string;
+  VECTORIZE_USERS: Vectorize;
+  VECTORIZE_QUESTIONS: Vectorize;
   /** Origin allowed to call the API from a browser (the admin SPA). */
   ADMIN_ORIGIN?: string;
 }
 
 /** Secrets from the account Secrets Store, read on every request (see secrets.ts). */
 export interface Secrets {
-  /** Vectorize token. Unset: vector calls answer 503. */
-  CLOUDFLARE_API_TOKEN?: string;
   /** PEM RSA keys of the access tokens. Required. */
   JWT_PRIVATE_KEY: string;
   JWT_PUBLIC_KEY: string;
@@ -68,7 +64,6 @@ export function configured(value: string | undefined, name: string): string {
 
 export const ACCESS_TOKEN_TTL_SECONDS = 5 * 60;
 export const REFRESH_TOKEN_TTL_DAYS = 30;
-export const DEFAULT_VECTORIZE_USERS_INDEX = "elek-dev-votes";
 
 /**
  * ApiError carries the HTTP status and the machine-readable code of the answer.

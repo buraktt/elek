@@ -20,69 +20,24 @@ export interface VectorizeMatch {
 
 export type VectorizeIndex = "users" | "questions";
 
-export const DEFAULT_VECTORIZE_USERS_INDEX = "elek-dev-votes";
-export const DEFAULT_VECTORIZE_QUESTIONS_INDEX = "elek-dev-questions";
 /** Shared namespace: one product-wide vector space per index. */
 export const SHARED_NAMESPACE = "";
 
-export function usersIndex(env: Env): string {
-  return env.VECTORIZE_USERS_INDEX ?? DEFAULT_VECTORIZE_USERS_INDEX;
+function indexOf(env: Env, index: VectorizeIndex): Vectorize {
+  return index === "users" ? env.VECTORIZE_USERS : env.VECTORIZE_QUESTIONS;
 }
 
-export function questionsIndex(env: Env): string {
-  return env.VECTORIZE_QUESTIONS_INDEX ?? DEFAULT_VECTORIZE_QUESTIONS_INDEX;
-}
-
-function indexName(env: Env, index: VectorizeIndex): string {
-  return index === "users" ? usersIndex(env) : questionsIndex(env);
-}
-
-function vectorizeUrl(env: Env, index: VectorizeIndex, action: string): string {
-  return `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/vectorize/v2/indexes/${indexName(
-    env,
-    index,
-  )}/${action}`;
-}
-
-interface VectorizeEnvelope {
-  success?: boolean;
-  errors?: Array<{ message?: string }>;
-  result?: {
-    matches?: Array<{ id?: unknown; score?: unknown; metadata?: unknown }>;
-    count?: number;
-  };
-}
-
-/** `body` may already be serialized: the upsert endpoint takes NDJSON, not JSON. */
-async function vectorizeFetch(
-  env: Env,
-  index: VectorizeIndex,
-  action: string,
-  body: unknown,
-): Promise<VectorizeEnvelope> {
-  const response = await fetch(vectorizeUrl(env, index, action), {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${configured(env.CLOUDFLARE_API_TOKEN, "CLOUDFLARE_API_TOKEN")}`,
-      "content-type": "application/json",
-    },
-    body: typeof body === "string" ? body : JSON.stringify(body),
-  });
-  const text = await response.text();
-  let envelope: VectorizeEnvelope = {};
+/** One binding call, surfacing a Vectorize failure as a 502. */
+async function call<T>(index: VectorizeIndex, run: () => Promise<T>): Promise<T> {
   try {
-    envelope = text.length > 0 ? (JSON.parse(text) as VectorizeEnvelope) : {};
-  } catch {
-    throw new ApiError(502, `vectorize: invalid JSON response (${response.status})`);
+    return await run();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new ApiError(502, `vectorize: ${message} (${index} index)`);
   }
-  const message = envelope.errors?.find((error) => error.message)?.message;
-  if (!response.ok || envelope.success === false || message !== undefined) {
-    throw new ApiError(502, `vectorize: ${message ?? `status ${response.status}`}`);
-  }
-  return envelope;
 }
 
-/** Upsert vectors (NDJSON `{"id":..,"values":..,"metadata":..}`). */
+/** Upsert vectors into the shared namespace of one index. */
 export async function upsertVectors(
   env: Env,
   index: VectorizeIndex,
@@ -91,17 +46,14 @@ export async function upsertVectors(
   if (vectors.length === 0) {
     return 0;
   }
-  const ndjson = vectors
-    .map((vector) =>
-      JSON.stringify({
-        id: vector.id,
-        values: vector.values,
-        ...(vector.metadata === undefined ? {} : { metadata: vector.metadata }),
-      }),
-    )
-    .join("\n");
-  const envelope = await vectorizeFetch(env, index, "upsert", ndjson);
-  return envelope.result?.count ?? vectors.length;
+  const payload = vectors.map((vector) => ({
+    id: vector.id,
+    namespace: SHARED_NAMESPACE,
+    values: vector.values,
+    ...(vector.metadata === undefined ? {} : { metadata: vector.metadata }),
+  })) as VectorizeVector[];
+  await call(index, () => indexOf(env, index).upsert(payload));
+  return vectors.length;
 }
 
 export async function queryVectors(
@@ -111,14 +63,15 @@ export async function queryVectors(
   topK: number,
   filter?: Record<string, unknown>,
 ): Promise<VectorizeMatch[]> {
-  const envelope = await vectorizeFetch(env, index, "query", {
-    vector,
-    topK,
-    returnValues: false,
-    returnMetadata: "all",
-    ...(filter === undefined ? {} : { filter }),
-  });
-  return (envelope.result?.matches ?? [])
+  const result = await call(index, () =>
+    indexOf(env, index).query(vector, {
+      topK,
+      returnValues: false,
+      returnMetadata: "all",
+      ...(filter === undefined ? {} : { filter: filter as VectorizeQueryOptions["filter"] }),
+    }),
+  );
+  return (result.matches ?? [])
     .filter((match) => typeof match.id === "string" && typeof match.score === "number")
     .map((match) => ({
       id: String(match.id),
@@ -131,8 +84,8 @@ export async function deleteVectors(env: Env, index: VectorizeIndex, ids: string
   if (ids.length === 0) {
     return 0;
   }
-  const envelope = await vectorizeFetch(env, index, "delete", { ids });
-  return envelope.result?.count ?? ids.length;
+  await call(index, () => indexOf(env, index).deleteByIds(ids));
+  return ids.length;
 }
 
 /** Fetch the stored vector of an id (used to read a user's vote vector back). */
@@ -141,19 +94,8 @@ export async function getVector(env: Env, index: VectorizeIndex, ids: string[]):
   if (ids.length === 0) {
     return found;
   }
-  const response = await fetch(vectorizeUrl(env, index, "get_by_ids"), {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${configured(env.CLOUDFLARE_API_TOKEN, "CLOUDFLARE_API_TOKEN")}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ ids }),
-  });
-  if (!response.ok) {
-    throw new ApiError(502, `vectorize: status ${response.status}`);
-  }
-  const body = (await response.json()) as { result?: Array<{ id?: unknown; values?: unknown }> };
-  for (const vector of body.result ?? []) {
+  const result = await call(index, () => indexOf(env, index).getByIds(ids));
+  for (const vector of result) {
     if (typeof vector.id === "string" && Array.isArray(vector.values)) {
       found.set(vector.id, vector.values.map((value) => Number(value)));
     }

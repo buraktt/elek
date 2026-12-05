@@ -7,6 +7,9 @@
 # root .env (QDRANT_HOSTNAME, QDRANT_API_KEY) when those are set. A secret that
 # already exists is left alone, so restarts keep the same keys. To reset:
 #   rm -rf .wrangler/state/v3/secrets-store/local-dev
+#
+# Names follow the deployed convention, ELEK_LOCAL_<NAME>; only the Mailjet
+# values are shared and unprefixed, and local dev does not seed them.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
@@ -27,7 +30,7 @@ seed() {
   wr create "$store" --name "$name" --scopes workers --value "$value" >/dev/null
 }
 
-if ! wr list "$store" --per-page 100 2>/dev/null | grep -w -- jwt_private_key >/dev/null; then
+if ! wr list "$store" --per-page 100 2>/dev/null | grep -w -- ELEK_LOCAL_JWT_PRIVATE_KEY >/dev/null; then
   echo "==> generating dev-only JWT key pair"
   read -r jwt_private jwt_public < <(node -e '
 const { generateKeyPairSync } = require("node:crypto");
@@ -39,18 +42,17 @@ const { privateKey, publicKey } = generateKeyPairSync("rsa", {
 const b64 = (pem) => Buffer.from(pem, "utf8").toString("base64");
 console.log(b64(privateKey) + " " + b64(publicKey));
 ')
-  seed jwt_private_key "$jwt_private"
-  seed jwt_public_key "$jwt_public"
+  seed ELEK_LOCAL_JWT_PRIVATE_KEY "$jwt_private"
+  seed ELEK_LOCAL_JWT_PUBLIC_KEY "$jwt_public"
 fi
 
-seed cloudflare_api_token "local-dev-token"
-seed google_client_id "local-dev-google-client"
-seed apple_client_id "local-dev-apple-client"
-seed session_secret "$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
+seed ELEK_LOCAL_GOOGLE_CLIENT_ID "local-dev-google-client"
+seed ELEK_LOCAL_APPLE_CLIENT_ID "local-dev-apple-client"
+seed ELEK_LOCAL_SESSION_SECRET "$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
 
 if [ -n "${QDRANT_HOSTNAME:-}" ]; then
-  seed qdrant_hostname "$QDRANT_HOSTNAME"
+  seed ELEK_LOCAL_QDRANT_HOSTNAME "$QDRANT_HOSTNAME"
 fi
 if [ -n "${QDRANT_API_KEY:-}" ]; then
-  seed qdrant_api_key "$QDRANT_API_KEY"
+  seed ELEK_LOCAL_QDRANT_API_KEY "$QDRANT_API_KEY"
 fi

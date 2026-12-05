@@ -29,7 +29,6 @@ async function readSecrets(bindings: Bindings): Promise<Secrets> {
   const [
     JWT_PRIVATE_KEY,
     JWT_PUBLIC_KEY,
-    CLOUDFLARE_API_TOKEN,
     GOOGLE_CLIENT_ID,
     APPLE_CLIENT_ID,
     S3_ACCESS_KEY_ID,
@@ -44,7 +43,6 @@ async function readSecrets(bindings: Bindings): Promise<Secrets> {
   ] = await Promise.all([
     bindings.JWT_PRIVATE_KEY.get(),
     bindings.JWT_PUBLIC_KEY.get(),
-    optional("CLOUDFLARE_API_TOKEN", bindings.CLOUDFLARE_API_TOKEN),
     optional("GOOGLE_CLIENT_ID", bindings.GOOGLE_CLIENT_ID),
     optional("APPLE_CLIENT_ID", bindings.APPLE_CLIENT_ID),
     optional("S3_ACCESS_KEY_ID", bindings.S3_ACCESS_KEY_ID),
@@ -60,7 +58,6 @@ async function readSecrets(bindings: Bindings): Promise<Secrets> {
   return {
     JWT_PRIVATE_KEY,
     JWT_PUBLIC_KEY,
-    CLOUDFLARE_API_TOKEN,
     GOOGLE_CLIENT_ID,
     APPLE_CLIENT_ID,
     S3_ACCESS_KEY_ID,

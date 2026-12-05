@@ -100,24 +100,14 @@ describe("vector folding", () => {
 });
 
 describe("Vectorize round trip", () => {
-  /**
-   * The fake Vectorize answers `upsert` with a count and keeps nothing, so the
-   * written vector is read back from the recorded request (the NDJSON body of a
-   * one-vector upsert parses as JSON).
-   */
+  /** The vector handed to the last `upsert` binding call. */
   function lastUpsert(): { id: string; values: number[] } {
-    for (let index = world.requests.length - 1; index >= 0; index -= 1) {
-      const request = world.requests[index];
-      if (request !== undefined && request.url.endsWith("/upsert")) {
-        // `upsertVectors` builds an NDJSON line and the Vectorize client
-        // JSON-stringifies its argument, so the fake records a JSON string for a
-        // one-vector upsert. Accept both shapes: the object is what the endpoint
-        // has to receive.
-        const body =
-          typeof request.body === "string"
-            ? (JSON.parse(request.body) as { id: string; values: number[] })
-            : (request.body as { id: string; values: number[] });
-        return body;
+    for (let index = world.vectorizeCalls.length - 1; index >= 0; index -= 1) {
+      const call = world.vectorizeCalls[index];
+      if (call !== undefined && call.action === "upsert") {
+        const [vector] = call.payload as Array<{ id: string; values: number[] }>;
+        assert.ok(vector !== undefined, "upsert carried no vector");
+        return vector;
       }
     }
     throw new Error("no vector upsert was recorded");
@@ -150,20 +140,19 @@ describe("Vectorize round trip", () => {
   });
 
   it("logs a Vectorize failure instead of failing the vote", async () => {
-    const original = globalThis.fetch;
-    const before = world.requests.length;
-    globalThis.fetch = (() => Promise.reject(new Error("vectorize is down"))) as typeof fetch;
+    const before = world.vectorizeCalls.length;
+    world.failVectorize = true;
     try {
       await updateUserVectorQuietly(env, "user-c", "question-1", "choice-2");
     } finally {
-      globalThis.fetch = original;
+      world.failVectorize = false;
     }
-    assert.equal(world.requests.length, before);
+    assert.equal(world.vectorizeCalls.length, before);
   });
 
   it("does not touch the index for a skip", async () => {
-    const before = world.requests.length;
+    const before = world.vectorizeCalls.length;
     await updateUserVectorQuietly(env, "user-d", "question-1", "");
-    assert.equal(world.requests.length, before);
+    assert.equal(world.vectorizeCalls.length, before);
   });
 });
