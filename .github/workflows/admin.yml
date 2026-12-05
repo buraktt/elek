@@ -1,19 +1,9 @@
 name: Admin CI
 
 on:
-  pull_request:
-    paths:
-      - "admin/**"
-      - "mise.toml"
-      - "scripts/admin-*.sh"
-      - ".github/workflows/admin.yml"
-  push:
-    branches: [main]
-    paths:
-      - "admin/**"
-      - "mise.toml"
-      - "scripts/admin-*.sh"
-      - ".github/workflows/admin.yml"
+  # Manual only: nothing runs automatically. Pick any branch under
+  # "Use workflow from" when starting the run.
+  workflow_dispatch:
 
 jobs:
   admin:

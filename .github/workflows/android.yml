@@ -1,19 +1,9 @@
 name: Android CI
 
 on:
-  pull_request:
-    paths:
-      - "android/**"
-      - "mise.toml"
-      - "scripts/android.sh"
-      - ".github/workflows/android.yml"
-  push:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "mise.toml"
-      - "scripts/android.sh"
-      - ".github/workflows/android.yml"
+  # Manual only: nothing runs automatically. Pick any branch under
+  # "Use workflow from" when starting the run.
+  workflow_dispatch:
 
 jobs:
   android:

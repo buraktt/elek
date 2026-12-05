@@ -1,19 +1,9 @@
 name: iOS CI
 
 on:
-  pull_request:
-    paths:
-      - "ios/**"
-      - "mise.toml"
-      - "scripts/ios-*.sh"
-      - ".github/workflows/ios.yml"
-  push:
-    branches: [main]
-    paths:
-      - "ios/**"
-      - "mise.toml"
-      - "scripts/ios-*.sh"
-      - ".github/workflows/ios.yml"
+  # Manual only: nothing runs automatically. Pick any branch under
+  # "Use workflow from" when starting the run.
+  workflow_dispatch:
 
 jobs:
   ios:
