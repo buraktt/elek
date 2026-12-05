@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
+import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { CategoryListItem } from "@/lib/api/categories";
 import {
@@ -205,20 +206,20 @@ function ModerateTransferContent() {
       <div>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <Button onClick={handleBack} variant="ghost" className="p-2 hover:bg-gray-700">
+            <Button onClick={handleBack} variant="ghost" size="icon">
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <Shield className="w-8 h-8 text-orange-600" />
+            <Shield className="w-8 h-8 text-warning" />
             <Heading>Moderate Transfer</Heading>
           </div>
           {unmoderatedCount !== null && (
-            <div className="flex items-center gap-2 px-3 py-1 bg-orange-600 rounded-full text-sm font-medium">
-              <HelpCircle size={16} />
-              <span>{unmoderatedCount} remaining</span>
-            </div>
+            <Badge variant="warning">
+              <HelpCircle className="size-3" />
+              {unmoderatedCount} remaining
+            </Badge>
           )}
         </div>
-        <p className="text-gray-400">Review and moderate questions for transfer</p>
+        <p className="text-ink-soft">Review and moderate questions for transfer</p>
       </div>
 
       {/* Error Messages */}
@@ -230,8 +231,8 @@ function ModerateTransferContent() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-orange-600" />
-                <span className="text-gray-400">Loading question...</span>
+                <Loader className="w-5 h-5 animate-spin text-warning" />
+                <span className="text-ink-faint">Loading question...</span>
               </div>
             </div>
           ) : question ? (
@@ -249,12 +250,9 @@ function ModerateTransferContent() {
             </div>
           ) : (
             <div className="py-12 text-center">
-              <Shield className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-400">No questions available for moderation</p>
-              <Button
-                onClick={handleBack}
-                className="mt-4 bg-gray-600 hover:bg-gray-700 text-white"
-              >
+              <Shield className="w-12 h-12 text-ink-faint mx-auto mb-4" />
+              <p className="text-ink-soft">No questions available for moderation</p>
+              <Button onClick={handleBack} variant="outline" className="mt-4">
                 Back to Questions
               </Button>
             </div>
@@ -312,7 +310,7 @@ function ModerateTransferContent() {
 function ModerateTransferPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <ModerateTransferContent />
       </div>
     </ProtectedRoute>
@@ -345,37 +343,33 @@ function QuestionModerationCard({
   getCategoryLabel,
 }: QuestionModerationCardProps) {
   return (
-    <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+    <div className="p-4 bg-surface-muted rounded-lg">
       <div className="space-y-4">
         <div>
           <div className="flex items-start justify-between mb-2">
-            <h4 className="font-semibold text-gray-900 dark:text-gray-100">{text}</h4>
+            <h4 className="font-semibold text-ink">{text}</h4>
             <span>
               {score !== undefined && (
-                <span className="text-sm text-gray-500 dark:text-gray-400">
-                  Score: {(score * 100).toFixed(1)}%
-                </span>
+                <span className="text-sm text-ink-soft">Score: {(score * 100).toFixed(1)}%</span>
               )}
-              <span className="ml-6 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                {getCategoryLabel(category)}
-              </span>
+              <Badge className="ml-6">{getCategoryLabel(category)}</Badge>
             </span>
           </div>
           {choices && choices.length > 0 && (
             <div className="space-y-2 mb-4">
               {choices.map((choice, index) => (
                 <div key={choice._id} className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[20px]">
+                  <span className="text-sm font-medium text-ink-soft min-w-[20px]">
                     {String.fromCharCode(65 + index)}.
                   </span>
-                  <span className="text-gray-700 dark:text-gray-300">{choice.text}</span>
+                  <span className="text-ink">{choice.text}</span>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between pt-4 border-t border-line">
           <div className="flex gap-3 flex-wrap">
             {(
               ["later", "delete", "redact", "enrich", "rephrase", "label"] as ModerationLabel[]
@@ -385,20 +379,14 @@ function QuestionModerationCard({
                 onClick={() => onLabelToggle(label)}
                 variant={selectedLabels.includes(label) ? "default" : "outline"}
                 className={`capitalize ${
-                  selectedLabels.includes(label)
-                    ? "bg-orange-600 hover:bg-orange-700 text-white"
-                    : ""
+                  selectedLabels.includes(label) ? "bg-warning text-on-solid hover:bg-warning" : ""
                 }`}
               >
                 {label}
               </Button>
             ))}
           </div>
-          <Button
-            onClick={onSave}
-            disabled={saving || selectedLabels.length === 0}
-            className="bg-orange-600 hover:bg-orange-700 text-white"
-          >
+          <Button onClick={onSave} disabled={saving || selectedLabels.length === 0}>
             {saving ? (
               <>
                 <Loader className="w-4 h-4 animate-spin mr-2" />

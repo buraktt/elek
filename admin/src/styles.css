@@ -1,43 +1,128 @@
 @config "../tailwind.config.js";
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
+/*
+ * One palette for the whole admin app.
+ *
+ * Every surface, border and text color comes from a token below, so a page
+ * never picks a raw Tailwind hue and dark mode needs no dark-mode utility
+ * classes: the --elek-* variables are simply overridden on the dark root class.
+ *
+ * Tokens: canvas, surface, surface-muted, line, ink, ink-soft, ink-faint,
+ * accent, accent-hover, accent-soft, accent-ink, on-solid, success,
+ * success-soft, danger, danger-soft, warning, warning-soft.
+ */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --color-canvas: var(--elek-canvas);
+  --color-surface: var(--elek-surface);
+  --color-surface-muted: var(--elek-surface-muted);
+  --color-line: var(--elek-line);
+  --color-ink: var(--elek-ink);
+  --color-ink-soft: var(--elek-ink-soft);
+  --color-ink-faint: var(--elek-ink-faint);
+  --color-accent: var(--elek-accent);
+  --color-accent-hover: var(--elek-accent-hover);
+  --color-accent-soft: var(--elek-accent-soft);
+  --color-accent-ink: var(--elek-accent-ink);
+  --color-on-solid: var(--elek-on-solid);
+  --color-success: var(--elek-success);
+  --color-success-soft: var(--elek-success-soft);
+  --color-danger: var(--elek-danger);
+  --color-danger-soft: var(--elek-danger-soft);
+  --color-warning: var(--elek-warning);
+  --color-warning-soft: var(--elek-warning-soft);
 }
 
-html {
-  height: 100%;
-  background-color: #f8fafc; /* slate-50 */
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-}
+@layer base {
+  :root {
+    color-scheme: light;
 
-html.dark {
-  color-scheme: dark;
-  background-color: #020617; /* slate-950 */
-}
+    --elek-canvas: #f7f8fa;
+    --elek-surface: #ffffff;
+    --elek-surface-muted: #f1f3f5;
+    --elek-line: #e4e7eb;
+    --elek-ink: #111827;
+    --elek-ink-soft: #4b5563;
+    --elek-ink-faint: #6b7280;
+    --elek-accent: #0e7490;
+    --elek-accent-hover: #155e75;
+    --elek-accent-soft: #ecfeff;
+    --elek-accent-ink: #0e7490;
+    --elek-on-solid: #ffffff;
+    --elek-success: #15803d;
+    --elek-success-soft: #f0fdf4;
+    --elek-danger: #b91c1c;
+    --elek-danger-soft: #fef2f2;
+    --elek-warning: #b45309;
+    --elek-warning-soft: #fffbeb;
+  }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: #f8fafc; /* slate-50 */
-  color: #111827; /* gray-900 */
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell",
-    "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  html.dark {
+    color-scheme: dark;
 
-html.dark body {
-  background-color: #020617; /* slate-950 */
-  color: #e2e8f0; /* slate-200 for readability */
-}
+    --elek-canvas: #0b1220;
+    --elek-surface: #111827;
+    --elek-surface-muted: #1b2333;
+    --elek-line: #232f42;
+    --elek-ink: #e5e7eb;
+    --elek-ink-soft: #9ca3af;
+    --elek-ink-faint: #7c8698;
+    --elek-accent: #22d3ee;
+    --elek-accent-hover: #67e8f9;
+    --elek-accent-soft: #0f3a44;
+    --elek-accent-ink: #67e8f9;
+    --elek-on-solid: #0b1220;
+    --elek-success: #4ade80;
+    --elek-success-soft: #10281a;
+    --elek-danger: #f87171;
+    --elek-danger-soft: #2c1214;
+    --elek-warning: #fbbf24;
+    --elek-warning-soft: #2a2110;
+  }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--elek-canvas);
+    color: var(--elek-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* One focus indicator everywhere; no per-element ring stacks. */
+  :focus-visible {
+    outline: 2px solid var(--elek-accent);
+    outline-offset: 2px;
+  }
+
+  /* Form controls show the accent border plus one soft halo instead of an outline. */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--elek-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--elek-accent) 20%, transparent);
+  }
+
+  select,
+  input,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  code {
+    font-family: var(--font-mono);
+  }
 }

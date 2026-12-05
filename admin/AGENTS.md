@@ -58,8 +58,38 @@ Use the shared components in `src/components/ui/`:
   `onIsActiveChange`, `role`/`onRoleChange` + `availableRoles`, `category`/
   `onCategoryChange` + `availableCategories`, `platform`/`onPlatformChange` +
   `availablePlatforms`, plus `searchPlaceholder` and `onClearFilters`.
-- `Button`, `Input`, `Card`, `Pagination`, `Heading`, `BackButton`, `TagsInput`.
+- `Button`, `Input`, `Select`, `Textarea`, `Card`, `Badge`, `Pagination`,
+  `Heading`, `BackButton`, `TagsInput`.
 - Merge classes with `cn()` from `@/lib/utils`.
+
+## Styling
+
+The palette is defined once, in `src/styles.css` (`@theme` + `--elek-*`
+variables), and exposed as Tailwind tokens. Use the tokens; never a raw Tailwind
+hue and never a `dark:` variant.
+
+| Token                                                             | Use                                                                                                                       |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `canvas`                                                          | page background                                                                                                           |
+| `surface`                                                         | cards, bars, inputs                                                                                                       |
+| `surface-muted`                                                   | muted rows, hover fills, inner panels                                                                                     |
+| `line`                                                            | every border and divider                                                                                                  |
+| `ink` / `ink-soft` / `ink-faint`                                  | primary / secondary / metadata text                                                                                       |
+| `accent`, `accent-hover`, `accent-soft`, `accent-ink`, `on-solid` | the one accent: `bg-accent text-on-solid` for a filled action, `bg-accent-soft text-accent-ink` for a selected row or tag |
+| `success`, `danger`, `warning` (+ `-soft`)                        | state only, never decoration                                                                                              |
+
+Rules:
+
+- Flat only: no gradients, no shadows. Separation comes from `border-line` and
+  spacing.
+- One accent. A screen has at most one filled accent button; everything else is
+  `variant="outline"` or `variant="ghost"`.
+- Tags and status pills are `<Badge>` with `neutral` (default), `accent`,
+  `success`, `danger` or `warning`.
+- Page header: `<Heading>` plus one `text-ink-soft` subtitle. No icon next to the
+  title.
+- Dark mode is free: the tokens switch on `html.dark`, so a component needs no
+  dark-mode classes of its own.
 
 ## Forms
 
@@ -68,10 +98,10 @@ Use the shared components in `src/components/ui/`:
 3. Order: timestamps → read-only stats → editable fields → success/error message
    above the actions → actions.
 4. Wrap in `<form onSubmit={handleSubmit}>` with `e.preventDefault()`.
-5. Actions row: `border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3`;
-   save button `type="submit"`, `bg-cyan-600 hover:bg-cyan-700 text-white`, with a
-   loading state; cancel button `type="button"`, `variant="outline"`, navigates
-   back to the list page.
+5. Actions row: `border-t border-line pt-6 flex gap-3`; save button
+   `type="submit"` (default variant, no color classes), with a loading state;
+   cancel button `type="button"`, `variant="outline"`, navigates back to the list
+   page; a delete action uses `variant="destructive"`.
 
 ## Auth
 

@@ -1,10 +1,11 @@
+import { Badge } from "@/components/ui/badge";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { FolderOpen, Loader } from "lucide-react";
+import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CreateButton } from "@/components/ui/create-button";
@@ -179,13 +180,10 @@ function CategoriesContent() {
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-3">
-            <FolderOpen className="w-8 h-8 text-cyan-600" />
-            <Heading>Categories Management</Heading>
-          </div>
+          <Heading>Categories Management</Heading>
           <CreateButton text="Create Category" to="/category-create" />
         </div>
-        <p className="text-gray-400">Manage and view all categories in the system</p>
+        <p className="text-ink-soft">Manage and view all categories in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -212,83 +210,59 @@ function CategoriesContent() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading categories...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading categories...</span>
               </div>
             </div>
           ) : categories.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">No categories found matching your criteria</p>
+              <p className="text-ink-soft">No categories found matching your criteria</p>
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        ID
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Label
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Questions
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Votes
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Skips
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Status
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Actions
-                      </th>
+                    <tr className="border-b border-line">
+                      <th className="text-left py-3 px-4 font-semibold text-ink">ID</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Label</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Questions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Votes</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Skips</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Status</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {categories.map((category) => (
                       <tr
                         key={category._id}
-                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                        className="border-b border-line hover:bg-surface-muted transition-colors"
                       >
                         <td className="py-3 px-4">
                           <div className="max-w-xs truncate">
-                            <span className="font-mono text-xs text-gray-600 dark:text-gray-400">
-                              {category._id}
-                            </span>
+                            <span className="font-mono text-xs text-ink-soft">{category._id}</span>
                           </div>
                         </td>
                         <td className="py-3 px-4">
                           <div className="max-w-xs truncate">
-                            <span className="font-medium text-gray-900 dark:text-gray-100">
-                              {category.label}
-                            </span>
+                            <span className="font-medium text-ink">{category.label}</span>
                           </div>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">
-                            {category.questions}
-                          </span>
+                          <span className="text-ink-soft">{category.questions}</span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">{category.votes}</span>
+                          <span className="text-ink-soft">{category.votes}</span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">{category.skips}</span>
+                          <span className="text-ink-soft">{category.skips}</span>
                         </td>
                         <td className="py-3 px-4">
                           {category.isActive ? (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
-                              Active
-                            </span>
+                            <Badge variant="success">Active</Badge>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300">
-                              Inactive
-                            </span>
+                            <Badge>Inactive</Badge>
                           )}
                         </td>
                         <td className="py-3 px-4">
@@ -301,7 +275,7 @@ function CategoriesContent() {
               </div>
 
               {/* Pagination */}
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="mt-6 pt-6 border-t border-line">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
@@ -321,7 +295,7 @@ function CategoriesContent() {
 function CategoriesPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <CategoriesContent />
       </div>
     </ProtectedRoute>

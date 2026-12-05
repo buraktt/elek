@@ -1,30 +1,27 @@
 import { CheckCircle } from "lucide-react";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface SuccessCardProps extends React.HTMLAttributes<HTMLDivElement> {
   success: string;
 }
 
+/** Inline success row, the positive twin of ErrorCard. */
 const SuccessCard = React.forwardRef<HTMLDivElement, SuccessCardProps>(
   ({ className, success, ...props }, ref) => (
-    <Card
+    <div
       ref={ref}
+      role="status"
       className={cn(
-        "border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950",
+        "flex items-center gap-3 rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-sm text-success",
         className,
       )}
       {...props}
     >
-      <CardContent className="pt-6">
-        <div className="flex items-center gap-3 text-green-600 dark:text-green-400">
-          <CheckCircle className="w-5 h-5 flex-shrink-0" />
-          <p>{success}</p>
-        </div>
-      </CardContent>
-    </Card>
+      <CheckCircle className="size-4 shrink-0" />
+      <p>{success}</p>
+    </div>
   ),
 );
 SuccessCard.displayName = "SuccessCard";
