@@ -21,10 +21,11 @@ mise run secrets-check
      `ios/elek.xcodeproj/project.pbxproj`.
    - Android: `versionName` / `versionCode` in
      `android/app/build.gradle.kts`.
-   - API and admin: no version file today.
+   - API: `version` in `workers/api/package.json`.
+   - Admin: no version file today.
 4. Build the release artifact and follow the deploy process in
-   `.agents/docs/releases.md` (Zerops for the API, Xcode archive for iOS,
-   `bundleRelease` for Android, Nitro output for admin).
+   `.agents/docs/releases.md` (`wrangler deploy` for the API and the admin
+   Workers, Xcode archive for iOS, `bundleRelease` for Android).
 
 Checklist:
 

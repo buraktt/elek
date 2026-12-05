@@ -1,0 +1,45 @@
+name: Workers and infrastructure CI
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "workers/**"
+      - "migrations/d1/**"
+      - "mise.toml"
+      - "scripts/infra-*.sh"
+      - "scripts/api-*.sh"
+      - "scripts/workers-*.sh"
+      - "scripts/*-deploy.sh"
+      - ".github/workflows/workers.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "workers/**"
+      - "migrations/d1/**"
+      - "mise.toml"
+      - "scripts/infra-*.sh"
+      - "scripts/api-*.sh"
+      - "scripts/workers-*.sh"
+      - "scripts/*-deploy.sh"
+      - ".github/workflows/workers.yml"
+
+jobs:
+  workers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v3
+      - run: npm --prefix workers/api ci
+      - run: npm --prefix workers/admin-api ci
+      - run: mise run workers-typecheck
+      - run: mise run api-test
+      - run: mise run admin-api-test
+      # OpenTofu: download the cloudflare provider, then check the module.
+      - run: mise run infra-install
+      - name: Check the OpenTofu module
+        working-directory: infra
+        run: |
+          tofu fmt -check -recursive
+          tofu validate

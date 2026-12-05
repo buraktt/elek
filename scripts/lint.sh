@@ -15,7 +15,6 @@ run() {
   fi
 }
 
-run api scripts/api-lint.sh
 if command -v swiftformat >/dev/null 2>&1; then
   run ios scripts/ios-lint.sh
 else
@@ -23,5 +22,6 @@ else
 fi
 run android scripts/android.sh lint
 run admin scripts/admin-lint.sh
+run workers scripts/workers-typecheck.sh
 
 exit $rc

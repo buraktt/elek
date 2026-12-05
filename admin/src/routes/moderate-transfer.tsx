@@ -268,7 +268,7 @@ function ModerateTransferContent() {
           <CardHeader>
             <CardTitle>Similar Questions ({similarQuestions.length})</CardTitle>
             <CardDescription>
-              Questions found in Qdrant collection with similarity scores
+              Questions found in the Vectorize index with similarity scores
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -300,7 +300,7 @@ function ModerateTransferContent() {
           <CardHeader>
             <CardTitle>No Similar Questions Found</CardTitle>
             <CardDescription>
-              No similar questions were found in the Qdrant collection for this question
+              No similar questions were found in the Vectorize index for this question
             </CardDescription>
           </CardHeader>
         </Card>

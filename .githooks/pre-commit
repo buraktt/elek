@@ -12,26 +12,16 @@ git diff --cached --no-ext-diff | gitleaks stdin --no-banner --redact --config .
 
 status=0
 
-go_files=()
 ts_files=()
 kt_files=()
 swift_files=()
 for file in "${staged[@]}"; do
   case "$file" in
-    *.go) go_files+=("$file") ;;
     admin/*.ts|admin/*.tsx|admin/*.js|admin/*.jsx|admin/*.json|admin/*.css|admin/*.md) ts_files+=("$file") ;;
     android/*.kt|android/*.kts) kt_files+=("$file") ;;
     ios/*.swift) swift_files+=("$file") ;;
   esac
 done
-
-if [[ ${#go_files[@]} -gt 0 ]]; then
-  unformatted="$(gofmt -l "${go_files[@]}")"
-  if [[ -n "$unformatted" ]]; then
-    echo "gofmt required for: $unformatted" >&2
-    status=1
-  fi
-fi
 
 if [[ ${#ts_files[@]} -gt 0 && -x admin/node_modules/.bin/prettier ]]; then
   (cd admin && ./node_modules/.bin/prettier --check "${ts_files[@]#admin/}") || status=1
