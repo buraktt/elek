@@ -35,6 +35,8 @@ const USER_ROW = {
   updated_at: Date.UTC(2024, 0, 3, 3, 4, 5),
   profile_image: "https://cdn.example.com/a.png",
   is_profile_image_safe: 0,
+  votes: 5,
+  skips: 2,
 };
 
 test("column helpers convert SQLite values to JSON values", () => {
@@ -73,7 +75,8 @@ test("mapUserDetail maps counters and timestamps", () => {
   assert.equal(detail.isProfileImageSafe, false);
   assert.deepEqual(detail.categories, ["sport", "music"]);
   assert.equal(detail.likes, 4);
-  assert.equal(detail.votes, 0);
+  assert.equal(detail.votes, 5);
+  assert.equal(detail.skips, 2);
   assert.equal(detail.createdAt, "2024-01-02T03:04:05.000Z");
 });
 
@@ -91,7 +94,8 @@ const QUESTION_ROW = {
   updated_at: Date.UTC(2024, 2, 2),
   approved_at: null,
   approved_by: null,
-  target_label: '["redact","later"]',
+  target_label: "history",
+  moderation_labels: '["redact","later"]',
 };
 
 const CHOICE_ROWS = [
@@ -124,8 +128,8 @@ test("mapQuestionListItem and mapQuestionDetail match the old shapes", () => {
 
 test("moderation labels and choices map from question columns", () => {
   assert.deepEqual(readModerationLabels(QUESTION_ROW), ["redact", "later"]);
-  assert.deepEqual(readModerationLabels({ target_label: null }), []);
-  assert.deepEqual(readModerationLabels({ target_label: "not json" }), []);
+  assert.deepEqual(readModerationLabels({ moderation_labels: null }), []);
+  assert.deepEqual(readModerationLabels({ moderation_labels: "not json" }), []);
   assert.deepEqual(normalizeChoices([{ text: "no id" }, null, "skip"]), [{ _id: "", text: "no id", votes: 0 }]);
 });
 

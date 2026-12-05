@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
@@ -6,7 +7,7 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { Loader, Shield } from "lucide-react";
+import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailableProviders, fetchIdentities } from "@/lib/api/identities";
@@ -256,11 +257,8 @@ function IdentitiesContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <Shield className="w-8 h-8 text-cyan-600" />
-          <Heading>Identities Management</Heading>
-        </div>
-        <p className="text-gray-400">Manage user identities and authentication providers</p>
+        <Heading className="mb-2">Identities Management</Heading>
+        <p className="text-ink-soft">Manage user identities and authentication providers</p>
       </div>
 
       {/* Filter Bar */}
@@ -293,68 +291,52 @@ function IdentitiesContent() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading identities...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading identities...</span>
               </div>
             </div>
           ) : identities.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">No identities found matching your criteria</p>
+              <p className="text-ink-soft">No identities found matching your criteria</p>
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Provider
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Identity
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        User ID
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Created
-                      </th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Actions
-                      </th>
+                    <tr className="border-b border-line">
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Provider</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Identity</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">User ID</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Created</th>
+                      <th className="text-right py-3 px-4 font-semibold text-ink">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {identities.map((identity) => (
                       <tr
                         key={identity._id}
-                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                        className="border-b border-line hover:bg-surface-muted transition-colors"
                       >
                         <td className="py-3 px-4">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                            {identity.provider}
-                          </span>
+                          <Badge>{identity.provider}</Badge>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="font-mono text-sm text-gray-900 dark:text-gray-100">
-                            {identity.identity}
-                          </span>
+                          <span className="font-mono text-sm text-ink">{identity.identity}</span>
                         </td>
                         <td className="py-3 px-4">
                           {identity.userName ? (
                             <button
                               onClick={() => navigate({ to: `/user/${identity.user}` })}
-                              className="text-sm text-cyan-400 hover:underline"
+                              className="text-sm text-accent-ink hover:underline"
                             >
                               {identity.userName}
                             </button>
                           ) : (
-                            <span className="font-mono text-sm text-gray-600 dark:text-gray-400">
-                              {identity.user}
-                            </span>
+                            <span className="font-mono text-sm text-ink-soft">{identity.user}</span>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                        <td className="py-3 px-4 text-ink-soft">
                           {new Date(identity.createdAt).toLocaleDateString()}
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -370,7 +352,7 @@ function IdentitiesContent() {
               </div>
 
               {/* Pagination */}
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="mt-6 pt-6 border-t border-line">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
@@ -390,7 +372,7 @@ function IdentitiesContent() {
 function IdentitiesPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <IdentitiesContent />
       </div>
     </ProtectedRoute>

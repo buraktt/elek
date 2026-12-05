@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
@@ -6,7 +7,7 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import Heading from "@/components/ui/heading";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { Loader, Users } from "lucide-react";
+import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAvailableRoles, fetchUsersList } from "@/lib/api/users";
@@ -209,11 +210,8 @@ function UsersContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <Users className="w-8 h-8 text-cyan-600" />
-          <Heading>Users Management</Heading>
-        </div>
-        <p className="text-gray-400">Manage and view all users in the system</p>
+        <Heading className="mb-2">Users Management</Heading>
+        <p className="text-ink-soft">Manage and view all users in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -243,36 +241,28 @@ function UsersContent() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading users...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading users...</span>
               </div>
             </div>
           ) : users.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">No users found matching your criteria</p>
+              <p className="text-ink-soft">No users found matching your criteria</p>
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                    <tr className="border-b border-line">
+                      <th className="text-left py-3 px-4 font-semibold text-ink">
                         Profile Picture
                       </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Name
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Roles
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Status
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Actions
-                      </th>
-                      {/* <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Name</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Roles</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Status</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      {/* <th className="text-left py-3 px-4 font-semibold text-ink">
                         Created
                       </th> */}
                     </tr>
@@ -281,7 +271,7 @@ function UsersContent() {
                     {users.map((user) => (
                       <tr
                         key={user._id}
-                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                        className="border-b border-line hover:bg-surface-muted transition-colors"
                       >
                         <td className="py-3 px-4">
                           {user.profileImage ? (
@@ -291,51 +281,36 @@ function UsersContent() {
                               className="w-10 h-10 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center">
-                              <span className="text-gray-600 dark:text-gray-400 text-sm font-medium">
+                            <div className="w-10 h-10 rounded-full bg-surface-muted flex items-center justify-center">
+                              <span className="text-ink-soft text-sm font-medium">
                                 {user.name.charAt(0).toUpperCase()}
                               </span>
                             </div>
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="font-medium text-gray-900 dark:text-gray-100">
-                            {user.name}
-                          </span>
+                          <span className="font-medium text-ink">{user.name}</span>
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex flex-wrap gap-2">
                             {user.roles.length > 0 ? (
-                              user.roles.map((r) => (
-                                <span
-                                  key={r}
-                                  className="inline-block px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded"
-                                >
-                                  {r}
-                                </span>
-                              ))
+                              user.roles.map((r) => <Badge key={r}>{r}</Badge>)
                             ) : (
-                              <span className="text-gray-500 dark:text-gray-400 text-xs">
-                                No roles
-                              </span>
+                              <span className="text-ink-soft text-xs">No roles</span>
                             )}
                           </div>
                         </td>
                         <td className="py-3 px-4">
                           {user.isActive ? (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">
-                              Active
-                            </span>
+                            <Badge variant="success">Active</Badge>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300">
-                              Inactive
-                            </span>
+                            <Badge>Inactive</Badge>
                           )}
                         </td>
                         <td className="py-3 px-4">
                           <EditButton to={`/user/${user._id}`} />
                         </td>
-                        {/* <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                        {/* <td className="py-3 px-4 text-ink-soft">
                           {user.createdAt
                             ? new Date(user.createdAt).toLocaleDateString()
                             : "-"}
@@ -347,7 +322,7 @@ function UsersContent() {
               </div>
 
               {/* Pagination */}
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="mt-6 pt-6 border-t border-line">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
@@ -367,7 +342,7 @@ function UsersContent() {
 function UsersPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <UsersContent />
       </div>
     </ProtectedRoute>

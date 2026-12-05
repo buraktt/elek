@@ -176,6 +176,13 @@ export interface SimilarQuestion {
 
 export async function fetchSimilarQuestions(questionId: string): Promise<SimilarQuestion[]> {
   const res = await fetchWithAuth(`/api/questions/similar/${questionId}`);
-  if (!res.ok) throw new Error("Failed to fetch similar questions");
+  if (!res.ok) {
+    const body: unknown = await res.json().catch(() => null);
+    const detail =
+      body !== null && typeof body === "object" && "error" in body && typeof body.error === "string"
+        ? `: ${body.error}`
+        : "";
+    throw new Error(`Failed to fetch similar questions${detail}`);
+  }
   return res.json();
 }

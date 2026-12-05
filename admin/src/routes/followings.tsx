@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
@@ -5,7 +6,7 @@ import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { Heart, Loader } from "lucide-react";
+import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Heading from "@/components/ui/heading";
@@ -210,11 +211,8 @@ function FollowingsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3">
-          <Heart className="w-8 h-8 text-cyan-600" />
-          <Heading>Followings Management</Heading>
-        </div>
-        <p className="text-gray-400">Manage and view all followings in the system</p>
+        <Heading>Followings Management</Heading>
+        <p className="text-ink-soft">Manage and view all followings in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -247,66 +245,46 @@ function FollowingsContent() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading followings...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading followings...</span>
               </div>
             </div>
           ) : followings.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">No followings found matching your criteria</p>
+              <p className="text-ink-soft">No followings found matching your criteria</p>
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        User ID
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Type
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Parent
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Created At
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Actions
-                      </th>
+                    <tr className="border-b border-line">
+                      <th className="text-left py-3 px-4 font-semibold text-ink">User ID</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Type</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Parent</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Created At</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {followings.map((following) => (
                       <tr
                         key={following._id}
-                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                        className="border-b border-line hover:bg-surface-muted transition-colors"
                       >
                         <td className="py-3 px-4">
-                          <span className="font-medium text-gray-900 dark:text-gray-100">
-                            {following.userName}
-                          </span>
+                          <span className="font-medium text-ink">{following.userName}</span>
                         </td>
                         <td className="py-3 px-4">
-                          <span
-                            className={`inline-block px-2 py-1 text-xs font-medium rounded ${
-                              following.type === "question"
-                                ? "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300"
-                                : "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300"
-                            }`}
-                          >
+                          <Badge variant={following.type === "question" ? "neutral" : "success"}>
                             {following.type}
-                          </span>
+                          </Badge>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">
-                            {following.parent}
-                          </span>
+                          <span className="text-ink-soft">{following.parent}</span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">
+                          <span className="text-ink-soft">
                             {new Date(following.createdAt).toLocaleDateString()}
                           </span>
                         </td>
@@ -320,7 +298,7 @@ function FollowingsContent() {
               </div>
 
               {/* Pagination */}
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="mt-6 pt-6 border-t border-line">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
@@ -340,7 +318,7 @@ function FollowingsContent() {
 function FollowingsPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <FollowingsContent />
       </div>
     </ProtectedRoute>

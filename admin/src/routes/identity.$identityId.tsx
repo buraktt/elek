@@ -1,3 +1,5 @@
+import { Textarea } from "@/components/ui/textarea";
+import { Heading } from "@/components/ui/heading";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
@@ -102,8 +104,8 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
-            <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-            <span className="text-gray-400">Loading identity...</span>
+            <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+            <span className="text-ink-faint">Loading identity...</span>
           </div>
         </div>
       </div>
@@ -139,8 +141,8 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
 
       {/* Title */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">Edit Identity</h1>
-        <p className="text-gray-400 mt-2">Identity ID: {identityId}</p>
+        <Heading>Edit Identity</Heading>
+        <p className="text-ink-soft mt-2">Identity ID: {identityId}</p>
       </div>
 
       {/* Edit Form */}
@@ -162,10 +164,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label
-                  htmlFor="provider"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                >
+                <label htmlFor="provider" className="block text-sm font-medium text-ink mb-2">
                   Provider
                 </label>
                 <Input
@@ -179,10 +178,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
               </div>
 
               <div>
-                <label
-                  htmlFor="identity"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                >
+                <label htmlFor="identity" className="block text-sm font-medium text-ink mb-2">
                   Identity
                 </label>
                 <Input
@@ -196,10 +192,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
               </div>
 
               <div>
-                <label
-                  htmlFor="userId"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                >
+                <label htmlFor="userId" className="block text-sm font-medium text-ink mb-2">
                   User ID
                 </label>
                 <Input
@@ -214,31 +207,24 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
             </div>
 
             <div>
-              <label
-                htmlFor="data"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-              >
+              <label htmlFor="data" className="block text-sm font-medium text-ink mb-2">
                 Additional Data (JSON)
               </label>
-              <textarea
+              <Textarea
                 id="data"
                 value={data}
                 onChange={(e) => setData(e.target.value)}
                 placeholder='{"key": "value"}'
                 rows={6}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-600"
+                className="font-mono"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-ink-soft mt-1">
                 Optional JSON data associated with this identity
               </p>
             </div>
 
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-              <Button
-                type="submit"
-                disabled={saving}
-                className="bg-cyan-600 hover:bg-cyan-700 text-white"
-              >
+            <div className="border-t border-line pt-6 flex gap-3">
+              <Button type="submit" disabled={saving}>
                 {saving ? (
                   <>
                     <Loader className="h-4 w-4 mr-2 animate-spin" />
@@ -271,20 +257,12 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Created At
-              </label>
-              <p className="text-gray-900 dark:text-white">
-                {new Date(identity.createdAt).toLocaleString()}
-              </p>
+              <label className="block text-sm font-medium text-ink mb-1">Created At</label>
+              <p className="text-ink">{new Date(identity.createdAt).toLocaleString()}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Updated At
-              </label>
-              <p className="text-gray-900 dark:text-white">
-                {new Date(identity.updatedAt).toLocaleString()}
-              </p>
+              <label className="block text-sm font-medium text-ink mb-1">Updated At</label>
+              <p className="text-ink">{new Date(identity.updatedAt).toLocaleString()}</p>
             </div>
           </div>
         </CardContent>
@@ -297,7 +275,7 @@ function IdentityEditPage() {
   const { identityId } = Route.useParams();
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <IdentityEditContent identityId={identityId} />
       </div>
     </ProtectedRoute>

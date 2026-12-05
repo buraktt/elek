@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui/heading";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditButton } from "@/components/ui/edit-button";
@@ -5,7 +6,7 @@ import { ErrorCard } from "@/components/ui/error-card";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { Loader, MessageCircle } from "lucide-react";
+import { Loader } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchChatsList } from "@/lib/api/chats";
@@ -326,11 +327,8 @@ function ChatsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <MessageCircle className="w-8 h-8 text-cyan-600" />
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">Chats Management</h1>
-        </div>
-        <p className="text-gray-400">Manage and view all chats in the system</p>
+        <Heading className="mb-2">Chats Management</Heading>
+        <p className="text-ink-soft">Manage and view all chats in the system</p>
       </div>
 
       {/* Filter Bar */}
@@ -362,47 +360,35 @@ function ChatsContent() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading chats...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading chats...</span>
               </div>
             </div>
           ) : chats.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">No chats found matching your criteria</p>
+              <p className="text-ink-soft">No chats found matching your criteria</p>
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Chat ID
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Participants
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Created
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Updated
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Actions
-                      </th>
+                    <tr className="border-b border-line">
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Chat ID</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Participants</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Created</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Updated</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {chats.map((chat) => (
                       <tr
                         key={chat._id}
-                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                        className="border-b border-line hover:bg-surface-muted transition-colors"
                       >
                         <td className="py-3 px-4">
-                          <span className="font-mono text-sm text-gray-900 dark:text-gray-100">
-                            {chat._id}
-                          </span>
+                          <span className="font-mono text-sm text-ink">{chat._id}</span>
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex flex-wrap gap-2">
@@ -411,23 +397,21 @@ function ChatsContent() {
                                 <button
                                   key={index}
                                   onClick={() => navigate({ to: `/user/${p.userId}` })}
-                                  className="inline-block px-2 py-1 text-xs bg-cyan-100 dark:bg-cyan-900 text-cyan-700 dark:text-cyan-300 rounded hover:bg-cyan-200 dark:hover:bg-cyan-800 transition-colors cursor-pointer"
+                                  className="rounded-md bg-surface-muted px-2 py-0.5 text-xs text-ink-soft transition-colors hover:bg-line"
                                   title={p.userId}
                                 >
                                   {p.userName || p.userId}
                                 </button>
                               ))
                             ) : (
-                              <span className="text-gray-500 dark:text-gray-400 text-xs">
-                                No participants
-                              </span>
+                              <span className="text-ink-soft text-xs">No participants</span>
                             )}
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                        <td className="py-3 px-4 text-ink-soft">
                           {new Date(chat.createdAt).toLocaleDateString()}
                         </td>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                        <td className="py-3 px-4 text-ink-soft">
                           {new Date(chat.updatedAt).toLocaleDateString()}
                         </td>
                         <td className="py-3 px-4">
@@ -440,7 +424,7 @@ function ChatsContent() {
               </div>
 
               {/* Pagination */}
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="mt-6 pt-6 border-t border-line">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
@@ -460,7 +444,7 @@ function ChatsContent() {
 function ChatsPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <ChatsContent />
       </div>
     </ProtectedRoute>

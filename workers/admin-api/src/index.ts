@@ -8,7 +8,8 @@
  * Runtime dependencies: none. The router, D1 clients, PBKDF2 and HMAC helpers
  * are all built on WebCrypto and fetch.
  */
-import type { Env } from "./env.ts";
+import type { Bindings } from "./env.ts";
+import { resolveEnv } from "./secrets.ts";
 import { dispatch, Router } from "./router.ts";
 import { register as registerAccount } from "./account.ts";
 import { register as registerCategories } from "./categories.ts";
@@ -41,7 +42,7 @@ function buildRouter(): Router {
 const router = buildRouter();
 
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return dispatch(router, request, env, ctx);
+  async fetch(request: Request, bindings: Bindings, ctx: ExecutionContext): Promise<Response> {
+    return dispatch(router, request, await resolveEnv(bindings), ctx);
   },
 };

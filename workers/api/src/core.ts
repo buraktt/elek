@@ -6,40 +6,41 @@
  * all share: bindings, ids, time, base64, API errors.
  */
 
-export interface Env {
+/** Plain vars from wrangler.jsonc and the D1 bindings. */
+export interface Vars {
   /** Control D1 database: admin users and admin sessions. */
   CONTROL_DB: D1Database;
   /** Data D1 database: every product table, rows keyed by user_id. */
   DATA_DB: D1Database;
   /** dev | prod. */
   ENVIRONMENT: string;
-  /** Cloudflare account that owns the Vectorize indexes. */
-  CLOUDFLARE_ACCOUNT_ID: string;
-  /** Vectorize token. */
-  CLOUDFLARE_API_TOKEN: string;
-  /** Base64(PEM) RSA keys of the access tokens. */
-  JWT_PRIVATE_KEY: string;
-  JWT_PUBLIC_KEY: string;
-  /** OAuth audiences. */
-  GOOGLE_CLIENT_ID: string;
-  APPLE_CLIENT_ID: string;
   /** S3 bucket for uploads (presigned URLs). */
   S3_ENDPOINT?: string;
   S3_REGION?: string;
   S3_BUCKET_NAME?: string;
-  S3_ACCESS_KEY_ID?: string;
-  S3_SECRET_ACCESS_KEY?: string;
   S3_PUBLIC_URL?: string;
   /** Vectorize indexes. Vectors are shared: user similarity compares every user. */
-  VECTORIZE_USERS_INDEX?: string;
-  VECTORIZE_QUESTIONS_INDEX?: string;
+  VECTORIZE_USERS: Vectorize;
+  VECTORIZE_QUESTIONS: Vectorize;
+  /** Origin allowed to call the API from a browser (the admin SPA). */
+  ADMIN_ORIGIN?: string;
+}
+
+/** Secrets from the account Secrets Store, read on every request (see secrets.ts). */
+export interface Secrets {
+  /** PEM RSA keys of the access tokens. Required. */
+  JWT_PRIVATE_KEY: string;
+  JWT_PUBLIC_KEY: string;
+  /** OAuth audiences. Unset: the login answers 503. */
+  GOOGLE_CLIENT_ID?: string;
+  APPLE_CLIENT_ID?: string;
+  S3_ACCESS_KEY_ID?: string;
+  S3_SECRET_ACCESS_KEY?: string;
   /** Prompt embedding endpoint (Ollama compatible) for question vectors. */
   EMBEDDINGS_URL?: string;
   EMBEDDINGS_MODEL?: string;
   /** Firebase service account JSON for push notifications (optional). */
   FCM_SERVICE_ACCOUNT_JSON?: string;
-  /** Origin allowed to call the API from a browser (the admin SPA). */
-  ADMIN_ORIGIN?: string;
   /** Optional Mailjet transactional email. */
   MAILJET_API_KEY?: string;
   MAILJET_API_SECRET?: string;
@@ -47,9 +48,22 @@ export interface Env {
   MAILJET_DEFAULT_FROM_NAME?: string;
 }
 
+/** The environment the handlers read: vars plus resolved secrets. */
+export type Env = Vars & Secrets;
+
+/** What wrangler passes to fetch(): secrets are Secrets Store bindings, resolved by resolveEnv(). */
+export type Bindings = Vars & { [K in keyof Secrets]-?: SecretsStoreSecret };
+
+/** A value the caller needs: unset answers 503 with its name instead of an empty credential. */
+export function configured(value: string | undefined, name: string): string {
+  if (value === undefined || value.length === 0) {
+    throw new ApiError(503, `${name} is not configured`);
+  }
+  return value;
+}
+
 export const ACCESS_TOKEN_TTL_SECONDS = 5 * 60;
 export const REFRESH_TOKEN_TTL_DAYS = 30;
-export const DEFAULT_VECTORIZE_USERS_INDEX = "elek-dev-votes";
 
 /**
  * ApiError carries the HTTP status and the machine-readable code of the answer.

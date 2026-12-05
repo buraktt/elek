@@ -9,8 +9,8 @@ import type { Env } from "../core.ts";
 import { queryAll, queryOne, type Param, type Row } from "../d1.ts";
 import { feedItemFromRow, type FeedItem } from "../rows.ts";
 
-/** The page size of pkg/data/feed.go `GetFeed` (20 items). */
-export const FEED_PAGE_SIZE = 20;
+/** The page size the Go feed handler passed (10 items). */
+export const FEED_PAGE_SIZE = 10;
 
 /** The columns of a feed item row. */
 export const FEED_ITEM_COLUMNS = "id, type, entities, users, question, choice, comment, meta, created_at";

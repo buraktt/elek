@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,8 +19,17 @@ const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 const INDEX = resolve(TOOL_DIR, "../index.mjs");
 const FIXTURES = resolve(TOOL_DIR, "fixtures");
 const MIGRATIONS = resolve(TOOL_DIR, "../../d1");
-const DATA_SCHEMA = join(MIGRATIONS, "0001_data.sql");
-const CONTROL_SCHEMA = join(MIGRATIONS, "0001_control.sql");
+/** Every migration of one database, in numeric order. */
+function schemaOf(kind) {
+  return readdirSync(MIGRATIONS)
+    .filter((name) => new RegExp(`^\\d+_${kind}(\\.|_)`).test(name))
+    .sort()
+    .map((name) => readFileSync(join(MIGRATIONS, name), "utf8"))
+    .join("\n");
+}
+
+const DATA_SCHEMA = schemaOf("data");
+const CONTROL_SCHEMA = schemaOf("control");
 
 function runCli(args, extraEnv = {}) {
   const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: "", CLOUDFLARE_API_TOKEN: "", ...extraEnv };
@@ -81,8 +90,14 @@ test("writes a question with one choices row per choice and dates in unix ms", (
     const data = readOut(out, "data.sql");
     assert.match(
       data,
-      /INSERT OR REPLACE INTO questions \(id, is_active, text, category, votes, skips, likes, dislikes, comments, created_at, created_by, updated_at, updated_by, approved_at, approved_by, sentence, target_label\) VALUES \('q1', 1, 'Which do you prefer\?', 'cat1', 3, 1, 2, 0, 1, 1704326400000, 'u_alice', 1704412800000, NULL, 1704499200000, 'admin1', 'A is more popular', '\["safe","opinion"\]'\);/,
+      /INSERT OR REPLACE INTO questions \(id, is_active, text, category, votes, skips, likes, dislikes, comments, created_at, created_by, updated_at, updated_by, approved_at, approved_by, sentence, target_label\) VALUES \('q1', 1, 'Which do you prefer\?', 'cat1', 3, 1, 2, 0, 1, 1704326400000, 'u_alice', 1704412800000, NULL, 1704499200000, 'admin1', 'A is more popular', NULL\);/,
     );
+    // Moderation labels are a different concept and land in their own table.
+    assert.match(
+      data,
+      /INSERT OR REPLACE INTO question_moderation \(question_id, transfer_moderated, transfer_moderated_at, transfer_moderated_by, moderation_labels\) VALUES \('q1', 1, NULL, NULL, '\["safe","opinion"\]'\);/,
+    );
+    assert.ok(data.indexOf("INTO questions") < data.indexOf("INTO question_moderation"));
     // Choices keep their order in `position` and follow their question.
     assert.match(
       data,
@@ -275,7 +290,7 @@ test("the generated SQL applies to the real D1 schemas", async () => {
   const { out } = importFixtures();
   try {
     const data = new DatabaseSync(":memory:");
-    data.exec(readFileSync(DATA_SCHEMA, "utf8"));
+    data.exec(DATA_SCHEMA);
     // wrangler sends a file as one batch (one transaction), which is what lets
     // the vote block defer and discard its reference.
     data.exec("BEGIN");
@@ -286,7 +301,7 @@ test("the generated SQL applies to the real D1 schemas", async () => {
     data.close();
 
     const control = new DatabaseSync(":memory:");
-    control.exec(readFileSync(CONTROL_SCHEMA, "utf8"));
+    control.exec(CONTROL_SCHEMA);
     control.exec(readOut(out, "control.sql"));
     assert.equal(control.prepare("SELECT COUNT(*) AS count FROM admin_users").get().count, 1);
     assert.equal(control.prepare("SELECT COUNT(*) AS count FROM admin_sessions").get().count, 1);

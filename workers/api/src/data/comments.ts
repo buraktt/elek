@@ -13,7 +13,12 @@ import { parentTable } from "./reactions.ts";
 export const COMMENT_COLUMNS =
   "id, type, parent_id, text, choice_id, created_by, name, profile_image, likes, dislikes, comments, created_at";
 
-/** The page size of pkg/data/comment.go `GetComments` (20 comments). */
+/**
+ * Comment page size. The Go handler defaulted `limit` to 10, but both mobile
+ * clients treat a page smaller than 20 as the end of the list, so the Worker
+ * serves 20 when the request has no limit (the Go handler still honoured an
+ * explicit `limit`).
+ */
 export const COMMENT_PAGE_SIZE = 20;
 
 /** A comment by id. */

@@ -168,10 +168,8 @@ function RefreshTokensContent() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <Heading>Refresh Tokens</Heading>
-        </div>
-        <p className="text-gray-400">Manage refresh tokens for user sessions</p>
+        <Heading className="mb-2">Refresh Tokens</Heading>
+        <p className="text-ink-soft">Manage refresh tokens for user sessions</p>
       </div>
 
       <FilterBar
@@ -198,53 +196,45 @@ function RefreshTokensContent() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading refresh tokens...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading refresh tokens...</span>
               </div>
             </div>
           ) : refreshTokens.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-gray-400">No refresh tokens found matching your criteria</p>
+              <p className="text-ink-soft">No refresh tokens found matching your criteria</p>
             </div>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        User
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        User Agent
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Created
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
-                        Actions
-                      </th>
+                    <tr className="border-b border-line">
+                      <th className="text-left py-3 px-4 font-semibold text-ink">User</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">User Agent</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Created</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {refreshTokens.map((rt) => (
                       <tr
                         key={rt._id}
-                        className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
+                        className="border-b border-line hover:bg-surface-muted transition-colors"
                       >
                         <td className="py-3 px-4">
                           <Link
                             to="/user/$userId"
                             params={{ userId: rt.user }}
-                            className="font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 transition-colors"
+                            className="font-medium text-accent-ink hover:text-accent-ink transition-colors"
                           >
                             {rt.userName || rt.user}
                           </Link>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-gray-600 dark:text-gray-400">{rt.userAgent}</span>
+                          <span className="text-ink-soft">{rt.userAgent}</span>
                         </td>
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                        <td className="py-3 px-4 text-ink-soft">
                           {new Date(rt.createdAt).toLocaleDateString()}
                         </td>
                         <td className="py-3 px-4">
@@ -256,7 +246,7 @@ function RefreshTokensContent() {
                 </table>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="mt-6 pt-6 border-t border-line">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
@@ -276,7 +266,7 @@ function RefreshTokensContent() {
 function RefreshTokensPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <RefreshTokensContent />
       </div>
     </ProtectedRoute>

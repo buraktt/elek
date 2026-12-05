@@ -179,7 +179,7 @@ description = "Preview the Cloudflare stack changes (tofu plan)"
 run = "scripts/infra-preview.sh"
 
 [tasks.infra-up]
-description = "Create or update D1 databases, Vectorize indexes, DNS and Worker secrets (tofu apply)"
+description = "Create or update D1 databases, Vectorize indexes, the R2 assets bucket and DNS (tofu apply)"
 run = "scripts/infra-up.sh"
 
 [tasks.infra-validate]
@@ -235,5 +235,9 @@ description = "Run Admin API Worker unit tests"
 run = "scripts/admin-api-test.sh"
 
 [tasks.dev-secrets]
-description = "Generate the gitignored dev-only secrets for `mise run dev`"
+description = "Seed the local-dev Secrets Store for `mise run dev` (dev-only values)"
 run = "scripts/dev-secrets.sh"
+
+[tasks.secrets-sync]
+description = "Write secrets/<env>/ and secrets/shared/ into the account Secrets Store: mise run secrets-sync -- <staging|prod>"
+run = "scripts/secrets-store-sync.sh"

@@ -80,7 +80,7 @@ function CategoryCreateContent() {
       {/* Title */}
       <div>
         <Heading>Create Category</Heading>
-        <p className="text-gray-400 mt-2">Add a new category to the system</p>
+        <p className="text-ink-soft mt-2">Add a new category to the system</p>
       </div>
 
       {/* Create Form */}
@@ -94,51 +94,43 @@ function CategoryCreateContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* ID */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                ID *
-              </label>
+              <label className="block text-sm font-medium text-ink-soft">ID *</label>
               <Input
                 type="text"
                 name="_id"
                 value={formData._id}
                 onChange={handleInputChange}
                 placeholder="Enter category ID (letters only)"
-                className="bg-white dark:bg-slate-900"
+                className="bg-surface"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Must contain only letters (a-z, A-Z)
-              </p>
+              <p className="text-xs text-ink-soft">Must contain only letters (a-z, A-Z)</p>
             </div>
 
             {/* Label */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Label *
-              </label>
+              <label className="block text-sm font-medium text-ink-soft">Label *</label>
               <Input
                 type="text"
                 name="label"
                 value={formData.label}
                 onChange={handleInputChange}
                 placeholder="Enter category label"
-                className="bg-white dark:bg-slate-900"
+                className="bg-surface"
               />
             </div>
 
             {/* Status */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Active Status
-              </label>
+              <label className="block text-sm font-medium text-ink-soft">Active Status</label>
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   id="isActive"
                   checked={formData.isActive}
                   onChange={(e) => handleStatusChange(e.target.checked)}
-                  className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                  className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
-                <label htmlFor="isActive" className="text-sm text-gray-700 dark:text-gray-300">
+                <label htmlFor="isActive" className="text-sm text-ink">
                   Active
                 </label>
               </div>
@@ -152,12 +144,8 @@ function CategoryCreateContent() {
           {error && <ErrorCard error={error} />}
 
           {/* Form Actions */}
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-            <Button
-              onClick={handleSave}
-              disabled={saving}
-              className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-            >
+          <div className="border-t border-line pt-6 flex gap-3">
+            <Button onClick={handleSave} disabled={saving} className="flex items-center gap-2">
               {saving ? (
                 <>
                   <Loader className="w-4 h-4 animate-spin" />
@@ -187,7 +175,7 @@ function CategoryCreateContent() {
 function CategoryCreatePage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <CategoryCreateContent />
       </div>
     </ProtectedRoute>
