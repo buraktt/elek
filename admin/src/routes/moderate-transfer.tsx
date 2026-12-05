@@ -55,6 +55,7 @@ function ModerateTransferContent() {
     Map<string, ModerationLabel[]>
   >(new Map());
   const [savedSimilar, setSavedSimilar] = useState<Set<string>>(new Set());
+  const [similarError, setSimilarError] = useState<string | null>(null);
 
   // Fetch next unmoderated question
   const fetchNextQuestion = async () => {
@@ -62,6 +63,7 @@ function ModerateTransferContent() {
     setError(null);
     setSelectedLabels([]);
     setSavedSimilar(new Set());
+    setSimilarError(null);
 
     try {
       const question = await fetchUnmoderatedQuestion();
@@ -86,8 +88,13 @@ function ModerateTransferContent() {
               ]),
             ),
           );
-        } catch (similarError) {
-          console.error("Error fetching similar questions:", similarError);
+        } catch (similarFetchError) {
+          console.error("Error fetching similar questions:", similarFetchError);
+          setSimilarError(
+            similarFetchError instanceof Error
+              ? similarFetchError.message
+              : "Failed to fetch similar questions",
+          );
           setSimilarQuestions([]);
           setSelectedLabelsSimilar(new Map());
         }
@@ -265,9 +272,7 @@ function ModerateTransferContent() {
         <Card>
           <CardHeader>
             <CardTitle>Similar Questions ({similarQuestions.length})</CardTitle>
-            <CardDescription>
-              Questions found in the Vectorize index with similarity scores
-            </CardDescription>
+            <CardDescription>Questions found in Qdrant with similarity scores</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -296,9 +301,11 @@ function ModerateTransferContent() {
       {question && similarQuestions.length === 0 && !loading && (
         <Card>
           <CardHeader>
-            <CardTitle>No Similar Questions Found</CardTitle>
+            <CardTitle>
+              {similarError ? "Similar Questions Unavailable" : "No Similar Questions Found"}
+            </CardTitle>
             <CardDescription>
-              No similar questions were found in the Vectorize index for this question
+              {similarError ?? "No similar questions were found in Qdrant for this question"}
             </CardDescription>
           </CardHeader>
         </Card>

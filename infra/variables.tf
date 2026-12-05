@@ -117,8 +117,8 @@ variable "admin_api_session_secret" {
   sensitive   = true
 }
 
-variable "admin_api_cloudflare_api_token" {
-  description = "CLOUDFLARE_API_TOKEN of the admin API Worker: scoped Vectorize token."
+variable "admin_api_qdrant_api_key" {
+  description = "QDRANT_API_KEY of the admin API Worker: API key of the Qdrant instance behind similar questions."
   type        = string
   default     = ""
   sensitive   = true

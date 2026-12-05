@@ -23,8 +23,7 @@ import type { Env } from "./env.ts";
 import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
-import { embedQuestion } from "./embeddings.ts";
-import { queryQuestionVectors } from "./vectorize.ts";
+import { similarQuestionMatches } from "./qdrant.ts";
 import {
   booleanFilter,
   booleanValue,
@@ -62,9 +61,9 @@ const IS_TRANSFER_MODERATED_COLUMN =
 
 const CHOICE_COLUMNS = "id, question_id, text, votes, label";
 
-/** Similarity threshold the Qdrant query used. */
+/** Qdrant search: the score floor and the number of similar questions listed. */
 const SIMILARITY_SCORE_THRESHOLD = 0.7;
-const SIMILARITY_TOP_K = 21;
+const SIMILARITY_LIMIT = 20;
 
 export interface QuestionChoice {
   _id: string;
@@ -277,28 +276,7 @@ interface SimilarQuestion {
 }
 
 async function findSimilarQuestions(env: Env, questionId: string): Promise<SimilarQuestion[]> {
-  const target = await questionById(env, questionId);
-  if (target === null) {
-    return [];
-  }
-
-  const vector = await embedQuestion(env, {
-    text: readText(target.row, "text"),
-    choices: target.choices.map((choice) => choice.text),
-    category: readText(target.row, "category"),
-  });
-
-  const matches = await queryQuestionVectors(env, vector, SIMILARITY_TOP_K);
-
-  const candidates = matches
-    .map((match) => ({
-      id: match.id,
-      score: match.score,
-      questionId: typeof match.metadata.questionId === "string" ? match.metadata.questionId : match.id,
-    }))
-    .filter((match) => match.questionId !== questionId && match.score >= SIMILARITY_SCORE_THRESHOLD)
-    .slice(0, SIMILARITY_TOP_K - 1);
-
+  const candidates = await similarQuestionMatches(env, questionId, SIMILARITY_LIMIT, SIMILARITY_SCORE_THRESHOLD);
   if (candidates.length === 0) {
     return [];
   }

@@ -192,9 +192,9 @@ resource "cloudflare_dns_record" "host" {
 # upload to yet (README.md, "First deploy of an environment").
 locals {
   worker_secret_values = {
-    "${local.admin_api_worker_name}/SESSION_SECRET"       = var.admin_api_session_secret
-    "${local.admin_api_worker_name}/CLOUDFLARE_API_TOKEN" = var.admin_api_cloudflare_api_token
-    "${local.api_worker_name}/CLOUDFLARE_API_TOKEN"       = var.api_cloudflare_api_token
+    "${local.admin_api_worker_name}/SESSION_SECRET" = var.admin_api_session_secret
+    "${local.admin_api_worker_name}/QDRANT_API_KEY" = var.admin_api_qdrant_api_key
+    "${local.api_worker_name}/CLOUDFLARE_API_TOKEN" = var.api_cloudflare_api_token
   }
 
   # <worker>/<NAME> is the state key; the values are looked up per key so no

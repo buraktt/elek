@@ -27,5 +27,5 @@ base_domain = "example.com"
 # Worker secrets. Leave empty until the Workers exist (README.md, "First deploy
 # of an environment"): an empty value skips that secret.
 # admin_api_session_secret = "output of: openssl rand -base64 32"
-# admin_api_cloudflare_api_token = "scoped Vectorize token"
+# admin_api_qdrant_api_key = "API key of the Qdrant instance"
 # api_cloudflare_api_token = "scoped Vectorize token"

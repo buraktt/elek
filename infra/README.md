@@ -80,7 +80,7 @@ environment and set `environment = "prod"` for the production state.
 | Vectorize index | `elek-<env>-votes` (1536, `dot-product`) | `terraform_data` + `wrangler vectorize create` (no provider resource, see below) |
 | Vectorize index | `elek-<env>-questions` (1024, `cosine`) | same |
 | DNS records | `api.`, `admin.`, `admin-api.` hostnames | `cloudflare_dns_record`, only when `dns_mode = "workers_dev"` |
-| Worker secrets | `SESSION_SECRET` and `CLOUDFLARE_API_TOKEN` on `elek-<env>-admin-api`; `CLOUDFLARE_API_TOKEN` on `elek-<env>-api` | `terraform_data` + `wrangler secret put`, value on stdin |
+| Worker secrets | `SESSION_SECRET` and `QDRANT_API_KEY` on `elek-<env>-admin-api`; `CLOUDFLARE_API_TOKEN` on `elek-<env>-api` | `terraform_data` + `wrangler secret put`, value on stdin |
 
 Vectors are product-wide: both indexes exist once per environment and hold the
 vectors of every user. The module never creates an index or namespace per user.

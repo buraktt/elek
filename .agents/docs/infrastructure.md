@@ -32,7 +32,7 @@ over HTTPS with the Worker's vars and secrets.
 | --- | --- |
 | D1 databases `elek-<env>-data` and `elek-<env>-control`, with their schemas | `infra/` (`cloudflare_d1_database` + `terraform_data` running `wrangler d1 execute`) |
 | Vectorize indexes `elek-<env>-questions` and `elek-<env>-votes` | `infra/main.tf` (`terraform_data` + `wrangler vectorize`, the provider has no index resource) |
-| Worker secrets `SESSION_SECRET`, `CLOUDFLARE_API_TOKEN` | `infra/main.tf` (`terraform_data` + `wrangler secret put`), values from `infra/variables.tf` |
+| Worker secrets `SESSION_SECRET`, `QDRANT_API_KEY` (admin-api), `CLOUDFLARE_API_TOKEN` (api) | `infra/main.tf` (`terraform_data` + `wrangler secret put`), values from `infra/variables.tf` |
 | DNS records of `api.`, `admin.`, `admin-api.<base_domain>` | `infra/main.tf` (`cloudflare_dns_record`), only when `dns_mode = "workers_dev"` |
 | Worker scripts, routes and custom domains | each `wrangler.jsonc` + `wrangler deploy` |
 
@@ -75,7 +75,7 @@ uses the shared (empty) namespace because user similarity compares every user:
 
 | Index | Dimensions | Metric | Used for |
 | --- | --- | --- | --- |
-| `elek-<env>-questions` | 1024 | cosine | Question similarity in the admin |
+| `elek-<env>-questions` | 1024 | cosine | Not used: question similarity in the admin runs on Qdrant (`questions_bgem3`, `QDRANT_*` on admin-api) |
 | `elek-<env>-votes` | 1536 | dot-product | User similarity from votes |
 
 Vectorize caps a vector at 1536, so vote vectors are 1536 dimensions with a hash

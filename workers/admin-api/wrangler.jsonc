@@ -11,10 +11,9 @@
 //
 // Secrets (set with `npx wrangler secret put <NAME>`):
 //   SESSION_SECRET            HMAC key for the `session` cookie
-//   CLOUDFLARE_API_TOKEN      Vectorize token for the product-wide vector indexes
+//   QDRANT_API_KEY            Qdrant API key (similar questions)
 //
-// Plain vars (see `vars` below): CLOUDFLARE_ACCOUNT_ID, VECTORIZE_QUESTIONS_INDEX,
-// EMBEDDINGS_URL, EMBEDDINGS_MODEL.
+// Plain vars (see `vars` below): QDRANT_HOSTNAME, QDRANT_TLS_ENABLED.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "elek-dev-admin-api",
@@ -38,10 +37,10 @@
     }
   ],
   "vars": {
-    // Placeholder: the Cloudflare account that owns the D1 databases and the
-    // Vectorize index.
-    "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-    "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+    // Placeholder: the host of the Qdrant instance that holds `questions_bgem3`
+    // (REST, port 6333; no scheme).
+    "QDRANT_HOSTNAME": "qdrant.example.com",
+    "QDRANT_TLS_ENABLED": "true"
   },
   // Route: admin.<zone>/api/*  ->  elek-<env>-admin-api
   // "routes": [{ "pattern": "admin.example.com/api/*", "zone_name": "example.com" }],
@@ -68,8 +67,8 @@
         }
       ],
       "vars": {
-        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions"
+        "QDRANT_HOSTNAME": "qdrant.example.com",
+        "QDRANT_TLS_ENABLED": "true"
       }
     },
     "local": {
@@ -92,9 +91,8 @@
       ],
       "vars": {
         "ENVIRONMENT": "dev",
-        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-        "VECTORIZE_USERS_INDEX": "elek-dev-votes",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+        "QDRANT_HOSTNAME": "localhost",
+        "QDRANT_TLS_ENABLED": "false"
       }
     }
   }
