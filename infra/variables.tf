@@ -100,6 +100,16 @@ variable "dns_mode" {
   }
 }
 
+variable "secrets_store_id" {
+  description = "Id of the account Secrets Store (one per account) that holds the <env>_* Worker secrets."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{32}$", var.secrets_store_id))
+    error_message = "secrets_store_id must be 32 lowercase hex characters."
+  }
+}
+
 variable "workers_dev_subdomain" {
   description = "Account workers.dev subdomain, the CNAME target. Required when dns_mode = \"workers_dev\"."
   type        = string

@@ -85,3 +85,8 @@ output "assets_bucket_name" {
   description = "Name of elek-<env>-assets, the R2 bucket behind the API's presigned URLs and S3_PUBLIC_URL."
   value       = cloudflare_r2_bucket.assets.name
 }
+
+output "secrets_store_id" {
+  description = "Id of the account Secrets Store, bound by both Workers as store_id."
+  value       = var.secrets_store_id
+}

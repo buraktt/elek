@@ -1,8 +1,7 @@
 {
   // elek API Worker: the mobile clients' API. Everything it needs lives in
-  // Cloudflare: the control and data D1 databases are bound here, and vectors
-  // go to Vectorize (src/services.ts). The resources themselves are created by
-  // OpenTofu (infra/).
+  // Cloudflare: the control and data D1 databases and the two Vectorize indexes
+  // are bound here. The resources themselves are created by OpenTofu (infra/).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "elek-dev-api",
   "main": "src/index.ts",
@@ -27,18 +26,19 @@
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
   ],
+  "vectorize": [
+    { "binding": "VECTORIZE_USERS", "index_name": "elek-dev-votes" },
+    { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }
+  ],
   "vars": {
-    "ENVIRONMENT": "dev",
-    "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-    "VECTORIZE_USERS_INDEX": "elek-dev-votes",
-    "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+    "ENVIRONMENT": "dev"
   },
-  // Secrets are uploaded by scripts/worker-secrets.sh from the GitHub
-  // environment (never in this file): CLOUDFLARE_API_TOKEN (Vectorize, from
-  // VECTORIZE_API_TOKEN), JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, GOOGLE_CLIENT_ID,
-  // APPLE_CLIENT_ID, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, EMBEDDINGS_URL,
-  // EMBEDDINGS_MODEL, FCM_SERVICE_ACCOUNT_JSON (optional), MAILJET_API_KEY,
-  // MAILJET_API_SECRET, MAILJET_DEFAULT_FROM_EMAIL, MAILJET_DEFAULT_FROM_NAME.
+  // Runtime secrets are read from the account Secrets Store (one store per
+  // account, shared with other projects), bound below as secrets_store_secrets.
+  // Names are ELEK_<ENV>_<NAME>, so staging and prod values coexist; the Mailjet
+  // values are shared by both environments and carry no prefix.
+  // scripts/secrets-store-sync.sh writes them from secrets/<env>/ and
+  // secrets/shared/. Never put a secret in this file.
   "env": {
     "staging": {
       "name": "elek-staging-api",
@@ -61,11 +61,27 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "vectorize": [
+        { "binding": "VECTORIZE_USERS", "index_name": "elek-staging-votes" },
+        { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-staging-questions" }
+      ],
+      "secrets_store_secrets": [
+        { "binding": "JWT_PRIVATE_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_JWT_PRIVATE_KEY" },
+        { "binding": "JWT_PUBLIC_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_JWT_PUBLIC_KEY" },
+        { "binding": "GOOGLE_CLIENT_ID", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_GOOGLE_CLIENT_ID" },
+        { "binding": "APPLE_CLIENT_ID", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_APPLE_CLIENT_ID" },
+        { "binding": "S3_ACCESS_KEY_ID", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_S3_ACCESS_KEY_ID" },
+        { "binding": "S3_SECRET_ACCESS_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_S3_SECRET_ACCESS_KEY" },
+        { "binding": "EMBEDDINGS_URL", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_EMBEDDINGS_URL" },
+        { "binding": "EMBEDDINGS_MODEL", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_EMBEDDINGS_MODEL" },
+        { "binding": "FCM_SERVICE_ACCOUNT_JSON", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_FCM_SERVICE_ACCOUNT_JSON" },
+        { "binding": "MAILJET_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_API_KEY" },
+        { "binding": "MAILJET_API_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_API_SECRET" },
+        { "binding": "MAILJET_DEFAULT_FROM_EMAIL", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_DEFAULT_FROM_EMAIL" },
+        { "binding": "MAILJET_DEFAULT_FROM_NAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_DEFAULT_FROM_NAME" }
+      ],
       "vars": {
         "ENVIRONMENT": "staging",
-        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-        "VECTORIZE_USERS_INDEX": "elek-staging-votes",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-staging-questions",
         "ADMIN_ORIGIN": "https://sifter-staging.elek.app",
         "S3_REGION": "auto",
         "S3_ENDPOINT": "https://00000000000000000000000000000000.r2.cloudflarestorage.com",
@@ -93,11 +109,27 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "vectorize": [
+        { "binding": "VECTORIZE_USERS", "index_name": "elek-prod-votes" },
+        { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-prod-questions" }
+      ],
+      "secrets_store_secrets": [
+        { "binding": "JWT_PRIVATE_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_JWT_PRIVATE_KEY" },
+        { "binding": "JWT_PUBLIC_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_JWT_PUBLIC_KEY" },
+        { "binding": "GOOGLE_CLIENT_ID", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_GOOGLE_CLIENT_ID" },
+        { "binding": "APPLE_CLIENT_ID", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_APPLE_CLIENT_ID" },
+        { "binding": "S3_ACCESS_KEY_ID", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_S3_ACCESS_KEY_ID" },
+        { "binding": "S3_SECRET_ACCESS_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_S3_SECRET_ACCESS_KEY" },
+        { "binding": "EMBEDDINGS_URL", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_EMBEDDINGS_URL" },
+        { "binding": "EMBEDDINGS_MODEL", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_EMBEDDINGS_MODEL" },
+        { "binding": "FCM_SERVICE_ACCOUNT_JSON", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_FCM_SERVICE_ACCOUNT_JSON" },
+        { "binding": "MAILJET_API_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_API_KEY" },
+        { "binding": "MAILJET_API_SECRET", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_API_SECRET" },
+        { "binding": "MAILJET_DEFAULT_FROM_EMAIL", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_DEFAULT_FROM_EMAIL" },
+        { "binding": "MAILJET_DEFAULT_FROM_NAME", "store_id": "__SECRETS_STORE_ID__", "secret_name": "MAILJET_DEFAULT_FROM_NAME" }
+      ],
       "vars": {
         "ENVIRONMENT": "prod",
-        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-        "VECTORIZE_USERS_INDEX": "elek-prod-votes",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions",
         "ADMIN_ORIGIN": "https://sifter.elek.app",
         "S3_REGION": "auto",
         "S3_ENDPOINT": "https://00000000000000000000000000000000.r2.cloudflarestorage.com",
@@ -123,11 +155,27 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
+      "vectorize": [
+        { "binding": "VECTORIZE_USERS", "index_name": "elek-dev-votes" },
+        { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }
+      ],
+      "secrets_store_secrets": [
+        { "binding": "JWT_PRIVATE_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_JWT_PRIVATE_KEY" },
+        { "binding": "JWT_PUBLIC_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_JWT_PUBLIC_KEY" },
+        { "binding": "GOOGLE_CLIENT_ID", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_GOOGLE_CLIENT_ID" },
+        { "binding": "APPLE_CLIENT_ID", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_APPLE_CLIENT_ID" },
+        { "binding": "S3_ACCESS_KEY_ID", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_S3_ACCESS_KEY_ID" },
+        { "binding": "S3_SECRET_ACCESS_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_S3_SECRET_ACCESS_KEY" },
+        { "binding": "EMBEDDINGS_URL", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_EMBEDDINGS_URL" },
+        { "binding": "EMBEDDINGS_MODEL", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_EMBEDDINGS_MODEL" },
+        { "binding": "FCM_SERVICE_ACCOUNT_JSON", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_FCM_SERVICE_ACCOUNT_JSON" },
+        { "binding": "MAILJET_API_KEY", "store_id": "local-dev", "secret_name": "MAILJET_API_KEY" },
+        { "binding": "MAILJET_API_SECRET", "store_id": "local-dev", "secret_name": "MAILJET_API_SECRET" },
+        { "binding": "MAILJET_DEFAULT_FROM_EMAIL", "store_id": "local-dev", "secret_name": "MAILJET_DEFAULT_FROM_EMAIL" },
+        { "binding": "MAILJET_DEFAULT_FROM_NAME", "store_id": "local-dev", "secret_name": "MAILJET_DEFAULT_FROM_NAME" }
+      ],
       "vars": {
-        "ENVIRONMENT": "dev",
-        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
-        "VECTORIZE_USERS_INDEX": "elek-dev-votes",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
+        "ENVIRONMENT": "dev"
       }
     }
   }

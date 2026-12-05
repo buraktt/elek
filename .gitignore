@@ -91,3 +91,6 @@ android/app/google-services.json
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+
+# Fresh runtime secrets generated for bootstrap (never commit)
+secrets/

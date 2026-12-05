@@ -28,10 +28,10 @@
       "assets": {
         "directory": "./dist/client",
         "not_found_handling": "single-page-application",
-        "html_handling": "auto-trailing-slash"
+        "html_handling": "auto-trailing-slash",
       },
       "workers_dev": false,
-      "routes": [{ "pattern": "sifter-staging.elek.app", "custom_domain": true }]
+      "routes": [{ "pattern": "sifter-staging.elek.app", "custom_domain": true }],
     },
     "prod": {
       "name": "elek-prod-admin",
@@ -42,7 +42,7 @@
         "html_handling": "auto-trailing-slash",
       },
       "workers_dev": false,
-      "routes": [{ "pattern": "sifter.elek.app", "custom_domain": true }]
+      "routes": [{ "pattern": "sifter.elek.app", "custom_domain": true }],
     },
   },
 }

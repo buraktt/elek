@@ -5,9 +5,9 @@ plane**: the control and data D1 databases with their schemas, the two Vectorize
 indexes, the R2 assets bucket with its custom domain, and optionally the public
 DNS records.
 
-Worker code, Worker routes, custom domains and Worker secrets are not here.
+Worker code, Worker routes, custom domains and Worker secret values are not here.
 `wrangler deploy` owns the Worker scripts and routes, and
-`scripts/worker-secrets.sh` sets the secrets in the deploy workflow. The split is
+`scripts/secrets-store-sync.sh` fills the account Secrets Store from `secrets/<env>/`. The split is
 documented in
 [`.agents/docs/infrastructure.md`](../.agents/docs/infrastructure.md); this file
 explains the module.
@@ -122,11 +122,18 @@ in [`migrations/d1/README.md`](../migrations/d1/README.md).
 
 ### Worker secrets
 
-Not managed here. The provider has no Worker-secret resource, and the secrets
-must be set after the Workers exist. The deploy workflow runs
-`scripts/worker-secrets.sh <env>` after `wrangler deploy`. It reads each value
-from a GitHub environment secret and pipes it to `wrangler secret put` on stdin,
-so values never reach a command line or the state.
+Not managed here, on purpose: the secret values never go through OpenTofu, so they
+never reach the state. Cloudflare allows one Secrets Store per account, so the
+store is not a resource either: its id is the `secrets_store_id` input of each
+environment. Both environments share the store and namespace their secrets as
+`ELEK_<ENV>_<NAME>` (`ELEK_STAGING_JWT_PRIVATE_KEY`); the Mailjet values are the
+same for both and stay unprefixed. `scripts/secrets-store-sync.sh <env>` writes
+the values from `secrets/<env>/` and `secrets/shared/` once the infrastructure is
+applied.
+
+The R2 S3 credentials stay operator-supplied: API tokens created for R2 return
+401 from the S3 API (verified with the documented bucket-scoped policy), so the
+sync script is what fills `ELEK_<ENV>_S3_ACCESS_KEY_ID` and its secret.
 
 ### DNS
 
@@ -160,7 +167,7 @@ The deploy workflow (`.github/workflows/deploy.yml`) runs on each push to
    account id into the Worker configs in the CI checkout.
 4. `mise run api-deploy`, `admin-api-deploy` and `admin-deploy`, each with
    `--env <env>`.
-5. `scripts/worker-secrets.sh <env>`.
+5. Operator: `scripts/secrets-store-sync.sh <env>`, from `secrets/<env>/`.
 
 Because step 2 runs before the Workers, a new environment needs no manual
 two-pass deploy: the D1 ids exist before the configs are bound. The Workers need

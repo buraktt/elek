@@ -2,9 +2,11 @@ name: Deploy
 
 # Push to staging deploys the staging environment; push to main deploys
 # production. Each run gates on `mise run check`, then applies OpenTofu, binds
-# the Cloudflare ids, deploys the three Workers and sets the Worker secrets.
-# The GitHub environment (staging | production) supplies the variables and
-# secrets; ELEK_ENV selects the matching tfvars and wrangler --env.
+# the Cloudflare ids and the Secrets Store id, and deploys the three Workers.
+# The Worker secrets are not set here: scripts/secrets-store-sync.sh writes them
+# from the operator's machine. The GitHub environment (staging | production)
+# supplies the variables and secrets; ELEK_ENV selects the matching tfvars and
+# wrangler --env.
 
 on:
   push:
@@ -41,7 +43,7 @@ jobs:
       ELEK_ENV: ${{ vars.ELEK_ENV }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
-      # Deploy token: OpenTofu (provider), wrangler (Workers, secrets, D1 binds).
+      # Deploy token: OpenTofu (provider), wrangler (Workers, D1 binds).
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -83,17 +85,19 @@ jobs:
       - name: Apply infrastructure
         run: mise run infra-up -- -var-file="environments/${ELEK_ENV}.tfvars"
 
-      - name: Read the D1 database ids
+      - name: Read the D1 and Secrets Store ids
         id: ids
         run: |
           echo "control=$(tofu -chdir=infra output -raw control_database_id)" >> "$GITHUB_OUTPUT"
           echo "data=$(tofu -chdir=infra output -raw data_database_id)" >> "$GITHUB_OUTPUT"
+          echo "store=$(tofu -chdir=infra output -raw secrets_store_id)" >> "$GITHUB_OUTPUT"
 
       - name: Bind the Cloudflare ids into the Worker configs
         env:
           CONTROL_DB_ID: ${{ steps.ids.outputs.control }}
           DATA_DB_ID: ${{ steps.ids.outputs.data }}
-        run: node scripts/wrangler-bind.mjs "$ELEK_ENV" "$CLOUDFLARE_ACCOUNT_ID" "$CONTROL_DB_ID" "$DATA_DB_ID"
+          STORE_ID: ${{ steps.ids.outputs.store }}
+        run: node scripts/wrangler-bind.mjs "$ELEK_ENV" "$CLOUDFLARE_ACCOUNT_ID" "$CONTROL_DB_ID" "$DATA_DB_ID" "$STORE_ID"
 
       - name: Deploy the API Worker
         run: mise run api-deploy -- --env "$ELEK_ENV"
@@ -105,24 +109,3 @@ jobs:
         env:
           VITE_S3_PUBLIC_URL: ${{ vars.VITE_S3_PUBLIC_URL }}
         run: mise run admin-deploy -- --env "$ELEK_ENV"
-
-      - name: Set the Worker secrets
-        env:
-          SECRET_CLOUDFLARE_API_TOKEN: ${{ secrets.VECTORIZE_API_TOKEN }}
-          SECRET_JWT_PRIVATE_KEY: ${{ secrets.JWT_PRIVATE_KEY }}
-          SECRET_JWT_PUBLIC_KEY: ${{ secrets.JWT_PUBLIC_KEY }}
-          SECRET_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          SECRET_APPLE_CLIENT_ID: ${{ secrets.APPLE_CLIENT_ID }}
-          SECRET_S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
-          SECRET_S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
-          SECRET_EMBEDDINGS_URL: ${{ secrets.EMBEDDINGS_URL }}
-          SECRET_EMBEDDINGS_MODEL: ${{ secrets.EMBEDDINGS_MODEL }}
-          SECRET_FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
-          SECRET_MAILJET_API_KEY: ${{ secrets.MAILJET_API_KEY }}
-          SECRET_MAILJET_API_SECRET: ${{ secrets.MAILJET_API_SECRET }}
-          SECRET_MAILJET_DEFAULT_FROM_EMAIL: ${{ secrets.MAILJET_DEFAULT_FROM_EMAIL }}
-          SECRET_MAILJET_DEFAULT_FROM_NAME: ${{ secrets.MAILJET_DEFAULT_FROM_NAME }}
-          SECRET_SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-          SECRET_QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
-          SECRET_QDRANT_HOSTNAME: ${{ secrets.QDRANT_HOSTNAME }}
-        run: scripts/worker-secrets.sh "$ELEK_ENV"
