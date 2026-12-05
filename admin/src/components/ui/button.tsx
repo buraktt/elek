@@ -4,25 +4,28 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Buttons come in two weights only: filled (accent / danger) and quiet
+ * (outline / ghost / link). There is no second accent color.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        cyan: "bg-cyan-100 dark:bg-cyan-900 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-200 dark:hover:bg-cyan-800",
+        default: "bg-accent text-on-solid hover:bg-accent-hover",
+        destructive: "bg-danger-soft text-danger hover:bg-danger hover:text-surface",
+        outline: "border border-line bg-surface text-ink hover:bg-surface-muted",
+        secondary: "bg-surface-muted text-ink hover:bg-line",
+        ghost: "text-ink-soft hover:bg-surface-muted hover:text-ink",
+        link: "text-accent-ink underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        xs: "h-7 px-3 py-1 text-xs",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        default: "h-10 px-4",
+        sm: "h-9 px-3",
+        xs: "h-7 px-2.5 text-xs",
+        lg: "h-11 px-6",
+        icon: "h-9 w-9",
       },
     },
     defaultVariants: {

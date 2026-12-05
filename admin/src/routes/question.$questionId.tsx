@@ -1,3 +1,5 @@
+import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
@@ -144,8 +146,8 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex items-center gap-3">
-          <Loader className="w-6 h-6 animate-spin text-cyan-600" />
-          <span className="text-gray-400">Loading question...</span>
+          <Loader className="w-6 h-6 animate-spin text-accent-ink" />
+          <span className="text-ink-faint">Loading question...</span>
         </div>
       </div>
     );
@@ -153,7 +155,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
 
   if (error && !question) {
     return (
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <ErrorCard error={error} />
       </div>
     );
@@ -169,7 +171,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
       {/* Title */}
       <div>
         <Heading>Edit Question</Heading>
-        <p className="text-gray-400 mt-2">Question ID: {questionId}</p>
+        <p className="text-ink-soft mt-2">Question ID: {questionId}</p>
       </div>
 
       {/* Question Form */}
@@ -181,17 +183,17 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Timestamps */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div className="border-t border-line pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  <p className="text-ink-soft font-medium">Created At</p>
+                  <p className="text-ink mt-1">
                     {question ? new Date(question.createdAt).toLocaleString() : ""}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Last Updated</p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
+                  <p className="text-ink-soft font-medium">Last Updated</p>
+                  <p className="text-ink mt-1">
                     {question ? new Date(question.updatedAt).toLocaleString() : ""}
                   </p>
                 </div>
@@ -199,38 +201,28 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
             </div>
 
             {/* Form Divider */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-                Read-Only Statistics
-              </h3>
+            <div className="border-t border-line pt-6">
+              <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Statistics</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Votes</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {question?.votes || 0}
-                  </p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Votes</p>
+                  <p className="text-lg font-bold text-ink">{question?.votes || 0}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Skips</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {question?.skips || 0}
-                  </p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Skips</p>
+                  <p className="text-lg font-bold text-ink">{question?.skips || 0}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Likes</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {question?.likes || 0}
-                  </p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Likes</p>
+                  <p className="text-lg font-bold text-ink">{question?.likes || 0}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Dislikes</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {question?.dislikes || 0}
-                  </p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Dislikes</p>
+                  <p className="text-lg font-bold text-ink">{question?.dislikes || 0}</p>
                 </div>
               </div>
             </div>
@@ -239,28 +231,22 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
             <div className="grid grid-cols-1 gap-6">
               {/* Question Text */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Question Text
-                </label>
-                <textarea
+                <label className="block text-sm font-medium text-ink mb-2">Question Text</label>
+                <Textarea
                   value={formData.text || ""}
                   onChange={(e) => handleInputChange("text", e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
                   placeholder="Enter the question text..."
                 />
               </div>
 
               {/* Category */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Category
-                </label>
+                <label className="block text-sm font-medium text-ink mb-2">Category</label>
                 <div className="relative">
-                  <select
+                  <Select
                     value={formData.category || ""}
                     onChange={(e) => handleInputChange("category", e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
                   >
                     <option value="">Select a category...</option>
                     {categories.map((category) => (
@@ -268,7 +254,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                         {category.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
@@ -279,12 +265,9 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   id="isActive"
                   checked={formData.isActive ?? true}
                   onChange={(e) => handleInputChange("isActive", e.target.checked)}
-                  className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                  className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
-                <label
-                  htmlFor="isActive"
-                  className="text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
+                <label htmlFor="isActive" className="text-sm font-medium text-ink-soft">
                   Active
                 </label>
               </div>
@@ -292,9 +275,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
               {/* Choices */}
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Choices
-                  </label>
+                  <label className="block text-sm font-medium text-ink-soft">Choices</label>
                   <Button onClick={addChoice} size="sm" variant="outline">
                     Add Choice
                   </Button>
@@ -303,7 +284,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   {formData.choices?.map((choice, index) => (
                     <div
                       key={choice._id}
-                      className="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-md"
+                      className="flex items-center gap-3 p-3 border border-line rounded-lg"
                     >
                       <div className="flex-1">
                         <Input
@@ -344,12 +325,8 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
             {error && <ErrorCard error={error} />}
 
             {/* Form Actions */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-              <Button
-                type="submit"
-                disabled={saving}
-                className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-              >
+            <div className="border-t border-line pt-6 flex gap-3">
+              <Button type="submit" disabled={saving} className="flex items-center gap-2">
                 {saving ? (
                   <>
                     <Loader className="w-4 h-4 animate-spin" />
@@ -383,7 +360,7 @@ function QuestionEditPage() {
   const { questionId } = Route.useParams();
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <QuestionEditContent questionId={questionId} />
       </div>
     </ProtectedRoute>

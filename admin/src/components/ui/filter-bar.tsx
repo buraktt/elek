@@ -1,6 +1,9 @@
 import { Search, X } from "lucide-react";
+import type { ReactNode } from "react";
+
 import { Button } from "./button";
 import { Input } from "./input";
+import { Select } from "./select";
 import { TagsInput } from "./tags-input";
 
 interface FilterBarProps {
@@ -39,6 +42,16 @@ interface FilterBarProps {
   getParticipantsLabel?: (id: string) => string;
   searchPlaceholder?: string;
   onClearFilters: () => void;
+}
+
+/** A filter is a quiet label above a standard control. */
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium text-ink-soft">{label}</span>
+      {children}
+    </label>
+  );
 }
 
 export function FilterBar({
@@ -92,163 +105,109 @@ export function FilterBar({
     (participants && participants.length > 0);
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="flex-1">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
-              placeholder={searchPlaceholder}
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-10"
-            />
-          </div>
+    <div className="space-y-3 rounded-xl border border-line bg-surface p-4">
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-faint" />
+          <Input
+            placeholder={searchPlaceholder}
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="pl-9"
+          />
         </div>
         {hasActiveFilters && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onClearFilters}
-            title="Clear filters"
-            className="gap-2"
-          >
-            <X className="w-4 h-4" />
+          <Button variant="ghost" size="sm" onClick={onClearFilters} title="Clear filters">
+            <X className="size-4" />
             Clear
           </Button>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {isActive !== undefined && onIsActiveChange && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Status
-            </label>
-            <select
+          <Field label="Status">
+            <Select
               value={String(isActive)}
               onChange={(e) => {
                 const val = e.target.value;
-                if (val === "all") {
-                  onIsActiveChange("all");
-                } else {
-                  onIsActiveChange(val === "true");
-                }
+                onIsActiveChange(val === "all" ? "all" : val === "true");
               }}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
             >
               <option value="all">All</option>
               <option value="true">Active</option>
               <option value="false">Inactive</option>
-            </select>
-          </div>
+            </Select>
+          </Field>
         )}
 
         {availableRoles && availableRoles.length > 0 && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Role
-            </label>
-            <select
-              value={role || ""}
-              onChange={(e) => onRoleChange?.(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-            >
-              <option value="">All Roles</option>
+          <Field label="Role">
+            <Select value={role || ""} onChange={(e) => onRoleChange?.(e.target.value)}>
+              <option value="">All roles</option>
               {availableRoles.map((r) => (
                 <option key={r} value={r}>
                   {r}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         )}
 
         {availableCategories && availableCategories.length > 0 && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Category
-            </label>
-            <select
-              value={category || ""}
-              onChange={(e) => onCategoryChange?.(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-            >
-              <option value="">All Categories</option>
+          <Field label="Category">
+            <Select value={category || ""} onChange={(e) => onCategoryChange?.(e.target.value)}>
+              <option value="">All categories</option>
               {availableCategories.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.label}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         )}
 
         {availablePlatforms && availablePlatforms.length > 0 && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Platform
-            </label>
-            <select
-              value={platform || ""}
-              onChange={(e) => onPlatformChange?.(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-            >
-              <option value="">All Platforms</option>
+          <Field label="Platform">
+            <Select value={platform || ""} onChange={(e) => onPlatformChange?.(e.target.value)}>
+              <option value="">All platforms</option>
               {availablePlatforms.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         )}
 
         {availableProviders && availableProviders.length > 0 && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Provider
-            </label>
-            <select
-              value={provider || ""}
-              onChange={(e) => onProviderChange?.(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-            >
-              <option value="">All Providers</option>
+          <Field label="Provider">
+            <Select value={provider || ""} onChange={(e) => onProviderChange?.(e.target.value)}>
+              <option value="">All providers</option>
               {availableProviders.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         )}
 
         {type !== undefined && onTypeChange && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Type
-            </label>
-            <select
-              value={type || ""}
-              onChange={(e) => onTypeChange?.(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
-            >
-              <option value="">All Types</option>
+          <Field label="Type">
+            <Select value={type || ""} onChange={(e) => onTypeChange(e.target.value)}>
+              <option value="">All types</option>
               {availableTypes?.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         )}
 
         {user !== undefined && onUserChange && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              User
-            </label>
+          <Field label="User">
             {onUserSearch ? (
               <TagsInput
                 value={user ? [user] : []}
@@ -258,22 +217,17 @@ export function FilterBar({
                 placeholder="Search and select user..."
               />
             ) : (
-              <input
-                type="text"
+              <Input
                 value={user || ""}
                 onChange={(e) => onUserChange(e.target.value)}
                 placeholder="Enter user ID..."
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
               />
             )}
-          </div>
+          </Field>
         )}
 
         {question !== undefined && onQuestionChange && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Question
-            </label>
+          <Field label="Question">
             {onQuestionSearch ? (
               <TagsInput
                 value={question ? [question] : []}
@@ -283,37 +237,27 @@ export function FilterBar({
                 placeholder="Search and select question..."
               />
             ) : (
-              <input
-                type="text"
+              <Input
                 value={question || ""}
                 onChange={(e) => onQuestionChange(e.target.value)}
                 placeholder="Enter question ID..."
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
               />
             )}
-          </div>
+          </Field>
         )}
 
         {messageSearch !== undefined && onMessageSearchChange && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Message Content
-            </label>
-            <input
-              type="text"
+          <Field label="Message content">
+            <Input
               value={messageSearch || ""}
               onChange={(e) => onMessageSearchChange(e.target.value)}
               placeholder="Search in message content..."
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-600"
             />
-          </div>
+          </Field>
         )}
 
         {participants !== undefined && onParticipantsChange && (
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Participants
-            </label>
+          <Field label="Participants">
             <TagsInput
               value={participants}
               onChange={onParticipantsChange}
@@ -321,7 +265,7 @@ export function FilterBar({
               getLabel={getParticipantsLabel}
               placeholder="Search and add participants..."
             />
-          </div>
+          </Field>
         )}
       </div>
     </div>

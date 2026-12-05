@@ -31,7 +31,7 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "TanStack Start Starter",
+        title: "elek admin",
       },
     ],
     links: [
@@ -80,7 +80,7 @@ function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!isLoginPage && <Header />}
-      <main className={`${!isLoginPage ? "lg:ml-80" : ""}`}>{children}</main>
+      <main className={!isLoginPage ? "pt-14 lg:ml-72 lg:pt-0" : undefined}>{children}</main>
       <TanStackDevtools
         config={{
           position: "bottom-right",

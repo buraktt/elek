@@ -75,7 +75,7 @@ function ChangePasswordContent() {
 
       <div>
         <Heading>Change Password</Heading>
-        <p className="text-gray-400 mt-2">Update your account password</p>
+        <p className="text-ink-soft mt-2">Update your account password</p>
       </div>
 
       <Card>
@@ -88,35 +88,31 @@ function ChangePasswordContent() {
             {error && <ErrorCard error={error} />}
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Current Password
-              </label>
+              <label className="block text-sm font-medium text-ink-soft">Current Password</label>
               <Input
                 type="password"
                 name="currentPassword"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
-                className="bg-white dark:bg-slate-900"
+                className="bg-surface"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                New Password
-              </label>
+              <label className="block text-sm font-medium text-ink-soft">New Password</label>
               <Input
                 type="password"
                 name="newPassword"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter new password"
-                className="bg-white dark:bg-slate-900"
+                className="bg-surface"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium text-ink-soft">
                 Confirm New Password
               </label>
               <Input
@@ -125,16 +121,12 @@ function ChangePasswordContent() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm new password"
-                className="bg-white dark:bg-slate-900"
+                className="bg-surface"
               />
             </div>
 
             <div className="flex gap-3 pt-6">
-              <Button
-                type="submit"
-                disabled={loading}
-                className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-              >
+              <Button type="submit" disabled={loading} className="flex items-center gap-2">
                 {loading ? (
                   <>
                     <Loader className="w-4 h-4 animate-spin" />
@@ -168,7 +160,7 @@ function ChangePasswordContent() {
 function ChangePasswordPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <ChangePasswordContent />
       </div>
     </ProtectedRoute>

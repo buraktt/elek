@@ -122,8 +122,8 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex items-center gap-3">
-          <Loader className="w-6 h-6 animate-spin text-cyan-600" />
-          <span className="text-gray-400">Loading category...</span>
+          <Loader className="w-6 h-6 animate-spin text-accent-ink" />
+          <span className="text-ink-faint">Loading category...</span>
         </div>
       </div>
     );
@@ -133,12 +133,8 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-            Category Not Found
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            The category you're looking for doesn't exist.
-          </p>
+          <h2 className="text-xl font-semibold text-ink mb-2">Category Not Found</h2>
+          <p className="text-ink-soft">The category you're looking for doesn't exist.</p>
         </div>
       </div>
     );
@@ -155,7 +151,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           disabled={saving}
           variant="destructive"
           size="sm"
-          className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white border-red-600"
+          className="flex items-center gap-2"
         >
           {saving ? (
             <>
@@ -174,7 +170,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
       {/* Title */}
       <div>
         <Heading>Edit Category</Heading>
-        <p className="text-gray-400 mt-2">Category ID: {category._id}</p>
+        <p className="text-ink-soft mt-2">Category ID: {category._id}</p>
       </div>
 
       {/* Edit Form */}
@@ -185,49 +181,37 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Timestamps */}
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+          <div className="border-t border-line pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
-                <p className="text-gray-900 dark:text-gray-100 mt-1">
-                  {new Date(category.createdAt).toLocaleString()}
-                </p>
+                <p className="text-ink-soft font-medium">Created At</p>
+                <p className="text-ink mt-1">{new Date(category.createdAt).toLocaleString()}</p>
               </div>
               <div>
-                <p className="text-gray-600 dark:text-gray-400 font-medium">Last Updated</p>
-                <p className="text-gray-900 dark:text-gray-100 mt-1">
-                  {new Date(category.updatedAt).toLocaleString()}
-                </p>
+                <p className="text-ink-soft font-medium">Last Updated</p>
+                <p className="text-ink mt-1">{new Date(category.updatedAt).toLocaleString()}</p>
               </div>
             </div>
           </div>
 
           {/* Form Divider */}
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-              Read-Only Statistics
-            </h3>
+          <div className="border-t border-line pt-6">
+            <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Statistics</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Questions</p>
-                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                  {category.questions}
-                </p>
+              <div className="p-3 rounded-lg bg-surface-muted">
+                <p className="text-xs text-ink-soft font-medium">Questions</p>
+                <p className="text-lg font-bold text-ink">{category.questions}</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Votes</p>
-                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                  {category.votes}
-                </p>
+              <div className="p-3 rounded-lg bg-surface-muted">
+                <p className="text-xs text-ink-soft font-medium">Votes</p>
+                <p className="text-lg font-bold text-ink">{category.votes}</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Skips</p>
-                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                  {category.skips}
-                </p>
+              <div className="p-3 rounded-lg bg-surface-muted">
+                <p className="text-xs text-ink-soft font-medium">Skips</p>
+                <p className="text-lg font-bold text-ink">{category.skips}</p>
               </div>
             </div>
           </div>
@@ -236,33 +220,29 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Label */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Label *
-              </label>
+              <label className="block text-sm font-medium text-ink-soft">Label *</label>
               <Input
                 type="text"
                 name="label"
                 value={formData.label || ""}
                 onChange={handleInputChange}
                 placeholder="Enter category label"
-                className="bg-white dark:bg-slate-900"
+                className="bg-surface"
               />
             </div>
 
             {/* Status */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Active Status
-              </label>
+              <label className="block text-sm font-medium text-ink-soft">Active Status</label>
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   id="isActive"
                   checked={formData.isActive ?? true}
                   onChange={(e) => handleStatusChange(e.target.checked)}
-                  className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                  className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
-                <label htmlFor="isActive" className="text-sm text-gray-700 dark:text-gray-300">
+                <label htmlFor="isActive" className="text-sm text-ink">
                   Active
                 </label>
               </div>
@@ -276,12 +256,8 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           {error && <ErrorCard error={error} />}
 
           {/* Form Actions */}
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-            <Button
-              onClick={handleSave}
-              disabled={saving}
-              className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-            >
+          <div className="border-t border-line pt-6 flex gap-3">
+            <Button onClick={handleSave} disabled={saving} className="flex items-center gap-2">
               {saving ? (
                 <>
                   <Loader className="w-4 h-4 animate-spin" />
@@ -304,7 +280,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 function CategoryEditPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <CategoryEditContent categoryId={Route.useParams().categoryId} />
       </div>
     </ProtectedRoute>

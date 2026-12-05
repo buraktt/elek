@@ -65,8 +65,8 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
-            <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-            <span className="text-gray-400">Loading refresh token...</span>
+            <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+            <span className="text-ink-faint">Loading refresh token...</span>
           </div>
         </div>
       </div>
@@ -99,7 +99,7 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
 
       <div>
         <Heading>Refresh Token</Heading>
-        <p className="text-gray-400 mt-2">Refresh Token ID: {refreshTokenId}</p>
+        <p className="text-ink-soft mt-2">Refresh Token ID: {refreshTokenId}</p>
       </div>
 
       <Card>
@@ -108,23 +108,21 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
           <CardDescription>View and manage this refresh token</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+          <div className="border-t border-line pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-gray-600 dark:text-gray-400 font-medium">User ID</p>
-                <p className="text-gray-900 dark:text-gray-100 mt-1">{rt.user}</p>
+                <p className="text-ink-soft font-medium">User ID</p>
+                <p className="text-ink mt-1">{rt.user}</p>
               </div>
 
               <div>
-                <p className="text-gray-600 dark:text-gray-400 font-medium">User Agent</p>
-                <p className="text-gray-900 dark:text-gray-100 mt-1">{rt.userAgent}</p>
+                <p className="text-ink-soft font-medium">User Agent</p>
+                <p className="text-ink mt-1">{rt.userAgent}</p>
               </div>
 
               <div>
-                <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
-                <p className="text-gray-900 dark:text-gray-100 mt-1">
-                  {new Date(rt.createdAt).toLocaleString()}
-                </p>
+                <p className="text-ink-soft font-medium">Created At</p>
+                <p className="text-ink mt-1">{new Date(rt.createdAt).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -132,11 +130,16 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
           {success && <SuccessCard success={success} />}
           {error && <ErrorCard error={error} />}
 
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
+          <div className="border-t border-line pt-6 flex gap-3">
             <Button onClick={() => navigate({ to: "/refresh-tokens" })} variant="outline">
               Cancel
             </Button>
-            <Button onClick={handleDelete} className="flex items-center gap-2" disabled={deleting}>
+            <Button
+              onClick={handleDelete}
+              variant="destructive"
+              className="flex items-center gap-2"
+              disabled={deleting}
+            >
               <Trash className="w-4 h-4" />
               {deleting ? "Deleting..." : "Delete Refresh Token"}
             </Button>
@@ -152,7 +155,7 @@ function RefreshTokenPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <RefreshTokenContent refreshTokenId={refreshTokenId} />
       </div>
     </ProtectedRoute>

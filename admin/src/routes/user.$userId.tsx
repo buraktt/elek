@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+import { Heading } from "@/components/ui/heading";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
@@ -129,8 +131,8 @@ function UserEditContent({ userId }: { userId: string }) {
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
-            <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-            <span className="text-gray-400">Loading user...</span>
+            <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+            <span className="text-ink-faint">Loading user...</span>
           </div>
         </div>
       </div>
@@ -166,8 +168,8 @@ function UserEditContent({ userId }: { userId: string }) {
 
       {/* Title */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">Edit User</h1>
-        <p className="text-gray-400 mt-2">User ID: {userId}</p>
+        <Heading>Edit User</Heading>
+        <p className="text-ink-soft mt-2">User ID: {userId}</p>
       </div>
 
       {/* Edit Form */}
@@ -199,49 +201,41 @@ function UserEditContent({ userId }: { userId: string }) {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Timestamps */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div className="border-t border-line pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Created At</p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
-                    {new Date(user.createdAt).toLocaleString()}
-                  </p>
+                  <p className="text-ink-soft font-medium">Created At</p>
+                  <p className="text-ink mt-1">{new Date(user.createdAt).toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Last Updated</p>
-                  <p className="text-gray-900 dark:text-gray-100 mt-1">
-                    {new Date(user.updatedAt).toLocaleString()}
-                  </p>
+                  <p className="text-ink-soft font-medium">Last Updated</p>
+                  <p className="text-ink mt-1">{new Date(user.updatedAt).toLocaleString()}</p>
                 </div>
               </div>
             </div>
             {/* Form Divider */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-                Read-Only Statistics
-              </h3>
+            <div className="border-t border-line pt-6">
+              <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Statistics</h3>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Votes</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{user.votes}</p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Votes</p>
+                  <p className="text-lg font-bold text-ink">{user.votes}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Skips</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{user.skips}</p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Skips</p>
+                  <p className="text-lg font-bold text-ink">{user.skips}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Likes</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{user.likes}</p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Likes</p>
+                  <p className="text-lg font-bold text-ink">{user.likes}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-gray-50 dark:bg-slate-900">
-                  <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Dislikes</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                    {user.dislikes}
-                  </p>
+                <div className="p-3 rounded-lg bg-surface-muted">
+                  <p className="text-xs text-ink-soft font-medium">Dislikes</p>
+                  <p className="text-lg font-bold text-ink">{user.dislikes}</p>
                 </div>
               </div>
             </div>
@@ -250,38 +244,32 @@ function UserEditContent({ userId }: { userId: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Name */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Name
-                </label>
+                <label className="block text-sm font-medium text-ink-soft">Name</label>
                 <Input
                   type="text"
                   name="name"
                   value={formData.name || ""}
                   onChange={handleInputChange}
                   placeholder="Enter user name"
-                  className="bg-white dark:bg-slate-900"
+                  className="bg-surface"
                 />
               </div>
 
               {/* Birthdate */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Birthdate
-                </label>
+                <label className="block text-sm font-medium text-ink-soft">Birthdate</label>
                 <Input
                   type="date"
                   name="birthdate"
                   value={formData.birthdate || ""}
                   onChange={handleInputChange}
-                  className="bg-white dark:bg-slate-900"
+                  className="bg-surface"
                 />
               </div>
 
               {/* isActive Status */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Active Status
-                </label>
+                <label className="block text-sm font-medium text-ink-soft">Active Status</label>
                 <div className="flex items-center gap-3">
                   <input
                     type="checkbox"
@@ -289,9 +277,9 @@ function UserEditContent({ userId }: { userId: string }) {
                     name="isActive"
                     checked={formData.isActive ?? true}
                     onChange={handleInputChange}
-                    className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                   />
-                  <label htmlFor="isActive" className="text-sm text-gray-700 dark:text-gray-300">
+                  <label htmlFor="isActive" className="text-sm text-ink">
                     Active
                   </label>
                 </div>
@@ -299,7 +287,7 @@ function UserEditContent({ userId }: { userId: string }) {
 
               {/* Profile Image Safe */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label className="block text-sm font-medium text-ink-soft">
                   Profile Image Safety
                 </label>
                 <div className="flex items-center gap-3">
@@ -309,12 +297,9 @@ function UserEditContent({ userId }: { userId: string }) {
                     name="isProfileImageSafe"
                     checked={formData.isProfileImageSafe ?? true}
                     onChange={handleInputChange}
-                    className="w-4 h-4 text-cyan-600 bg-gray-100 border-gray-300 rounded focus:ring-cyan-600 dark:focus:ring-cyan-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                   />
-                  <label
-                    htmlFor="isProfileImageSafe"
-                    className="text-sm text-gray-700 dark:text-gray-300"
-                  >
+                  <label htmlFor="isProfileImageSafe" className="text-sm text-ink">
                     Safe
                   </label>
                 </div>
@@ -328,12 +313,8 @@ function UserEditContent({ userId }: { userId: string }) {
             {error && <ErrorCard error={error} />}
 
             {/* Form Actions */}
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-6 flex gap-3">
-              <Button
-                type="submit"
-                disabled={saving}
-                className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
-              >
+            <div className="border-t border-line pt-6 flex gap-3">
+              <Button type="submit" disabled={saving} className="flex items-center gap-2">
                 {saving ? (
                   <>
                     <Loader className="w-4 h-4 animate-spin" />
@@ -370,50 +351,39 @@ function UserEditContent({ userId }: { userId: string }) {
           {identitiesLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="flex items-center gap-3">
-                <Loader className="w-5 h-5 animate-spin text-cyan-600" />
-                <span className="text-gray-400">Loading identities...</span>
+                <Loader className="w-5 h-5 animate-spin text-accent-ink" />
+                <span className="text-ink-faint">Loading identities...</span>
               </div>
             </div>
           ) : identities.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-400">No identities found for this user.</p>
+              <p className="text-ink-soft">No identities found for this user.</p>
             </div>
           ) : (
             <div className="space-y-4">
               {identities.map((identity) => (
-                <div
-                  key={identity._id}
-                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-4"
-                >
+                <div key={identity._id} className="border border-line rounded-lg p-4">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Provider:
-                        </span>
-                        <span className="px-2 py-1 bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200 rounded text-xs font-medium">
-                          {identity.provider}
-                        </span>
+                        <span className="text-sm font-medium text-ink-soft">Provider:</span>
+                        <Badge variant="accent">{identity.provider}</Badge>
                       </div>
                       <div className="mb-2">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                          Identity:
-                        </span>
-                        <span className="ml-2 text-gray-900 dark:text-gray-100">
-                          {identity.identity}
-                        </span>
+                        <span className="text-sm font-medium text-ink-soft">Identity:</span>
+                        <span className="ml-2 text-ink">{identity.identity}</span>
                       </div>
                       {identity.data && (
                         <div className="mb-2">
-                          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          <span className="text-sm font-medium text-ink-soft">
                             Additional Data:
                           </span>
-                          <pre className="mt-1 text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-slate-900 p-2 rounded overflow-x-auto">
+                          <pre className="mt-1 text-xs text-ink-soft bg-surface-muted p-2 rounded overflow-x-auto">
                             {JSON.stringify(identity.data, null, 2)}
                           </pre>
                         </div>
                       )}
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                      <div className="text-xs text-ink-soft">
                         Created: {new Date(identity.createdAt).toLocaleString()}
                       </div>
                     </div>
@@ -433,7 +403,7 @@ function UserEditPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6">
+      <div className="min-h-screen bg-canvas text-ink p-6">
         <UserEditContent userId={userId} />
       </div>
     </ProtectedRoute>
