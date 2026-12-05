@@ -37,7 +37,7 @@ Output:
 
 Selection and behaviour:
   --only a,b,c             import a subset of collections (default: all)
-  --env dev|prod           D1 naming environment (default: dev)
+  --env dev|staging|prod   D1 naming environment (default: dev)
   --dry-run                report rows per collection, write nothing
   -h, --help               this text
 
@@ -132,8 +132,8 @@ function normalizeOptions(options) {
     }
   }
   const env = options.env ?? "dev";
-  if (env !== "dev" && env !== "prod") {
-    throw new UsageError(`--env must be dev or prod, got ${env}`);
+  if (env !== "dev" && env !== "staging" && env !== "prod") {
+    throw new UsageError(`--env must be dev, staging or prod, got ${env}`);
   }
   const only = [];
   for (const name of options.only) {

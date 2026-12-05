@@ -1,6 +1,4 @@
-import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HeadContent, Scripts, createRootRoute, useLocation } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
 import Header from "../components/Header";
 import { ProtectedRoute } from "../components/ProtectedRoute";
@@ -81,17 +79,6 @@ function RootLayout({ children }: { children: React.ReactNode }) {
     <>
       {!isLoginPage && <Header />}
       <main className={!isLoginPage ? "pt-14 lg:ml-72 lg:pt-0" : undefined}>{children}</main>
-      <TanStackDevtools
-        config={{
-          position: "bottom-right",
-        }}
-        plugins={[
-          {
-            name: "Tanstack Router",
-            render: <TanStackRouterDevtoolsPanel />,
-          },
-        ]}
-      />
     </>
   );
 }

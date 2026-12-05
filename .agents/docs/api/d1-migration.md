@@ -52,9 +52,10 @@ Every table of `migrations/d1/NNNN_data*.sql` is in use by the Worker; `0001_dat
    pagination and aggregation happen in SQL. Use `src/data/users-read.ts` for user
    lookups instead of writing a new query.
 3. **Categories exist once**, unique on `label`. Counters are stored on the row.
-4. **Vectors are product-wide.** User and question vectors live in
-   `elek-<env>-votes` (1536, dot-product) and `elek-<env>-questions` (1024,
-   cosine), in the default namespace.
+4. **Vectors are product-wide and question-only.** Question vectors live in
+   `elek-<env>-questions` (1024, cosine), in the default namespace. User
+   similarity is an SQL query over `votes`, not a vector
+   (`workers/api/src/data/similar-users.ts`).
 5. **Not-found semantics match Mongo**: a miss returns `null`, the handler then
    answers the same status and code the Go handler did.
 
@@ -107,9 +108,6 @@ No Worker equivalent yet; each is marked with a comment at the call site.
 - **Password hashes.** Identities are re-hashed as `pbkdf2-sha256` (210k). Legacy
   bcrypt hashes from Mongo do not verify in a Worker (no blowfish), so those
   users must reset their password.
-- **Similarity vectors of imported users.** The importer cannot rebuild them:
-  `workers/api` recomputes a user's vector on their next vote, so imported users
-  are invisible to similarity until then (backfill is a follow-up).
 - **Daily vote gate.** D1 derives the count from `votes.created_at` rows of the
   last 24 hours. A repeated vote for the same choice does not add a row, so it
   does not advance the Go Redis counter; every distinct vote does.

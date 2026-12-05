@@ -1,7 +1,10 @@
 /**
- * Votes: the vote row of a user, the counters it moves on the question, and the
- * vector that makes users comparable. Ported from pkg/data/vote.go and
- * pkg/service/vote.go.
+ * Votes: the vote row of a user and the counters it moves on the question.
+ * Ported from pkg/data/vote.go and pkg/service/vote.go.
+ *
+ * The question's and the choice's `votes` counters are what ranks the answers of
+ * GET /user/similar (see data/similar-users.ts), so they must stay exact on a
+ * first answer, a changed answer and a skip that becomes an answer.
  *
  * A vote row is unique on user_id + question_id and references `questions (id)`.
  * Saving a vote writes the row first and the question counters second, so a failed
@@ -12,7 +15,6 @@ import { ApiError, ksuid, nowMillis, type Env } from "../core.ts";
 import { exec, queryAll, queryOne, type Param, type Row } from "../d1.ts";
 import { jsonArray, str, voteFromRow, type Vote } from "../rows.ts";
 import { adjustQuestionCounters, findQuestion, hasActiveBadge } from "./questions.ts";
-import { updateUserVectorQuietly } from "./user-vectors.ts";
 import { BADGE_MODERATOR, BADGE_VOTE_NOT_ALLOWED, createBadge } from "./badges.ts";
 
 /** The page size of GET /vote/getMyVotes and GET /vote/{choiceId}/voters (Go passed 10). */
@@ -209,7 +211,6 @@ export async function saveVote(
     }
   }
 
-  await updateUserVectorQuietly(env, userId, questionId, choiceId);
   await applyDailyVoteLimit(env, userId);
 
   return { previous, created };

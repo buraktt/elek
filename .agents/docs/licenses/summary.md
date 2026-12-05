@@ -6,7 +6,7 @@ Copyleft (GPL, AGPL, LGPL), source-available and non-commercial licenses are not
 ## npm (production dependencies)
 
 ```
-209 MIT
+191 MIT
 19 ISC
 12 BSD-2-Clause
 8 BSD-3-Clause

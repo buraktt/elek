@@ -19,11 +19,12 @@
 import { ApiError, ksuid, nowMillis, type Env } from "../core.ts";
 import { queryAll, queryOne, type Row } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
-import { presignPutUrl, publicObjectUrl, getVector, queryVectors } from "../services.ts";
+import { presignPutUrl, publicObjectUrl } from "../services.ts";
 import { ageFromBirthdate, participantsFromRow, type User } from "../rows.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
 import { isBlocked } from "../data/blocked-users.ts";
 import { voteCountersOf } from "../data/votes.ts";
+import { cachedSimilarUserIds } from "../data/similar-users.ts";
 import { emptyOk, requestBody } from "./auth.ts";
 import { createImage, markImageUploaded } from "../data/images.ts";
 import {
@@ -36,8 +37,6 @@ import {
   updateInfo,
 } from "../data/users.ts";
 
-/** Vectorize similarity floor of pkg/service/user.go `GetSimilarUsers` (0.2). */
-export const SIMILAR_SCORE_THRESHOLD = 0.2;
 /** Default page size of the `limit` query parameter when it is missing or not a number. */
 export const DEFAULT_SIMILAR_LIMIT = 10;
 /** S3 presigned upload lifetime of pkg/service/s3.go (15 minutes). */
@@ -403,30 +402,16 @@ async function removeProfileImage(ctx: Ctx): Promise<Response> {
 /**
  * GET /user/similar?limit=N
  *
- * Go `UserService.GetSimilarUsers`: read the caller's vote vector from
- * Vectorize, search it (0.2 floor, the Go code asked for limit+1 so its own
- * vector does not eat a slot) and answer the public projections in match order.
- * No vector means no similar users — an empty array, not an error.
+ * Go `UserService.GetSimilarUsers` ranked every user by the cosine similarity of
+ * a hashed vote vector. The vector is gone (see data/similar-users.ts): the
+ * candidates are the users who gave the same answers to the caller's rarest
+ * questions, most shared answers first, and the answer is their public
+ * projections in that order. A caller without answers gets an empty array, not
+ * an error.
  */
 async function similar(ctx: Ctx): Promise<Response> {
   const limit = parseSimilarLimit(ctx.query.get("limit"));
-  const vectors = await getVector(ctx.env, "users", [ctx.userId]);
-  const vector = vectors.get(ctx.userId);
-  if (vector === undefined) {
-    return json([]);
-  }
-
-  const matches = await queryVectors(ctx.env, "users", vector, limit + 1);
-  const ids: string[] = [];
-  for (const match of matches) {
-    if (match.id === ctx.userId || match.score < SIMILAR_SCORE_THRESHOLD) {
-      continue;
-    }
-    if (ids.length >= limit) {
-      break;
-    }
-    ids.push(match.id);
-  }
+  const ids = await cachedSimilarUserIds(ctx.env, ctx.userId, limit, ctx.url.origin);
   if (ids.length === 0) {
     return json([]);
   }
