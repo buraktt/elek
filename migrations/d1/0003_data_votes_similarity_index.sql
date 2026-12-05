@@ -1,0 +1,12 @@
+-- Index for the "similar users" candidate query of GET /user/similar.
+--
+-- The query joins the caller's answers (rarest first) against the voters of the
+-- same question + choice, then counts the shared answers per other user. The
+-- covering index answers that join with one range scan per candidate answer:
+-- question_id + choice_id narrow the voters, user_id is all the query reads
+-- (no table lookup for the group-by column).
+--
+-- idx_votes_question stays: it serves the existing single-question reads, and a
+-- merged migration file is immutable (a later file can drop it if it becomes
+-- unused). Replay-safe: CREATE INDEX IF NOT EXISTS.
+CREATE INDEX IF NOT EXISTS idx_votes_question_choice_user ON votes (question_id, choice_id, user_id);

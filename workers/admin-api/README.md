@@ -186,6 +186,8 @@ Notes:
   skipped in the results.
 - The first vectors were seeded from the old Qdrant collection with
   `scripts/qdrant-to-vectorize.mjs`.
+- These are the only vectors of the stack. The API Worker's similar users
+  (`GET /user/similar`) is an exact SQL query over `votes` and stores none.
 
 ## Configuration
 

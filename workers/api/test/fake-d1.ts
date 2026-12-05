@@ -82,7 +82,7 @@ function binding(db: DatabaseSync): D1Database {
 export class World {
   readonly data = openDatabase(DATA_SCHEMA);
   readonly control = openDatabase(CONTROL_SCHEMA);
-  /** Vectors of the shared users index, keyed by id. */
+  /** Vectors of the question index, keyed by id. */
   readonly vectors = new Map<string, number[]>();
   /** Every Vectorize binding call, in order. */
   readonly vectorizeCalls: Array<{ index: string; action: string; payload: unknown }> = [];
@@ -90,8 +90,8 @@ export class World {
   failVectorize = false;
   readonly requests: Array<{ url: string; method: string; body: unknown }> = [];
 
-  /** The binding surface `env.VECTORIZE_USERS` / `env.VECTORIZE_QUESTIONS`. */
-  private vectorize(index: "users" | "questions"): Vectorize {
+  /** The binding surface `env.VECTORIZE_QUESTIONS`. */
+  private vectorize(index: "questions"): Vectorize {
     const record = async (action: string, payload: unknown): Promise<void> => {
       if (this.failVectorize) {
         throw new Error("vectorize is down");
@@ -146,7 +146,6 @@ export class World {
       S3_ACCESS_KEY_ID: "key",
       S3_SECRET_ACCESS_KEY: "secret",
       S3_PUBLIC_URL: "https://cdn.example.com",
-      VECTORIZE_USERS: this.vectorize("users"),
       VECTORIZE_QUESTIONS: this.vectorize("questions"),
     } as Env;
   }

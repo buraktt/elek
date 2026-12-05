@@ -36,11 +36,6 @@ output "questions_index_name" {
   value       = "${local.name_prefix}-questions"
 }
 
-output "votes_index_name" {
-  description = "Name of elek-<env>-votes (1536 dimensions, dot-product)."
-  value       = "${local.name_prefix}-votes"
-}
-
 output "api_hostname" {
   description = "Public host of the API Worker."
   value       = local.api_hostname

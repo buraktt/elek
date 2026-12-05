@@ -24,7 +24,7 @@ import {
 import { registerAuth } from "../src/routes/auth.ts";
 import type { User } from "../src/rows.ts";
 import { generateJwtKeys, installFetch, World, type Row } from "./fake-d1.ts";
-import { insertQuestion } from "./vote-fixtures.ts";
+import { insertQuestion, insertUser, insertVote } from "./vote-fixtures.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 
 const world = new World();
@@ -354,31 +354,163 @@ describe("profile images", () => {
 });
 
 describe("GET /user/similar", () => {
-  it("answers an empty list without a vote vector", async () => {
-    const answer = await app.call("GET", "/user/similar", { userId: anna });
+  // A fresh caller per test: the candidate query starts from the caller's own
+  // answers, so one caller shared by all tests would mix their seeds.
+
+  /** A user row; the route skips a voter whose row is missing. */
+  function user(id: string): void {
+    insertUser(world, { id, name: id });
+  }
+
+  /** A question whose two choices carry the given popularity (the `choices.votes` counter). */
+  function question(id: string, votes: number, otherVotes = votes + 1): void {
+    insertQuestion(world, {
+      id,
+      createdBy: "sim-author",
+      choices: [
+        { id: `${id}-a`, text: "a", votes },
+        { id: `${id}-b`, text: "b", votes: otherVotes },
+      ],
+    });
+  }
+
+  /** One vote row: `choice` is "a"/"b", or "skip"/"empty" for the two kinds of skip row. */
+  function vote(userId: string, questionId: string, choice: "a" | "b" | "skip" | "empty"): void {
+    insertVote(world, {
+      id: `${userId}-${questionId}`,
+      userId,
+      questionId,
+      choiceId: choice === "skip" ? undefined : choice === "empty" ? "" : `${questionId}-${choice}`,
+    });
+  }
+
+  /** The ids of the answer, in order. */
+  async function similarIds(caller: string, query = ""): Promise<string[]> {
+    const answer = await app.call("GET", `/user/similar${query}`, { userId: caller });
     assert.equal(answer.status, 200);
-    assert.deepEqual(answer.body, []);
+    return (answer.body as Array<{ id: string }>).map((row) => row.id);
+  }
+
+  it("answers an empty list when the caller never answered a question", async () => {
+    user("sim-silent");
+    assert.deepEqual(await similarIds("sim-silent"), []);
   });
 
-  it("orders the matches by score and drops the caller", async () => {
-    world.vectors.set(anna, [1, 0, 0]);
-    world.vectors.set(bruno, [0.9, 0.1, 0]);
-    const carla = await registerUser("carla@users.test");
-    world.vectors.set(carla, [0.5, 0.5, 0]);
-    const dora = await registerUser("dora@users.test");
-    world.vectors.set(dora, [-1, 0, 0]); // orthogonal to the caller: below the 0.2 floor
+  it("ranks by shared answers, breaks ties on id and drops the caller", async () => {
+    const caller = "sim-caller-rank";
+    for (const id of [caller, "sim-five", "sim-four", "sim-three-b", "sim-three-a", "sim-two"]) {
+      user(id);
+    }
+    const questions = ["sim-rank-1", "sim-rank-2", "sim-rank-3", "sim-rank-4", "sim-rank-5"];
+    questions.forEach((id, index) => question(id, index));
+    questions.forEach((id) => vote(caller, id, "a"));
 
-    const answer = await app.call("GET", "/user/similar", { userId: anna });
-    assert.equal(answer.status, 200);
-    const body = answer.body as Array<{ id: string; name: string; age: number }>;
-    assert.deepEqual(
-      body.map((user) => user.id),
-      [bruno, carla],
-    );
+    for (const id of questions.slice(0, 4)) vote("sim-four", id, "a");
+    for (const id of questions.slice(0, 3)) {
+      vote("sim-three-a", id, "a");
+      vote("sim-three-b", id, "a");
+    }
+    for (const id of questions.slice(0, 2)) vote("sim-two", id, "a");
+
+    // sim-five shares nothing; sim-two is below MIN_SHARED; the caller is never returned.
+    assert.deepEqual(await similarIds(caller), ["sim-four", "sim-three-a", "sim-three-b"]);
+
+    const body = (await app.call("GET", "/user/similar", { userId: caller })).body as Array<Record<string, unknown>>;
     assert.equal(Object.hasOwn(body[0] as object, "profileImage"), false);
+  });
 
-    const limited = await app.call("GET", "/user/similar?limit=1", { userId: anna });
-    assert.deepEqual((limited.body as Array<{ id: string }>).map((user) => user.id), [bruno]);
+  it("counts only the caller's rarest answers, so a rare answer beats common ones", async () => {
+    // The caller has 53 answers: 50 rare (one voter) and 3 popular (1000 voters).
+    // Only the 50 rarest are candidates, so sharing the three popular answers is
+    // worth nothing while three rare ones rank a user.
+    const caller = "sim-caller-cap";
+    for (const id of [caller, "sim-popular-only", "sim-rare-only"]) {
+      user(id);
+    }
+    const popular = ["sim-cap-popular-1", "sim-cap-popular-2", "sim-cap-popular-3"];
+    const rare = Array.from({ length: 50 }, (_, index) => `sim-cap-rare-${index + 1}`);
+    for (const id of popular) question(id, 1000);
+    for (const id of rare) question(id, 1);
+    for (const id of [...popular, ...rare]) vote(caller, id, "a");
+    for (const id of popular) vote("sim-popular-only", id, "a");
+    for (const id of rare.slice(0, 3)) vote("sim-rare-only", id, "a");
+
+    assert.deepEqual(await similarIds(caller), ["sim-rare-only"]);
+  });
+
+  it("never counts skip rows, neither NULL nor empty choice", async () => {
+    const caller = "sim-caller-skips";
+    for (const id of [caller, "sim-skips-null", "sim-skips-empty", "sim-skips-answered"]) {
+      user(id);
+    }
+    const questions = ["sim-skip-1", "sim-skip-2", "sim-skip-3"];
+    questions.forEach((id) => question(id, 5));
+    questions.forEach((id) => vote(caller, id, "a"));
+
+    vote("sim-skips-null", "sim-skip-1", "a");
+    vote("sim-skips-null", "sim-skip-2", "a");
+    vote("sim-skips-null", "sim-skip-3", "skip");
+    vote("sim-skips-empty", "sim-skip-1", "a");
+    vote("sim-skips-empty", "sim-skip-2", "empty");
+    vote("sim-skips-empty", "sim-skip-3", "a");
+    questions.forEach((id) => vote("sim-skips-answered", id, "a"));
+
+    assert.deepEqual(await similarIds(caller), ["sim-skips-answered"]);
+  });
+
+  it("sees a changed answer on the next call (no stale vector slot)", async () => {
+    const caller = "sim-caller-change";
+    user(caller);
+    user("sim-answer-change");
+    const questions = ["sim-change-1", "sim-change-2", "sim-change-3"];
+    questions.forEach((id) => question(id, 3));
+    questions.forEach((id) => vote(caller, id, "a"));
+    questions.forEach((id) => vote("sim-answer-change", id, "a"));
+    assert.deepEqual(await similarIds(caller), ["sim-answer-change"]);
+
+    world.data
+      .prepare("UPDATE votes SET choice_id = ? WHERE user_id = ? AND question_id = ?")
+      .run("sim-change-3-b", caller, "sim-change-3");
+    assert.deepEqual(await similarIds(caller), []);
+  });
+
+  it("skips a voter whose users row is gone", async () => {
+    const caller = "sim-caller-gone";
+    user(caller);
+    user("sim-still-there");
+    const questions = ["sim-gone-1", "sim-gone-2", "sim-gone-3"];
+    questions.forEach((id) => question(id, 2));
+    questions.forEach((id) => vote(caller, id, "a"));
+    // `votes.user_id` references `users (id)`, so a voter without a row is data
+    // a foreign-key-less import produced. Insert those orphan votes with the
+    // check off; the route must skip them, not fail.
+    world.data.exec("PRAGMA foreign_keys = OFF");
+    try {
+      questions.forEach((id) => vote("sim-deleted", id, "a"));
+    } finally {
+      world.data.exec("PRAGMA foreign_keys = ON");
+    }
+    questions.forEach((id) => vote("sim-still-there", id, "a"));
+
+    assert.deepEqual(await similarIds(caller), ["sim-still-there"]);
+  });
+
+  it("honours limit", async () => {
+    const caller = "sim-caller-limit";
+    for (const id of [caller, "sim-limit-4", "sim-limit-3"]) {
+      user(id);
+    }
+    const questions = ["sim-limit-1", "sim-limit-2", "sim-limit-3", "sim-limit-4"];
+    questions.forEach((id) => question(id, 4));
+    questions.forEach((id) => {
+      vote(caller, id, "a");
+      vote("sim-limit-4", id, "a");
+    });
+    questions.slice(0, 3).forEach((id) => vote("sim-limit-3", id, "a"));
+
+    assert.deepEqual(await similarIds(caller), ["sim-limit-4", "sim-limit-3"]);
+    assert.deepEqual(await similarIds(caller, "?limit=1"), ["sim-limit-4"]);
+    assert.deepEqual(await similarIds(caller, "?limit=0"), []);
   });
 });
 

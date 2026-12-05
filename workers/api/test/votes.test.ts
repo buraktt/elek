@@ -3,9 +3,9 @@
  * cmd/api/handler/vote/*.go, pkg/data/vote.go and pkg/service/vote.go.
  *
  * All users and their rows live in the one shared data database: a vote is a
- * row in the `votes` table, a counter change on the question's `questions` and
- * `choices` rows and a vector in the shared users index. These tests cover all
- * three through the real handlers.
+ * row in the `votes` table and a counter change on the question's `questions`
+ * and `choices` rows (the counters rank GET /user/similar). These tests cover
+ * both through the real handlers.
  *
  * Run with `node --test test/votes.test.ts`.
  */
@@ -17,7 +17,6 @@ import { installFetch, World } from "./fake-d1.ts";
 import { errorCodeOf, TestRouter } from "./harness.ts";
 import { choiceTextOf, myVoteResponse } from "../src/routes/votes.ts";
 import { voteDelta } from "../src/data/votes.ts";
-import { answerValue, vectorSlot } from "../src/data/user-vectors.ts";
 
 const world = new World();
 const env: Env = world.env();
@@ -123,16 +122,6 @@ describe("POST /vote/saveVote", () => {
       ["vote-question-1-a", 1],
       ["vote-question-1-b", 0],
     ]);
-  });
-
-  it("folds the answer into the shared user vector", async () => {
-    const upsert = world.vectorizeCalls
-      .filter((call) => call.action === "upsert")
-      .flatMap((call) => call.payload as Array<{ id: string; values: number[] }>)
-      .find((body) => body.id === VERA);
-    assert.ok(upsert !== undefined, "no vector written for the voter");
-    assert.equal(upsert.values.length, 1536);
-    assert.equal(upsert.values[vectorSlot("vote-question-1")], answerValue("vote-question-1-a"));
   });
 
   it("swaps the choice counters when the voter changes their mind", async () => {
