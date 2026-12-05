@@ -1,0 +1,2 @@
+{"_id":"cat1","label":"General","questions":1,"votes":3,"skips":1,"createdBy":"admin1","createdAt":{"$date":"2023-12-01T00:00:00.000Z"},"updatedAt":{"$date":"2024-01-01T00:00:00.000Z"},"isActive":true}
+{"_id":"cat2","label":"Second","questions":1,"votes":1,"skips":0,"createdBy":"admin1","updatedBy":"admin2","createdAt":{"$date":"2023-12-02T00:00:00.000Z"},"updatedAt":{"$date":"2024-01-02T00:00:00.000Z"},"isActive":false}

@@ -1,6 +1,8 @@
 import SwiftUI
 
 /// A reusable input bar used for comments and chat messages.
+/// The bar sits on `surface`, the field on `surfaceMuted` and the send action is
+/// the pink deep tone of the palette (see `.agents/docs/design.md`).
 struct InputBarView: View {
     let placeholder: String
     @Binding var text: String
@@ -29,21 +31,21 @@ struct InputBarView: View {
 
     var body: some View {
         // compute disabled state once so we can reuse it for styling
-        HStack(spacing: 12) {
+        HStack(spacing: ElekSpacing.md) {
             let isSendDisabled = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
             TextField(placeholder, text: $text, axis: .vertical)
                 .lineLimit(lineLimit)
-                .padding(.vertical, 8)
-                .padding(.horizontal, 12)
+                .font(.elekBody)
+                .foregroundColor(ElekColor.ink)
+                .padding(.vertical, ElekSpacing.sm)
+                .padding(.horizontal, ElekSpacing.md)
                 .background(
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(filled ? Color(UIColor { traitCollection in
-                            traitCollection.userInterfaceStyle == .dark ? UIColor.secondarySystemBackground : .white
-                        }) : Color.clear)
+                    RoundedRectangle(cornerRadius: ElekRadius.button)
+                        .fill(filled ? ElekColor.surfaceMuted : Color.clear)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 20)
-                                .stroke(strokeColor ?? Color(.separator), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: ElekRadius.button)
+                                .stroke(strokeColor ?? ElekColor.hairline, lineWidth: 1)
                         )
                 )
                 .onChange(of: text) {
@@ -55,26 +57,30 @@ struct InputBarView: View {
             Button(action: onSend) {
                 ZStack {
                     Circle()
-                        .fill(isSendDisabled ? Color(UIColor.systemGray4) : Color.accentColor)
+                        .fill(isSendDisabled ? ElekColor.surfaceMuted : ElekColor.pinkDeep)
                         .frame(width: 40, height: 40)
+                        .overlay(
+                            Circle()
+                                .stroke(isSendDisabled ? ElekColor.hairline : Color.clear, lineWidth: 1)
+                        )
 
                     Image(systemName: "paperplane.fill")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(isSendDisabled ? Color(.systemGray2) : Color.white)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(isSendDisabled ? ElekColor.inkFaint : ElekColor.pinkDeep.readableForeground)
                 }
             }
             .disabled(isSendDisabled)
             .buttonStyle(PlainButtonStyle())
             .accessibilityLabel("Send")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(filled ? Color(.secondarySystemBackground) : Color.clear)
+        .padding(.horizontal, ElekSpacing.md)
+        .padding(.vertical, ElekSpacing.sm)
+        .background(filled ? ElekColor.surface : Color.clear)
         // top border for the whole bar
         .overlay(
             Rectangle()
                 .frame(height: 1)
-                .foregroundColor(Color(.separator)),
+                .foregroundColor(ElekColor.hairline),
             alignment: .top
         )
     }
@@ -86,7 +92,7 @@ struct InputBarView_Previews: PreviewProvider {
             InputBarView(placeholder: "Message", text: .constant(""), onSend: {})
                 .previewLayout(.sizeThatFits)
 
-            InputBarView(placeholder: "Message", text: .constant("Hello"), filled: false, strokeColor: Color.gray, onSend: {})
+            InputBarView(placeholder: "Message", text: .constant("Hello"), filled: false, strokeColor: ElekColor.hairline, onSend: {})
                 .previewLayout(.sizeThatFits)
         }
     }

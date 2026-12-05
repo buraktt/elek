@@ -3,7 +3,7 @@ package app.elek.elek.data
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** Cross-screen navigation state (iOS `NavigationState`). Tab indices are the [HomeTab] ordinals. */
+/** Cross-screen navigation state (iOS `NavigationState`). Screens refer to a tab by [HomeTab], never by index. */
 class NavigationState {
     private val _selectedTab = MutableStateFlow(HomeTab.FEED)
     val selectedTab: StateFlow<HomeTab> = _selectedTab
@@ -37,4 +37,5 @@ class NavigationState {
     }
 }
 
-enum class HomeTab { FEED, QUESTION, CHAT, ACCOUNT, PEOPLE }
+/** Tab order of both clients, see `.agents/docs/design.md`. */
+enum class HomeTab { FEED, QUESTION, CHAT, PEOPLE, ACCOUNT }

@@ -17,18 +17,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 
-private val CurrentUserHighlight = Color(0xFF66CC66)
-private val OtherUserHighlight = Color(0xFF6666CC)
-
-/** A colored comment/message bubble with optional name, highlight block, time and tail dot (iOS `MessageBubble`). */
+/**
+ * A pastel comment/message bubble with optional name, highlight block, time and tail dot
+ * (iOS `MessageBubble`). The current user writes on pink, everyone else on soft blue.
+ */
 @Composable
 fun MessageBubble(
     text: String,
@@ -39,31 +38,42 @@ fun MessageBubble(
     time: String? = null,
     showTail: Boolean = true
 ) {
-    val color = if (isCurrentUser) ElekColors.Green else ElekColors.Blue
+    val fill = if (isCurrentUser) ElekColors.Pink else ElekColors.BlueSoft
+    val tailColor = if (isCurrentUser) ElekColors.Pink else ElekColors.Blue
     val maxWidth = minOf(280.dp, LocalConfiguration.current.screenWidthDp.dp * 0.7f)
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(ElekRadius.Card)
     Box(modifier = modifier.widthIn(max = maxWidth)) {
         Column(
             modifier = Modifier
-                .background(color, shape)
-                .border(0.5.dp, color.copy(alpha = if (isCurrentUser) 0.2f else 0.15f), shape)
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .background(fill, shape)
+                .border(1.dp, ElekColors.Hairline, shape)
+                .padding(ElekSpacing.Md),
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
         ) {
             if (username != null) {
                 Text(
-                    text = username,
-                    color = Color.White.copy(alpha = 0.8f),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = username.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ElekColors.InkFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (highlight != null) HighlightBlock(highlight, isCurrentUser)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                Text(text = text, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f, fill = false))
-                if (time != null) Text(text = time, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm), verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ElekColors.Ink,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (time != null) {
+                    Text(
+                        text = time,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ElekColors.InkFaint
+                    )
+                }
             }
         }
         if (showTail) {
@@ -72,7 +82,7 @@ fun MessageBubble(
                     .align(if (isCurrentUser) Alignment.BottomEnd else Alignment.BottomStart)
                     .offset(x = if (isCurrentUser) 10.dp else (-10).dp, y = (-26).dp)
                     .size(6.dp)
-                    .background(color, CircleShape)
+                    .background(tailColor, CircleShape)
             )
         }
     }
@@ -83,29 +93,31 @@ private fun HighlightBlock(highlight: BubbleHighlight, isCurrentUser: Boolean) {
     when (highlight) {
         is BubbleHighlight.Choice -> Text(
             text = highlight.text,
-            color = Color.White,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
+            color = ElekColors.Ink,
             modifier = Modifier
-                .background(if (isCurrentUser) CurrentUserHighlight else OtherUserHighlight, RoundedCornerShape(8.dp))
-                .padding(4.dp)
+                .background(
+                    if (isCurrentUser) ElekColors.MintMist else ElekColors.PeachMist,
+                    RoundedCornerShape(ElekRadius.Button)
+                )
+                .padding(ElekSpacing.Xs)
         )
 
         is BubbleHighlight.Reply -> Column(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.background, RoundedCornerShape(6.dp))
-                .padding(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .background(ElekColors.Surface, RoundedCornerShape(ElekRadius.Button))
+                .padding(ElekSpacing.Xs),
+            verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
         ) {
             Text(
                 text = highlight.senderName,
-                color = ElekColors.Blue,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.labelSmall,
+                color = ElekColors.PinkDeep
             )
             Text(
                 text = highlight.content,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
+                color = ElekColors.InkSoft,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )

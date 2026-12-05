@@ -1,331 +1,106 @@
-Welcome to your new **TanStack Start** app with **shadcn/ui** components!
+# elek admin
 
-# Getting Started
+The admin web app: a client-side only **TanStack Start** SPA (React, TypeScript,
+Tailwind CSS, shadcn/ui) deployed as a **Cloudflare Workers static-assets
+Worker**. It ships no server code.
 
-To run this application:
+The API it talks to is a separate Worker, `workers/admin-api`, served on the same
+origin under `/api/*`. The UI always calls relative `/api/...` paths, so the
+session cookie stays first-party and there is no CORS.
+
+## Commands
+
+| Command                        | What it does                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `npm install`                  | install dependencies                                                          |
+| `npm run dev`                  | Vite dev server on <http://localhost:3000>; proxies `/api/*` to the admin API |
+| `npm run build`                | SPA build into `dist/client` (shell HTML + JS + CSS)                          |
+| `npm run preview`              | `wrangler dev`: serve `dist/client` the way the deployed Worker does          |
+| `npm run deploy`               | `wrangler deploy` the default env (`elek-dev-admin`)                          |
+| `npm run deploy -- --env prod` | deploy `elek-prod-admin`                                                      |
+| `npm run serve`                | alias of `npm run preview` (kept for `mise run admin-serve`)                  |
+| `npm run test`                 | Vitest                                                                        |
+| `npm run lint`                 | ESLint, Prettier check, `tsc --noEmit`                                        |
+| `npm run fmt`                  | apply Prettier                                                                |
+
+Run `npm run build` before `npm run preview` or `npm run deploy`.
+
+## Local development
+
+The admin API is a different process. `vite.config.ts` proxies every `/api/*`
+request to it:
 
 ```bash
-npm install
-npm run dev
+ADMIN_API_URL=http://localhost:8787 npm run dev   # 8787 is the default target
 ```
 
-The app will start on `http://localhost:3000`
+Start `workers/admin-api` with `wrangler dev` (it listens on 8787), or point
+`ADMIN_API_URL` at a deployed admin API.
 
-# Building For Production
+## Deployment
 
-To build this application for production:
+`admin/wrangler.jsonc` declares the static-assets Worker:
 
-```bash
-npm run build
+- `elek-dev-admin`, and `elek-prod-admin` under `env.prod`.
+- `assets.directory` = `./dist/client`, the SPA build output.
+- `assets.not_found_handling` = `single-page-application`: unknown paths return
+  `index.html`, so deep links such as `/questions` work after a reload.
+- `assets.html_handling` = `auto-trailing-slash`.
+- Public host is `admin.<zone>`, attached as a Workers Custom Domain by the
+  `routes` entry in `wrangler.jsonc`; OpenTofu (`infra/`) only creates the DNS
+  record when `dns_mode = "workers_dev"`.
+
+`admin.<zone>/api/*` is a more specific route than the assets Worker's
+`admin.<zone>/*`, so those requests go to `elek-<env>-admin-api` instead. Keep the
+two on one hostname: there is no CORS and no cross-site cookie handling here.
+
+## How data loading works
+
+Every page fetches on the client. There are no route loaders, no server functions
+and no API routes in this app.
+
+- Request helpers live in `src/lib/api/`, one file per resource, and call
+  `fetchWithAuth` with a relative `/api/...` path.
+- Pages follow the `useEffect` + `useState` pattern: `loading`, `error` and the
+  fetched data, rendering `ErrorCard` on failure.
+- `src/contexts/AuthContext.tsx` keeps the signed-in user, checks the session
+  cookie through `/api/*`, stores the user in `localStorage` and listens for
+  `auth:session-expired` (dispatched by `fetchWithAuth` on a 401).
+
+## Project structure
+
 ```
-
-Then preview the build:
-
-```bash
-npm run serve
-```
-
-## Testing
-
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
-
-```bash
-npm run test
-```
-
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling and is fully integrated with TanStack Start.
-
-## shadcn/ui Components
-
-This project includes **shadcn/ui** components integrated seamlessly with TanStack Start and Tailwind CSS.
-
-### Available Components
-
-- **Button** - Versatile button component with multiple variants and sizes
-- **Card** - Container component for organizing content
-- **Input** - Form input component
-
-### Adding More Components
-
-To add more shadcn/ui components, you can create them in `src/components/ui/`. Each component is:
-
-- Built with React and TypeScript
-- Styled with Tailwind CSS
-- Fully accessible and customizable
-
-Example usage:
-
-```tsx
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-
-export function MyComponent() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Welcome</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Input placeholder="Enter text..." />
-        <Button onClick={() => console.log("Clicked!")}>Click Me</Button>
-      </CardContent>
-    </Card>
-  );
-}
+src/
+├── components/          # Header, ProtectedRoute, shadcn/ui components
+├── contexts/            # AuthContext
+├── lib/
+│   ├── api/             # typed fetch helpers, one file per resource
+│   ├── fetchWithAuth.ts # fetch wrapper: 401 clears the stored user
+│   ├── types.ts         # shared API types
+│   └── utils.ts
+├── routes/              # file-based routes (TanStack Router)
+├── routeTree.gen.ts     # generated, never edit
+├── router.tsx
+└── styles.css
+wrangler.jsonc           # static-assets Worker config
 ```
 
 ## Routing
 
-This project uses [TanStack Router](https://tanstack.com/router). The initial setup is a file based router. Which means that the routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add another a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsximport { Link } from "@tanstack/react-router";
-
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you use the `<Outlet />` component.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { Outlet, createRootRoute } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-
-import { Link } from "@tanstack/react-router";
-
-export const Route = createRootRoute({
-  component: () => (
-    <>
-      <header>
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-        </nav>
-      </header>
-      <Outlet />
-      <TanStackRouterDevtools />
-    </>
-  ),
-});
-```
-
-The `<TanStackRouterDevtools />` component is not required so you can remove it if you don't want it in your layout.
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-const peopleRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/people",
-  loader: async () => {
-    const response = await fetch("https://swapi.dev/api/people");
-    return response.json() as Promise<{
-      results: {
-        name: string;
-      }[];
-    }>;
-  },
-  component: () => {
-    const data = peopleRoute.useLoaderData();
-    return (
-      <ul>
-        {data.results.map((person) => (
-          <li key={person.name}>{person.name}</li>
-        ))}
-      </ul>
-    );
-  },
-});
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-### React-Query
-
-React-Query is an excellent addition or alternative to route loading and integrating it into you application is a breeze.
-
-First add your dependencies:
-
-```bash
-npm install @tanstack/react-query @tanstack/react-query-devtools
-```
-
-Next we'll need to create a query client and provider. We recommend putting those in `main.tsx`.
-
-```tsx
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-
-// ...
-
-const queryClient = new QueryClient();
-
-// ...
-
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement);
-
-  root.render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
-}
-```
-
-You can also add TanStack Query Devtools to the root route (optional).
-
-```tsx
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-
-const rootRoute = createRootRoute({
-  component: () => (
-    <>
-      <Outlet />
-      <ReactQueryDevtools buttonPosition="top-right" />
-      <TanStackRouterDevtools />
-    </>
-  ),
-});
-```
-
-Now you can use `useQuery` to fetch your data.
-
-```tsx
-import { useQuery } from "@tanstack/react-query";
-
-import "./App.css";
-
-function App() {
-  const { data } = useQuery({
-    queryKey: ["people"],
-    queryFn: () =>
-      fetch("https://swapi.dev/api/people")
-        .then((res) => res.json())
-        .then((data) => data.results as { name: string }[]),
-    initialData: [],
-  });
-
-  return (
-    <div>
-      <ul>
-        {data.map((person) => (
-          <li key={person.name}>{person.name}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export default App;
-```
-
-You can find out everything you need to know on how to use React-Query in the [React-Query documentation](https://tanstack.com/query/latest/docs/framework/react/overview).
-
-## State Management
-
-Another common requirement for React applications is state management. There are many options for state management in React. TanStack Store provides a great starting point for your project.
-
-First you need to add TanStack Store as a dependency:
-
-```bash
-npm install @tanstack/store
-```
-
-Now let's create a simple counter in the `src/App.tsx` file as a demonstration.
-
-```tsx
-import { useStore } from "@tanstack/react-store";
-import { Store } from "@tanstack/store";
-import "./App.css";
-
-const countStore = new Store(0);
-
-function App() {
-  const count = useStore(countStore);
-  return (
-    <div>
-      <button onClick={() => countStore.setState((n) => n + 1)}>Increment - {count}</button>
-    </div>
-  );
-}
-
-export default App;
-```
-
-One of the many nice features of TanStack Store is the ability to derive state from other state. That derived state will update when the base state updates.
-
-Let's check this out by doubling the count using derived state.
-
-```tsx
-import { useStore } from "@tanstack/react-store";
-import { Store, Derived } from "@tanstack/store";
-import "./App.css";
-
-const countStore = new Store(0);
-
-const doubledStore = new Derived({
-  fn: () => countStore.state * 2,
-  deps: [countStore],
-});
-doubledStore.mount();
-
-function App() {
-  const count = useStore(countStore);
-  const doubledCount = useStore(doubledStore);
-
-  return (
-    <div>
-      <button onClick={() => countStore.setState((n) => n + 1)}>Increment - {count}</button>
-      <div>Doubled - {doubledCount}</div>
-    </div>
-  );
-}
-
-export default App;
-```
-
-We use the `Derived` class to create a new store that is derived from another store. The `Derived` class has a `mount` method that will start the derived store updating.
-
-Once we've created the derived store we can use it in the `App` component just like we would any other store using the `useStore` hook.
-
-You can find out everything you need to know on how to use TanStack Store in the [TanStack Store documentation](https://tanstack.com/store/latest).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
+File-based routing under `src/routes`; adding a file there regenerates
+`src/routeTree.gen.ts` on the next `npm run dev` or `npm run build`. Never edit
+the generated file.
+
+## Styling and components
+
+Tailwind CSS with the shadcn/ui components in `src/components/ui/`. Use the
+shared `Button`, `ErrorCard`, `SuccessCard`, `FilterBar`, `Pagination` and
+`Heading` components instead of ad-hoc markup; see `AGENTS.md` for the form and
+filter conventions.
+
+## Documentation
+
+- [TanStack Start](https://tanstack.com/start)
+- [TanStack Router](https://tanstack.com/router)
+- [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/)
+- [Workers static assets](https://developers.cloudflare.com/workers/static-assets/)

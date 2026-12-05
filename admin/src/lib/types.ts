@@ -34,3 +34,14 @@ export interface Message {
   createdAt: string;
   replyTo?: string;
 }
+
+/**
+ * The signed-in admin, as returned by `POST /api/login` and stored in
+ * localStorage. The session itself lives in an HTTP-only cookie.
+ */
+export interface AuthUser {
+  _id: string;
+  name: string;
+  roles: string[];
+  isActive: boolean;
+}

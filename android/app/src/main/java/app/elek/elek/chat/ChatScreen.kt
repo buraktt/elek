@@ -7,21 +7,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -30,15 +30,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,13 +46,15 @@ import app.elek.elek.common.appViewModel
 import app.elek.elek.common.parseIsoDate
 import app.elek.elek.data.Chat
 import app.elek.elek.navigation.AppNavigator
+import app.elek.elek.ui.components.ElekScreenHeader
+import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.ProfileImage
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekSpacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 
 private const val LOAD_MORE_THRESHOLD = 5
-private val Cyan = Color(0xFF32ADE6)
 
 /** Chat list tab (iOS `ChatScreen`). */
 @Composable
@@ -83,29 +83,37 @@ fun ChatScreen(nav: AppNavigator) {
             .collect { viewModel.loadMore() }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = stringResource(R.string.chat_title),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)
-        )
-        if (state.chats.isEmpty() && !state.isLoading) {
-            EmptyChats()
-        } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                itemsIndexed(state.chats, key = { _, chat -> chat.id }) { _, chat ->
-                    ChatListItem(chat = chat, currentUserId = user?.id, onClick = { nav.toChat(chat.id) })
-                }
-                if (state.isLoading) {
-                    item(key = "loading") {
-                        Box(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            ElekScreenHeader(
+                title = stringResource(R.string.chat_title),
+                modifier = Modifier.statusBarsPadding(),
+                accent = ElekColors.Pink
+            )
+        }
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            if (state.chats.isEmpty() && !state.isLoading) {
+                EmptyChats()
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = ElekSpacing.Lg, vertical = ElekSpacing.Md),
+                    verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
+                ) {
+                    itemsIndexed(state.chats, key = { _, chat -> chat.id }) { _, chat ->
+                        ChatListItem(chat = chat, currentUserId = user?.id, onClick = { nav.toChat(chat.id) })
+                    }
+                    if (state.isLoading) {
+                        item(key = "loading") {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = ElekSpacing.Xl),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
+                            }
                         }
                     }
                 }
@@ -114,69 +122,88 @@ fun ChatScreen(nav: AppNavigator) {
     }
 }
 
+/** Empty list illustration on a soft blue pastel circle so the pink list keeps its cool accent. */
 @Composable
 private fun EmptyChats() {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(ElekSpacing.Lg),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md, Alignment.CenterVertically)
     ) {
-        Icon(Icons.Filled.ChatBubbleOutline, contentDescription = null, tint = ElekColors.Gray, modifier = Modifier.size(48.dp))
-        Text(stringResource(R.string.chat_empty_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Box(
+            modifier = Modifier.size(88.dp).clip(CircleShape).background(ElekColors.BlueMist),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ChatBubbleOutline,
+                contentDescription = null,
+                tint = ElekColors.BlueDeep,
+                modifier = Modifier.size(40.dp)
+            )
+        }
         Text(
-            stringResource(R.string.chat_empty_subtitle),
-            fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            text = stringResource(R.string.chat_empty_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = ElekColors.Ink
+        )
+        Text(
+            text = stringResource(R.string.chat_empty_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = ElekColors.InkSoft
         )
     }
 }
 
+/** One conversation: unread chats get the pink mist card, a ringed avatar and the deep pink dot. */
 @Composable
 private fun ChatListItem(chat: Chat, currentUserId: String?, onClick: () -> Unit) {
     val participant = chat.otherParticipant(currentUserId)
     val unread = chat.isUnread(currentUserId)
-    val background = if (unread) ElekColors.Blue.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(background, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+    PastelCard(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        tone = if (unread) ElekColors.PinkMist else ElekColors.Surface,
+        padding = PaddingValues(ElekSpacing.Lg)
     ) {
-        ProfileImage(imageUrl = participant?.profileImage, size = 48.dp, useThumbnail = true)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = participant?.name ?: stringResource(R.string.chat_unknown_user),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = chatDateLabel(chat.updatedAt),
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = chat.lastMessageContent ?: stringResource(R.string.chat_no_messages),
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                if (unread) {
-                    Spacer(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(Brush.linearGradient(listOf(ElekColors.Blue, Cyan)), CircleShape)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ProfileImage(imageUrl = participant?.profileImage, size = 48.dp, useThumbnail = true, ring = unread)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = participant?.name ?: stringResource(R.string.chat_unknown_user),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ElekColors.Ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    Text(
+                        text = chatDateLabel(chat.updatedAt),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ElekColors.InkFaint
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = chat.lastMessageContent ?: stringResource(R.string.chat_no_messages),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ElekColors.InkSoft,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (unread) {
+                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(ElekColors.PinkDeep))
+                    }
                 }
             }
         }

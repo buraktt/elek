@@ -1,0 +1,1 @@
+{"_id":"blk1","userId":"u_bob","blockedUserId":"u_alice","createdAt":{"$date":"2024-01-13T00:00:00.000Z"}}

@@ -4,22 +4,15 @@ struct ApiDownScreen: View {
     let retryAction: () -> Void
 
     var body: some View {
-        VStack {
-            ErrorView(imageName: "error", message: "Could not connect to the server.")
-            Button(action: retryAction) {
-                Text("Retry")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.blue)
-                    .cornerRadius(10)
+        VStack(spacing: ElekSpacing.xl) {
+            ErrorView(imageName: "error", message: LocalizedStrings.ApiDown.message)
+            RaisedButton(title: LocalizedStrings.Common.retry, backgroundColor: ElekColor.pink) {
+                retryAction()
             }
-            .padding(.horizontal)
+            .padding(.horizontal, ElekSpacing.lg)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white)
-        // .edgesIgnoringSafeArea(.all)
+        .elekCanvas()
     }
 }
 

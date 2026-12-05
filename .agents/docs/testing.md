@@ -11,8 +11,9 @@ tests cannot reach.
 
 | Level | Command | Notes |
 | --- | --- | --- |
-| Unit + handler | `mise run api-test` | `go test ./cmd/... ./pkg/...` with `GOFLAGS=-count=1`; testify suites, mocks in `pkg/data/mocks`. Explicit paths keep `admin/node_modules` out of the Go package graph. |
-| Manual HTTP | Bruno collection in `bruno/` | `bruno/wait-for-mongo.sh` waits for MongoDB |
+| Unit + handler | `mise run api-test` | `node --test` in `workers/api`; tests in `workers/api/test/**/*.test.ts` with an in-memory D1 fake, no network |
+| Manual HTTP | Bruno collection in `bruno/` | `mise run dev` (API Worker on 8788) or `mise run api-dev`; the local D1 schemas come from `mise run db-migrate` |
+| Data import | `cd migrations/mongo-to-d1 && npm test` | offline tests of the MongoDB → D1 import tool |
 
 ## iOS
 
@@ -35,5 +36,9 @@ tests cannot reach.
 | Unit | `mise run admin-test` | Vitest with jsdom; tests live next to the code as `*.test.ts(x)` |
 | End-to-end | not configured | no Playwright/Cypress in the source repository |
 
-`mise run test --brief` runs all four unit-test commands and prints a PASS/FAIL
-summary. `mise run check` is the CI gate and runs `lint` plus `test`.
+The Admin API Worker (`workers/admin-api`) has its own `node --test` suite:
+`mise run admin-api-test`.
+
+`mise run test --brief` runs all five unit-test commands and prints a PASS/FAIL
+summary. `mise run check` is the CI gate: admin lint, build and tests, both
+Workers typechecked and tested, and the OpenTofu module validated.

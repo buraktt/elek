@@ -8,6 +8,7 @@ import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.elek.elek.ui.theme.ElekColors
 
 /** Pull-to-refresh container (iOS `.refreshable`) around a scrollable [content]. */
 @OptIn(ExperimentalMaterialApi::class)
@@ -16,6 +17,12 @@ fun RefreshBox(isRefreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier 
     val refreshState = rememberPullRefreshState(isRefreshing, onRefresh)
     Box(modifier = modifier.pullRefresh(refreshState)) {
         content()
-        PullRefreshIndicator(isRefreshing, refreshState, Modifier.align(Alignment.TopCenter))
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = refreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            backgroundColor = ElekColors.Surface,
+            contentColor = ElekColors.PinkDeep
+        )
     }
 }

@@ -17,6 +17,11 @@ the map.
 - UI tests are Compose tests under `app/src/androidTest/`; unit tests under
   `app/src/test/` use MockK and `kotlinx-coroutines-test`.
 - `BuildConfig.API_URL` is the only API base URL; do not add a second constant.
+- Colors, type, radii and spacing come from `ui/theme/Theme.kt`, `ui/theme/Type.kt`
+  and `ui/theme/Pastel.kt`, shared components from `ui/components/`; see
+  `.agents/docs/design.md`. The design is flat: no gradients, no shadows and no
+  hand-written font families. Do not hardcode a color or a `fontSize` in a screen,
+  and keep scaffolds transparent so the app canvas shows.
 - Run `mise run android-fmt` before committing Kotlin; the lint task runs Android
   Lint plus ktlint.
 - Instrumented tests need a device/emulator and stay out of `mise run check`.

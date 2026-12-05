@@ -88,27 +88,6 @@ export async function updateUser(userId: string, payload: any) {
   return res.json();
 }
 
-export async function fetchEditableUser(userId: string) {
-  const res = await fetchWithAuth(`/api/users/edit/${userId}`);
-  if (!res.ok) throw new Error("Failed to fetch user");
-  return res.json();
-}
-
-export async function updateEditableUser(userId: string, payload: any) {
-  const res = await fetchWithAuth(`/api/users/edit/${userId}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.message || "Failed to update user");
-  }
-
-  return res.json();
-}
-
 export async function fetchUserIdentities(userId: string): Promise<Identity[]> {
   const res = await fetchWithAuth(`/api/user/${userId}/identities`);
   if (!res.ok) throw new Error("Failed to fetch user identities");

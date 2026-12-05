@@ -106,7 +106,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
             }
 
             // If user is on ChatScreen but not viewing this specific chat, update the chat list
-            if NavigationState.shared.selectedTab == 3 {
+            if NavigationState.shared.selectedTab == .chat {
                 NotificationCenter.default.post(name: .updateChatList, object: nil, userInfo: notificationUserInfo)
                 completionHandler([.banner, .list, .badge, .sound])
                 return
@@ -131,7 +131,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         let userInfo = response.notification.request.content.userInfo
         if let type = userInfo["type"] as? String, type == "chat_message", let chatId = userInfo["chatId"] as? String {
             print("Chat notification tapped for chatId: \(chatId)")
-            NavigationState.shared.selectedTab = 3
+            NavigationState.shared.selectedTab = .chat
             if NavigationState.shared.currentChatId != chatId {
                 NavigationState.shared.chatIdToNavigate = chatId
             } else {
@@ -155,6 +155,7 @@ struct elekApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     init() {
+        ElekAppearance.configure()
         // Configure Google Sign-In with additional scopes
         let config = GIDConfiguration(clientID: Config.googleClientId)
         GIDSignIn.sharedInstance.configuration = config

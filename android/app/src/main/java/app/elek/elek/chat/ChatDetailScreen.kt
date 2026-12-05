@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,28 +24,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,11 +53,14 @@ import app.elek.elek.data.Message
 import app.elek.elek.navigation.AppNavigator
 import app.elek.elek.ui.bubbles.BubbleList
 import app.elek.elek.ui.bubbles.InputBar
+import app.elek.elek.ui.components.ElekScreenHeader
+import app.elek.elek.ui.components.ElekTopBar
 import app.elek.elek.ui.components.ProfileImage
 import app.elek.elek.ui.theme.ElekColors
+import app.elek.elek.ui.theme.ElekRadius
+import app.elek.elek.ui.theme.ElekSpacing
 
 /** One conversation with reply-to and paging (iOS `ChatDetailScreen`). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatDetailScreen(chatId: String, nav: AppNavigator) {
     val container = LocalAppContainer.current
@@ -76,32 +77,38 @@ fun ChatDetailScreen(chatId: String, nav: AppNavigator) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
-            TopAppBar(
-                title = {
-                    val participant = state.participant
+            val participant = state.participant
+            ElekTopBar(
+                title = "",
+                onBack = nav::back,
+                actions = {
                     if (participant == null) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(
+                            modifier = Modifier.padding(end = ElekSpacing.Lg).size(24.dp),
+                            color = ElekColors.PinkDeep,
+                            strokeWidth = 2.dp
+                        )
                     } else {
-                        Row(
-                            modifier = Modifier.clickable { nav.toProfile(participant.userId) },
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            ProfileImage(imageUrl = participant.profileImage, size = 30.dp, useThumbnail = true)
-                            Text(participant.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = nav::back) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
+                        ProfileImage(
+                            imageUrl = participant.profileImage,
+                            size = 30.dp,
+                            useThumbnail = true,
+                            modifier = Modifier
+                                .padding(end = ElekSpacing.Lg)
+                                .clickable { nav.toProfile(participant.userId) }
+                        )
                     }
                 }
             )
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().imePadding()) {
+            ElekScreenHeader(
+                title = state.participant?.name ?: stringResource(R.string.chat_user),
+                accent = ElekColors.Pink
+            )
             BubbleList(
                 items = items,
                 currentUserId = user?.id,
@@ -158,41 +165,56 @@ private fun CurrentChatTracker(chatId: String) {
     }
 }
 
-/** The message being replied to, shown above the input bar. */
+/** The message being replied to, shown above the input bar: muted card, blue rail, deep blue name. */
 @Composable
 private fun ReplyPreview(message: Message, senderName: String, onCancel: () -> Unit) {
-    Box(
+    val shape = RoundedCornerShape(ElekRadius.Button)
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 8.dp)
-            .background(MaterialTheme.colorScheme.background, RoundedCornerShape(8.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = ElekSpacing.Lg)
+            .padding(bottom = ElekSpacing.Sm)
+            .height(IntrinsicSize.Min)
+            .clip(shape)
+            .background(ElekColors.SurfaceMuted)
+            .border(1.dp, ElekColors.Hairline, shape)
+            .padding(horizontal = ElekSpacing.Md, vertical = ElekSpacing.Sm),
+        horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.width(4.dp).fillMaxHeight().background(ElekColors.Blue))
-            Column(modifier = Modifier.weight(1f).padding(end = 28.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(senderName, color = ElekColors.Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                Text(
-                    message.content,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(ElekRadius.Pill))
+                .background(ElekColors.BlueDeep)
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)) {
+            Text(
+                text = senderName,
+                color = ElekColors.BlueDeep,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1
+            )
+            Text(
+                text = message.content,
+                color = ElekColors.InkSoft,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
         }
         IconButton(
             onClick = onCancel,
             modifier = Modifier
-                .align(Alignment.TopEnd)
                 .size(26.dp)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), CircleShape)
+                .clip(CircleShape)
+                .background(ElekColors.Hairline)
         ) {
             Icon(
-                Icons.Filled.Close,
+                imageVector = Icons.Filled.Close,
                 contentDescription = stringResource(R.string.chat_close_reply),
-                tint = MaterialTheme.colorScheme.background,
+                tint = ElekColors.Ink,
                 modifier = Modifier.size(14.dp)
             )
         }

@@ -56,6 +56,8 @@ struct ContentView: View {
                     .environmentObject(userStore)
                 }
             }
+            .elekCanvas()
+            .tint(ElekColor.pinkDeep)
             .navigationDestination(for: String.self) { chatId in
                 ChatDetailScreen(chatId: chatId)
                     .environmentObject(userStore)

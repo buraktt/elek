@@ -5,70 +5,75 @@ struct BadgeErrorView: View {
     let mustNotHave: [String]?
 
     var body: some View {
-        VStack {
-            Text("Badges are not met")
-                .font(.system(size: 24, weight: .bold))
-                .foregroundColor(Color.primary)
-                .padding(.bottom, 20)
+        RaisedBox(boxColor: ElekColor.surface) {
+            VStack(spacing: ElekSpacing.md) {
+                Text("Badges are not met")
+                    .font(.elekTitle)
+                    .foregroundColor(ElekColor.ink)
+                    .multilineTextAlignment(.center)
 
-            if let mustHave = mustHave, !mustHave.isEmpty {
-                VStack(alignment: .leading) {
-                    Text("Must Have")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(Color.primary)
-                        .padding(.bottom, 10)
-
-                    ForEach(mustHave, id: \.self) { badgeName in
-                        let badgeInfo = BadgeInfo.allBadges.first { $0.badge == badgeName } ?? BadgeInfo.defaultBadge
-                        NavigationLink(destination: BadgeDetailScreen(badgeInfo: badgeInfo)) {
-                            BadgeRow(badgeInfo: badgeInfo)
-                        }
-                    }
+                if let mustHave = mustHave, !mustHave.isEmpty {
+                    badgeSection(title: "Must Have", badges: mustHave, tone: ElekColor.lemonMist)
                 }
-                .padding(.horizontal)
+
+                if let mustNotHave = mustNotHave, !mustNotHave.isEmpty {
+                    badgeSection(title: "Must Not Have", badges: mustNotHave, tone: ElekColor.lilacMist)
+                }
             }
+            .padding(ElekSpacing.lg)
+        }
+    }
 
-            if let mustNotHave = mustNotHave, !mustNotHave.isEmpty {
-                VStack(alignment: .leading) {
-                    Text("Must Not Have")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(Color.primary)
-                        .padding(.top, 20)
-                        .padding(.bottom, 10)
+    /// A titled group of badge rows on a tinted fill.
+    private func badgeSection(title: String, badges: [String], tone: Color) -> some View {
+        VStack(alignment: .leading, spacing: ElekSpacing.sm) {
+            Text(title)
+                .font(.elekBody)
+                .fontWeight(.semibold)
+                .foregroundColor(ElekColor.inkSoft)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                    ForEach(mustNotHave, id: \.self) { badgeName in
-                        let badgeInfo = BadgeInfo.allBadges.first { $0.badge == badgeName } ?? BadgeInfo.defaultBadge
-                        NavigationLink(destination: BadgeDetailScreen(badgeInfo: badgeInfo)) {
-                            BadgeRow(badgeInfo: badgeInfo)
-                        }
-                    }
+            ForEach(badges, id: \.self) { badgeName in
+                let badgeInfo = BadgeInfo.allBadges.first { $0.badge == badgeName } ?? BadgeInfo.defaultBadge
+                NavigationLink(destination: BadgeDetailScreen(badgeInfo: badgeInfo)) {
+                    BadgeRow(badgeInfo: badgeInfo, tone: tone)
                 }
-                .padding(.horizontal)
+                .buttonStyle(PlainButtonStyle())
             }
         }
-        .padding()
-        .background(Color(UIColor.systemBackground))
-        .cornerRadius(12)
-        .shadow(radius: 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct BadgeRow: View {
     let badgeInfo: BadgeInfo
+    var tone: Color = ElekColor.lemonMist
 
     var body: some View {
-        HStack {
+        HStack(spacing: ElekSpacing.md) {
             Image(badgeInfo.image)
                 .resizable()
                 .scaledToFit()
+                .frame(width: 28, height: 28)
                 .frame(width: 40, height: 40)
+                .background(Circle().fill(ElekColor.surface))
             Text(badgeInfo.badge)
-                .font(.system(size: 16))
-                .foregroundColor(Color.primary)
-            Spacer()
+                .font(.elekBody)
+                .fontWeight(.semibold)
+                .foregroundColor(ElekColor.ink)
+            Spacer(minLength: ElekSpacing.sm)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(ElekColor.inkFaint)
         }
-        .padding()
-        .background(Color(UIColor.secondarySystemBackground))
-        .cornerRadius(8)
+        .padding(ElekSpacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: ElekRadius.button)
+                .fill(tone)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: ElekRadius.button)
+                .stroke(ElekColor.hairline, lineWidth: 1)
+        )
     }
 }
