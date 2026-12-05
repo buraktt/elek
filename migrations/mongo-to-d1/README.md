@@ -146,9 +146,10 @@ counted in `report.json`.
   `bcrypt-migrated$<sha256>` and their e-mails are listed in
   `users-needing-password-reset.txt`; reseed them with
   `mise run admin-api-seed` (PBKDF2-SHA256).
-- **Vectors.** User-similarity vectors and question embeddings live in Vectorize,
-  not in Mongo. This tool imports no vectors and invents none. `workers/api`
-  rebuilds a user's vector on their next vote.
+- **Vectors.** Question embeddings live in Vectorize (the admin's question
+  similarity reads Qdrant), not in Mongo. This tool imports no vectors and
+  invents none. User similarity needs none: `workers/api` computes it from the
+  imported `votes` rows.
 - **Admin sessions are inert.** The new Worker signs the `session` cookie with
   `SESSION_SECRET`; imported rows have no signed cookie, so admins sign in again
   after the import.

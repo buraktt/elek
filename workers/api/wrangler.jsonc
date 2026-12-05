@@ -1,7 +1,8 @@
 {
   // elek API Worker: the mobile clients' API. Everything it needs lives in
-  // Cloudflare: the control and data D1 databases and the two Vectorize indexes
-  // are bound here. The resources themselves are created by OpenTofu (infra/).
+  // Cloudflare: the control and data D1 databases and the question-vector
+  // Vectorize index are bound here (user similarity is SQL). The resources
+  // themselves are created by OpenTofu (infra/).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "elek-dev-api",
   "main": "src/index.ts",
@@ -26,10 +27,7 @@
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
   ],
-  "vectorize": [
-    { "binding": "VECTORIZE_USERS", "index_name": "elek-dev-votes" },
-    { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }
-  ],
+  "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }],
   "vars": {
     "ENVIRONMENT": "dev"
   },
@@ -61,10 +59,7 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
-      "vectorize": [
-        { "binding": "VECTORIZE_USERS", "index_name": "elek-staging-votes" },
-        { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-staging-questions" }
-      ],
+      "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-staging-questions" }],
       "secrets_store_secrets": [
         { "binding": "JWT_PRIVATE_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_JWT_PRIVATE_KEY" },
         { "binding": "JWT_PUBLIC_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_JWT_PUBLIC_KEY" },
@@ -109,10 +104,7 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
-      "vectorize": [
-        { "binding": "VECTORIZE_USERS", "index_name": "elek-prod-votes" },
-        { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-prod-questions" }
-      ],
+      "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-prod-questions" }],
       "secrets_store_secrets": [
         { "binding": "JWT_PRIVATE_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_JWT_PRIVATE_KEY" },
         { "binding": "JWT_PUBLIC_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_JWT_PUBLIC_KEY" },
@@ -155,10 +147,7 @@
           "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
-      "vectorize": [
-        { "binding": "VECTORIZE_USERS", "index_name": "elek-dev-votes" },
-        { "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }
-      ],
+      "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }],
       "secrets_store_secrets": [
         { "binding": "JWT_PRIVATE_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_JWT_PRIVATE_KEY" },
         { "binding": "JWT_PUBLIC_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_JWT_PUBLIC_KEY" },

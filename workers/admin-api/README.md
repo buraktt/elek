@@ -175,7 +175,8 @@ Notes:
   question. A question without a point, or without a matching `questions` row
   in D1, is skipped; an unconfigured or unreachable Qdrant is a 500.
 - A Worker cannot open Qdrant's gRPC port, so `src/qdrant.ts` uses the REST API
-  with `fetch`. Every other vector (votes, users) stays in Cloudflare Vectorize.
+  with `fetch`. That is the only vector: the API Worker's user similarity is an
+  exact SQL query and stores no vectors.
 
 ## Configuration
 

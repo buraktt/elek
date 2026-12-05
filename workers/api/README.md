@@ -8,8 +8,9 @@ response bodies, so the iOS and Android apps do not change.
   table, rows keyed by `user_id`; `CONTROL_DB` (`elek-<env>-control`) holds the
   admin users and sessions. Schema: every `migrations/d1/NNNN_data*.sql` and
   `NNNN_control*.sql` file, applied in numeric order.
-- **Vectors**: Cloudflare Vectorize, product-wide (one index for user similarity,
-  one for question similarity) instead of Qdrant, through the Worker binding.
+- **Vectors**: one product-wide Cloudflare Vectorize index for question vectors,
+  through the Worker binding. User similarity (`GET /user/similar`) is an exact
+  SQL query over `votes`, not a vector search.
 - **Admin**: a separate Worker, `workers/admin-api`; the SPA is `admin/`.
 - **Infrastructure**: OpenTofu in `infra/`.
 
@@ -26,7 +27,7 @@ response bodies, so the iOS and Android apps do not change.
 | `src/services.ts` | Vectorize, embeddings, S3 presign, Mailjet, FCM |
 | `src/data/*.ts` | one module per collection |
 | `src/routes/*.ts` | one module per domain, each exporting `registerX(router)` |
-| `test/` | `node --test` suites with an in-memory D1 (real SQLite with the migrations applied) + Vectorize fake |
+| `test/` | `node --test` suites with an in-memory D1 (real SQLite with the migrations applied) |
 
 ## Commands
 

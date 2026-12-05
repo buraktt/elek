@@ -99,14 +99,14 @@ Each environment has its own state key, so a plan for one never touches the othe
 | Control schema | every `migrations/d1/NNNN_control*.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the files |
 | Data D1 database | `elek-<env>-data` | `cloudflare_d1_database`, bound as `DATA_DB` |
 | Data schema | every `migrations/d1/NNNN_data*.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the files |
-| Vectorize index | `elek-<env>-votes` (1536, `dot-product`) | `terraform_data` + `wrangler vectorize create` (no provider resource, see below) |
-| Vectorize index | `elek-<env>-questions` (1024, `cosine`) | same |
+| Vectorize index | `elek-<env>-questions` (1024, `cosine`) | `terraform_data` + `wrangler vectorize create` (no provider resource, see below) |
 | R2 bucket | `elek-<env>-assets` | `cloudflare_r2_bucket`; presigned uploads from the API |
 | R2 custom domain | `assets-staging.elek.app` / `assets.elek.app` | `cloudflare_r2_custom_domain` on `assets_hostname` |
 | DNS records | `api.`, `admin.`, `admin-api.` hostnames | `cloudflare_dns_record`, only when `dns_mode = "workers_dev"` |
 
-Vectors are product-wide: both indexes exist once per environment and hold the
-vectors of every user. The module never creates an index or namespace per user.
+The question-vector index is product-wide: it exists once per environment and
+holds the vectors of every question. The module never creates an index or
+namespace per user; user similarity does not use Vectorize at all.
 
 ### Migrations
 
@@ -225,9 +225,9 @@ user, declared in the state as `cloudflare_d1_database.tenant[...]`, with
 
 `tofu output` prints `environment`, `control_database_id`,
 `control_database_name`, `data_database_id`, `data_database_name`,
-`vectorize_index_names`, `questions_index_name`, `votes_index_name`,
-`assets_hostname`, `assets_bucket_name`, `api_hostname`, `admin_hostname`,
-`admin_api_hostname`, `dns_record_ids`, `api_worker_name`, `admin_worker_name` and
+`vectorize_index_names`, `questions_index_name`, `assets_hostname`,
+`assets_bucket_name`, `api_hostname`, `admin_hostname`, `admin_api_hostname`,
+`dns_record_ids`, `api_worker_name`, `admin_worker_name` and
 `admin_api_worker_name`.
 
 ## Verification
@@ -257,7 +257,7 @@ the deploy workflow, not in `mise run check`.
 
 `tofu destroy` removes the control and data databases (and their data), the
 R2 bucket (only when it is empty), the R2 custom domain and the DNS records. The
-Vectorize indexes are **not** deleted by a destroy, because they hold data the
-module cannot back up: remove them with
+Vectorize question index is **not** deleted by a destroy, because it holds data
+the module cannot back up: remove it with
 `npx wrangler vectorize delete <name> --force` when the environment is really
 gone.

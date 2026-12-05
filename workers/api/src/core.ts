@@ -19,8 +19,7 @@ export interface Vars {
   S3_REGION?: string;
   S3_BUCKET_NAME?: string;
   S3_PUBLIC_URL?: string;
-  /** Vectorize indexes. Vectors are shared: user similarity compares every user. */
-  VECTORIZE_USERS: Vectorize;
+  /** Vectorize index of the question vectors (user similarity is an SQL query). */
   VECTORIZE_QUESTIONS: Vectorize;
   /** Origin allowed to call the API from a browser (the admin SPA). */
   ADMIN_ORIGIN?: string;
