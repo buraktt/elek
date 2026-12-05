@@ -17,23 +17,18 @@ terraform {
     }
   }
 
-  # State is not stored in the repository. The dev and prod environments need
-  # one state each; point OpenTofu at the R2 bucket before the first real apply
-  # (see README.md, "State"):
-  #
-  # backend "s3" {
-  #   bucket = "elek-tofu-state"
-  #   key    = "infra/dev/terraform.tfstate"
-  #   region = "auto"
-  #
-  #   endpoints = {
-  #     s3 = "https://<account-id>.r2.cloudflarestorage.com"
-  #   }
-  #
-  #   skip_credentials_validation = true
-  #   skip_region_validation      = true
-  #   skip_requesting_account_id  = true
-  #   skip_s3_checksum            = true
-  #   use_path_style              = true
-  # }
+  # State is not stored in the repository. The bucket elek-tofu-state is a
+  # bootstrap resource, created once (README.md, "State"). The key and the R2
+  # endpoint of each environment come from `tofu init -backend-config=...`,
+  # which CI writes under $RUNNER_TEMP.
+  backend "s3" {
+    bucket = "elek-tofu-state"
+    region = "auto"
+
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    use_path_style              = true
+  }
 }

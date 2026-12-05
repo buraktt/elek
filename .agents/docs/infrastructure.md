@@ -9,22 +9,27 @@ dashboard.
 
 ## Topology
 
-| Public host | Worker | What it is |
-| --- | --- | --- |
-| `api.<zone>` | `elek-<env>-api` | API for the mobile clients (`workers/api/`) |
-| `admin.<zone>` | `elek-<env>-admin` | Admin SPA, static assets only (`admin/`) |
-| `admin.<zone>/api/*` | `elek-<env>-admin-api` | Admin API, separate deployment (`workers/admin-api/`) |
+Each environment (`staging`, `prod`) has its own hosts under the `elek.app` zone.
+Resource names use the environment key (`staging`, `prod`):
 
-`admin.<zone>/api/*` is a more specific route than `admin.<zone>/*`, so the
-admin UI and its API share an origin. The UI keeps calling relative `/api/...`
-paths and the session cookie stays first-party. Do not move the admin API to its
-own hostname unless you add CORS and a `Domain=` cookie; the SPA has no
+| Staging host | Prod host | Worker or resource | What it is |
+| --- | --- | --- | --- |
+| `api-staging.elek.app` | `api.elek.app` | `elek-<env>-api` | API for the mobile clients (`workers/api/`) |
+| `sifter-staging.elek.app` | `sifter.elek.app` | `elek-<env>-admin` | Admin SPA, static assets only (`admin/`) |
+| `sifter-staging.elek.app/api/*` | `sifter.elek.app/api/*` | `elek-<env>-admin-api` | Admin API, separate deployment (`workers/admin-api/`) |
+| `assets-staging.elek.app` | `assets.elek.app` | R2 bucket `elek-<env>-assets` | Uploaded images, served by the R2 custom domain |
+
+`sifter-<env>.elek.app/api/*` is a more specific route than `sifter-<env>.elek.app`,
+so the admin UI and its API share an origin. The UI keeps calling relative
+`/api/...` paths and the session cookie stays first-party. Do not move the admin
+API to its own hostname unless you add CORS and a `Domain=` cookie; the SPA has no
 credential handling for that.
 
 The API is a Worker: `wrangler deploy` in `workers/api` publishes it, and it
 serves every request itself. There is no container and no server outside
 Cloudflare. Vectorize and the Cloudflare API (for Vectorize calls) are reached
-over HTTPS with the Worker's vars and secrets.
+over HTTPS with the Worker's vars and secrets. Uploads are presigned S3 requests
+to the R2 bucket; clients read the objects from the assets host.
 
 ## Declared where
 
@@ -32,12 +37,13 @@ over HTTPS with the Worker's vars and secrets.
 | --- | --- |
 | D1 databases `elek-<env>-data` and `elek-<env>-control`, with their schemas | `infra/` (`cloudflare_d1_database` + `terraform_data` running `wrangler d1 execute`) |
 | Vectorize indexes `elek-<env>-questions` and `elek-<env>-votes` | `infra/main.tf` (`terraform_data` + `wrangler vectorize`, the provider has no index resource) |
-| Worker secrets `SESSION_SECRET`, `QDRANT_API_KEY` (admin-api), `CLOUDFLARE_API_TOKEN` (api) | `infra/main.tf` (`terraform_data` + `wrangler secret put`), values from `infra/variables.tf` |
-| DNS records of `api.`, `admin.`, `admin-api.<base_domain>` | `infra/main.tf` (`cloudflare_dns_record`), only when `dns_mode = "workers_dev"` |
+| R2 bucket `elek-<env>-assets` and its custom domain | `infra/main.tf` (`cloudflare_r2_bucket`, `cloudflare_r2_custom_domain`) |
+| DNS records of the Workers | Cloudflare, from each `wrangler.jsonc` Custom Domain; `infra/main.tf` only with `dns_mode = "workers_dev"` |
+| Worker secrets (`CLOUDFLARE_API_TOKEN`, `SESSION_SECRET`, `QDRANT_*`, ...) | not in OpenTofu: `scripts/worker-secrets.sh` in the deploy workflow, values from GitHub environment secrets |
+| Account id and D1 ids in `wrangler.jsonc` | `scripts/wrangler-bind.mjs` in the deploy workflow, from `tofu output` |
 | Worker scripts, routes and custom domains | each `wrangler.jsonc` + `wrangler deploy` |
 
-`infra/README.md` documents why the two fallbacks exist and how a first deploy
-of an environment is sequenced.
+`infra/README.md` documents the module, the CI order and the one-time bootstrap.
 
 ## Data model
 
@@ -84,19 +90,28 @@ distance. Do not raise the dimension count.
 
 ## Configuration
 
-Worker bindings and plain vars live in each worker's `wrangler.jsonc`; secrets
-are declared in `infra/variables.tf` and read from `terraform.tfvars` or
-`TF_VAR_*`, never committed. They are uploaded with `wrangler secret put` by a
-`terraform_data` step, because the provider has no Worker-secret resource.
+Worker bindings and plain vars live in each worker's `wrangler.jsonc`, per
+environment (`env.staging`, `env.prod`). The account id and D1 database ids are
+placeholders in git; `scripts/wrangler-bind.mjs` writes the real values in the CI
+checkout only. Secrets are never in git or in OpenTofu: the deploy workflow passes
+them from GitHub environment secrets to `scripts/worker-secrets.sh`, which runs
+`wrangler secret put`.
 
 | Name | Where | Purpose |
 | --- | --- | --- |
 | `DATA_DB` | api and admin-api binding | Data D1 |
 | `CONTROL_DB` | api and admin-api binding | Control D1 (admin accounts and sessions) |
 | `SESSION_SECRET` | admin-api secret | Signing the `session` cookie |
-| `CLOUDFLARE_API_TOKEN` | api secret | Vectorize REST calls |
-| `CLOUDFLARE_ACCOUNT_ID` | api var | Account that owns the indexes |
-| `VECTORIZE_USERS_INDEX` / `VECTORIZE_QUESTIONS_INDEX` | api vars | Index names |
+| `QDRANT_API_KEY`, `QDRANT_HOSTNAME` | admin-api secrets | Qdrant (similar questions) |
+| `QDRANT_TLS_ENABLED`, `ENVIRONMENT` | admin-api vars | Qdrant scheme; environment name |
+| `CLOUDFLARE_API_TOKEN` | api secret | Vectorize REST calls (GitHub secret `VECTORIZE_API_TOKEN`) |
+| `CLOUDFLARE_ACCOUNT_ID` | api var | Account that owns the indexes (bound in CI) |
+| `VECTORIZE_USERS_INDEX` / `VECTORIZE_QUESTIONS_INDEX` | api vars | Index names (`elek-<env>-votes`, `elek-<env>-questions`) |
+| `ENVIRONMENT`, `ADMIN_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_PUBLIC_URL` | api vars | Environment, browser origin, R2 presigning and the public assets host |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api secrets | R2 S3 credentials for presigned URLs |
+| `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID` | api secrets | Access-token keys and OAuth audiences |
+| `EMBEDDINGS_URL`, `EMBEDDINGS_MODEL` | api secrets | Question embedding endpoint |
+| `MAILJET_*`, `FCM_SERVICE_ACCOUNT_JSON` | api secrets | Optional email and push |
 
 Every other API variable in `.env.example` keeps its name;
 `workers/api/src/core.ts` (`Env`) is the list the Worker reads.
@@ -128,18 +143,18 @@ in [`.agents/docs/api/d1-migration.md`](api/d1-migration.md).
 
 | Task | What it does |
 | --- | --- |
-| `mise run infra-install` | download the Cloudflare provider (`tofu init`) |
-| `mise run infra-preview` | `tofu plan` for the configured environment |
-| `mise run infra-up` | `tofu apply` (D1 databases and schemas, Vectorize indexes, DNS, Worker secrets) |
+| `mise run infra-install` | download the Cloudflare provider (`tofu init -backend=false`) |
+| `mise run infra-preview` | `tofu plan` |
+| `mise run infra-up -- -var-file=environments/<env>.tfvars` | `tofu apply` (D1 databases and schemas, Vectorize indexes, R2 assets bucket, DNS) |
 | `mise run infra-validate` | `tofu fmt -check` and, after `infra-install`, `tofu validate` |
 | `mise run db-migrate` | apply `migrations/d1/` schemas to the local dev databases |
 | `mise run db-migrate-remote` | apply the schemas to the deployed data and control databases |
 | `mise run migrate-mongo` | import MongoDB or `mongoexport` dumps into D1 (see `migrations/mongo-to-d1`) |
-| `mise run api-deploy` | `wrangler deploy` the API Worker |
-| `mise run admin-deploy` | build the SPA and deploy the admin assets Worker |
-| `mise run admin-api-deploy` | deploy the admin API Worker |
+| `mise run api-deploy -- --env <env>` | `wrangler deploy --env <env>` for the API Worker |
+| `mise run admin-deploy -- --env <env>` | build the SPA and deploy the admin assets Worker |
+| `mise run admin-api-deploy -- --env <env>` | deploy the admin API Worker |
 
-OpenTofu state lives in the `elek-tofu-state` R2 bucket through the `s3`
-backend (`infra/versions.tf`), one state key per environment, never in the
-repository. `infra/README.md` has the resource list, the migration/secrets/DNS
-wiring and the provider limits.
+OpenTofu state lives in the `elek-tofu-state` R2 bucket through the `s3` backend
+(`infra/versions.tf`), one key per environment (`infra/<env>/terraform.tfstate`),
+never in the repository. `infra/README.md` has the module, the CI order and the
+bootstrap steps.

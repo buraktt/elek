@@ -75,3 +75,13 @@ output "admin_api_worker_name" {
   description = "Name of the admin API Worker, deployed with wrangler."
   value       = local.admin_api_worker_name
 }
+
+output "assets_hostname" {
+  description = "Public host of the assets bucket (R2 custom domain)."
+  value       = local.assets_hostname
+}
+
+output "assets_bucket_name" {
+  description = "Name of elek-<env>-assets, the R2 bucket behind the API's presigned URLs and S3_PUBLIC_URL."
+  value       = cloudflare_r2_bucket.assets.name
+}

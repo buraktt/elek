@@ -1,14 +1,14 @@
 # Infrastructure
 
 OpenTofu (HCL) root module for the elek Cloudflare stack. It owns the **data
-plane, DNS and Worker secrets**: the control and data D1 databases with their
-schemas, the two Vectorize indexes, optionally the public DNS records, and the
-Worker secrets.
+plane**: the control and data D1 databases with their schemas, the two Vectorize
+indexes, the R2 assets bucket with its custom domain, and optionally the public
+DNS records.
 
-Worker code, Worker routes and custom domains stay in each worker's
-`wrangler.jsonc`, because Worker scripts and their routes are owned by
-`wrangler deploy`, not by the provider.
-The split is documented in
+Worker code, Worker routes, custom domains and Worker secrets are not here.
+`wrangler deploy` owns the Worker scripts and routes, and
+`scripts/worker-secrets.sh` sets the secrets in the deploy workflow. The split is
+documented in
 [`.agents/docs/infrastructure.md`](../.agents/docs/infrastructure.md); this file
 explains the module.
 
@@ -16,58 +16,80 @@ explains the module.
 
 | Path | What it declares |
 | --- | --- |
-| `versions.tf` | `required_version >= 1.6.0`, the `cloudflare` provider pin (`~> 5.29`), the commented R2 state backend |
-| `main.tf` | Provider, naming, control and data databases, Vectorize indexes, DNS, Worker secrets |
-| `variables.tf` | Account/token/zone, `environment`, hostnames, `dns_mode`, the three Worker secrets |
-| `outputs.tf` | Environment, database ids and names, index names, hostnames, Worker names, DNS record ids |
-| `terraform.tfvars.example` | Copy to `terraform.tfvars` (ignored by git) |
+| `versions.tf` | `required_version >= 1.6.0`, the `cloudflare` provider pin (`~> 5.29`), the `s3` state backend on R2 (bucket and region fixed; `key` and `endpoints` come from `-backend-config`) |
+| `main.tf` | Provider, naming, control and data databases, Vectorize indexes, R2 assets bucket and domain, DNS |
+| `variables.tf` | Account, token and zone; `environment`; hostnames; `dns_mode`; `wrangler_command` |
+| `outputs.tf` | Environment, database ids and names, index names, hostnames, assets bucket, Worker names, DNS record ids |
+| `environments/staging.tfvars`, `environments/prod.tfvars` | Non-secret values per environment (committed) |
+| `terraform.tfvars.example` | Template for local runs; `terraform.tfvars` is git ignored |
 
 ## Usage
 
 OpenTofu is pinned in `mise.toml`, so from the repository root:
 
 ```bash
-mise install                       # installs tofu 1.13
-cd infra
-cp terraform.tfvars.example terraform.tfvars   # fill in account, token, zone
-tofu init                          # downloads the cloudflare provider
-tofu plan
-tofu apply
+mise install                 # installs tofu 1.13 and wrangler
+mise run infra-install       # tofu init -backend=false: provider only, for fmt and validate
 ```
 
-The `mise` tasks wrap the same commands:
+Plan and apply need the state backend and the Cloudflare values. CI does this in
+`.github/workflows/deploy.yml`; locally, write the backend file once per
+environment and pass the Cloudflare values as `TF_VAR_*`:
+
+```bash
+cat > "$TMPDIR/backend-staging.hcl" <<'EOF'
+key       = "infra/staging/terraform.tfstate"
+endpoints = { s3 = "https://<account-id>.r2.cloudflarestorage.com" }
+EOF
+export AWS_ACCESS_KEY_ID=<r2-access-key-id> AWS_SECRET_ACCESS_KEY=<r2-secret-access-key>
+export TF_VAR_cloudflare_api_token=<token> TF_VAR_cloudflare_account_id=<account-id> TF_VAR_cloudflare_zone_id=<zone-id>
+tofu -chdir=infra init -reconfigure -backend-config="$TMPDIR/backend-staging.hcl"
+tofu -chdir=infra plan -var-file=environments/staging.tfvars
+mise run infra-up -- -var-file=environments/staging.tfvars
+```
+
+The `mise` tasks:
 
 | Task | Command |
 | --- | --- |
 | `mise run infra-install` | `tofu init -backend=false` (provider only, no state backend) |
-| `mise run infra-preview` | `tofu plan` |
-| `mise run infra-up` | `tofu apply -auto-approve` |
-
-The three connection values can also come from the environment as
-`TF_VAR_cloudflare_api_token`, `TF_VAR_cloudflare_account_id` and
-`TF_VAR_cloudflare_zone_id`, which is how CI should do it.
+| `mise run infra-up -- -var-file=environments/<env>.tfvars` | `tofu apply -auto-approve` |
+| `mise run infra-validate` | `tofu fmt -check -recursive` and, after `infra-install`, `tofu validate` |
 
 ### State
 
-State is not stored in the repository. Point OpenTofu at the R2 bucket once per
-environment; uncomment the `backend "s3"` block in `versions.tf` and provide the
-R2 credentials:
+State is not stored in the repository. It lives in the R2 bucket
+`elek-tofu-state`, with one key per environment: `infra/staging/terraform.tfstate`
+and `infra/prod/terraform.tfstate`. The `s3` backend in `versions.tf` reads the
+R2 access key from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+
+Local `terraform.tfstate` and `.terraform/` are git ignored. Never commit a state
+file: it contains resource ids.
+
+**Bootstrap (once per account):** the state bucket must exist before the first
+`tofu init` with the backend. OpenTofu cannot store its own bucket, so create it
+by hand:
 
 ```bash
-export AWS_ACCESS_KEY_ID=<r2-access-key-id> AWS_SECRET_ACCESS_KEY=<r2-secret-access-key>
-tofu init            # with the backend block; `-backend=false` still works for fmt/validate
+npx wrangler r2 bucket create elek-tofu-state
 ```
 
-Each environment needs its own state key (`infra/dev/terraform.tfstate`,
-`infra/prod/terraform.tfstate`). `tofu`'s local `terraform.tfstate` and
-`.terraform/` are git ignored; `terraform.tfstate` must never be committed, it
-contains resource ids and secret digests.
+Then create an R2 API token that can read and write `elek-tofu-state`, and store
+its keys as the GitHub secrets `TOFU_STATE_ACCESS_KEY_ID` and
+`TOFU_STATE_SECRET_ACCESS_KEY`.
 
 ### Environments
 
-`environment` is baked into every resource name (`elek-<env>-<kind>`), into the
-database names, and into the Vectorize index names. Use one state per
-environment and set `environment = "prod"` for the production state.
+`environment` is baked into every resource name (`elek-<env>-<kind>`), the
+database names and the Vectorize index names. The `environments/<env>.tfvars`
+files set `environment`, `base_domain` and the hostnames:
+
+| File | Environment | Hosts |
+| --- | --- | --- |
+| `environments/staging.tfvars` | `staging` | `api-staging.elek.app`, `sifter-staging.elek.app`, `assets-staging.elek.app` |
+| `environments/prod.tfvars` | `prod` | `api.elek.app`, `sifter.elek.app`, `assets.elek.app` |
+
+Each environment has its own state key, so a plan for one never touches the other.
 
 ## What is created
 
@@ -79,8 +101,9 @@ environment and set `environment = "prod"` for the production state.
 | Data schema | every `migrations/d1/NNNN_data*.sql` | `terraform_data` + `wrangler d1 execute --file`, trigger hash of the files |
 | Vectorize index | `elek-<env>-votes` (1536, `dot-product`) | `terraform_data` + `wrangler vectorize create` (no provider resource, see below) |
 | Vectorize index | `elek-<env>-questions` (1024, `cosine`) | same |
+| R2 bucket | `elek-<env>-assets` | `cloudflare_r2_bucket`; presigned uploads from the API |
+| R2 custom domain | `assets-staging.elek.app` / `assets.elek.app` | `cloudflare_r2_custom_domain` on `assets_hostname` |
 | DNS records | `api.`, `admin.`, `admin-api.` hostnames | `cloudflare_dns_record`, only when `dns_mode = "workers_dev"` |
-| Worker secrets | `SESSION_SECRET` and `QDRANT_API_KEY` on `elek-<env>-admin-api`; `CLOUDFLARE_API_TOKEN` on `elek-<env>-api` | `terraform_data` + `wrangler secret put`, value on stdin |
 
 Vectors are product-wide: both indexes exist once per environment and hold the
 vectors of every user. The module never creates an index or namespace per user.
@@ -99,15 +122,11 @@ in [`migrations/d1/README.md`](../migrations/d1/README.md).
 
 ### Worker secrets
 
-There is no Worker-secret resource in the provider, so `terraform_data` runs
-`printf '%s' "$ELEK_WORKER_SECRET" | wrangler secret put <NAME> --name <worker>`.
-The value is passed through the provisioner environment, never on a command
-line, and it is **not** written to the state: only a SHA-256 digest is stored as
-a trigger, which re-uploads the secret when the value changes.
-
-An empty variable skips that secret, so a new environment applies before the
-Workers exist. Secrets are read from `TF_VAR_*` or `terraform.tfvars`, never from
-the repository.
+Not managed here. The provider has no Worker-secret resource, and the secrets
+must be set after the Workers exist. The deploy workflow runs
+`scripts/worker-secrets.sh <env>` after `wrangler deploy`. It reads each value
+from a GitHub environment secret and pipes it to `wrangler secret put` on stdin,
+so values never reach a command line or the state.
 
 ### DNS
 
@@ -124,10 +143,28 @@ the repository.
   `admin-api.<base_domain>`. Needs `cloudflare_zone_id` and
   `workers_dev_subdomain`.
 
-The hostnames themselves are `api_hostname`, `admin_hostname` and
-`admin_api_hostname`, defaulting to `api.`/`admin.`/`admin-api.<base_domain>`,
-and are exported as outputs so the `wrangler.jsonc` route patterns can be kept
-in sync.
+The hostnames themselves are `api_hostname`, `admin_hostname`,
+`admin_api_hostname` and `assets_hostname`. They are exported as outputs so the
+`wrangler.jsonc` route patterns can be kept in sync.
+
+## Deploy order
+
+The deploy workflow (`.github/workflows/deploy.yml`) runs on each push to
+`staging` or `main`:
+
+1. `mise run check` (the gate).
+2. `tofu init` with the state backend, then `mise run infra-up` with
+   `environments/<env>.tfvars`. This creates the databases, applies the schemas,
+   creates the indexes, the R2 bucket and the DNS records.
+3. `tofu output` gives the D1 ids. `scripts/wrangler-bind.mjs` writes them and the
+   account id into the Worker configs in the CI checkout.
+4. `mise run api-deploy`, `admin-api-deploy` and `admin-deploy`, each with
+   `--env <env>`.
+5. `scripts/worker-secrets.sh <env>`.
+
+Because step 2 runs before the Workers, a new environment needs no manual
+two-pass deploy: the D1 ids exist before the configs are bound. The Workers need
+to exist before their secrets are set, which step 4 handles.
 
 ## Provider limits
 
@@ -177,30 +214,14 @@ user, declared in the state as `cloudflare_d1_database.tenant[...]`, with
    databases (`elek-<env>-u-<key>`) by hand with `npx wrangler d1 delete <name>`.
    They are no longer in the state, so `tofu` will not touch them.
 
-## First deploy of an environment
-
-Databases need to exist before their ids can be copied into the worker configs,
-and secrets can only be uploaded to Workers that exist, so a new environment is
-deployed in two passes:
-
-1. `tofu apply` with the three secret variables empty (they are skipped). This
-   creates the control and data databases, applies the schemas, creates the
-   indexes and the DNS records (if enabled).
-2. Copy `tofu output -raw control_database_id`,
-   `tofu output -raw data_database_id` and
-   `tofu output -raw questions_index_name` / `votes_index_name` into the worker
-   `wrangler.jsonc` files, then `mise run api-deploy`, `mise run admin-deploy`
-   and `mise run admin-api-deploy`.
-3. Set the three secret variables and run `tofu apply` again; the uploads now
-   find their Workers.
-
 ## Outputs
 
 `tofu output` prints `environment`, `control_database_id`,
 `control_database_name`, `data_database_id`, `data_database_name`,
 `vectorize_index_names`, `questions_index_name`, `votes_index_name`,
-`api_hostname`, `admin_hostname`, `admin_api_hostname`, `dns_record_ids`,
-`api_worker_name`, `admin_worker_name` and `admin_api_worker_name`.
+`assets_hostname`, `assets_bucket_name`, `api_hostname`, `admin_hostname`,
+`admin_api_hostname`, `dns_record_ids`, `api_worker_name`, `admin_worker_name` and
+`admin_api_worker_name`.
 
 ## Verification
 
@@ -211,22 +232,25 @@ tofu fmt -check -recursive
 tofu validate
 ```
 
-`tofu validate` only checks the configuration. A full plan is possible without
-Cloudflare credentials — no data source is read at plan time — with dummy values:
+`tofu validate` only checks the configuration. A plan with dummy values runs
+without Cloudflare access, because no data source is read at plan time:
 
 ```bash
-tofu plan -input=false \
+tofu plan -input=false -var-file=environments/staging.tfvars \
   -var 'cloudflare_api_token=abcdefghijklmnopqrstuvwxyz0123456789ABCD' \
-  -var 'cloudflare_account_id=0123456789abcdef0123456789abcdef'
+  -var 'cloudflare_account_id=0123456789abcdef0123456789abcdef' \
+  -var 'cloudflare_zone_id=0123456789abcdef0123456789abcdef'
 ```
 
 The provider validates the token shape (at least 40 characters), so a short
-placeholder fails before the plan. `tofu apply` needs a real token and is not part of CI.
+placeholder fails before the plan. `tofu apply` needs a real token and runs in
+the deploy workflow, not in `mise run check`.
 
 ## Destroy
 
-`tofu destroy` removes the control and data databases (and their data), the DNS
-records and the secret state. The Vectorize indexes are **not** deleted by a
-destroy, because they hold data the module cannot back up: remove them with
+`tofu destroy` removes the control and data databases (and their data), the
+R2 bucket (only when it is empty), the R2 custom domain and the DNS records. The
+Vectorize indexes are **not** deleted by a destroy, because they hold data the
+module cannot back up: remove them with
 `npx wrangler vectorize delete <name> --force` when the environment is really
 gone.

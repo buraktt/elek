@@ -1,14 +1,14 @@
 // Cloudflare Workers static-assets Worker for the admin SPA.
 //
-// Topology (see .agents/docs/infrastructure.md):
-//   admin.<zone>        -> this Worker, static assets only (no worker script)
-//   admin.<zone>/api/*  -> workers/admin-api (separate Worker, separate deploy)
+// Topology (see .agents/docs/infrastructure.md), per environment:
+//   sifter-<env>.elek.app        -> this Worker, static assets (custom domain)
+//   sifter-<env>.elek.app/api/*  -> workers/admin-api (separate Worker, separate deploy)
 //
-// /api/* is a *more specific* route than the assets Worker's admin.<zone>/*
-// route, so Cloudflare sends API calls to the admin API Worker and everything
-// else here. The SPA only calls relative /api/... paths, so both keep sharing
-// one origin and the session cookie stays first-party. There is no CORS and no
-// `Domain=` cookie: do not move the admin API to another hostname.
+// The /api/* route of the admin API Worker is more specific than this Worker's
+// custom domain, so Cloudflare sends API calls there and everything else here.
+// The SPA only calls relative /api/... paths, so both share one origin and the
+// session cookie stays first-party. There is no CORS and no `Domain=` cookie:
+// do not move the admin API to another hostname.
 //
 // Build the SPA first: `npm run build` writes the static site to dist/client
 // (the TanStack Start SPA shell is emitted as dist/client/index.html).
@@ -22,6 +22,17 @@
     "html_handling": "auto-trailing-slash",
   },
   "env": {
+    "staging": {
+      "name": "elek-staging-admin",
+      "compatibility_date": "2026-11-01",
+      "assets": {
+        "directory": "./dist/client",
+        "not_found_handling": "single-page-application",
+        "html_handling": "auto-trailing-slash"
+      },
+      "workers_dev": false,
+      "routes": [{ "pattern": "sifter-staging.elek.app", "custom_domain": true }]
+    },
     "prod": {
       "name": "elek-prod-admin",
       "compatibility_date": "2026-11-01",
@@ -30,11 +41,8 @@
         "not_found_handling": "single-page-application",
         "html_handling": "auto-trailing-slash",
       },
-      // The public host is admin.<zone>, attached as a Custom Domain.
-      // Routes are declared in the wrangler configs, not in OpenTofu. Uncomment
-      // with the real zone before deploying; the admin API Worker owns the more
-      // specific admin.<zone>/api/* route:
-      //   "routes": [{ "pattern": "admin.example.com", "custom_domain": true }]
+      "workers_dev": false,
+      "routes": [{ "pattern": "sifter.elek.app", "custom_domain": true }]
     },
   },
 }

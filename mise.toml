@@ -179,7 +179,7 @@ description = "Preview the Cloudflare stack changes (tofu plan)"
 run = "scripts/infra-preview.sh"
 
 [tasks.infra-up]
-description = "Create or update D1 databases, Vectorize indexes, DNS and Worker secrets (tofu apply)"
+description = "Create or update D1 databases, Vectorize indexes, the R2 assets bucket and DNS (tofu apply)"
 run = "scripts/infra-up.sh"
 
 [tasks.infra-validate]

@@ -1,6 +1,7 @@
-# Cloudflare resources of the elek stack: the data plane (D1, Vectorize), DNS
-# and Worker secrets. Worker scripts, routes and custom domains stay in each
-# worker's wrangler.jsonc; see README.md and .agents/docs/infrastructure.md.
+# Cloudflare resources of the elek stack: the data plane (D1, Vectorize), DNS,
+# and the assets bucket. Worker scripts, routes, custom domains and Worker
+# secrets stay with each Worker's deploy (wrangler.jsonc and
+# scripts/worker-secrets.sh); see README.md and .agents/docs/infrastructure.md.
 
 provider "cloudflare" {
   api_token = var.cloudflare_api_token
@@ -17,6 +18,7 @@ locals {
   api_hostname       = var.api_hostname == null ? "api.${var.base_domain}" : var.api_hostname
   admin_hostname     = var.admin_hostname == null ? "admin.${var.base_domain}" : var.admin_hostname
   admin_api_hostname = var.admin_api_hostname == null ? "admin-api.${var.base_domain}" : var.admin_api_hostname
+  assets_hostname    = var.assets_hostname == null ? "assets.${var.base_domain}" : var.assets_hostname
 
   # Wrangler runs from the repository root, so the migration paths below match
   # the ones the scripts and migrations/d1/README.md use.
@@ -161,11 +163,6 @@ check "dns_configuration" {
     condition     = var.dns_mode != "workers_dev" || var.workers_dev_subdomain != ""
     error_message = "dns_mode = \"workers_dev\" needs workers_dev_subdomain (the account workers.dev subdomain), otherwise there is no CNAME target."
   }
-
-  assert {
-    condition     = var.dns_mode != "workers_dev" || var.cloudflare_zone_id != ""
-    error_message = "dns_mode = \"workers_dev\" needs cloudflare_zone_id, the zone the three hostnames live in."
-  }
 }
 
 resource "cloudflare_dns_record" "host" {
@@ -181,47 +178,21 @@ resource "cloudflare_dns_record" "host" {
 }
 
 # ---------------------------------------------------------------------------
-# 4. Worker secrets
+# 4. Assets bucket
 # ---------------------------------------------------------------------------
-# The Cloudflare provider has no Worker-secret resource, so the secrets are
-# uploaded with `wrangler secret put`, the value on stdin so it never appears on
-# a command line. Only a SHA-256 digest of the value is kept in the state, as a
-# trigger that re-uploads a changed secret.
-#
-# An empty variable skips its secret: a new environment has no Workers to
-# upload to yet (README.md, "First deploy of an environment").
-locals {
-  worker_secret_values = {
-    "${local.admin_api_worker_name}/SESSION_SECRET" = var.admin_api_session_secret
-    "${local.admin_api_worker_name}/QDRANT_API_KEY" = var.admin_api_qdrant_api_key
-    "${local.api_worker_name}/CLOUDFLARE_API_TOKEN" = var.api_cloudflare_api_token
-  }
+# Object storage behind the API's S3-compatible presigned URLs. The API signs
+# against the account's R2 endpoint and serves objects through assets_hostname,
+# so that custom domain is declared here, next to the bucket.
 
-  # <worker>/<NAME> is the state key; the values are looked up per key so no
-  # secret is part of the for_each argument.
-  worker_secrets = {
-    for key, value in local.worker_secret_values : key => {
-      worker = split("/", key)[0]
-      name   = split("/", key)[1]
-    }
-    if nonsensitive(length(value) > 0)
-  }
+resource "cloudflare_r2_bucket" "assets" {
+  account_id = var.cloudflare_account_id
+  name       = "elek-${var.environment}-assets"
 }
 
-resource "terraform_data" "worker_secret" {
-  for_each = local.worker_secrets
-
-  triggers_replace = {
-    worker       = each.value.worker
-    name         = each.value.name
-    value_sha256 = sha256(local.worker_secret_values[each.key])
-  }
-
-  provisioner "local-exec" {
-    working_dir = local.repository_root
-    command     = "printf '%s' \"$ELEK_WORKER_SECRET\" | ${var.wrangler_command} secret put ${each.value.name} --name ${each.value.worker}"
-    environment = merge(local.wrangler_env, {
-      ELEK_WORKER_SECRET = local.worker_secret_values[each.key]
-    })
-  }
+resource "cloudflare_r2_custom_domain" "assets" {
+  account_id  = var.cloudflare_account_id
+  bucket_name = cloudflare_r2_bucket.assets.name
+  domain      = local.assets_hostname
+  zone_id     = var.cloudflare_zone_id
+  enabled     = true
 }

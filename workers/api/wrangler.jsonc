@@ -10,9 +10,9 @@
   "observability": {
     "enabled": true
   },
-  // api.<zone>: the record and the certificate come from infra/, the Worker
-  // route from here. Uncomment once the zone is configured.
-  // "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
+  // Routes: api.<zone> (prod) and api-staging.<zone> (staging) are Custom
+  // Domains declared in their env blocks below; the zone must be configured.
+  // The top-level dev Worker is never deployed by CI and has no route.
   "d1_databases": [
     {
       "binding": "CONTROL_DB",
@@ -33,11 +33,46 @@
     "VECTORIZE_USERS_INDEX": "elek-dev-votes",
     "VECTORIZE_QUESTIONS_INDEX": "elek-dev-questions"
   },
-  // Secrets, set with `wrangler secret put` (see .env.example):
-  // CLOUDFLARE_API_TOKEN (Vectorize), JWT_PRIVATE_KEY,
-  // JWT_PUBLIC_KEY, GOOGLE_CLIENT_ID, APPLE_CLIENT_ID, S3_*, MAILJET_*,
-  // EMBEDDINGS_URL, FCM_SERVICE_ACCOUNT_JSON, ADMIN_ORIGIN.
+  // Secrets are uploaded by scripts/worker-secrets.sh from the GitHub
+  // environment (never in this file): CLOUDFLARE_API_TOKEN (Vectorize, from
+  // VECTORIZE_API_TOKEN), JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, GOOGLE_CLIENT_ID,
+  // APPLE_CLIENT_ID, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, EMBEDDINGS_URL,
+  // EMBEDDINGS_MODEL, FCM_SERVICE_ACCOUNT_JSON (optional), MAILJET_API_KEY,
+  // MAILJET_API_SECRET, MAILJET_DEFAULT_FROM_EMAIL, MAILJET_DEFAULT_FROM_NAME.
   "env": {
+    "staging": {
+      "name": "elek-staging-api",
+      "main": "src/index.ts",
+      "compatibility_date": "2025-11-01",
+      "workers_dev": false,
+      "observability": {
+        "enabled": true
+      },
+      "routes": [{ "pattern": "api-staging.elek.app", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "CONTROL_DB",
+          "database_name": "elek-staging-control",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "binding": "DATA_DB",
+          "database_name": "elek-staging-data",
+          "database_id": "00000000-0000-0000-0000-000000000000"
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
+        "VECTORIZE_USERS_INDEX": "elek-staging-votes",
+        "VECTORIZE_QUESTIONS_INDEX": "elek-staging-questions",
+        "ADMIN_ORIGIN": "https://sifter-staging.elek.app",
+        "S3_REGION": "auto",
+        "S3_ENDPOINT": "https://00000000000000000000000000000000.r2.cloudflarestorage.com",
+        "S3_BUCKET_NAME": "elek-staging-assets",
+        "S3_PUBLIC_URL": "https://assets-staging.elek.app"
+      }
+    },
     "prod": {
       "name": "elek-prod-api",
       "main": "src/index.ts",
@@ -45,7 +80,7 @@
       "observability": {
         "enabled": true
       },
-      // "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
+      "routes": [{ "pattern": "api.elek.app", "custom_domain": true }],
       "d1_databases": [
         {
           "binding": "CONTROL_DB",
@@ -62,7 +97,12 @@
         "ENVIRONMENT": "prod",
         "CLOUDFLARE_ACCOUNT_ID": "00000000000000000000000000000000",
         "VECTORIZE_USERS_INDEX": "elek-prod-votes",
-        "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions"
+        "VECTORIZE_QUESTIONS_INDEX": "elek-prod-questions",
+        "ADMIN_ORIGIN": "https://sifter.elek.app",
+        "S3_REGION": "auto",
+        "S3_ENDPOINT": "https://00000000000000000000000000000000.r2.cloudflarestorage.com",
+        "S3_BUCKET_NAME": "elek-prod-assets",
+        "S3_PUBLIC_URL": "https://assets.elek.app"
       }
     },
     "local": {

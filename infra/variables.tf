@@ -18,13 +18,12 @@ variable "cloudflare_account_id" {
 }
 
 variable "cloudflare_zone_id" {
-  description = "Zone id of base_domain. Only read when dns_mode = \"workers_dev\"."
+  description = "Zone id of base_domain: the zone of the assets custom domain and, with dns_mode = \"workers_dev\", of the API and admin records."
   type        = string
-  default     = ""
 
   validation {
-    condition     = var.cloudflare_zone_id == "" || can(regex("^[0-9a-f]{32}$", var.cloudflare_zone_id))
-    error_message = "cloudflare_zone_id must be empty or the 32 character hex zone id."
+    condition     = can(regex("^[0-9a-f]{32}$", var.cloudflare_zone_id))
+    error_message = "cloudflare_zone_id must be the 32 character hex zone id."
   }
 }
 
@@ -40,7 +39,7 @@ variable "environment" {
 }
 
 variable "base_domain" {
-  description = "Public parent domain of the hostnames. The hosts default to api./admin./admin-api.<base_domain>."
+  description = "Public parent domain of the hostnames. The hosts default to api./admin./admin-api./assets.<base_domain>."
   type        = string
   default     = "example.com"
 }
@@ -63,8 +62,14 @@ variable "admin_api_hostname" {
   default     = null
 }
 
+variable "assets_hostname" {
+  description = "Public host of the assets bucket (R2 custom domain), read by the API as S3_PUBLIC_URL. Defaults to assets.<base_domain>."
+  type        = string
+  default     = null
+}
+
 variable "wrangler_command" {
-  description = "Command prefix used for the operations the provider cannot model (D1 migrations, Vectorize indexes, Worker secrets). Quote it if it contains spaces."
+  description = "Command prefix used for the operations the provider cannot model (D1 migrations, Vectorize indexes). Quote it if it contains spaces."
   type        = string
   default     = "npx --yes wrangler"
 }
@@ -99,34 +104,4 @@ variable "workers_dev_subdomain" {
   description = "Account workers.dev subdomain, the CNAME target. Required when dns_mode = \"workers_dev\"."
   type        = string
   default     = ""
-}
-
-# ---------------------------------------------------------------------------
-# Worker secrets
-# ---------------------------------------------------------------------------
-# The Cloudflare provider has no Worker-secret resource, so these are uploaded
-# with `wrangler secret put` (see main.tf). Leave a value empty to skip that
-# secret: a new environment has no Workers to upload to yet, see README.md
-# "First deploy of an environment". The values never reach the state file, only
-# a SHA-256 digest used to detect a changed secret.
-
-variable "admin_api_session_secret" {
-  description = "SESSION_SECRET of the admin API Worker: HMAC key for the session cookie."
-  type        = string
-  default     = ""
-  sensitive   = true
-}
-
-variable "admin_api_qdrant_api_key" {
-  description = "QDRANT_API_KEY of the admin API Worker: API key of the Qdrant instance behind similar questions."
-  type        = string
-  default     = ""
-  sensitive   = true
-}
-
-variable "api_cloudflare_api_token" {
-  description = "CLOUDFLARE_API_TOKEN of the API Worker / its container: scoped Vectorize token."
-  type        = string
-  default     = ""
-  sensitive   = true
 }
