@@ -10,6 +10,7 @@ import { Loader } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchChatsList } from "@/lib/api/chats";
+import { PERMISSION } from "@/lib/permissions";
 import { searchUsers } from "@/lib/api/users";
 
 interface ChatListFilters {
@@ -443,7 +444,7 @@ function ChatsContent() {
 
 function ChatsPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.chatsRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <ChatsContent />
       </div>

@@ -10,7 +10,7 @@ import type { Param } from "./d1.ts";
 import { queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
 import { filtersFrom, intValue, jsonResponse, nonEmptyString, readJsonBody } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readIsoOrNow, readNullableText, readText } from "./rows.ts";
 
@@ -34,7 +34,7 @@ const CHOICE_TEXT = "CASE WHEN c.question_id = v.question_id THEN c.text ELSE ''
 export function register(router: Router): void {
   router.post(
     "/api/votes",
-    withAuth(async (ctx) => {
+    withPermission("votes.read", async (ctx) => {
       const body = await readJsonBody(ctx.request);
       const page = clampPage(intValue(body.page, 1));
       const pageSize = clampPageSize(intValue(body.pageSize, DEFAULT_PAGE_SIZE));

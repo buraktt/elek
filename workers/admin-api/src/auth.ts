@@ -11,17 +11,24 @@
  */
 import type { Env } from "./env.ts";
 import { base64ToBytes, bytesToBase64 } from "./base64.ts";
-import { controlExec, controlQueryOne } from "./d1.ts";
+import { controlExec, controlQueryAll, controlQueryOne } from "./d1.ts";
+import { permissionsForRoles } from "./permissions.ts";
 
 export const PASSWORD_HASH_PREFIX = "pbkdf2-sha256";
 export const PBKDF2_ITERATIONS = 210_000;
 export const PBKDF2_SALT_BYTES = 16;
 export const PBKDF2_HASH_BYTES = 32;
 
+/** The signed-in admin as the SPA sees it. `permissions` is the effective set. */
 export interface AdminUser {
   _id: string;
+  email: string;
   name: string;
   roles: string[];
+  /** Extra permissions granted on top of the roles (`admin_user_permissions`). */
+  grants: string[];
+  /** Union of the role bundles and `grants`, in catalog order. */
+  permissions: string[];
   isActive: boolean;
 }
 
@@ -32,7 +39,15 @@ export interface AdminUserRow {
   password_hash: string;
   roles: string;
   is_active: number;
+  /** Comma-joined `admin_user_permissions.permission` of the account. */
+  permission_grants: string | null;
+  created_at: number;
+  updated_at: number;
 }
+
+const ADMIN_USER_COLUMNS =
+  "u.id, u.email, u.name, u.password_hash, u.roles, u.is_active, u.created_at, u.updated_at, " +
+  "(SELECT group_concat(p.permission, ',') FROM admin_user_permissions p WHERE p.admin_user_id = u.id) AS permission_grants";
 
 export interface ParsedPasswordHash {
   iterations: number;
@@ -140,12 +155,28 @@ export function parseRoles(value: unknown): string[] {
   return [];
 }
 
-/** The SPA user shape, identical to the old `formatUser`. */
+/** Parse the comma-joined grants column. */
+export function parseGrants(value: unknown): string[] {
+  if (typeof value !== "string" || value.length === 0) {
+    return [];
+  }
+  return value
+    .split(",")
+    .map((grant) => grant.trim())
+    .filter((grant) => grant.length > 0);
+}
+
+/** The SPA user shape; permissions are resolved from roles and grants. */
 export function mapAdminUser(row: AdminUserRow): AdminUser {
+  const roles = parseRoles(row.roles);
+  const grants = parseGrants(row.permission_grants);
   return {
     _id: String(row.id),
+    email: row.email ?? "",
     name: row.name ?? "",
-    roles: parseRoles(row.roles),
+    roles,
+    grants,
+    permissions: permissionsForRoles(roles, grants),
     isActive: row.is_active === 1 || row.is_active === undefined,
   };
 }
@@ -153,17 +184,113 @@ export function mapAdminUser(row: AdminUserRow): AdminUser {
 export async function findAdminByEmail(env: Env, email: string): Promise<AdminUserRow | null> {
   return controlQueryOne<AdminUserRow>(
     env,
-    "SELECT id, email, name, password_hash, roles, is_active FROM admin_users WHERE lower(email) = lower(?)",
+    `SELECT ${ADMIN_USER_COLUMNS} FROM admin_users u WHERE lower(u.email) = lower(?)`,
     [email],
   );
 }
 
 export async function findAdminById(env: Env, id: string): Promise<AdminUserRow | null> {
-  return controlQueryOne<AdminUserRow>(
+  return controlQueryOne<AdminUserRow>(env, `SELECT ${ADMIN_USER_COLUMNS} FROM admin_users u WHERE u.id = ?`, [id]);
+}
+
+/** Every back-office account, newest first; the list is small, so the SPA pages it in memory. */
+export async function listAdminUserRows(env: Env): Promise<AdminUserRow[]> {
+  return controlQueryAll<AdminUserRow>(
     env,
-    "SELECT id, email, name, password_hash, roles, is_active FROM admin_users WHERE id = ?",
+    `SELECT ${ADMIN_USER_COLUMNS} FROM admin_users u ORDER BY lower(u.email) ASC`,
+  );
+}
+
+export interface NewAdminUser {
+  id: string;
+  email: string;
+  name: string;
+  passwordHash: string;
+  roles: string[];
+  grants: string[];
+}
+
+export async function insertAdminUser(env: Env, user: NewAdminUser): Promise<void> {
+  const now = Date.now();
+  await controlExec(
+    env,
+    "INSERT INTO admin_users (id, email, name, password_hash, roles, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)",
+    [user.id, user.email, user.name, user.passwordHash, JSON.stringify(user.roles), now, now],
+  );
+  await replaceAdminUserGrants(env, user.id, user.grants);
+}
+
+export interface AdminUserChanges {
+  email?: string;
+  name?: string;
+  roles?: string[];
+  grants?: string[];
+  isActive?: boolean;
+}
+
+export async function updateAdminUser(env: Env, id: string, changes: AdminUserChanges): Promise<void> {
+  const assignments: string[] = [];
+  const params: (string | number)[] = [];
+  if (changes.email !== undefined) {
+    assignments.push("email = ?");
+    params.push(changes.email);
+  }
+  if (changes.name !== undefined) {
+    assignments.push("name = ?");
+    params.push(changes.name);
+  }
+  if (changes.roles !== undefined) {
+    assignments.push("roles = ?");
+    params.push(JSON.stringify(changes.roles));
+  }
+  if (changes.isActive !== undefined) {
+    assignments.push("is_active = ?");
+    params.push(changes.isActive ? 1 : 0);
+  }
+  assignments.push("updated_at = ?");
+  params.push(Date.now());
+  await controlExec(env, `UPDATE admin_users SET ${assignments.join(", ")} WHERE id = ?`, [...params, id]);
+  if (changes.grants !== undefined) {
+    await replaceAdminUserGrants(env, id, changes.grants);
+  }
+}
+
+/** Make the grant rows equal to the list: insert the missing ones, delete the others. */
+export async function replaceAdminUserGrants(env: Env, id: string, grants: string[]): Promise<void> {
+  const existing = await controlQueryAll<{ permission: string }>(
+    env,
+    "SELECT permission FROM admin_user_permissions WHERE admin_user_id = ?",
     [id],
   );
+  const existingKeys = new Set(existing.map((row) => row.permission));
+  for (const grant of grants) {
+    if (!existingKeys.has(grant)) {
+      await controlExec(env, "INSERT INTO admin_user_permissions (admin_user_id, permission) VALUES (?, ?)", [
+        id,
+        grant,
+      ]);
+    }
+  }
+  for (const permission of existingKeys) {
+    if (!grants.includes(permission)) {
+      await controlExec(env, "DELETE FROM admin_user_permissions WHERE admin_user_id = ? AND permission = ?", [
+        id,
+        permission,
+      ]);
+    }
+  }
+}
+
+export async function deleteAdminUser(env: Env, id: string): Promise<void> {
+  await controlExec(env, "DELETE FROM admin_user_permissions WHERE admin_user_id = ?", [id]);
+  await controlExec(env, "DELETE FROM admin_sessions WHERE admin_user_id = ?", [id]);
+  await controlExec(env, "DELETE FROM admin_users WHERE id = ?", [id]);
+}
+
+/** A 40 hex character id, the same shape as the other control-plane rows. */
+export function newAdminUserId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(20));
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export async function updateAdminPassword(env: Env, id: string, passwordHash: string): Promise<void> {
@@ -191,8 +318,8 @@ export async function authenticateAdmin(env: Env, email: string, password: strin
   if (!user.isActive) {
     return { success: false, error: "User account is inactive" };
   }
-  if (!user.roles.includes("admin")) {
-    return { success: false, error: "Only users with admin role can login" };
+  if (user.permissions.length === 0) {
+    return { success: false, error: "User account has no permissions" };
   }
 
   const valid = await verifyPassword(password, row.password_hash);

@@ -1,8 +1,36 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
+import { hasPermission } from "@/lib/permissions";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  /**
+   * The permission the page needs. Without it the page renders a "no access"
+   * card instead of its content; the API refuses the same data with a 403.
+   */
+  permission?: string;
+}
+
+/** Shown instead of the page when the signed-in admin lacks its permission. */
+function NoAccess({ permission }: { permission: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>You do not have access</CardTitle>
+        <CardDescription>
+          This section needs the permission <Badge>{permission}</Badge>. Ask an administrator to
+          grant it to your account.
+        </CardDescription>
+      </CardHeader>
+      <CardContent />
+    </Card>
+  );
+}
+
+export function ProtectedRoute({ children, permission }: ProtectedRouteProps) {
   const { user, isInitializing } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,6 +50,10 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isInitializing || !user) {
     return null;
+  }
+
+  if (permission !== undefined && !hasPermission(user, permission)) {
+    return <NoAccess permission={permission} />;
   }
 
   return <>{children}</>;

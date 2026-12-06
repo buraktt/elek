@@ -1,4 +1,5 @@
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { PERMISSION } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorCard } from "@/components/ui/error-card";
@@ -316,7 +317,7 @@ function ModerateTransferContent() {
 
 function ModerateTransferPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.questionsModerate}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <ModerateTransferContent />
       </div>

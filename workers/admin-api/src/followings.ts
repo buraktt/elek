@@ -9,7 +9,7 @@ import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
 import { filtersFrom, intValue, jsonResponse, nonEmptyString, notFound, readJsonBody, stringValue } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readIsoOrNow, readText } from "./rows.ts";
 import type { Env } from "./env.ts";
@@ -61,7 +61,7 @@ async function findFollowing(env: Env, followingId: string): Promise<Row | null>
 export function register(router: Router): void {
   router.post(
     "/api/followings",
-    withAuth(async (ctx) => {
+    withPermission("followings.read", async (ctx) => {
       const body = await readJsonBody(ctx.request);
       const page = clampPage(intValue(body.page, 1));
       const pageSize = clampPageSize(intValue(body.pageSize, DEFAULT_PAGE_SIZE));
@@ -112,7 +112,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/following/:followingId",
-    withAuth(async (ctx) => {
+    withPermission("followings.read", async (ctx) => {
       const followingId = ctx.params.followingId ?? "";
       const found = await findFollowing(ctx.env, followingId);
       if (found === null) {
@@ -124,7 +124,7 @@ export function register(router: Router): void {
 
   router.put(
     "/api/following/:followingId",
-    withAuth(async (ctx) => {
+    withPermission("followings.write", async (ctx) => {
       const followingId = ctx.params.followingId ?? "";
       const body = await readJsonBody(ctx.request);
       const found = await findFollowing(ctx.env, followingId);
@@ -164,7 +164,7 @@ export function register(router: Router): void {
 
   router.delete(
     "/api/following/:followingId",
-    withAuth(async (ctx) => {
+    withPermission("followings.write", async (ctx) => {
       const followingId = ctx.params.followingId ?? "";
       const found = await findFollowing(ctx.env, followingId);
       if (found === null) {

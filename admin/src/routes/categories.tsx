@@ -11,7 +11,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CreateButton } from "@/components/ui/create-button";
 import { EditButton } from "@/components/ui/edit-button";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { useAuth } from "@/contexts/AuthContext";
 import { fetchCategoriesList } from "@/lib/api/categories";
+import { PERMISSION } from "@/lib/permissions";
 
 interface CategoryListFilters {
   search?: string;
@@ -52,6 +54,7 @@ interface CategoryListItem {
 
 function CategoriesContent() {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const searchParams = useSearch({ from: "/categories" });
 
   const page = searchParams.page || 1;
@@ -181,7 +184,9 @@ function CategoriesContent() {
       <div>
         <div className="flex items-center justify-between mb-2">
           <Heading>Categories Management</Heading>
-          <CreateButton text="Create Category" to="/category-create" />
+          {can(PERMISSION.categoriesWrite) && (
+            <CreateButton text="Create Category" to="/category-create" />
+          )}
         </div>
         <p className="text-ink-soft">Manage and view all categories in the system</p>
       </div>
@@ -266,7 +271,11 @@ function CategoriesContent() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <EditButton to={`/category/${category._id}`} />
+                          {can(PERMISSION.categoriesWrite) ? (
+                            <EditButton to={`/category/${category._id}`} />
+                          ) : (
+                            <span className="text-ink-faint">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -294,7 +303,7 @@ function CategoriesContent() {
 
 function CategoriesPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.categoriesRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <CategoriesContent />
       </div>

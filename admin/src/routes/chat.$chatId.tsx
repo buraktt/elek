@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { fetchChat, fetchChatMessages } from "@/lib/api/chats";
+import { PERMISSION } from "@/lib/permissions";
 import { Chat, Message } from "@/lib/types";
 import { getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -255,7 +256,7 @@ function ChatDetailPage() {
   const { chatId } = Route.useParams();
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.chatsRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <ChatDetailContent chatId={chatId} />
       </div>

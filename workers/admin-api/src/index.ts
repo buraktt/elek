@@ -12,6 +12,7 @@ import type { Bindings } from "./env.ts";
 import { resolveEnv } from "./secrets.ts";
 import { dispatch, Router } from "./router.ts";
 import { register as registerAccount } from "./account.ts";
+import { register as registerAdminUsers } from "./admin-users.ts";
 import { register as registerCategories } from "./categories.ts";
 import { register as registerChats } from "./chats.ts";
 import { register as registerDeviceTokens } from "./device-tokens.ts";
@@ -26,6 +27,7 @@ import { register as registerVotes } from "./votes.ts";
 function buildRouter(): Router {
   const router = new Router();
   registerAccount(router);
+  registerAdminUsers(router);
   registerUsers(router);
   registerQuestions(router);
   registerCategories(router);

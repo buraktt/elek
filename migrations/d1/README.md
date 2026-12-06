@@ -9,6 +9,7 @@ the tasks below apply them by hand.
 | File | Database | Binding | Used by |
 | --- | --- | --- | --- |
 | `0001_control.sql` | `elek-<env>-control` | `CONTROL_DB` | admin API Worker: admin accounts and sessions |
+| `0002_control_admin_user_permissions.sql` | `elek-<env>-control` | `CONTROL_DB` | admin API Worker: extra permissions of an admin account on top of its roles (`admin_user_permissions`) |
 | `0001_data.sql` | `elek-<env>-data` | `DATA_DB` | API and admin API Workers: every product table |
 | `0002_data_question_moderation.sql` | `elek-<env>-data` | `DATA_DB` | separates admin transfer moderation/labels from the product's `target_label`; repairs rows an older importer folded together |
 | `0003_data_votes_similarity_index.sql` | `elek-<env>-data` | `DATA_DB` | index `votes (question_id, choice_id, user_id)` for the `GET /user/similar` overlap query |

@@ -7,6 +7,7 @@
  */
 import type { Env } from "./env.ts";
 import type { AdminUser } from "./auth.ts";
+import type { PermissionKey } from "./permissions.ts";
 import type { Handler, RouteContext } from "./router.ts";
 import { errorResponse } from "./http.ts";
 import { readCookie, validateSession, SESSION_COOKIE_NAME } from "./session.ts";
@@ -47,4 +48,21 @@ export function withAuth(handler: AuthedHandler): Handler {
     }
     return handler(context, auth);
   };
+}
+
+/**
+ * Wrap a handler so it runs only for a session whose effective permissions
+ * include `permission`. A signed-in admin without it gets 403 and the SPA
+ * renders the message, so the page keeps working for a viewer.
+ *
+ * Permissions are resolved on every request from the control database, so a
+ * role or grant change applies to an open session without a new login.
+ */
+export function withPermission(permission: PermissionKey, handler: AuthedHandler): Handler {
+  return withAuth(async (context, auth) => {
+    if (!auth.permissions.includes(permission)) {
+      return errorResponse(403, `Missing permission: ${permission}`);
+    }
+    return handler(context, auth);
+  });
 }

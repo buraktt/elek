@@ -5,7 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { SuccessCard } from "@/components/ui/success-card";
+import { useAuth } from "@/contexts/AuthContext";
 import { deleteRefreshToken, fetchRefreshToken } from "@/lib/api/refresh-tokens";
+import { PERMISSION } from "@/lib/permissions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,6 +18,7 @@ export const Route = createFileRoute("/refresh-token/$refreshTokenId")({
 
 function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const [rt, setRt] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -134,15 +137,17 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
             <Button onClick={() => navigate({ to: "/refresh-tokens" })} variant="outline">
               Cancel
             </Button>
-            <Button
-              onClick={handleDelete}
-              variant="destructive"
-              className="flex items-center gap-2"
-              disabled={deleting}
-            >
-              <Trash className="w-4 h-4" />
-              {deleting ? "Deleting..." : "Delete Refresh Token"}
-            </Button>
+            {can(PERMISSION.refreshTokensDelete) && (
+              <Button
+                onClick={handleDelete}
+                variant="destructive"
+                className="flex items-center gap-2"
+                disabled={deleting}
+              >
+                <Trash className="w-4 h-4" />
+                {deleting ? "Deleting..." : "Delete Refresh Token"}
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -154,7 +159,7 @@ function RefreshTokenPage() {
   const { refreshTokenId } = Route.useParams() as { refreshTokenId: string };
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.refreshTokensRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <RefreshTokenContent refreshTokenId={refreshTokenId} />
       </div>

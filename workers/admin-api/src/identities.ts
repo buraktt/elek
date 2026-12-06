@@ -12,7 +12,7 @@ import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
 import { intValue, jsonResponse, notFound, readJsonBody, stringValue } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readText, toJsonText } from "./rows.ts";
 import { mapIdentity } from "./users.ts";
@@ -32,7 +32,7 @@ async function findIdentity(env: Env, identityId: string): Promise<Row | null> {
 export function register(router: Router): void {
   router.get(
     "/api/identities",
-    withAuth(async (ctx) => {
+    withPermission("identities.read", async (ctx) => {
       const page = clampPage(intValue(ctx.url.searchParams.get("page"), 1));
       const pageSize = clampPageSize(intValue(ctx.url.searchParams.get("pageSize"), DEFAULT_PAGE_SIZE));
       const search = ctx.url.searchParams.get("search") ?? "";
@@ -89,7 +89,7 @@ export function register(router: Router): void {
 
   router.post(
     "/api/identities/create",
-    withAuth(async (ctx) => {
+    withPermission("identities.write", async (ctx) => {
       const body = await readJsonBody(ctx.request);
       const provider = stringValue(body.provider) ?? "";
       const identity = stringValue(body.identity) ?? "";
@@ -136,7 +136,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/identities/providers",
-    withAuth(async (ctx) => {
+    withPermission("identities.read", async (ctx) => {
       const rows = await queryAll(
         ctx.env,
         "SELECT DISTINCT provider FROM identities WHERE provider <> '' ORDER BY provider ASC",
@@ -147,7 +147,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/identity/:identityId",
-    withAuth(async (ctx) => {
+    withPermission("identities.read", async (ctx) => {
       const identityId = ctx.params.identityId ?? "";
       const found = await findIdentity(ctx.env, identityId);
       if (found === null) {
@@ -159,7 +159,7 @@ export function register(router: Router): void {
 
   router.put(
     "/api/identity/:identityId",
-    withAuth(async (ctx) => {
+    withPermission("identities.write", async (ctx) => {
       const identityId = ctx.params.identityId ?? "";
       const body = await readJsonBody(ctx.request);
       const found = await findIdentity(ctx.env, identityId);
@@ -203,7 +203,7 @@ export function register(router: Router): void {
 
   router.delete(
     "/api/identity/:identityId",
-    withAuth(async (ctx) => {
+    withPermission("identities.write", async (ctx) => {
       const identityId = ctx.params.identityId ?? "";
       const found = await findIdentity(ctx.env, identityId);
       if (found === null) {
