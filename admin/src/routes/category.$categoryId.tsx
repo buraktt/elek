@@ -6,7 +6,9 @@ import { ErrorCard } from "@/components/ui/error-card";
 import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
+import { useAuth } from "@/contexts/AuthContext";
 import { deleteCategory, fetchCategory, updateCategory } from "@/lib/api/categories";
+import { PERMISSION } from "@/lib/permissions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -28,6 +30,9 @@ export const Route = createFileRoute("/category/$categoryId")({
 });
 
 function CategoryEditContent({ categoryId }: { categoryId: string }) {
+  const { can } = useAuth();
+  // Without the write permission the page stays readable and the form is frozen.
+  const canWrite = can(PERMISSION.categoriesWrite);
   const navigate = useNavigate();
   const [category, setCategory] = useState<Category | null>(null);
   const [loading, setLoading] = useState(true);
@@ -146,25 +151,27 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
       <div className="flex items-center justify-between">
         <BackButton to="/categories" label="Back to Categories" />
 
-        <Button
-          onClick={handleDelete}
-          disabled={saving}
-          variant="destructive"
-          size="sm"
-          className="flex items-center gap-2"
-        >
-          {saving ? (
-            <>
-              <Loader className="w-4 h-4 animate-spin" />
-              Deleting...
-            </>
-          ) : (
-            <>
-              <Trash className="w-4 h-4" />
-              Delete
-            </>
-          )}
-        </Button>
+        {canWrite && (
+          <Button
+            onClick={handleDelete}
+            disabled={saving}
+            variant="destructive"
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            {saving ? (
+              <>
+                <Loader className="w-4 h-4 animate-spin" />
+                Deleting...
+              </>
+            ) : (
+              <>
+                <Trash className="w-4 h-4" />
+                Delete
+              </>
+            )}
+          </Button>
+        )}
       </div>
 
       {/* Title */}
@@ -227,6 +234,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
                 value={formData.label || ""}
                 onChange={handleInputChange}
                 placeholder="Enter category label"
+                disabled={!canWrite}
                 className="bg-surface"
               />
             </div>
@@ -240,6 +248,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
                   id="isActive"
                   checked={formData.isActive ?? true}
                   onChange={(e) => handleStatusChange(e.target.checked)}
+                  disabled={!canWrite}
                   className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
                 <label htmlFor="isActive" className="text-sm text-ink">
@@ -255,22 +264,24 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           {/* Error Message */}
           {error && <ErrorCard error={error} />}
 
-          {/* Form Actions */}
-          <div className="border-t border-line pt-6 flex gap-3">
-            <Button onClick={handleSave} disabled={saving} className="flex items-center gap-2">
-              {saving ? (
-                <>
-                  <Loader className="w-4 h-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Changes
-                </>
-              )}
-            </Button>
-          </div>
+          {/* Form Actions; hidden without the write permission */}
+          {canWrite && (
+            <div className="border-t border-line pt-6 flex gap-3">
+              <Button onClick={handleSave} disabled={saving} className="flex items-center gap-2">
+                {saving ? (
+                  <>
+                    <Loader className="w-4 h-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4 mr-2" />
+                    Save Changes
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
@@ -279,7 +290,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 
 function CategoryEditPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.categoriesRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <CategoryEditContent categoryId={Route.useParams().categoryId} />
       </div>

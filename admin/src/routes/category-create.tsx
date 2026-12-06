@@ -7,6 +7,7 @@ import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { createCategory } from "@/lib/api/categories";
+import { PERMISSION } from "@/lib/permissions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save } from "lucide-react";
 import { useState } from "react";
@@ -174,7 +175,7 @@ function CategoryCreateContent() {
 
 function CategoryCreatePage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.categoriesWrite}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <CategoryCreateContent />
       </div>

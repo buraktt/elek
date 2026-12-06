@@ -10,7 +10,9 @@ import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Heading from "@/components/ui/heading";
+import { useAuth } from "@/contexts/AuthContext";
 import { fetchFollowingsList } from "@/lib/api/followings";
+import { PERMISSION } from "@/lib/permissions";
 import { searchUsers } from "@/lib/api/users";
 
 interface FollowingListFilters {
@@ -46,6 +48,7 @@ interface FollowingListItem {
 }
 
 function FollowingsContent() {
+  const { can } = useAuth();
   const navigate = useNavigate();
   const searchParams = useSearch({ from: "/followings" });
 
@@ -289,7 +292,11 @@ function FollowingsContent() {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <EditButton to={`/following/${following._id}`} />
+                          {can(PERMISSION.followingsWrite) ? (
+                            <EditButton to={`/following/${following._id}`} />
+                          ) : (
+                            <span className="text-ink-faint">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -317,7 +324,7 @@ function FollowingsContent() {
 
 function FollowingsPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.followingsRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <FollowingsContent />
       </div>

@@ -35,7 +35,7 @@ import {
   readJsonBody,
   stringValue,
 } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import {
   likePattern,
@@ -330,7 +330,7 @@ async function findSimilarQuestions(env: Env, questionId: string): Promise<Simil
 export function register(router: Router): void {
   router.post(
     "/api/questions",
-    withAuth(async (ctx) => {
+    withPermission("questions.read", async (ctx) => {
       const body = await readJsonBody(ctx.request);
       const page = clampPage(intValue(body.page, 1));
       const pageSize = clampPageSize(intValue(body.pageSize, DEFAULT_PAGE_SIZE));
@@ -380,7 +380,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/questions/unmoderated",
-    withAuth(async (ctx) => {
+    withPermission("questions.read", async (ctx) => {
       const row = await queryOne<Row>(
         ctx.env,
         `SELECT ${QUESTION_COLUMNS}, ${MODERATION_LABELS_COLUMN} FROM questions ` +
@@ -396,7 +396,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/questions/unmoderated-count",
-    withAuth(async (ctx) => {
+    withPermission("questions.read", async (ctx) => {
       const row = await queryOne<{ count: number }>(
         ctx.env,
         `SELECT COUNT(*) AS count FROM questions WHERE ${IS_TRANSFER_MODERATED_COLUMN} = 0`,
@@ -407,7 +407,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/questions/categories",
-    withAuth(async (ctx) => {
+    withPermission("questions.read", async (ctx) => {
       const rows = await queryAll<{ label: string }>(
         ctx.env,
         "SELECT label FROM categories ORDER BY id DESC LIMIT 1000",
@@ -418,7 +418,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/questions/similar/:questionId",
-    withAuth(async (ctx) => {
+    withPermission("questions.read", async (ctx) => {
       const questionId = ctx.params.questionId ?? "";
       const exists = await questionById(ctx.env, questionId);
       if (exists === null) {
@@ -431,7 +431,7 @@ export function register(router: Router): void {
 
   router.post(
     "/api/random-question",
-    withAuth(async (ctx) => {
+    withPermission("questions.read", async (ctx) => {
       const row = await queryOne<Row>(ctx.env, `SELECT ${QUESTION_COLUMNS} FROM questions ORDER BY RANDOM() LIMIT 1`);
       if (row === null) {
         return notFound("No questions available");
@@ -443,7 +443,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/question/:questionId",
-    withAuth(async (ctx) => {
+    withPermission("questions.read", async (ctx) => {
       const questionId = ctx.params.questionId ?? "";
       const owner = await questionById(ctx.env, questionId);
       if (owner === null) {
@@ -455,7 +455,7 @@ export function register(router: Router): void {
 
   router.put(
     "/api/question/:questionId",
-    withAuth(async (ctx) => {
+    withPermission("questions.write", async (ctx) => {
       const questionId = ctx.params.questionId ?? "";
       const body = await readJsonBody(ctx.request);
 
@@ -510,7 +510,7 @@ export function register(router: Router): void {
 
   router.delete(
     "/api/question/:questionId",
-    withAuth(async (ctx) => {
+    withPermission("questions.write", async (ctx) => {
       const questionId = ctx.params.questionId ?? "";
       const existing = await queryOne<Row>(ctx.env, "SELECT id FROM questions WHERE id = ?", [questionId]);
       if (existing === null) {
@@ -524,7 +524,7 @@ export function register(router: Router): void {
 
   router.put(
     "/api/question/:questionId/moderate",
-    withAuth(async (ctx) => {
+    withPermission("questions.moderate", async (ctx) => {
       const questionId = ctx.params.questionId ?? "";
       const body = await readJsonBody(ctx.request);
 

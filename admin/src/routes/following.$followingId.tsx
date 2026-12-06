@@ -1,4 +1,5 @@
 import { Select } from "@/components/ui/select";
+import { useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { fetchFollowing, updateFollowing } from "@/lib/api/followings";
+import { PERMISSION } from "@/lib/permissions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -25,6 +27,9 @@ export const Route = createFileRoute("/following/$followingId")({
 });
 
 function FollowingEditContent({ followingId }: { followingId: string }) {
+  const { can } = useAuth();
+  // Without the write permission the page stays readable and the form is frozen.
+  const canWrite = can(PERMISSION.followingsWrite);
   const navigate = useNavigate();
   const [following, setFollowing] = useState<Following | null>(null);
   const [loading, setLoading] = useState(true);
@@ -160,6 +165,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
                   value={formData.user || ""}
                   onChange={(e) => handleInputChange("user", e.target.value)}
                   placeholder="Enter user ID..."
+                  disabled={!canWrite}
                 />
               </div>
 
@@ -169,6 +175,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
                 <Select
                   value={formData.type || ""}
                   onChange={(e) => handleInputChange("type", e.target.value)}
+                  disabled={!canWrite}
                 >
                   <option value="">Select type...</option>
                   <option value="question">Question</option>
@@ -183,28 +190,31 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
                   value={formData.parent || ""}
                   onChange={(e) => handleInputChange("parent", e.target.value)}
                   placeholder="Enter parent ID..."
+                  disabled={!canWrite}
                 />
               </div>
             </div>
 
-            {/* Form Actions */}
-            <div className="border-t border-line pt-6 flex gap-3">
-              <Button type="submit" disabled={saving} className="flex items-center gap-2">
-                {saving ? (
-                  <Loader className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Save className="w-4 h-4" />
-                )}
-                {saving ? "Saving..." : "Save Changes"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate({ to: "/followings" })}
-              >
-                Cancel
-              </Button>
-            </div>
+            {/* Form Actions; hidden without the write permission */}
+            {canWrite && (
+              <div className="border-t border-line pt-6 flex gap-3">
+                <Button type="submit" disabled={saving} className="flex items-center gap-2">
+                  {saving ? (
+                    <Loader className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  {saving ? "Saving..." : "Save Changes"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate({ to: "/followings" })}
+                >
+                  Cancel
+                </Button>
+              </div>
+            )}
           </form>
         </CardContent>
       </Card>
@@ -215,7 +225,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
 function FollowingEditPage() {
   const { followingId } = Route.useParams();
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.followingsRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <FollowingEditContent followingId={followingId} />
       </div>

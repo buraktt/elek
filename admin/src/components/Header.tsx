@@ -10,7 +10,9 @@ import {
   MessageCircle,
   Search,
   Shield,
+  ShieldCheck,
   Smartphone,
+  UserCog,
   Users,
   Vote,
   X,
@@ -18,9 +20,11 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSION } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 interface NavItemProps {
@@ -56,7 +60,7 @@ function NavItem({ to, label, icon: Icon, nested = false, onNavigate }: NavItemP
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const navigate = useNavigate();
 
   const close = () => setIsOpen(false);
@@ -95,51 +99,92 @@ export default function Header() {
           </button>
         </div>
 
+        {/* A row only appears when the account holds the permission of its page,
+            so the sidebar mirrors what the API allows. */}
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
-          <NavItem to="/" label="Home" icon={Home} onNavigate={close} />
-          <NavItem to="/users" label="Users" icon={Users} onNavigate={close} />
-          <NavItem to="/identities" label="Identities" icon={Shield} nested onNavigate={close} />
-          <NavItem
-            to="/device-tokens"
-            label="Device Tokens"
-            icon={Smartphone}
-            nested
-            onNavigate={close}
-          />
-          <NavItem
-            to="/refresh-tokens"
-            label="Refresh Tokens"
-            icon={Key}
-            nested
-            onNavigate={close}
-          />
-          <NavItem to="/votes" label="Votes" icon={Vote} nested onNavigate={close} />
-          <NavItem to="/followings" label="Followings" icon={Heart} nested onNavigate={close} />
-          <NavItem to="/categories" label="Categories" icon={FolderOpen} onNavigate={close} />
-          <NavItem to="/questions" label="Questions" icon={HelpCircle} onNavigate={close} />
-          <NavItem
-            to="/moderate-transfer"
-            label="Moderate"
-            icon={Search}
-            nested
-            onNavigate={close}
-          />
-          <NavItem to="/chats" label="Chats" icon={MessageCircle} onNavigate={close} />
+          {can(PERMISSION.statisticsRead) && (
+            <NavItem to="/" label="Home" icon={Home} onNavigate={close} />
+          )}
+          {can(PERMISSION.usersRead) && (
+            <NavItem to="/users" label="Users" icon={Users} onNavigate={close} />
+          )}
+          {can(PERMISSION.identitiesRead) && (
+            <NavItem to="/identities" label="Identities" icon={Shield} nested onNavigate={close} />
+          )}
+          {can(PERMISSION.deviceTokensRead) && (
+            <NavItem
+              to="/device-tokens"
+              label="Device Tokens"
+              icon={Smartphone}
+              nested
+              onNavigate={close}
+            />
+          )}
+          {can(PERMISSION.refreshTokensRead) && (
+            <NavItem
+              to="/refresh-tokens"
+              label="Refresh Tokens"
+              icon={Key}
+              nested
+              onNavigate={close}
+            />
+          )}
+          {can(PERMISSION.votesRead) && (
+            <NavItem to="/votes" label="Votes" icon={Vote} nested onNavigate={close} />
+          )}
+          {can(PERMISSION.followingsRead) && (
+            <NavItem to="/followings" label="Followings" icon={Heart} nested onNavigate={close} />
+          )}
+          {can(PERMISSION.categoriesRead) && (
+            <NavItem to="/categories" label="Categories" icon={FolderOpen} onNavigate={close} />
+          )}
+          {can(PERMISSION.questionsRead) && (
+            <NavItem to="/questions" label="Questions" icon={HelpCircle} onNavigate={close} />
+          )}
+          {can(PERMISSION.questionsModerate) && (
+            <NavItem
+              to="/moderate-transfer"
+              label="Moderate"
+              icon={Search}
+              nested
+              onNavigate={close}
+            />
+          )}
+          {can(PERMISSION.chatsRead) && (
+            <NavItem to="/chats" label="Chats" icon={MessageCircle} onNavigate={close} />
+          )}
+
+          <div className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-ink-faint">
+            Admin
+          </div>
+          {can(PERMISSION.adminUsersRead) && (
+            <NavItem to="/admin-users" label="Admin Users" icon={UserCog} onNavigate={close} />
+          )}
+          <NavItem to="/roles" label="Roles & Permissions" icon={ShieldCheck} onNavigate={close} />
         </nav>
 
         {user && (
           <div className="flex items-center gap-1 border-t border-line p-3">
-            <Button
-              variant="link"
-              onClick={() => {
-                close();
-                navigate({ to: "/change-password" } as never);
-              }}
-              className="min-w-0 flex-1 justify-start overflow-hidden text-sm"
-              title="Change password"
-            >
-              {user.name}
-            </Button>
+            <div className="min-w-0 flex-1">
+              <Button
+                variant="link"
+                onClick={() => {
+                  close();
+                  navigate({ to: "/change-password" } as never);
+                }}
+                className="block h-auto w-full min-w-0 justify-start overflow-hidden p-0 text-sm"
+                title="Change password"
+              >
+                {user.name}
+              </Button>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {user.roles.map((role) => (
+                  <Badge key={role} variant="accent">
+                    {role}
+                  </Badge>
+                ))}
+              </div>
+            </div>
             <ThemeToggle />
             <Button
               onClick={handleLogout}

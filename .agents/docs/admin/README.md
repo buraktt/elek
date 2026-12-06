@@ -10,6 +10,13 @@ routing, Nitro output, npm.
 - Client API helpers: `admin/src/lib/api/`; auth wrapper:
   `admin/src/lib/fetchWithAuth.ts`. The app has no server code: it calls
   relative `/api/...` paths served by `workers/admin-api`.
+- Auth and permissions: `admin/src/contexts/AuthContext.tsx` (`useAuth()`, with
+  `can(permission)` and `refreshUser()`), `admin/src/lib/permissions.ts` (the
+  permission keys the UI checks) and `admin/src/components/ProtectedRoute.tsx`
+  (`permission` prop → "no access" card). Pages gate their write actions on the
+  matching `.write` permission; the catalog, the roles and the account CRUD live
+  in the admin API (`/api/permissions`, `/api/admin-users`), documented in
+  `workers/admin-api/README.md` (§ Permissions).
 - Deployment: static assets Worker from `admin/wrangler.jsonc`; see
   [`../infrastructure.md`](../infrastructure.md).
 - UI primitives: `admin/src/components/ui/`. The palette is defined once in

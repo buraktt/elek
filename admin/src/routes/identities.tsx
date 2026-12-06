@@ -10,6 +10,8 @@ import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router"
 import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSION } from "@/lib/permissions";
 import { fetchAvailableProviders, fetchIdentities } from "@/lib/api/identities";
 import { searchUsers } from "@/lib/api/users";
 
@@ -47,6 +49,7 @@ interface IdentityListItem {
 
 function IdentitiesContent() {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const searchParams = useSearch({ from: "/identities" });
 
   const page = searchParams.page || 1;
@@ -340,10 +343,14 @@ function IdentitiesContent() {
                           {new Date(identity.createdAt).toLocaleDateString()}
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <EditButton
-                            to={`/identity/${identity._id}`}
-                            aria-label={`Edit identity ${identity.identity}`}
-                          />
+                          {can(PERMISSION.identitiesWrite) ? (
+                            <EditButton
+                              to={`/identity/${identity._id}`}
+                              aria-label={`Edit identity ${identity.identity}`}
+                            />
+                          ) : (
+                            <span className="text-ink-faint">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -371,7 +378,7 @@ function IdentitiesContent() {
 
 function IdentitiesPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.identitiesRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <IdentitiesContent />
       </div>

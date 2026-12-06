@@ -166,6 +166,11 @@ export async function validateSession(env: Env, token: string): Promise<AdminUse
   return user;
 }
 
+/** Sign an admin user out everywhere; used when an account is deactivated or reset. */
+export async function destroySessionsForAdmin(env: Env, adminUserId: string): Promise<void> {
+  await controlExec(env, "DELETE FROM admin_sessions WHERE admin_user_id = ?", [adminUserId]);
+}
+
 /** Delete a session by cookie value or raw session id. */
 export async function destroySession(env: Env, sessionOrToken: string): Promise<void> {
   const sessionId = sessionOrToken.includes(".")

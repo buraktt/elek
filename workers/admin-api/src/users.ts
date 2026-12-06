@@ -25,7 +25,8 @@ import {
   readJsonBody,
   stringValue,
 } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { ROLES } from "./permissions.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import type { Paginated } from "./pagination.ts";
 import {
@@ -215,7 +216,7 @@ function pageResponse(pagination: Paginated<UserListItem>): Record<string, unkno
 export function register(router: Router): void {
   router.post(
     "/api/users",
-    withAuth(async (ctx) => {
+    withPermission("users.read", async (ctx) => {
       const body = await readJsonBody(ctx.request);
       const page = clampPage(intValue(body.page, 1));
       const pageSize = clampPageSize(intValue(body.pageSize, DEFAULT_PAGE_SIZE));
@@ -268,7 +269,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/users/search",
-    withAuth(async (ctx) => {
+    withPermission("users.read", async (ctx) => {
       const query = ctx.url.searchParams.get("q") ?? "";
       const limit = Math.max(1, intValue(ctx.url.searchParams.get("limit"), 10));
 
@@ -293,32 +294,18 @@ export function register(router: Router): void {
     }),
   );
 
+  // The role filter offers the role catalog, not the roles in use: the filter
+  // then also finds accounts that hold no row with that role yet.
   router.get(
     "/api/users/roles",
-    withAuth(async (ctx) => {
-      const rows = await controlQueryAll<{ roles: string }>(ctx.env, "SELECT roles FROM admin_users");
-      const roles = new Set<string>();
-      for (const row of rows) {
-        try {
-          const parsed: unknown = JSON.parse(row.roles);
-          if (Array.isArray(parsed)) {
-            for (const role of parsed) {
-              if (typeof role === "string" && role.length > 0) {
-                roles.add(role);
-              }
-            }
-          }
-        } catch {
-          continue;
-        }
-      }
-      return jsonResponse([...roles].sort());
-    }),
+    withPermission("users.read", async () =>
+      jsonResponse(ROLES.map((role) => role.key)),
+    ),
   );
 
   router.get(
     "/api/user/:userId",
-    withAuth(async (ctx) => {
+    withPermission("users.read", async (ctx) => {
       const userId = ctx.params.userId ?? "";
       const row = await findUser(ctx.env, userId);
       if (row === null) {
@@ -330,7 +317,7 @@ export function register(router: Router): void {
 
   router.put(
     "/api/user/:userId",
-    withAuth(async (ctx) => {
+    withPermission("users.write", async (ctx) => {
       const userId = ctx.params.userId ?? "";
       const body = await readJsonBody(ctx.request);
 
@@ -360,7 +347,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/user/:userId/identities",
-    withAuth(async (ctx) => {
+    withPermission("identities.read", async (ctx) => {
       const userId = ctx.params.userId ?? "";
       const rows = await queryAll(
         ctx.env,

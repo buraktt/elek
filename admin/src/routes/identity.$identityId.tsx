@@ -7,7 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
+import { useAuth } from "@/contexts/AuthContext";
 import { fetchIdentity, updateIdentity } from "@/lib/api/identities";
+import { PERMISSION } from "@/lib/permissions";
 import { Identity } from "@/lib/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save } from "lucide-react";
@@ -19,6 +21,9 @@ export const Route = createFileRoute("/identity/$identityId")({
 
 function IdentityEditContent({ identityId }: { identityId: string }) {
   const navigate = useNavigate();
+  const { can } = useAuth();
+  // Without the write permission the page stays readable and the form is frozen.
+  const canWrite = can(PERMISSION.identitiesWrite);
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -172,6 +177,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   type="text"
                   value={provider}
                   onChange={(e) => setProvider(e.target.value)}
+                  disabled={!canWrite}
                   placeholder="e.g., email, google, facebook"
                   required
                 />
@@ -186,6 +192,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   type="text"
                   value={identityValue}
                   onChange={(e) => setIdentityValue(e.target.value)}
+                  disabled={!canWrite}
                   placeholder="e.g., user@example.com"
                   required
                 />
@@ -200,6 +207,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   type="text"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
+                  disabled={!canWrite}
                   placeholder="User ID"
                   required
                 />
@@ -214,6 +222,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                 id="data"
                 value={data}
                 onChange={(e) => setData(e.target.value)}
+                disabled={!canWrite}
                 placeholder='{"key": "value"}'
                 rows={6}
                 className="font-mono"
@@ -223,28 +232,30 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
               </p>
             </div>
 
-            <div className="border-t border-line pt-6 flex gap-3">
-              <Button type="submit" disabled={saving}>
-                {saving ? (
-                  <>
-                    <Loader className="h-4 w-4 mr-2 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="h-4 w-4 mr-2" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate({ to: "/identities" })}
-              >
-                Cancel
-              </Button>
-            </div>
+            {canWrite && (
+              <div className="border-t border-line pt-6 flex gap-3">
+                <Button type="submit" disabled={saving}>
+                  {saving ? (
+                    <>
+                      <Loader className="h-4 w-4 mr-2 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4 mr-2" />
+                      Save Changes
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate({ to: "/identities" })}
+                >
+                  Cancel
+                </Button>
+              </div>
+            )}
           </form>
         </CardContent>
       </Card>
@@ -274,7 +285,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
 function IdentityEditPage() {
   const { identityId } = Route.useParams();
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.identitiesRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <IdentityEditContent identityId={identityId} />
       </div>
