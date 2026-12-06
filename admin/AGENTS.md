@@ -44,8 +44,11 @@ state. Build before preview/deploy.
 2. Fetch its data on the client with a `src/lib/api/` helper; render `ErrorCard`
    on failure and a spinner while `loading`.
 3. Add the section to the sidebar in `src/components/Header.tsx` with a
-   `lucide-react` icon, in logical order (Users → Categories → Questions → Device
-   Tokens), using the existing link styling.
+   `lucide-react` icon, in logical order (Home → Users → Identities → Device
+   Tokens → Refresh Tokens → Votes → Followings → Categories → Questions →
+   Moderate → Chats → Admin Users → Roles & Permissions), using the existing link
+   styling, and gate it with the permission of its read endpoint (see
+   "Permissions").
 4. Never leave a data fetch in a router `loader` — it would need a server.
 
 ## Components
@@ -106,10 +109,35 @@ Rules:
 ## Auth
 
 `src/contexts/AuthContext.tsx` holds the signed-in user. On mount it hydrates from
-`localStorage` (`current_user`), `login()` calls `POST /api/login`, `logout()`
-calls `POST /api/logout`, and a `401` from `fetchWithAuth` clears the stored user
-and dispatches `auth:session-expired`. `ProtectedRoute` keeps unauthenticated
-users on `/login`; the cookie itself is HTTP-only and owned by the admin API.
+`localStorage` (`current_user`) and then refreshes it with `GET /api/me`, so a
+role or permission change applies without a new login; `login()` calls
+`POST /api/login`, `logout()` calls `POST /api/logout`, `refreshUser()` reloads
+`/api/me`, and a `401` from `fetchWithAuth` clears the stored user and dispatches
+`auth:session-expired`. `ProtectedRoute` keeps unauthenticated users on `/login`;
+the cookie itself is HTTP-only and owned by the admin API.
+
+## Permissions
+
+The admin API owns the permission catalog, the roles and the effective
+permissions of an account; the SPA never hardcodes the mapping.
+
+- `AuthUser.permissions` (`src/lib/types.ts`) is the effective list from
+  `POST /api/login` / `GET /api/me`. `useAuth().can(permission)` checks it.
+- `src/lib/permissions.ts` names the keys the UI checks (`PERMISSION.usersRead`,
+  …) and holds the pure helpers; `src/lib/api/permissions.ts` reads the catalog
+  for the labels and the matrix; `src/lib/api/admin-users.ts` is the account
+  CRUD.
+- Gate every page: `<ProtectedRoute permission={PERMISSION.xRead}>`. Without the
+  permission it renders a "no access" card; the API answers `403` for the same
+  data, so the guard is a convenience, not the check.
+- Gate every write: hide the write action (create/edit/delete button) behind the
+  matching `.write` permission with `can()`, and disable the form inputs on a
+  detail page. Keep the page readable: a viewer sees the data, never a broken
+  form.
+- The sidebar (`src/components/Header.tsx`) renders a row only when the account
+  holds the read permission of that page.
+- A permission change needs a reload only for the sidebar; `refreshUser()` (used
+  after editing your own account) updates it in place.
 
 ## Dependencies
 

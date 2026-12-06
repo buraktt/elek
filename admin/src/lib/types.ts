@@ -36,12 +36,19 @@ export interface Message {
 }
 
 /**
- * The signed-in admin, as returned by `POST /api/login` and stored in
- * localStorage. The session itself lives in an HTTP-only cookie.
+ * The signed-in admin, as returned by `POST /api/login` and `GET /api/me` and
+ * stored in localStorage. The session itself lives in an HTTP-only cookie.
+ *
+ * `permissions` is the effective set (role bundles plus extra grants) and is
+ * what `useAuth().can()` checks; the API resolves it on every request, so a
+ * role change applies without a new login.
  */
 export interface AuthUser {
   _id: string;
+  email: string;
   name: string;
   roles: string[];
+  grants: string[];
+  permissions: string[];
   isActive: boolean;
 }

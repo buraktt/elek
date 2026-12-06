@@ -10,6 +10,7 @@ import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchRefreshTokensList } from "@/lib/api/refresh-tokens";
+import { PERMISSION } from "@/lib/permissions";
 import { searchUsers } from "@/lib/api/users";
 
 interface RefreshTokensSearch {
@@ -265,7 +266,7 @@ function RefreshTokensContent() {
 
 function RefreshTokensPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.refreshTokensRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <RefreshTokensContent />
       </div>

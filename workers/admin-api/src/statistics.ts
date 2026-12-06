@@ -9,7 +9,7 @@ import type { Env } from "./env.ts";
 import { queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
 import { jsonResponse } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { readNullableInt } from "./rows.ts";
 
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -37,7 +37,7 @@ export async function collectStatistics(env: Env): Promise<Statistics> {
 export function register(router: Router): void {
   router.get(
     "/api/statistics",
-    withAuth(async (ctx) => {
+    withPermission("statistics.read", async (ctx) => {
       try {
         return jsonResponse(await collectStatistics(ctx.env));
       } catch (error) {

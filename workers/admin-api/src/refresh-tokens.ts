@@ -9,7 +9,7 @@ import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
 import { filtersFrom, intValue, jsonResponse, nonEmptyString, notFound, readJsonBody } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readIso, readText } from "./rows.ts";
 import type { Env } from "./env.ts";
@@ -58,7 +58,7 @@ async function findRefreshToken(env: Env, refreshTokenId: string): Promise<Row |
 export function register(router: Router): void {
   router.post(
     "/api/refresh-tokens",
-    withAuth(async (ctx) => {
+    withPermission("refresh-tokens.read", async (ctx) => {
       const body = await readJsonBody(ctx.request);
       const page = clampPage(intValue(body.page, 1));
       const pageSize = clampPageSize(intValue(body.pageSize, DEFAULT_PAGE_SIZE));
@@ -101,7 +101,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/refresh-token/:refreshTokenId",
-    withAuth(async (ctx) => {
+    withPermission("refresh-tokens.read", async (ctx) => {
       const refreshTokenId = ctx.params.refreshTokenId ?? "";
       const found = await findRefreshToken(ctx.env, refreshTokenId);
       if (found === null) {
@@ -113,7 +113,7 @@ export function register(router: Router): void {
 
   router.delete(
     "/api/refresh-token/:refreshTokenId",
-    withAuth(async (ctx) => {
+    withPermission("refresh-tokens.delete", async (ctx) => {
       const refreshTokenId = ctx.params.refreshTokenId ?? "";
       const found = await findRefreshToken(ctx.env, refreshTokenId);
       if (found === null) {

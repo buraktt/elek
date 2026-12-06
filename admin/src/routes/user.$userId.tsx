@@ -7,7 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
+import { useAuth } from "@/contexts/AuthContext";
 import { fetchUser, fetchUserIdentities, updateUser } from "@/lib/api/users";
+import { PERMISSION } from "@/lib/permissions";
 import { Identity } from "@/lib/types";
 import { getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -38,6 +40,9 @@ export const Route = createFileRoute("/user/$userId")({
 
 function UserEditContent({ userId }: { userId: string }) {
   const navigate = useNavigate();
+  const { can } = useAuth();
+  // Without the write permission the page stays readable and the form is frozen.
+  const canWrite = can(PERMISSION.usersWrite);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -251,6 +256,7 @@ function UserEditContent({ userId }: { userId: string }) {
                   value={formData.name || ""}
                   onChange={handleInputChange}
                   placeholder="Enter user name"
+                  disabled={!canWrite}
                   className="bg-surface"
                 />
               </div>
@@ -263,6 +269,7 @@ function UserEditContent({ userId }: { userId: string }) {
                   name="birthdate"
                   value={formData.birthdate || ""}
                   onChange={handleInputChange}
+                  disabled={!canWrite}
                   className="bg-surface"
                 />
               </div>
@@ -277,6 +284,7 @@ function UserEditContent({ userId }: { userId: string }) {
                     name="isActive"
                     checked={formData.isActive ?? true}
                     onChange={handleInputChange}
+                    disabled={!canWrite}
                     className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                   />
                   <label htmlFor="isActive" className="text-sm text-ink">
@@ -297,6 +305,7 @@ function UserEditContent({ userId }: { userId: string }) {
                     name="isProfileImageSafe"
                     checked={formData.isProfileImageSafe ?? true}
                     onChange={handleInputChange}
+                    disabled={!canWrite}
                     className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                   />
                   <label htmlFor="isProfileImageSafe" className="text-sm text-ink">
@@ -312,31 +321,33 @@ function UserEditContent({ userId }: { userId: string }) {
             {/* Error Message */}
             {error && <ErrorCard error={error} />}
 
-            {/* Form Actions */}
-            <div className="border-t border-line pt-6 flex gap-3">
-              <Button type="submit" disabled={saving} className="flex items-center gap-2">
-                {saving ? (
-                  <>
-                    <Loader className="w-4 h-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => navigate({ to: "/users" })}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                <XCircle className="w-4 h-4" />
-                Cancel
-              </Button>
-            </div>
+            {/* Form Actions; hidden without the write permission */}
+            {canWrite && (
+              <div className="border-t border-line pt-6 flex gap-3">
+                <Button type="submit" disabled={saving} className="flex items-center gap-2">
+                  {saving ? (
+                    <>
+                      <Loader className="w-4 h-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      Save Changes
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => navigate({ to: "/users" })}
+                  variant="outline"
+                  className="flex items-center gap-2"
+                >
+                  <XCircle className="w-4 h-4" />
+                  Cancel
+                </Button>
+              </div>
+            )}
           </form>
         </CardContent>
       </Card>
@@ -402,7 +413,7 @@ function UserEditPage() {
   const { userId } = Route.useParams();
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.usersRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <UserEditContent userId={userId} />
       </div>

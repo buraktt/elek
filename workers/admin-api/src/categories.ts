@@ -22,7 +22,7 @@ import {
   readJsonBody,
   stringValue,
 } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readBool, readIso, readIsoOrNow, readNullableInt, readText } from "./rows.ts";
 
@@ -96,7 +96,7 @@ async function categoryById(env: Env, categoryId: string): Promise<Row | null> {
 export function register(router: Router): void {
   router.post(
     "/api/categories",
-    withAuth(async (ctx, auth) => {
+    withPermission("categories.write", async (ctx, auth) => {
       const body = await readJsonBody(ctx.request);
 
       if (body.page !== undefined || body.pageSize !== undefined) {
@@ -185,7 +185,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/category/:categoryId",
-    withAuth(async (ctx) => {
+    withPermission("categories.read", async (ctx) => {
       const categoryId = ctx.params.categoryId ?? "";
       const row = await categoryById(ctx.env, categoryId);
       if (row === null) {
@@ -197,7 +197,7 @@ export function register(router: Router): void {
 
   router.put(
     "/api/category/:categoryId",
-    withAuth(async (ctx) => {
+    withPermission("categories.write", async (ctx) => {
       const categoryId = ctx.params.categoryId ?? "";
       const body = await readJsonBody(ctx.request);
 
@@ -240,7 +240,7 @@ export function register(router: Router): void {
 
   router.delete(
     "/api/category/:categoryId",
-    withAuth(async (ctx) => {
+    withPermission("categories.write", async (ctx) => {
       const categoryId = ctx.params.categoryId ?? "";
       const existing = await categoryById(ctx.env, categoryId);
       if (existing === null) {

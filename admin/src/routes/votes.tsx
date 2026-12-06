@@ -9,6 +9,7 @@ import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchQuestionsList } from "@/lib/api/questions";
+import { PERMISSION } from "@/lib/permissions";
 import { searchUsers } from "@/lib/api/users";
 import { fetchVotesList } from "@/lib/api/votes";
 
@@ -326,7 +327,7 @@ function VotesContent() {
 
 function VotesPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.votesRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <VotesContent />
       </div>

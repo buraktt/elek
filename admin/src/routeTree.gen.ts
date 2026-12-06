@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VotesRouteImport } from './routes/votes'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as RolesRouteImport } from './routes/roles'
 import { Route as RefreshTokensRouteImport } from './routes/refresh-tokens'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ModerateTransferRouteImport } from './routes/moderate-transfer'
@@ -22,6 +23,8 @@ import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as CategoryCreateRouteImport } from './routes/category-create'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as AdminUsersRouteImport } from './routes/admin-users'
+import { Route as AdminUserCreateRouteImport } from './routes/admin-user-create'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
 import { Route as RefreshTokenRefreshTokenIdRouteImport } from './routes/refresh-token.$refreshTokenId'
@@ -31,6 +34,7 @@ import { Route as FollowingFollowingIdRouteImport } from './routes/following.$fo
 import { Route as DeviceTokenDeviceTokenIdRouteImport } from './routes/device-token.$deviceTokenId'
 import { Route as ChatChatIdRouteImport } from './routes/chat.$chatId'
 import { Route as CategoryCategoryIdRouteImport } from './routes/category.$categoryId'
+import { Route as AdminUserAdminUserIdRouteImport } from './routes/admin-user.$adminUserId'
 
 const VotesRoute = VotesRouteImport.update({
   id: '/votes',
@@ -40,6 +44,11 @@ const VotesRoute = VotesRouteImport.update({
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RolesRoute = RolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RefreshTokensRoute = RefreshTokensRouteImport.update({
@@ -97,6 +106,16 @@ const CategoriesRoute = CategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/admin-users',
+  path: '/admin-users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUserCreateRoute = AdminUserCreateRouteImport.update({
+  id: '/admin-user-create',
+  path: '/admin-user-create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -144,9 +163,16 @@ const CategoryCategoryIdRoute = CategoryCategoryIdRouteImport.update({
   path: '/category/$categoryId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUserAdminUserIdRoute = AdminUserAdminUserIdRouteImport.update({
+  id: '/admin-user/$adminUserId',
+  path: '/admin-user/$adminUserId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin-user-create': typeof AdminUserCreateRoute
+  '/admin-users': typeof AdminUsersRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
   '/change-password': typeof ChangePasswordRoute
@@ -158,8 +184,10 @@ export interface FileRoutesByFullPath {
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
+  '/roles': typeof RolesRoute
   '/users': typeof UsersRoute
   '/votes': typeof VotesRoute
+  '/admin-user/$adminUserId': typeof AdminUserAdminUserIdRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
@@ -171,6 +199,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin-user-create': typeof AdminUserCreateRoute
+  '/admin-users': typeof AdminUsersRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
   '/change-password': typeof ChangePasswordRoute
@@ -182,8 +212,10 @@ export interface FileRoutesByTo {
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
+  '/roles': typeof RolesRoute
   '/users': typeof UsersRoute
   '/votes': typeof VotesRoute
+  '/admin-user/$adminUserId': typeof AdminUserAdminUserIdRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
@@ -196,6 +228,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin-user-create': typeof AdminUserCreateRoute
+  '/admin-users': typeof AdminUsersRoute
   '/categories': typeof CategoriesRoute
   '/category-create': typeof CategoryCreateRoute
   '/change-password': typeof ChangePasswordRoute
@@ -207,8 +241,10 @@ export interface FileRoutesById {
   '/moderate-transfer': typeof ModerateTransferRoute
   '/questions': typeof QuestionsRoute
   '/refresh-tokens': typeof RefreshTokensRoute
+  '/roles': typeof RolesRoute
   '/users': typeof UsersRoute
   '/votes': typeof VotesRoute
+  '/admin-user/$adminUserId': typeof AdminUserAdminUserIdRoute
   '/category/$categoryId': typeof CategoryCategoryIdRoute
   '/chat/$chatId': typeof ChatChatIdRoute
   '/device-token/$deviceTokenId': typeof DeviceTokenDeviceTokenIdRoute
@@ -222,6 +258,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin-user-create'
+    | '/admin-users'
     | '/categories'
     | '/category-create'
     | '/change-password'
@@ -233,8 +271,10 @@ export interface FileRouteTypes {
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
+    | '/roles'
     | '/users'
     | '/votes'
+    | '/admin-user/$adminUserId'
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
@@ -246,6 +286,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin-user-create'
+    | '/admin-users'
     | '/categories'
     | '/category-create'
     | '/change-password'
@@ -257,8 +299,10 @@ export interface FileRouteTypes {
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
+    | '/roles'
     | '/users'
     | '/votes'
+    | '/admin-user/$adminUserId'
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
@@ -270,6 +314,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin-user-create'
+    | '/admin-users'
     | '/categories'
     | '/category-create'
     | '/change-password'
@@ -281,8 +327,10 @@ export interface FileRouteTypes {
     | '/moderate-transfer'
     | '/questions'
     | '/refresh-tokens'
+    | '/roles'
     | '/users'
     | '/votes'
+    | '/admin-user/$adminUserId'
     | '/category/$categoryId'
     | '/chat/$chatId'
     | '/device-token/$deviceTokenId'
@@ -295,6 +343,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminUserCreateRoute: typeof AdminUserCreateRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   CategoriesRoute: typeof CategoriesRoute
   CategoryCreateRoute: typeof CategoryCreateRoute
   ChangePasswordRoute: typeof ChangePasswordRoute
@@ -306,8 +356,10 @@ export interface RootRouteChildren {
   ModerateTransferRoute: typeof ModerateTransferRoute
   QuestionsRoute: typeof QuestionsRoute
   RefreshTokensRoute: typeof RefreshTokensRoute
+  RolesRoute: typeof RolesRoute
   UsersRoute: typeof UsersRoute
   VotesRoute: typeof VotesRoute
+  AdminUserAdminUserIdRoute: typeof AdminUserAdminUserIdRoute
   CategoryCategoryIdRoute: typeof CategoryCategoryIdRoute
   ChatChatIdRoute: typeof ChatChatIdRoute
   DeviceTokenDeviceTokenIdRoute: typeof DeviceTokenDeviceTokenIdRoute
@@ -332,6 +384,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roles': {
+      id: '/roles'
+      path: '/roles'
+      fullPath: '/roles'
+      preLoaderRoute: typeof RolesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refresh-tokens': {
@@ -411,6 +470,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-users': {
+      id: '/admin-users'
+      path: '/admin-users'
+      fullPath: '/admin-users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-user-create': {
+      id: '/admin-user-create'
+      path: '/admin-user-create'
+      fullPath: '/admin-user-create'
+      preLoaderRoute: typeof AdminUserCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -474,11 +547,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoryCategoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-user/$adminUserId': {
+      id: '/admin-user/$adminUserId'
+      path: '/admin-user/$adminUserId'
+      fullPath: '/admin-user/$adminUserId'
+      preLoaderRoute: typeof AdminUserAdminUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminUserCreateRoute: AdminUserCreateRoute,
+  AdminUsersRoute: AdminUsersRoute,
   CategoriesRoute: CategoriesRoute,
   CategoryCreateRoute: CategoryCreateRoute,
   ChangePasswordRoute: ChangePasswordRoute,
@@ -490,8 +572,10 @@ const rootRouteChildren: RootRouteChildren = {
   ModerateTransferRoute: ModerateTransferRoute,
   QuestionsRoute: QuestionsRoute,
   RefreshTokensRoute: RefreshTokensRoute,
+  RolesRoute: RolesRoute,
   UsersRoute: UsersRoute,
   VotesRoute: VotesRoute,
+  AdminUserAdminUserIdRoute: AdminUserAdminUserIdRoute,
   CategoryCategoryIdRoute: CategoryCategoryIdRoute,
   ChatChatIdRoute: ChatChatIdRoute,
   DeviceTokenDeviceTokenIdRoute: DeviceTokenDeviceTokenIdRoute,

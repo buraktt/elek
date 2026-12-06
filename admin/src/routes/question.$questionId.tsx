@@ -9,7 +9,9 @@ import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { CategoryListItem, fetchCategoriesList } from "@/lib/api/categories";
+import { useAuth } from "@/contexts/AuthContext";
 import { Choice, fetchQuestion, updateQuestion } from "@/lib/api/questions";
+import { PERMISSION } from "@/lib/permissions";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -34,6 +36,9 @@ export const Route = createFileRoute("/question/$questionId")({
 });
 
 function QuestionEditContent({ questionId }: { questionId: string }) {
+  const { can } = useAuth();
+  // Without the write permission the page stays readable and the form is frozen.
+  const canWrite = can(PERMISSION.questionsWrite);
   const navigate = useNavigate();
   const [question, setQuestion] = useState<Question | null>(null);
   const [loading, setLoading] = useState(true);
@@ -235,6 +240,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                 <Textarea
                   value={formData.text || ""}
                   onChange={(e) => handleInputChange("text", e.target.value)}
+                  disabled={!canWrite}
                   rows={3}
                   placeholder="Enter the question text..."
                 />
@@ -247,6 +253,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   <Select
                     value={formData.category || ""}
                     onChange={(e) => handleInputChange("category", e.target.value)}
+                    disabled={!canWrite}
                   >
                     <option value="">Select a category...</option>
                     {categories.map((category) => (
@@ -265,6 +272,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   id="isActive"
                   checked={formData.isActive ?? true}
                   onChange={(e) => handleInputChange("isActive", e.target.checked)}
+                  disabled={!canWrite}
                   className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
                 <label htmlFor="isActive" className="text-sm font-medium text-ink-soft">
@@ -276,9 +284,11 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <label className="block text-sm font-medium text-ink-soft">Choices</label>
-                  <Button onClick={addChoice} size="sm" variant="outline">
-                    Add Choice
-                  </Button>
+                  {canWrite && (
+                    <Button onClick={addChoice} size="sm" variant="outline">
+                      Add Choice
+                    </Button>
+                  )}
                 </div>
                 <div className="space-y-3">
                   {formData.choices?.map((choice, index) => (
@@ -291,6 +301,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                           value={choice.text}
                           onChange={(e) => updateChoice(index, "text", e.target.value)}
                           placeholder="Choice text..."
+                          disabled={!canWrite}
                         />
                       </div>
                       <div className="w-20">
@@ -301,6 +312,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                             updateChoice(index, "votes", parseInt(e.target.value) || 0)
                           }
                           placeholder="Votes"
+                          disabled={!canWrite}
                         />
                       </div>
                       <div className="w-24">
@@ -308,11 +320,14 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                           value={choice.label || ""}
                           onChange={(e) => updateChoice(index, "label", e.target.value)}
                           placeholder="Label"
+                          disabled={!canWrite}
                         />
                       </div>
-                      <Button onClick={() => removeChoice(index)} size="sm" variant="destructive">
-                        <XCircle className="w-4 h-4" />
-                      </Button>
+                      {canWrite && (
+                        <Button onClick={() => removeChoice(index)} size="sm" variant="destructive">
+                          <XCircle className="w-4 h-4" />
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -324,31 +339,33 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
 
             {error && <ErrorCard error={error} />}
 
-            {/* Form Actions */}
-            <div className="border-t border-line pt-6 flex gap-3">
-              <Button type="submit" disabled={saving} className="flex items-center gap-2">
-                {saving ? (
-                  <>
-                    <Loader className="w-4 h-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => navigate({ to: "/questions" })}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                <XCircle className="w-4 h-4" />
-                Cancel
-              </Button>
-            </div>
+            {/* Form Actions; hidden without the write permission */}
+            {canWrite && (
+              <div className="border-t border-line pt-6 flex gap-3">
+                <Button type="submit" disabled={saving} className="flex items-center gap-2">
+                  {saving ? (
+                    <>
+                      <Loader className="w-4 h-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      Save Changes
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => navigate({ to: "/questions" })}
+                  variant="outline"
+                  className="flex items-center gap-2"
+                >
+                  <XCircle className="w-4 h-4" />
+                  Cancel
+                </Button>
+              </div>
+            )}
           </form>
         </CardContent>
       </Card>
@@ -359,7 +376,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
 function QuestionEditPage() {
   const { questionId } = Route.useParams();
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.questionsRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <QuestionEditContent questionId={questionId} />
       </div>
