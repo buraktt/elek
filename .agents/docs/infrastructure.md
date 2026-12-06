@@ -81,7 +81,7 @@ with the shared (empty) namespace:
 
 | Index | Dimensions | Metric | Used for |
 | --- | --- | --- | --- |
-| `elek-<env>-questions` | 1024 | cosine | Question similarity (admin-api reads it; vector id = question id). Seeded from the old Qdrant collection with `scripts/qdrant-to-vectorize.mjs` |
+| `elek-<env>-questions` | 1024 | cosine | Question similarity (admin-api reads and writes it; vector id = question id; embeddings from `baai/bge-m3` on OpenRouter) |
 
 User similarity (`GET /user/similar`) is not a vector search: it is one SQL query
 over `votes` in the data database, ranked by shared answers. Do not reintroduce
