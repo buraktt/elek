@@ -70,29 +70,8 @@ mise run db-migrate-remote     # data and control schemas on the deployed databa
 new numbered files (`NNNN_data*.sql` or `NNNN_control*.sql`) applied in order
 with `wrangler d1 execute` to the database they change.
 
-Legacy data from the old layout is merged into `elek-<env>-data` by
-`scripts/merge-tenants.mjs`. It is a one-off migration tool; the Workers read only the shared databases.
-
 Local development uses the same two databases with the `local` wrangler
 environment.
-
-## Moving existing data
-
-`migrations/mongo-to-d1` imports an old MongoDB database into this layout: live
-via `--mongo-uri`, or offline from `mongoexport` dumps via `--input`. It writes
-`data.sql` and `control.sql` for `wrangler d1 execute`, or with `--apply` writes
-through the D1 HTTP API into the existing databases.
-
-```bash
-mise run migrate-mongo -- --help
-cd migrations/mongo-to-d1 && npm test    # offline mapping tests
-```
-
-The tool's README has the per-collection mapping and the caveats. Two
-consequences an operator must know: old bcrypt password hashes cannot verify in a
-Worker (users reset; admin accounts are listed in
-`users-needing-password-reset.txt` and reseeded with `mise run admin-api-seed`),
-and a row whose owner or parent is missing from the source is skipped and reported.
 
 ## Known gaps
 

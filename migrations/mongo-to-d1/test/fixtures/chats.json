@@ -1,1 +1,0 @@
-{"_id":"chat1","participants":[{"userId":"u_alice","name":"Alice","lastViewedAt":{"$date":"2024-01-11T00:00:00.000Z"},"profileImage":"alice.jpg","age":33},{"userId":"u_bob","name":"Bob"}],"createdAt":{"$date":"2024-01-11T00:00:00.000Z"},"updatedAt":{"$date":"2024-01-12T00:00:00.000Z"},"lastMessageId":"m2","lastMessageContent":"see you"}

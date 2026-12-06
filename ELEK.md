@@ -21,7 +21,6 @@ Cloudflare Vectorize. There is no MongoDB and no server outside Cloudflare.
 | iOS | `ios/` | SwiftUI app |
 | Android | `android/` | Kotlin + Jetpack Compose app |
 | Data schema | `migrations/d1/` | D1 schema files, applied in numeric order |
-| Old Mongo import | `migrations/mongo-to-d1/` | One-off importer for the former Go API data |
 | Infrastructure | `infra/` | D1, Vectorize, DNS, Worker secrets (OpenTofu) |
 
 The data layer, table conventions and ownership rules are documented in
@@ -160,9 +159,8 @@ product targeting label described below.
 There is no mobile endpoint to create a question, and the admin API has no
 create-question endpoint either. The admin can edit an existing question's text,
 category, active flag, counters and choices, and can delete it. New questions
-enter through the Mongo importer, a seed/import script, or direct database
-writes. This is why `created_by` is often the same system account for the whole
-bank.
+enter through a seed/import script or direct database writes. This is why
+`created_by` is often the same system account for the whole bank.
 
 ### The question picker
 
@@ -246,7 +244,7 @@ The feed is **not** written on a vote; see “Feed”.
 ## Labels
 
 “Label” is used for two unrelated concepts. Keeping them apart is a hard
-requirement; an earlier importer merged them and made every question invisible.
+requirement; an earlier import merged them and made every question invisible.
 
 ### Product labels: who gets a question
 
@@ -262,8 +260,7 @@ requirement; an earlier importer merged them and made every question invisible.
   choice has a non-empty `choices.label`. The label is appended to
   `users.labels` once; answering another choice with the same label is a no-op.
 - This is the only automatic label-granting path. There is no endpoint to add,
-  remove or list user labels. Operator data changes or the importer are the only
-  other ways.
+  remove or list user labels. Operator data changes are the only other way.
 - A `label` question is itself only shown to a user whose selected categories
   include the literal category `"label"`, because the picker filters by
   `users.categories`. The admin question editor can set a choice's `label` and a
@@ -521,6 +518,5 @@ shared with the mobile API.
 | Password hashes | bcrypt | PBKDF2; legacy bcrypt users must reset |
 | Apple login | Trusted the token payload, exchanged the code | Verifies the OIDC token; no code exchange |
 
-The database target of the former Go API was one Mongo database. The Worker uses
-one shared D1 data database per environment. The importer and its caveats are in
-`migrations/mongo-to-d1/README.md`.
+The database target of the former Go API was one Mongo database; the Worker uses
+one shared D1 data database per environment.
