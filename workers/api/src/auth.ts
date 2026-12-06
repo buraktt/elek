@@ -28,7 +28,8 @@ import {
 } from "./core.ts";
 import type { SessionUser } from "./http.ts";
 
-const PBKDF2_ITERATIONS = 210_000;
+// Workers WebCrypto rejects PBKDF2 above 100000 iterations.
+const PBKDF2_ITERATIONS = 100_000;
 
 function pemToDer(base64Pem: string): Uint8Array {
   const pem = new TextDecoder().decode(base64ToBytes(base64Pem.trim()));
