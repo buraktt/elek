@@ -147,7 +147,7 @@ counted in `report.json`.
   `users-needing-password-reset.txt`; reseed them with
   `mise run admin-api-seed` (PBKDF2-SHA256).
 - **Vectors.** Question embeddings live in Vectorize (the admin's question
-  similarity reads Qdrant), not in Mongo. This tool imports no vectors and
+  similarity reads that index), not in Mongo. This tool imports no vectors and
   invents none. User similarity needs none: `workers/api` computes it from the
   imported `votes` rows.
 - **Admin sessions are inert.** The new Worker signs the `session` cookie with

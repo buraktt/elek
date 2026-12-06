@@ -436,7 +436,7 @@ whose row is gone is skipped.
 Nothing is stored per user: a changed answer changes the ranking immediately.
 The only cache is a 5-minute per-caller list of ids (Workers Cache API), so a
 client can see a candidate that is a few minutes stale. The former Go version
-ranked with Qdrant vectors; the Worker tried hashed 1536-dimension vote vectors
+ranked with stored vectors; the Worker tried hashed 1536-dimension vote vectors
 and replaced them with this exact overlap, because hash slots collided and a
 re-vote overwrote the previous value.
 

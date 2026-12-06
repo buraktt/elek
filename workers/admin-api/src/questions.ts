@@ -3,8 +3,7 @@
  * /api/questions/categories, /api/questions/similar/<id>, /api/question/<id>,
  * /api/question/<id>/moderate and /api/random-question.
  *
- * Ported from admin/src/server/questions.ts, admin/src/server/qdrant.ts and the
- * matching route files.
+ * Ported from admin/src/server/questions.ts and the matching route files.
  *
  * Moderation is its own table (`question_moderation`, migration 0002), because
  * it is not question approval and not `questions.target_label`:

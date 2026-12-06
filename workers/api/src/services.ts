@@ -1,7 +1,7 @@
 /**
  * External services of the API Worker, all over plain `fetch` (no SDKs).
  *
- * - Vectorize replaces Qdrant for **question** vectors only. User similarity is
+ * - Vectorize holds the **question** vectors only. User similarity is
  *   an exact D1 query (data/similar-users.ts) and owns no vector: hashed vote
  *   vectors collided and lost answers on re-vote. The question index is
  *   product-wide and uses the default namespace.
