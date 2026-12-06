@@ -16,7 +16,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomBytes, webcrypto } from "node:crypto";
 
-const PBKDF2_ITERATIONS = 210_000;
+// Must match PBKDF2_ITERATIONS in src/auth.ts (Workers cap: 100000).
+const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 

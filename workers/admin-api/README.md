@@ -104,7 +104,7 @@ behaved the same way).
 ## Auth model
 
 - Admin accounts live in the control database table `admin_users`
-  (`pbkdf2-sha256$ITER$SALT_B64$HASH_B64`, PBKDF2-SHA256 with 210 000
+  (`pbkdf2-sha256$ITER$SALT_B64$HASH_B64`, PBKDF2-SHA256 with 100 000
   iterations, WebCrypto, constant-time comparison). Bcrypt hashes from the old
   Mongo `identities` collection cannot be verified; seed the account again.
 - Login checks `is_active` and requires at least one permission, then creates a

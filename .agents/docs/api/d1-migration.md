@@ -105,7 +105,7 @@ No Worker equivalent yet; each is marked with a comment at the call site.
   NSFW check; finalizeUploadImage now stores the upload without them.
 - **Rate limiting / Sentry.** The Redis limiter and Sentry middleware are not
   ported; the Worker has no counter store and no error reporting yet.
-- **Password hashes.** Identities are re-hashed as `pbkdf2-sha256` (210k). Legacy
+- **Password hashes.** Identities are re-hashed as `pbkdf2-sha256` (100k, Workers cap). Legacy
   bcrypt hashes from Mongo do not verify in a Worker (no blowfish), so those
   users must reset their password.
 - **Daily vote gate.** D1 derives the count from `votes.created_at` rows of the

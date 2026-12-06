@@ -77,7 +77,7 @@ Email validation is the Go regular expression, lowercase only:
   `{accessToken, refreshToken}`. The Go API never expired or rotated them.
 - A missing or invalid bearer token is `401`. Every route except the five auth
   endpoints and `GET /health` is protected.
-- Passwords are `pbkdf2-sha256$<iterations>$<salt-hex>$<hash-hex>` with 210k
+- Passwords are `pbkdf2-sha256$<iterations>$<salt-hex>$<hash-hex>` with 100k (Workers WebCrypto cap)
   iterations. Legacy bcrypt hashes from Mongo do not verify in a Worker; those
   users must reset their password.
 
