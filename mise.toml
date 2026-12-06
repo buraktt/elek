@@ -218,14 +218,6 @@ run = "scripts/db-migrate.sh --local"
 description = "Apply the control and data schemas to the deployed dev databases"
 run = "scripts/db-migrate.sh --remote"
 
-[tasks.db-merge-tenants]
-description = "Merge the legacy user databases into elek-<env>-data: -- --env <env> [--dry-run]"
-run = "node scripts/merge-tenants.mjs"
-
-[tasks.migrate-mongo]
-description = "Import a MongoDB database or mongoexport dump into D1"
-run = "scripts/migrate-mongo.sh"
-
 [tasks.admin-api-seed]
 description = "Create an admin account in the control database"
 run = "scripts/admin-api-seed.sh"

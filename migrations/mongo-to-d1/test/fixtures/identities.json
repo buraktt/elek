@@ -1,1 +1,0 @@
-{"_id":"id_alice_email","provider":"email","identity":"alice@example.com","user":"u_alice","password":"$2b$10$abcdefghijklmnopqrstuvwxyz0123456789","createdAt":{"$date":"2024-01-01T00:00:00.000Z"},"updatedAt":{"$date":"2024-01-01T00:00:00.000Z"}}

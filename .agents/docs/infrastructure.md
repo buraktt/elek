@@ -148,7 +148,6 @@ in [`.agents/docs/api/d1-migration.md`](api/d1-migration.md).
 | `mise run infra-validate` | `tofu fmt -check` and, after `infra-install`, `tofu validate` |
 | `mise run db-migrate` | apply `migrations/d1/` schemas to the local dev databases |
 | `mise run db-migrate-remote` | apply the schemas to the deployed data and control databases |
-| `mise run migrate-mongo` | import MongoDB or `mongoexport` dumps into D1 (see `migrations/mongo-to-d1`) |
 | `mise run api-deploy -- --env <env>` | `wrangler deploy --env <env>` for the API Worker |
 | `mise run admin-deploy -- --env <env>` | build the SPA and deploy the admin assets Worker |
 | `mise run admin-api-deploy -- --env <env>` | deploy the admin API Worker |
