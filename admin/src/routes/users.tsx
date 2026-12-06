@@ -10,7 +10,9 @@ import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router"
 import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useAuth } from "@/contexts/AuthContext";
 import { fetchAvailableRoles, fetchUsersList } from "@/lib/api/users";
+import { PERMISSION } from "@/lib/permissions";
 import { getProfileImageUrl } from "@/lib/utils";
 
 interface UserListFilters {
@@ -54,6 +56,7 @@ interface UserListItem {
 function UsersContent() {
   const navigate = useNavigate();
   const searchParams = useSearch({ from: "/users" });
+  const { can } = useAuth();
 
   const page = searchParams.page || 1;
   const search = searchParams.search || "";
@@ -308,7 +311,11 @@ function UsersContent() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <EditButton to={`/user/${user._id}`} />
+                          {can(PERMISSION.usersWrite) ? (
+                            <EditButton to={`/user/${user._id}`} />
+                          ) : (
+                            <span className="text-ink-faint">—</span>
+                          )}
                         </td>
                         {/* <td className="py-3 px-4 text-ink-soft">
                           {user.createdAt
@@ -341,7 +348,7 @@ function UsersContent() {
 
 function UsersPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.usersRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <UsersContent />
       </div>

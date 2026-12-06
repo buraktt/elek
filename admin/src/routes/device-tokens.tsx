@@ -10,7 +10,9 @@ import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-r
 import { Loader } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useAuth } from "@/contexts/AuthContext";
 import { fetchAvailablePlatforms, fetchDeviceTokensList } from "@/lib/api/device-tokens";
+import { PERMISSION } from "@/lib/permissions";
 import { searchUsers } from "@/lib/api/users";
 
 interface DeviceTokenListFilters {
@@ -47,6 +49,7 @@ interface DeviceTokenListItem {
 }
 
 function DeviceTokensContent() {
+  const { can } = useAuth();
   const navigate = useNavigate();
   const searchParams = useSearch({ from: "/device-tokens" });
 
@@ -338,7 +341,11 @@ function DeviceTokensContent() {
                           {new Date(token.createdAt).toLocaleDateString()}
                         </td>
                         <td className="py-3 px-4">
-                          <EditButton to={`/device-token/${token._id}`} />
+                          {can(PERMISSION.deviceTokensWrite) ? (
+                            <EditButton to={`/device-token/${token._id}`} />
+                          ) : (
+                            <span className="text-ink-faint">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -366,7 +373,7 @@ function DeviceTokensContent() {
 
 function DeviceTokensPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.deviceTokensRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <DeviceTokensContent />
       </div>

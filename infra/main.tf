@@ -26,8 +26,9 @@ locals {
   repository_root = abspath("${path.module}/..")
   migrations_dir  = "${local.repository_root}/migrations/d1"
 
-  # Applied in order to the control database.
-  control_migrations = ["0001_control.sql"]
+  # Applied in order to the control database. Both files are replay-safe
+  # (CREATE ... IF NOT EXISTS), so re-applying them is not an error.
+  control_migrations = ["0001_control.sql", "0002_control_admin_user_permissions.sql"]
 
   # Applied in order to the data database.
   data_migrations = ["0001_data.sql", "0002_data_question_moderation.sql", "0003_data_votes_similarity_index.sql"]

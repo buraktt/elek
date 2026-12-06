@@ -10,7 +10,7 @@ import type { Param, Row } from "./d1.ts";
 import { exec, queryAll, queryOne } from "./d1.ts";
 import type { Router } from "./router.ts";
 import { filtersFrom, intValue, jsonResponse, nonEmptyString, notFound, readJsonBody, stringValue } from "./http.ts";
-import { withAuth } from "./require-auth.ts";
+import { withPermission } from "./require-auth.ts";
 import { clampPage, clampPageSize, DEFAULT_PAGE_SIZE, pageOf, pageOffset } from "./pagination.ts";
 import { likePattern, readIso, readText } from "./rows.ts";
 import type { Env } from "./env.ts";
@@ -69,7 +69,7 @@ async function findDeviceToken(env: Env, deviceTokenId: string): Promise<Row | n
 export function register(router: Router): void {
   router.post(
     "/api/device-tokens",
-    withAuth(async (ctx) => {
+    withPermission("device-tokens.read", async (ctx) => {
       const body = await readJsonBody(ctx.request);
       const page = clampPage(intValue(body.page, 1));
       const pageSize = clampPageSize(intValue(body.pageSize, DEFAULT_PAGE_SIZE));
@@ -120,7 +120,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/device-tokens/platforms",
-    withAuth(async (ctx) => {
+    withPermission("device-tokens.read", async (ctx) => {
       const rows = await queryAll(
         ctx.env,
         "SELECT DISTINCT platform FROM device_tokens WHERE platform <> '' ORDER BY platform ASC",
@@ -131,7 +131,7 @@ export function register(router: Router): void {
 
   router.get(
     "/api/device-token/:deviceTokenId",
-    withAuth(async (ctx) => {
+    withPermission("device-tokens.read", async (ctx) => {
       const deviceTokenId = ctx.params.deviceTokenId ?? "";
       const found = await findDeviceToken(ctx.env, deviceTokenId);
       if (found === null) {
@@ -143,7 +143,7 @@ export function register(router: Router): void {
 
   router.put(
     "/api/device-token/:deviceTokenId",
-    withAuth(async (ctx) => {
+    withPermission("device-tokens.write", async (ctx) => {
       const deviceTokenId = ctx.params.deviceTokenId ?? "";
       const body = await readJsonBody(ctx.request);
       const found = await findDeviceToken(ctx.env, deviceTokenId);
@@ -181,7 +181,7 @@ export function register(router: Router): void {
 
   router.delete(
     "/api/device-token/:deviceTokenId",
-    withAuth(async (ctx) => {
+    withPermission("device-tokens.write", async (ctx) => {
       const deviceTokenId = ctx.params.deviceTokenId ?? "";
       const found = await findDeviceToken(ctx.env, deviceTokenId);
       if (found === null) {

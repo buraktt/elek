@@ -1,8 +1,12 @@
 /**
- * /api/login, /api/logout and /api/change-password.
+ * /api/login, /api/logout, /api/me and /api/change-password.
  *
  * Admin accounts live in the control-plane `admin_users` table, so credentials
- * are checked there; the cookie and session behaviour is unchanged.
+ * are checked there; the cookie and session behaviour is unchanged. The user
+ * object carries the effective permissions, so the SPA can gate its navigation
+ * and actions without a second request. `GET /api/me` returns the same object
+ * for a stored session (the SPA refreshes it on every load, because a role or
+ * permission change applies without a new login).
  */
 import type { Router } from "./router.ts";
 import { authenticateAdmin, findAdminById, hashPassword, updateAdminPassword, verifyPassword } from "./auth.ts";
@@ -19,6 +23,11 @@ import {
 } from "./session.ts";
 
 export function register(router: Router): void {
+  router.get(
+    "/api/me",
+    withAuth(async (_ctx, auth) => jsonResponse({ user: auth })),
+  );
+
   router.post("/api/login", async (ctx) => {
     const body = await readJsonBody(ctx.request);
     const email = stringValue(body.email) ?? "";

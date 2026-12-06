@@ -11,7 +11,9 @@ import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router"
 import { Loader, Shield } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useAuth } from "@/contexts/AuthContext";
 import { CategoryListItem } from "@/lib/api/categories";
+import { PERMISSION } from "@/lib/permissions";
 import { fetchAvailableCategories, fetchQuestionsList } from "@/lib/api/questions";
 
 interface QuestionListFilters {
@@ -55,6 +57,7 @@ interface QuestionListItem {
 
 function QuestionsContent() {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const searchParams = useSearch({ from: "/questions" });
 
   const page = searchParams.page || 1;
@@ -304,7 +307,11 @@ function QuestionsContent() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <EditButton to={`/question/${question._id}`} />
+                          {can(PERMISSION.questionsWrite) ? (
+                            <EditButton to={`/question/${question._id}`} />
+                          ) : (
+                            <span className="text-ink-faint">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -332,7 +339,7 @@ function QuestionsContent() {
 
 function QuestionsPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute permission={PERMISSION.questionsRead}>
       <div className="min-h-screen bg-canvas text-ink p-6">
         <QuestionsContent />
       </div>
