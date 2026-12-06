@@ -15,6 +15,8 @@ Cross-cutting docs:
 - [`infrastructure.md`](infrastructure.md): Cloudflare topology, the shared D1
   data database and the control database, Vectorize indexes, Workers, OpenTofu
   and Wrangler boundaries.
+- [`deployment.md`](deployment.md): the container preview of the stack
+  (`compose.yml`) for a Hausmeister deployment, and its constraints.
 - [`testing.md`](testing.md): test levels, commands and the test rule.
 - [`releases.md`](releases.md): build, release, versioning and deploy.
 - [`licenses/`](licenses/): generated dependency license reports.

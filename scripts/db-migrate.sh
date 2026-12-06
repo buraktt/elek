@@ -9,9 +9,10 @@
 # the state directory ./.wrangler/state that the Workers' dev servers share.
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
-
-root="$(pwd)"
+# The root from the script's own place, not from git: the deployment image
+# (compose.yml) copies the scripts without a .git directory.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
 state="$root/.wrangler/state"
 mode="local"
 

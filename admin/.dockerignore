@@ -1,0 +1,13 @@
+# Build context of the admin image (compose.yml).
+node_modules
+dist
+dist-ssr
+.output
+.nitro
+.tanstack
+.vinxi
+.wrangler
+.env
+.env.*
+count.txt
+todos.json
