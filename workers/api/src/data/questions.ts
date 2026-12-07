@@ -118,6 +118,12 @@ export async function nextQuestionFor(
   return rows.length === 0 ? null : ((await withChoices(env, rows))[0] ?? null);
 }
 
+/** The ids of the active catalog categories, the fallback for a user with no categories. */
+async function activeCategoryIds(env: Env): Promise<string[]> {
+  const rows = await queryAll<Row>(env, "SELECT id FROM categories WHERE is_active = ? ORDER BY id ASC", [1]);
+  return rows.map((row) => str(row.id));
+}
+
 /** Fisher-Yates shuffle; `random` is injectable for tests. */
 export function shuffled<T>(items: T[], random: () => number = Math.random): T[] {
   const copy = [...items];
@@ -135,6 +141,9 @@ export function shuffled<T>(items: T[], random: () => number = Math.random): T[]
  * and answer the oldest unanswered question of the first category that has one.
  * Without this, the category that happens to own the oldest question would be
  * served until it is exhausted.
+ *
+ * A user whose own category list is empty (onboarding skipped, or the list was
+ * lost) is not locked out: every active category of the catalog is used instead.
  */
 export async function nextQuestionAcrossCategories(
   env: Env,
@@ -143,7 +152,8 @@ export async function nextQuestionAcrossCategories(
   labels: string[],
   random: () => number = Math.random,
 ): Promise<Question | null> {
-  for (const category of shuffled(categories, random)) {
+  const candidates = categories.length > 0 ? categories : await activeCategoryIds(env);
+  for (const category of shuffled(candidates, random)) {
     const question = await nextQuestionFor(env, userId, [category], labels);
     if (question !== null) {
       return question;
