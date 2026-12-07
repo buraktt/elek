@@ -29,9 +29,12 @@ a version file: every branch would write the same next number and conflict.
   `build` is valid only for `ios` and `android`. Run it again on the same
   branch to replace the type.
 - After the merge, on `staging` or `main`, run `mise run version-release`
-  (`scripts/version-release.sh`). For each product it applies the highest
-  pending bump (major > minor > patch > build) one time, deletes the pending
-  files and makes one commit. It creates no tag and does not push.
+  (`scripts/version-release.sh`). On `staging`,
+  `.github/workflows/version-release.yml` runs it on every push and pushes the
+  commits back; that push starts no deploy. For each product the script
+  applies the highest pending bump (major > minor > patch > build) one time,
+  deletes the pending files and makes one commit. It creates no tag and does
+  not push.
 - For `ios` and `android`, every bump (also `build`) raises the build number
   by one. The stores need a build number above every earlier upload.
 - Bump a product one time for each task branch, and only when the change
