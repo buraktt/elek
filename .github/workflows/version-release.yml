@@ -1,0 +1,40 @@
+name: Version release
+
+# Push to staging applies the pending version bumps recorded in
+# version-bumps/ (scripts/version-release.sh) and pushes the resulting commits
+# back to staging. The push uses GITHUB_TOKEN, so it starts no further
+# workflow run: no loop, and no deploy of the bump commits. The next push
+# deploys them. If staging is protected, the actor must be allowed to push.
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+      - name: Apply pending version bumps
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before=$(git rev-parse HEAD)
+          ./scripts/version-release.sh
+          if [ "$(git rev-parse HEAD)" = "$before" ]; then
+            echo "Nothing to release."
+            exit 0
+          fi
+          git pull --rebase origin staging
+          git push origin HEAD:staging
