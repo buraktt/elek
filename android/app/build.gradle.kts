@@ -3,12 +3,14 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinAndroid)
     alias(libs.plugins.kotlinxSerialization)
     id("com.jaredsburrows.license")
+    alias(libs.plugins.googleServices)
 }
 
-// Firebase is only configured when android/app/google-services.json exists (gitignored,
-// like ios GoogleService-Info.plist). Without it the app builds and push is disabled.
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
+// Firebase Cloud Messaging reads its settings from each flavor's google-services.json
+// (src/staging/, src/production/; gitignored, like ios/Firebase/<env>/GoogleService-Info.plist).
+// A variant without the file builds with a warning and runs with push unavailable.
+googleServices {
+    missingGoogleServicesStrategy = com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
 }
 
 // Read ANDROID_API_URL from the repository root .env (gitignored, see .env.example).
@@ -25,12 +27,18 @@ val rootEnv: Map<String, String> = run {
             key to value
         }
 }
-val googleWebClientId: String = listOf(System.getenv("ANDROID_GOOGLE_WEB_CLIENT_ID"), rootEnv["ANDROID_GOOGLE_WEB_CLIENT_ID"])
-    .firstOrNull { !it.isNullOrBlank() }
-    ?: ""
-val apiUrl: String = listOf(System.getenv("ANDROID_API_URL"), rootEnv["ANDROID_API_URL"])
-    .firstOrNull { !it.isNullOrBlank() }
-    ?: "http://10.0.2.2:9980"
+fun config(name: String): String? =
+    listOf(System.getenv(name), rootEnv[name]).firstOrNull { !it.isNullOrBlank() }
+
+// Release builds always use the flavor's own API URL and OAuth web client, so a local
+// .env cannot leak into a store build. ANDROID_GOOGLE_WEB_CLIENT_ID_<FLAVOR> wins over
+// ANDROID_GOOGLE_WEB_CLIENT_ID (staging and production use different OAuth clients).
+fun googleWebClientId(flavor: String): String =
+    config("ANDROID_GOOGLE_WEB_CLIENT_ID_${flavor.uppercase()}")
+        ?: config("ANDROID_GOOGLE_WEB_CLIENT_ID")
+        ?: ""
+// Debug builds talk to ANDROID_API_URL, defaulting to the emulator host.
+val debugApiUrl: String = config("ANDROID_API_URL") ?: "http://10.0.2.2:9980"
 
 android {
     namespace = "app.elek.elek"
@@ -43,16 +51,32 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "API_URL", "\"$apiUrl\"")
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
     }
 
+    flavorDimensions += "environment"
+    productFlavors {
+        // Own package, Firebase app and launcher label, so both install side by side.
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            buildConfigField("String", "API_URL", "\"https://api-staging.elek.app\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId("staging")}\"")
+        }
+        create("production") {
+            dimension = "environment"
+            buildConfigField("String", "API_URL", "\"https://api.elek.app\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId("production")}\"")
+        }
+    }
+
     buildTypes {
+        debug {
+            buildConfigField("String", "API_URL", "\"$debugApiUrl\"")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

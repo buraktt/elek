@@ -115,7 +115,7 @@ description = "Assemble the debug APK"
 run = "scripts/android.sh build"
 
 [tasks.android-test]
-description = "Run JVM unit tests (testDebugUnitTest)"
+description = "Run JVM unit tests of both flavors (test<Flavor>DebugUnitTest)"
 run = "scripts/android.sh test"
 
 [tasks.android-itest]
@@ -131,7 +131,7 @@ description = "Format Kotlin sources with ktlint"
 run = "scripts/android.sh fmt"
 
 [tasks.android-release]
-description = "Build the release AAB (bundleRelease)"
+description = "Build the release AABs (bundleRelease); pass -- staging or -- production for one"
 run = "scripts/android.sh release"
 
 # ---------------------------------------------------------------------------

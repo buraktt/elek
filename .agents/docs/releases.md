@@ -7,8 +7,8 @@
 | Product | Build | Release artifact |
 | --- | --- | --- |
 | API | none (typecheck and tests: `mise run workers-typecheck`, `mise run api-test`) | Worker bundle published by `wrangler deploy`; no file artifact |
-| iOS | `mise run ios-build` | archive with Xcode (`Product > Archive`); no fastlane in the source |
-| Android | `mise run android-build` | `mise run android-release` produces the AAB |
+| iOS | `mise run ios-build` | Xcode Cloud workflow per app (`staging`, `production` scheme) uploads to App Store Connect; manual: archive the scheme in Xcode |
+| Android | `mise run android-build` | `mise run android-release` produces the staging and production AABs; `-- staging` / `-- production` builds one |
 | Admin | `mise run admin-build` | `admin/dist/client`; `mise run admin-serve` previews it |
 
 ## Versions
@@ -49,11 +49,16 @@ secrets. Full topology in [`infrastructure.md`](infrastructure.md).
   `/api/*` on the admin host.
 - **Admin**: `mise run admin-deploy -- --env <env>` builds the SPA in `admin/`
   and deploys it as a static-assets Worker.
-- **iOS**: builds and distributes through Xcode/App Store Connect. The scheme
-  pre-actions copy `ios/environments/<env>/.env` and `GoogleService-Info.plist`
-  into `ios/elek/`; see `ios/environments/README.md`.
-- **Android**: `bundleRelease` produces the AAB for Play Console. Release signing
-  is not configured in the repository.
+- **iOS**: two apps in App Store Connect, staging (`app.elek.elek.staging`) and
+  production (`app.elek.elek`), each built by an Xcode Cloud workflow on the
+  scheme of the same name. `ios/ci_scripts/ci_post_clone.sh` decodes the untracked
+  `ios/Firebase/<env>/GoogleService-Info.plist` from workflow secrets and writes
+  `.env`; see `.agents/docs/ios/environments.md`. Locally the scheme pre-action
+  copies `ios/environments/<env>/.env` into `ios/elek/` and a build phase copies
+  the plist from `ios/Firebase/<env>/`; see `ios/environments/README.md`.
+- **Android**: two Play Console apps, one per flavor: `bundleStagingRelease`
+  (`app.elek.elek.staging`) and `bundleProductionRelease` (`app.elek.elek`).
+  Release signing is not configured in the repository.
 
 A new environment needs no manual two-pass deploy: the job applies `infra-up`
 (D1 databases, schemas, Vectorize indexes, R2 bucket) before the Workers, so the

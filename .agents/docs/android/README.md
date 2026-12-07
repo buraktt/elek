@@ -38,24 +38,34 @@ Contracts and traps:
   live in `res/values/strings_<area>.xml` with an area prefix.
 - iOS-only: Sign in with Apple and the notification service extension have no
   Android counterpart. Email and Google login work on both.
-- API base URL: `BuildConfig.API_URL` from `ANDROID_API_URL` (environment, then the
-  root `.env`, then `http://10.0.2.2:9980`). Google sign-in needs
-  `ANDROID_GOOGLE_WEB_CLIENT_ID` (the web OAuth client the API verifies); without it
-  the Google button shows an error.
-- Push needs `android/app/google-services.json` (gitignored). It is applied only
-  when the file exists; without it the app builds and push is off.
+- Two product flavors, `staging` (`app.elek.elek.staging`, label "elek staging",
+  `https://api-staging.elek.app`) and `production` (`app.elek.elek`,
+  `https://api.elek.app`), so both install side by side and are separate Play
+  Console apps. Variants are `<flavor><BuildType>`, for example
+  `stagingDebug`; there is no plain `debug` variant.
+- API base URL: `BuildConfig.API_URL`. Release builds always use the flavor's URL.
+  Debug builds use `ANDROID_API_URL` (environment, then the root `.env`, then
+  `http://10.0.2.2:9980`). Google sign-in needs the web OAuth client the API
+  verifies: `ANDROID_GOOGLE_WEB_CLIENT_ID_STAGING` / `_PRODUCTION`, falling back
+  to `ANDROID_GOOGLE_WEB_CLIENT_ID`; without it the Google button shows an error.
+- Push needs one Firebase app per flavor: `android/app/src/staging/google-services.json`
+  and `android/app/src/production/google-services.json` (gitignored; the package
+  names inside must match the application ids). The google-services plugin is
+  always applied with `missingGoogleServicesStrategy = WARN`: a variant without
+  its file builds with a warning and push is off.
 - Compose BOM is 2023.08 (Compose 1.5): no `Icons.AutoMirrored`, `@OptIn` for
   experimental Material3 APIs.
 - The debug build allows cleartext HTTP (`src/debug/AndroidManifest.xml`) for the
   emulator URL; release builds do not.
 - `allowBackup` is off: tokens are encrypted with a device-bound key and cannot be
   restored on another device.
-- Versions: `versionCode`/`versionName` in `android/app/build.gradle.kts`;
-  dependency versions in `android/gradle/libs.versions.toml`.
+- Versions: `versionCode`/`versionName` in `android/app/build.gradle.kts` (shared by
+  both flavors); dependency versions in `android/gradle/libs.versions.toml`.
 
 Commands: `mise run android-build`, `android-test`, `android-lint`,
-`android-fmt`, `android-release`, `android-itest`. The scripts use
-`ANDROID_HOME` (default `~/Android/Sdk`) and JDK 17 from `mise.toml`.
+`android-fmt`, `android-release`, `android-itest`. `android-release` builds both
+AABs; `mise run android-release -- staging` (or `production`) builds one. The
+scripts use `ANDROID_HOME` (default `~/Android/Sdk`) and JDK 17 from `mise.toml`.
 
 Rules for agents are in `android/AGENTS.md`. Testing:
 [`../testing.md`](../testing.md). Release: [`../releases.md`](../releases.md).
