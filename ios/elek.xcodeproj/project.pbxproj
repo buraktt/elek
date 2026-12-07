@@ -70,7 +70,6 @@
 		0B0142C02E641CF8007B8F79 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 0B0142BF2E641CF8007B8F79 /* GoogleSignInSwift */; };
 		0B255C392E69E11300403F96 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0B255C382E69E11300403F96 /* FirebaseCore */; };
 		0B255C3B2E69E11300403F96 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0B255C3A2E69E11300403F96 /* FirebaseMessaging */; };
-		0B255C3D2E69E22B00403F96 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */; };
 		0B255C402E69E63500403F96 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B255C3F2E69E63500403F96 /* NotificationManager.swift */; };
 		0B2ABEB72E743FF300591F63 /* InputBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2ABEB62E743FF300591F63 /* InputBarView.swift */; };
 		0B2C5DA62E75C2B00009831C /* QuestionPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2C5DA52E75C2B00009831C /* QuestionPreview.swift */; };
@@ -174,7 +173,6 @@
 		052F348E2E7BC0E80055C24F /* .env */ = {isa = PBXFileReference; lastKnownFileType = text; path = .env; sourceTree = "<group>"; };
 		052F34902E7BC0E80055C24F /* NavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationState.swift; sourceTree = "<group>"; };
 		0B003B2A2E6D952700457970 /* CategoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryStore.swift; sourceTree = "<group>"; };
-		0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		0B255C3E2E69E2E500403F96 /* elek.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = elek.entitlements; sourceTree = "<group>"; };
 		0B255C3F2E69E63500403F96 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		0B2ABEB62E743FF300591F63 /* InputBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputBarView.swift; sourceTree = "<group>"; };
@@ -394,7 +392,6 @@
 			isa = PBXGroup;
 			children = (
 				0B255C3E2E69E2E500403F96 /* elek.entitlements */,
-				0B255C3C2E69E21700403F96 /* GoogleService-Info.plist */,
 				63EE9B862E4649480056D954 /* Info.plist */,
 				052F33DD2E7BC0E80055C24F /* API */,
 				052F33DE2E7BC0E80055C24F /* Authentication */,
@@ -520,7 +517,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				63EE9B852E4648820056D954 /* HelvetiHand.ttf in Resources */,
-				0B255C3D2E69E22B00403F96 /* GoogleService-Info.plist in Resources */,
 				052F34452E7BC0E80055C24F /* Assets.xcassets in Resources */,
 				052F348F2E7BC0E80055C24F /* .env in Resources */,
 			);
