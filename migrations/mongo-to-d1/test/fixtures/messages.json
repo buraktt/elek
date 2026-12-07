@@ -1,2 +1,0 @@
-{"_id":"m1","chatId":"chat1","senderId":"u_alice","content":"hello","createdAt":{"$date":"2024-01-11T00:00:00.000Z"}}
-{"_id":"m2","chatId":"chat1","senderId":"u_bob","content":"see you","createdAt":{"$date":"2024-01-12T00:00:00.000Z"},"replyTo":"m1"}

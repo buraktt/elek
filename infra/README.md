@@ -189,38 +189,6 @@ Verified against `cloudflare/cloudflare` **5.29.0** (`tofu providers schema`):
 When the provider ships those resources, each `terraform_data` block becomes one
 resource declaration and nothing else moves.
 
-## Migrating an environment from per-user databases
-
-Environments created before the shared data database have one D1 database per
-user, declared in the state as `cloudflare_d1_database.tenant[...]`, with
-`terraform_data.tenant_schema[...]` and `terraform_data.tenant_registry[...]`
-(see `tofu state list`). Their rows move into `elek-<env>-data` in this order:
-
-1. **Detach the old resources from the state.** Run `tofu state rm` on every
-   address from `tofu state list` that names a per-user database or its schema or
-   registry entry. Without this step the next `tofu apply` plans to destroy those
-   databases and their data. The databases stay in Cloudflare.
-2. `mise run infra-up` creates `elek-<env>-data` and applies every
-   `migrations/d1/NNNN_data*.sql` file in order.
-3. `mise run db-merge-tenants -- --env <env> --dry-run`, then the same command
-   without `--dry-run`. It reads the legacy databases listed in the control
-   registry and inserts their rows into `elek-<env>-data`. It never modifies or
-   deletes a source, and a repeated run inserts nothing twice. Re-run
-   `migrations/d1/0002_data_question_moderation.sql` afterwards: the merge copies
-   rows verbatim, so moderation labels that an older import folded into
-   `target_label` are repaired only by that idempotent file.
-4. After the merge and before the Workers deploy, drop the registry and the
-   admin session column that referenced it:
-   ```bash
-   npx wrangler d1 execute elek-<env>-control --remote --command "ALTER TABLE admin_sessions DROP COLUMN tenant_key"
-   npx wrangler d1 execute elek-<env>-control --remote --command "DROP TABLE IF EXISTS tenants"
-   ```
-5. Deploy the Workers: `mise run api-deploy`, `mise run admin-deploy`, and
-   `mise run admin-api-deploy`.
-6. Once the Workers run against `elek-<env>-data`, delete the old per-user
-   databases (`elek-<env>-u-<key>`) by hand with `npx wrangler d1 delete <name>`.
-   They are no longer in the state, so `tofu` will not touch them.
-
 ## Outputs
 
 `tofu output` prints `environment`, `control_database_id`,

@@ -1,0 +1,27 @@
+# Caddyfile of the admin app container for the Hausmeister deployment
+# (compose.yml). The production topology puts the SPA and the admin API on one
+# origin: sifter-<env>.elek.app serves the static assets and
+# sifter-<env>.elek.app/api/* the admin API Worker (see wrangler.jsonc). This
+# file does the same in one container: the built SPA from /srv and /api/*
+# proxied to the admin-api service. The SPA only calls relative /api/... paths,
+# so the session cookie stays first-party and no CORS is involved.
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:3000 {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy {$ADMIN_API_URL:http://admin-api:8787}
+	}
+
+	# SPA fallback: an unknown path is a client route, not a missing file.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

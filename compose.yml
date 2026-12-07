@@ -1,0 +1,52 @@
+# Hausmeister deployment of the elek stack (see .agents/docs/deployment.md).
+#
+# Production runs on Cloudflare: no server of this repository runs outside a
+# Worker. This stack is the previewable form of the same code. The two Workers
+# run in Wrangler's local mode against a local D1 emulation in a named volume,
+# and Caddy serves the built admin SPA and proxies its /api/* calls to the
+# admin-api service, so the admin app is usable from a browser on one origin.
+#
+# No secret value is in this file: each one is read with ${NAME}.
+services:
+  admin:
+    build:
+      context: ./admin
+    # The browser entry point: the SPA and, through the proxy, the admin API.
+    ports:
+      - "3000"
+    environment:
+      # Read by the Caddyfile: where /api/* goes, by service name.
+      ADMIN_API_URL: http://admin-api:8787
+    depends_on:
+      - admin-api
+
+  admin-api:
+    build:
+      context: .
+      dockerfile: workers/admin-api/Dockerfile
+    environment:
+      # The back-office account the start seeds. `unset` means no password was
+      # chosen: the start generates one and prints it.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@elek.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-unset}
+      # Question embeddings only: `unset` is the repository's sentinel for an
+      # empty secret, so saving a question keeps working without a key.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-unset}
+    volumes:
+      # Wrangler state: the local D1 databases, the Secrets Store and Vectorize.
+      - admin-api-state:/app/.wrangler
+
+  api:
+    build:
+      context: .
+      dockerfile: workers/api/Dockerfile
+    ports:
+      # The mobile clients' API. Published so the deployment gives it a URL
+      # (`GET /health` answers there); nothing of this stack calls it.
+      - "8788"
+    volumes:
+      - api-state:/app/.wrangler
+
+volumes:
+  admin-api-state:
+  api-state:

@@ -83,6 +83,7 @@ tmp/
 
 # Android Firebase config
 android/app/google-services.json
+android/app/src/*/google-services.json
 
 # Local Wrangler state (dev D1 databases)
 .wrangler/

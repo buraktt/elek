@@ -9,17 +9,18 @@ description: Set up local iOS environment files, Firebase config or select a sch
 
 ```bash
 cp ios/environments/development/.env.example ios/environments/development/.env
-cp ios/environments/development/GoogleService-Info.example.plist ios/environments/development/GoogleService-Info.plist
+cp ios/Firebase/development/GoogleService-Info.example.plist ios/Firebase/development/GoogleService-Info.plist
 ```
 
 2. Fill `API_URL`, `GOOGLE_CLIENT_ID` and `ENV` in `.env`; fill the Firebase
    plist from the Firebase console for the same environment.
 3. Select the matching scheme (`development`, `staging`, `production`). Its
-   pre-action copies both files into `ios/elek/`.
-4. Verify the copied values exist:
+   pre-action copies `.env` into `ios/elek/`; a build phase copies the plist
+   from `ios/Firebase/<env>/` into the app.
+4. Verify the files exist:
 
 ```bash
-ls ios/elek/.env ios/elek/GoogleService-Info.plist
+ls ios/elek/.env ios/Firebase/development/GoogleService-Info.plist
 ```
 
 Checklist:

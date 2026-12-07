@@ -34,7 +34,6 @@ mise run check        # admin lint/build/test, both Workers, tofu checks (CI gat
 mise run dev          # local D1 schemas, dev secrets, then both Workers + admin
 mise run db-migrate   # apply migrations/d1/*.sql to the local dev databases
 mise run db-migrate-remote  # schemas on the deployed data and control databases
-mise run migrate-mongo      # import a MongoDB database or mongoexport dump into D1
 mise run secrets-check
 mise run workers-typecheck  # typecheck both Workers (infra/ is HCL: tofu validate)
 mise run infra-up     # create/update D1, Vectorize, DNS, Worker secrets

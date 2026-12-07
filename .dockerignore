@@ -1,0 +1,25 @@
+# Build context of the Worker images (compose.yml); the context is the
+# repository root because a Worker image needs migrations/ and scripts/.
+# Hausmeister leaves out .git and node_modules on its own; the entries keep a
+# plain `docker build` in step.
+.git
+.gitignore
+.githooks
+.github
+.vscode
+.idea
+.env
+.env.*
+secrets
+**/node_modules
+**/.wrangler
+**/dist
+**/build
+tmp
+# Products that a Worker image never uses.
+admin
+ios
+android
+bruno
+infra
+.agents

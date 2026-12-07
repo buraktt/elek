@@ -13,7 +13,6 @@ tests cannot reach.
 | --- | --- | --- |
 | Unit + handler | `mise run api-test` | `node --test` in `workers/api`; tests in `workers/api/test/**/*.test.ts` with an in-memory D1 fake, no network |
 | Manual HTTP | Bruno collection in `bruno/` | `mise run dev` (API Worker on 8788) or `mise run api-dev`; the local D1 schemas come from `mise run db-migrate` |
-| Data import | `cd migrations/mongo-to-d1 && npm test` | offline tests of the MongoDB → D1 import tool |
 
 ## iOS
 

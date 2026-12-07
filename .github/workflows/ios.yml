@@ -13,7 +13,8 @@ jobs:
       - uses: jdx/mise-action@v3
       - name: Provide build-time Firebase config
         run: |
-          cp ios/environments/development/GoogleService-Info.example.plist ios/elek/GoogleService-Info.plist
+          mkdir -p ios/Firebase/development
+          cp ios/Firebase/development/GoogleService-Info.example.plist ios/Firebase/development/GoogleService-Info.plist
           cp ios/environments/development/.env.example ios/elek/.env
       - run: mise run ios-lint
       - run: mise run ios-test

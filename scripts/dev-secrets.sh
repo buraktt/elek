@@ -10,7 +10,9 @@
 # Names follow the deployed convention, ELEK_LOCAL_<NAME>; only the Mailjet
 # values are shared and unprefixed, and local dev does not seed them.
 set -euo pipefail
-root="$(git rev-parse --show-toplevel)"
+# The root from the script's own place, not from git: the deployment image
+# (compose.yml) copies the scripts without a .git directory.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
 state="$root/.wrangler/state"

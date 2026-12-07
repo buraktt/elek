@@ -23,22 +23,6 @@
                </EnvironmentBuildable>
             </ActionContent>
          </ExecutionAction>
-         <ExecutionAction
-            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
-            <ActionContent
-               title = "Run Script"
-               scriptText = "if [ -f &quot;${SRCROOT}/environments/development/GoogleService-Info.plist&quot; ]; then cp &quot;${SRCROOT}/environments/development/GoogleService-Info.plist&quot; &quot;${SRCROOT}/elek/GoogleService-Info.plist&quot;; fi&#10;">
-               <EnvironmentBuildable>
-                  <BuildableReference
-                     BuildableIdentifier = "primary"
-                     BlueprintIdentifier = "639142952E229D990044B502"
-                     BuildableName = "elek.app"
-                     BlueprintName = "elek"
-                     ReferencedContainer = "container:elek.xcodeproj">
-                  </BuildableReference>
-               </EnvironmentBuildable>
-            </ActionContent>
-         </ExecutionAction>
       </PreActions>
       <BuildActionEntries>
          <BuildActionEntry

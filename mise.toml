@@ -115,7 +115,7 @@ description = "Assemble the debug APK"
 run = "scripts/android.sh build"
 
 [tasks.android-test]
-description = "Run JVM unit tests (testDebugUnitTest)"
+description = "Run JVM unit tests of both flavors (test<Flavor>DebugUnitTest)"
 run = "scripts/android.sh test"
 
 [tasks.android-itest]
@@ -131,7 +131,7 @@ description = "Format Kotlin sources with ktlint"
 run = "scripts/android.sh fmt"
 
 [tasks.android-release]
-description = "Build the release AAB (bundleRelease)"
+description = "Build the release AABs (bundleRelease); pass -- staging or -- production for one"
 run = "scripts/android.sh release"
 
 # ---------------------------------------------------------------------------
@@ -217,14 +217,6 @@ run = "scripts/db-migrate.sh --local"
 [tasks.db-migrate-remote]
 description = "Apply the control and data schemas to the deployed dev databases"
 run = "scripts/db-migrate.sh --remote"
-
-[tasks.db-merge-tenants]
-description = "Merge the legacy user databases into elek-<env>-data: -- --env <env> [--dry-run]"
-run = "node scripts/merge-tenants.mjs"
-
-[tasks.migrate-mongo]
-description = "Import a MongoDB database or mongoexport dump into D1"
-run = "scripts/migrate-mongo.sh"
 
 [tasks.admin-api-seed]
 description = "Create an admin account in the control database"
