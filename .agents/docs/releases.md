@@ -13,21 +13,30 @@
 
 ## Versions
 
-Versions are per product, in the product's own file. Do not bump another
-product's version in the same change.
+Versions are per product, in the product's own file. A task branch never edits
+a version file: every branch would write the same next number and conflict.
 
 | Product | File | Current value |
 | --- | --- | --- |
-| API | `workers/api/package.json` (`version`) | 0.1.0 |
-| iOS | `ios/elek.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) | 1.0 (build 1) |
-| Android | `android/app/build.gradle.kts` (`versionName`, `versionCode`) | 1.0 (1) |
-| Admin | none | no version field in `package.json` |
+| API | `workers/api/package.json` and lock (`version`) | 0.1.0 |
+| Admin API | `workers/admin-api/package.json` and lock (`version`) | 0.1.0 |
+| Admin | `admin/package.json` and lock (`version`) | 0.1.0 |
+| iOS | `ios/elek.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) | 0.1.0 (build 1) |
+| Android | `android/app/build.gradle.kts` (`versionName`, `versionCode`) | 0.1.0 (1) |
 
-The source repositories did not bump versions, so there are no bump tasks. When
-a release needs a bump, record the intended version in a file named after the
-branch (for example `releases/feat-ios-badges.md`) instead of editing the shared
-version file on every branch. The release commit then applies the value to the
-product's version file on `main`, so parallel branches do not conflict.
+- A branch records its bump with `mise run version-bump -- <product> <major|minor|patch|build>`.
+  It writes `version-bumps/<product>/<branch>.txt` and commits only that file.
+  `build` is valid only for `ios` and `android`. Run it again on the same
+  branch to replace the type.
+- After the merge, on `staging` or `main`, run `mise run version-release`
+  (`scripts/version-release.sh`). For each product it applies the highest
+  pending bump (major > minor > patch > build) one time, deletes the pending
+  files and makes one commit. It creates no tag and does not push.
+- For `ios` and `android`, every bump (also `build`) raises the build number
+  by one. The stores need a build number above every earlier upload.
+- Bump a product one time for each task branch, and only when the change
+  affects it. Use `patch` for a fix and `minor` for a new feature.
+- Never edit a version file by hand.
 
 ## Deploy process
 
