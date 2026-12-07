@@ -173,7 +173,9 @@ steps in order:
 2. Count the user's vote rows created in the last 24 hours. At 30 or more, a user
    without the active `origamici` moderator badge gets the same 400. The Go
    service read a Redis counter; D1 counts vote rows instead.
-3. Read `users.categories` and `users.labels`. With no categories, answer
+3. Read `users.categories` and `users.labels`. With no categories, use every
+   active category of the catalog instead, so an empty selection does not block
+   answering. Only when the catalog has no active category either, answer
    `404 NO_MORE_QUESTIONS`.
 4. Visit the categories in **random order**. For each category, take the oldest
    (lowest ksuid, hence oldest) active question that:

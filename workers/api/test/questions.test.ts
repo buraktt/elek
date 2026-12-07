@@ -272,7 +272,7 @@ describe("GET /question/getLastQuestion", () => {
 });
 
 describe("GET /question/getNextQuestion", () => {
-  it("answers 404 NO_MORE_QUESTIONS when the user chose no categories", async () => {
+  it("answers 404 NO_MORE_QUESTIONS when the user chose no categories and the catalog is empty", async () => {
     const answer = await app.call("GET", "/question/getNextQuestion", { userId: CARLA });
     assert.equal(answer.status, 404);
     assert.equal(errorCodeOf(answer), "NO_MORE_QUESTIONS");
@@ -280,6 +280,29 @@ describe("GET /question/getNextQuestion", () => {
       (answer.body as { message: string }).message,
       "No more questions available in the selected categories.",
     );
+  });
+
+  it("falls back to the active catalog categories when the user chose none", async () => {
+    const ivy = "ivy";
+    insertUser(world, { id: ivy, name: "Ivy", categories: [] });
+    const now = Date.now();
+    world.insert("categories", { id: "fallbackcat", label: "Fallback", created_at: now, updated_at: now, is_active: 1 });
+    world.insert("categories", { id: "offcat", label: "Off", created_at: now, updated_at: now, is_active: 0 });
+    insertQuestion(world, {
+      id: "off-1",
+      createdBy: ivy,
+      category: "offcat",
+      choices: [{ id: "off-1-a", text: "a" }],
+    });
+    insertQuestion(world, {
+      id: "fallback-1",
+      createdBy: ivy,
+      category: "fallbackcat",
+      choices: [{ id: "fallback-1-a", text: "a" }],
+    });
+    const answer = await app.call("GET", "/question/getNextQuestion", { userId: ivy });
+    assert.equal(answer.status, 200);
+    assert.equal((answer.body as { id: string }).id, "fallback-1");
   });
 
   it("answers the oldest active question of the caller's categories, across users", async () => {
@@ -414,7 +437,7 @@ describe("GET /question/getNextQuestion", () => {
 
   it("ignores an expired badge", async () => {
     const finn = "finn";
-    insertUser(world, { id: finn, name: "Finn", categories: [] });
+    insertUser(world, { id: finn, name: "Finn", categories: ["unused"] });
     world.insert("badges", {
       id: "badge-2",
       user_id: finn,
@@ -425,7 +448,7 @@ describe("GET /question/getNextQuestion", () => {
     });
 
     const answer = await app.call("GET", "/question/getNextQuestion", { userId: finn });
-    // The badge is expired, so the gate opens and the (empty) category list
+    // The badge is expired, so the gate opens and the (empty) category
     // answers "no more questions".
     assert.equal(answer.status, 404);
     assert.equal(errorCodeOf(answer), "NO_MORE_QUESTIONS");
