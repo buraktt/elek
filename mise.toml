@@ -57,6 +57,14 @@ run = "scripts/licenses.sh"
 description = "Scan the working tree and full git history for secrets"
 run = "scripts/secrets-check.sh"
 
+[tasks.version-bump]
+description = "Record the wanted version bump of one product in version-bumps and commit. It changes no version file (usage: mise run version-bump -- <api|admin-api|admin|ios|android> <major|minor|patch|build>)"
+run = "scripts/version-bump.sh"
+
+[tasks.version-release]
+description = "Apply the pending version bumps to the version files and commit, one commit for each product. Run on staging or main after a merge"
+run = "scripts/version-release.sh"
+
 [tasks.hooks-install]
 description = "Point git at the versioned hooks in .githooks"
 run = "scripts/hooks-install.sh"

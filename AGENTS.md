@@ -66,6 +66,14 @@ SDK (the scripts use `ANDROID_HOME`).
      A user message about a merge does not replace this check. It shows that you did not check.
 - Show the `html_url` field of the response in the final message. If the request fails, report the HTTP status and the `message` field. Do not search other files for a token.
 
+## Versions
+
+- Bump the version of every product that a change affects: `api` (`workers/api`), `admin-api` (`workers/admin-api`), `admin` (`admin/`), `ios` (`ios/`), `android` (`android/`). Run `mise run version-bump -- <product> <major|minor|patch|build>`. This records the bump in `version-bumps/<product>/<branch>.txt` and changes no version file. Never edit a version file by hand. After the merge, `mise run version-release` applies the bumps.
+- Use `patch` for a fix and `minor` for a new feature. Use `build` only to raise the iOS or Android build number.
+- Bump a product one time for each task branch, and only when the change needs it. A later commit in the same branch does not bump it again.
+- When you merge the base branch into the task branch, do not bump again.
+- Report each version bump in the task summary: the product and the recorded bump type.
+
 ## License policy
 
 Allowed: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Unlicense,
