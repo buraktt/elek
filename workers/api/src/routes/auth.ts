@@ -203,9 +203,12 @@ async function loginWithGoogle(ctx: Ctx): Promise<Response> {
  * token on the identity; that needs an Apple client secret (an ES256 JWT signed
  * with the Apple private key), which is not part of the Worker's bindings, so the
  * exchange is skipped and `authorizationCode` is accepted but unused.
+ *
+ * Apple never puts the name in the ID token: it hands it to the app once, on the
+ * first authorization, so the client sends it as the optional `fullName`.
  */
 async function loginWithApple(ctx: Ctx): Promise<Response> {
-  const body = await requestBody<{ idToken?: string; authorizationCode?: string }>(ctx);
+  const body = await requestBody<{ idToken?: string; authorizationCode?: string; fullName?: string }>(ctx);
   const idToken = typeof body.idToken === "string" ? body.idToken : "";
 
   const claims = await verifyIdToken(idToken, {
@@ -220,7 +223,7 @@ async function loginWithApple(ctx: Ctx): Promise<Response> {
     return json(await issueSession(ctx.env, identity.user, userAgentOf(ctx)));
   }
 
-  const name = typeof claims.raw["name"] === "string" ? (claims.raw["name"] as string) : "";
+  const name = typeof body.fullName === "string" ? body.fullName.trim() : "";
   const user = await createSocialUser(ctx.env, name, claims.raw, PROVIDER.apple, claims.sub);
   return json(await issueSession(ctx.env, user.id, userAgentOf(ctx)));
 }
