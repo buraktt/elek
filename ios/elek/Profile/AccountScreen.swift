@@ -1,12 +1,16 @@
+import PhotosUI
 import SwiftUI
 
 struct AccountScreen: View {
     @EnvironmentObject var userStore: UserStore
     @EnvironmentObject var navigationState: NavigationState
     @Binding var isLoggedIn: Bool
-    @State private var showingImagePicker = false
-    @State private var sourceType: UIImagePickerController.SourceType = .photoLibrary
-    @State private var showingActionSheet = false
+    @State private var showingSourceMenu = false
+    @State private var showingCamera = false
+    @State private var showingLibrary = false
+    @State private var pendingChoice: PhotoSourceChoice?
+    @State private var isUploading = false
+    @State private var photoError: String?
     @State private var showingLogoutAlert = false
 
     var body: some View {
@@ -126,33 +130,70 @@ struct AccountScreen: View {
             .elekCanvas()
             // Tab root: the oversized ElekScreenHeader is the only title.
             .navigationBarHidden(true)
-            .actionSheet(isPresented: $showingActionSheet) {
-                var buttons: [ActionSheet.Button] = [
-                    .default(Text(LocalizedStrings.Account.takePhoto)) {
-                        self.sourceType = .camera
-                        self.showingImagePicker = true
-                    },
-                    .default(Text(LocalizedStrings.Account.selectFromLibrary)) {
-                        self.sourceType = .photoLibrary
-                        self.showingImagePicker = true
-                    },
-                ]
-
-                if userStore.user?.profileImage != nil {
-                    buttons.append(.destructive(Text(LocalizedStrings.Account.removePhoto)) {
-                        self.removeImage()
-                    })
+            .sheet(isPresented: $showingSourceMenu, onDismiss: presentPendingSource) {
+                PhotoSourceMenu(canRemove: userStore.user?.profileImage != nil) { choice in
+                    pendingChoice = choice
+                    showingSourceMenu = false
                 }
-
-                buttons.append(.cancel())
-
-                return ActionSheet(title: Text(LocalizedStrings.Account.selectPhoto), message: nil, buttons: buttons)
+                .presentationDetents([.height(menuHeight)])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(ElekRadius.sheet)
             }
-            .sheet(isPresented: $showingImagePicker) {
-                ImagePicker(sourceType: self.sourceType) { image in
-                    self.uploadImage(image)
-                }
+            .sheet(isPresented: $showingLibrary) {
+                LibraryPicker(
+                    onPick: { image in
+                        showingLibrary = false
+                        uploadImage(image)
+                    },
+                    onCancel: { showingLibrary = false }
+                )
+                .ignoresSafeArea()
             }
+            .fullScreenCover(isPresented: $showingCamera) {
+                CameraPicker(
+                    onPick: { image in
+                        showingCamera = false
+                        uploadImage(image)
+                    },
+                    onCancel: { showingCamera = false }
+                )
+                .ignoresSafeArea()
+            }
+            .alert(
+                LocalizedStrings.Account.selectPhoto,
+                isPresented: Binding(get: { photoError != nil }, set: {
+                    if !$0 {
+                        photoError = nil
+                    }
+                })
+            ) {
+                Button(LocalizedStrings.Account.ok, role: .cancel) {}
+            } message: {
+                Text(photoError ?? "")
+            }
+        }
+    }
+
+    /// Height of the photo menu sheet: title, up to three rows and the safe area.
+    private var menuHeight: CGFloat {
+        userStore.user?.profileImage != nil ? 300 : 236
+    }
+
+    /// Runs after the menu sheet is gone: iOS cannot present the picker while the menu is still dismissing.
+    private func presentPendingSource() {
+        guard let choice = pendingChoice else { return }
+        pendingChoice = nil
+        switch choice {
+        case .camera:
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                showingCamera = true
+            } else {
+                photoError = LocalizedStrings.Account.cameraUnavailable
+            }
+        case .library:
+            showingLibrary = true
+        case .remove:
+            removeImage()
         }
     }
 
@@ -163,11 +204,18 @@ struct AccountScreen: View {
                 ZStack(alignment: .bottomTrailing) {
                     NavigationLink(destination: ProfileView(userId: user.id)) {
                         ProfileImageView(imageUrl: user.profileImage, size: 96, ring: true)
+                            .overlay {
+                                if isUploading {
+                                    Circle().fill(Color.white.opacity(0.7))
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
+                                }
+                            }
                     }
                     .buttonStyle(PlainButtonStyle())
 
                     Button(action: {
-                        showingActionSheet = true
+                        showingSourceMenu = true
                     }) {
                         Image(systemName: "pencil")
                             .font(.system(size: 15, weight: .semibold))
@@ -177,6 +225,7 @@ struct AccountScreen: View {
                             .overlay(Circle().stroke(ElekColor.hairline, lineWidth: 1))
                     }
                     .buttonStyle(PlainButtonStyle())
+                    .disabled(isUploading)
                 }
                 Text(user.name)
                     .font(.elekTitle)
@@ -259,18 +308,26 @@ struct AccountScreen: View {
                 self.userStore.user?.isProfileImageSafe = true
             case let .failure(error):
                 print("Error removing image: \(error)")
+                self.photoError = LocalizedStrings.Account.uploadFailed
             }
         }
     }
 
     private func uploadImage(_ image: UIImage) {
-        processImage(image) { [self] imageData in
-            guard let imageData = imageData else { return }
+        processImage(image) { imageData in
+            guard let imageData = imageData else {
+                photoError = LocalizedStrings.Account.imageResolutionTooLow
+                return
+            }
 
+            isUploading = true
             ApiService.shared.startUpload { result in
                 switch result {
                 case let .success(response):
-                    guard let url = URL(string: response.signedUrl) else { return }
+                    guard let url = URL(string: response.signedUrl) else {
+                        failUpload("başlatma", "invalid upload URL")
+                        return
+                    }
                     ApiService.shared.uploadImage(to: url, with: imageData) { result in
                         switch result {
                         case .success:
@@ -279,19 +336,27 @@ struct AccountScreen: View {
                                 case let .success(response):
                                     self.userStore.user?.profileImage = response.profileImage
                                     self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
+                                    self.isUploading = false
                                 case let .failure(error):
-                                    print("Error finalizing upload: \(error)")
+                                    failUpload("bitirme", error.localizedDescription)
                                 }
                             }
                         case let .failure(error):
-                            print("Error uploading image: \(error)")
+                            failUpload("yükleme", error.localizedDescription)
                         }
                     }
                 case let .failure(error):
-                    print("Error starting upload: \(error)")
+                    failUpload("başlatma", error.localizedDescription)
                 }
             }
         }
+    }
+
+    /// Logs the cause and tells the person instead of failing silently.
+    private func failUpload(_ step: String, _ reason: String) {
+        print("Profile photo upload failed at \(step): \(reason)")
+        isUploading = false
+        photoError = "\(LocalizedStrings.Account.uploadFailed)\n(\(step): \(reason))"
     }
 
     private func calculateAge(from birthdayString: String) -> Int? {
@@ -305,7 +370,7 @@ struct AccountScreen: View {
         return nil
     }
 
-    private func processImage(_ image: UIImage, completion: @escaping (Data?) -> Void) {
+    func processImage(_ image: UIImage, completion: @escaping (Data?) -> Void) {
         let minResolution: CGFloat = 1000
         if image.size.width < minResolution || image.size.height < minResolution {
             print(LocalizedStrings.Account.imageResolutionTooLow)
@@ -318,23 +383,153 @@ struct AccountScreen: View {
         if image.size.width > maxResolution || image.size.height > maxResolution {
             let scale = maxResolution / max(image.size.width, image.size.height)
             let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-            UIGraphicsBeginImageContext(newSize)
-            image.draw(in: CGRect(origin: .zero, size: newSize))
-            processedImage = UIGraphicsGetImageFromCurrentImageContext() ?? image
-            UIGraphicsEndImageContext()
+            let format = UIGraphicsImageRendererFormat.default()
+            format.scale = 1
+            format.opaque = true
+            processedImage = UIGraphicsImageRenderer(size: newSize, format: format).image { _ in
+                image.draw(in: CGRect(origin: .zero, size: newSize))
+            }
         }
 
         completion(processedImage.jpegData(compressionQuality: 0.8))
     }
 }
 
-struct ImagePicker: UIViewControllerRepresentable {
-    var sourceType: UIImagePickerController.SourceType
-    var completion: (UIImage) -> Void
+/// What the person chose in the photo menu.
+enum PhotoSourceChoice {
+    case camera
+    case library
+    case remove
+}
+
+/// Bottom sheet with the profile photo actions: large rows instead of the system action sheet.
+struct PhotoSourceMenu: View {
+    let canRemove: Bool
+    let onSelect: (PhotoSourceChoice) -> Void
+
+    var body: some View {
+        VStack(spacing: ElekSpacing.md) {
+            Text(LocalizedStrings.Account.selectPhoto)
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(ElekColor.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, ElekSpacing.lg)
+
+            VStack(spacing: 0) {
+                row(icon: "camera.fill", title: LocalizedStrings.Account.takePhoto, tone: ElekColor.pinkSoft, choice: .camera)
+                divider
+                row(icon: "photo.on.rectangle", title: LocalizedStrings.Account.selectFromLibrary, tone: ElekColor.blueSoft, choice: .library)
+                if canRemove {
+                    divider
+                    row(
+                        icon: "trash.fill",
+                        title: LocalizedStrings.Account.removePhoto,
+                        tone: ElekColor.pinkMist,
+                        labelColor: ElekColor.error,
+                        choice: .remove
+                    )
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: ElekRadius.card).fill(ElekColor.surface))
+            .overlay(RoundedRectangle(cornerRadius: ElekRadius.card).stroke(ElekColor.hairline, lineWidth: 1))
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, ElekSpacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ElekColor.canvas.ignoresSafeArea())
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(ElekColor.hairline)
+            .frame(height: 1)
+            .padding(.leading, 68)
+    }
+
+    private func row(
+        icon: String,
+        title: String,
+        tone: Color,
+        labelColor: Color = ElekColor.ink,
+        choice: PhotoSourceChoice
+    ) -> some View {
+        Button {
+            onSelect(choice)
+        } label: {
+            HStack(spacing: ElekSpacing.lg) {
+                PastelIconBadge(systemImage: icon, tone: tone)
+                Text(title)
+                    .font(.elekRowTitle)
+                    .foregroundColor(labelColor)
+                Spacer(minLength: ElekSpacing.sm)
+            }
+            .padding(.horizontal, ElekSpacing.lg)
+            .padding(.vertical, ElekSpacing.md)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
+/// Photo library picker (PHPicker): needs no library permission and reports cancel.
+struct LibraryPicker: UIViewControllerRepresentable {
+    var onPick: (UIImage) -> Void
+    var onCancel: () -> Void
+
+    func makeUIViewController(context: Context) -> PHPickerViewController {
+        var configuration = PHPickerConfiguration(photoLibrary: .shared())
+        configuration.filter = .images
+        configuration.selectionLimit = 1
+        configuration.preferredAssetRepresentationMode = .current
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_: PHPickerViewController, context _: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+
+    class Coordinator: NSObject, PHPickerViewControllerDelegate {
+        let parent: LibraryPicker
+
+        init(_ parent: LibraryPicker) {
+            self.parent = parent
+        }
+
+        func picker(_: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+            guard let provider = results.first?.itemProvider, provider.canLoadObject(ofClass: UIImage.self) else {
+                parent.onCancel()
+                return
+            }
+            provider.loadObject(ofClass: UIImage.self) { object, _ in
+                DispatchQueue.main.async {
+                    if let image = object as? UIImage {
+                        self.parent.onPick(image)
+                    } else {
+                        self.parent.onCancel()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Full-screen camera that opens on the front camera.
+struct CameraPicker: UIViewControllerRepresentable {
+    var onPick: (UIImage) -> Void
+    var onCancel: () -> Void
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
-        picker.sourceType = sourceType
+        picker.sourceType = .camera
+        picker.modalPresentationStyle = .fullScreen
+        if UIImagePickerController.isCameraDeviceAvailable(.front) {
+            picker.cameraDevice = .front
+        }
         picker.delegate = context.coordinator
         return picker
     }
@@ -346,17 +541,22 @@ struct ImagePicker: UIViewControllerRepresentable {
     }
 
     class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        var parent: ImagePicker
+        let parent: CameraPicker
 
-        init(_ parent: ImagePicker) {
+        init(_ parent: CameraPicker) {
             self.parent = parent
         }
 
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+        func imagePickerController(_: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             if let image = info[.originalImage] as? UIImage {
-                parent.completion(image)
+                parent.onPick(image)
+            } else {
+                parent.onCancel()
             }
-            picker.dismiss(animated: true)
+        }
+
+        func imagePickerControllerDidCancel(_: UIImagePickerController) {
+            parent.onCancel()
         }
     }
 }
