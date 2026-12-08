@@ -130,7 +130,10 @@ export async function presignPutUrl(
     ["S3_SECRET_ACCESS_KEY", S3_SECRET_ACCESS_KEY],
   ]
     .filter(([, value]) => value === undefined || value.length === 0)
-    .map(([name]) => name);
+    .map(([name]) => {
+      const reason = env.SECRET_PROBLEMS?.[name as string];
+      return reason === undefined ? name : `${name} (${reason})`;
+    });
   if (
     missing.length > 0 ||
     S3_ENDPOINT === undefined ||
@@ -138,7 +141,7 @@ export async function presignPutUrl(
     S3_ACCESS_KEY_ID === undefined ||
     S3_SECRET_ACCESS_KEY === undefined
   ) {
-    throw new ApiError(503, `S3 uploads are not configured: ${missing.join(", ")} not set`);
+    throw new ApiError(503, `S3 uploads are not configured: ${missing.join("; ")}`);
   }
   const region = S3_REGION ?? "us-east-1";
   const endpoint = new URL(S3_ENDPOINT);

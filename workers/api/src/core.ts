@@ -45,7 +45,11 @@ export interface Secrets {
 }
 
 /** The environment the handlers read: vars plus resolved secrets. */
-export type Env = Vars & Secrets;
+export type Env = Vars &
+  Secrets & {
+    /** Why an optional secret is unset (name to reason); set by resolveEnv, never holds a value. */
+    SECRET_PROBLEMS?: Record<string, string>;
+  };
 
 /** What wrangler passes to fetch(): secrets are Secrets Store bindings, resolved by resolveEnv(). */
 export type Bindings = Vars & { [K in keyof Secrets]-?: SecretsStoreSecret };
