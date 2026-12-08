@@ -45,31 +45,29 @@ The data layer, table conventions and ownership rules are documented in
 ### Identities
 
 A user can have several **identities** (login methods). `identities` has one row
-per `(provider, identity value)` pair; the providers are `email`, `google` and
-`apple`.
+per `(provider, identity value)` pair; the providers are `google` and `apple`.
+Sign in with Google or Apple is the only way in: there is no email/password login
+and no registration route. Rows with provider `email` are legacy; they stay and
+take part in the merge below, but cannot log in.
 
-- `POST /user/register {email}` creates a user in the onboarding state
-  `register` and an email identity with the default password `123456`. The
-  welcome email that was meant to tell the user that password is disabled in the
-  Go code and in the Worker. The response is additive: it carries
-  `{accessToken, refreshToken}`; the Go handler returned an empty 200.
-- `POST /user/loginWithEmail` looks an identity up by the address only, checks
-  the password and returns the session.
 - `POST /user/loginWithGoogle` and `POST /user/loginWithApple` verify the OIDC ID
   token against the provider's JWKS, issuer and audience. The subject is the
   identity value. A first social login creates an active user with the token's
   name (Apple: the optional `fullName` body field, since Apple's ID token has no
-  name) and **no onboarding state**; the identity keeps the token claims in
-  `identities.data`. Apple's `authorizationCode` is exchanged for a refresh token
+  name) and the onboarding state `profile`; the identity keeps the token claims
+  in `identities.data`. Apple's `authorizationCode` is exchanged for a refresh token
   (client secret: ES256 JWT from `APPLE_TEAM_ID`, `APPLE_KEY_ID`,
   `APPLE_PRIVATE_KEY`), stored as `identities.data.appleRefreshToken` and
   refreshed on every login; with those secrets unset the login still works and
   nothing is stored.
-- Registration is idempotent in effect: an address that already has an identity
-  answers an empty 200 and no tokens.
-
-Email validation is the Go regular expression, lowercase only:
-`^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$`.
+- **Account merge.** On the first login with a subject, a verified email in the
+  ID token (`email_verified`; Apple always counts as verified) is compared,
+  case-insensitively, with every identity: the `email` provider's value and
+  `identities.data.email` of Google and Apple rows. On a match the new identity
+  is attached to that user instead of creating one, so Google and Apple logins of
+  the same person share one account, name, photo and onboarding state. An
+  unverified or missing email never merges (it would let anybody claim another
+  person's account). Apple's "hide my email" relay address only matches itself.
 
 ### Sessions
 
@@ -78,11 +76,8 @@ Email validation is the Go regular expression, lowercase only:
 - Refresh tokens are 64 hex characters, valid for 30 days, stored only as their
   SHA-256. `POST /user/refreshAccessToken` rotates the row and returns
   `{accessToken, refreshToken}`. The Go API never expired or rotated them.
-- A missing or invalid bearer token is `401`. Every route except the five auth
+- A missing or invalid bearer token is `401`. Every route except the three auth
   endpoints and `GET /health` is protected.
-- Passwords are `pbkdf2-sha256$<iterations>$<salt-hex>$<hash-hex>` with 100k (Workers WebCrypto cap)
-  iterations. Legacy bcrypt hashes from Mongo do not verify in a Worker; those
-  users must reset their password.
 
 ### Onboarding state
 
@@ -90,11 +85,16 @@ Email validation is the Go regular expression, lowercase only:
 
 | State | Meaning |
 | --- | --- |
-| `register` | An email registration exists; name/birthdate are missing |
+| `profile` | First social login; the profile step (name prefilled, optional photo) is next |
+| `register` | Legacy email registration; name/birthdate are missing |
 | `categories` | Name and birthdate are set; category selection is next |
 | `communicationPreferences` | Categories are set; chat threshold and notification switches are next |
 | `null` | Onboarding is complete |
 
+`POST /user/completeProfile {name}` stores the trimmed name (1 to 60 characters,
+else 400 `INVALID_NAME`) and clears `profile`; the photo goes through the profile
+image endpoints below beforehand. In any other state it only renames and keeps the
+state. Social users have no further onboarding steps.
 `POST /user/updateInfo` sets name and birthdate and moves `register -> categories`.
 The birthdate must be RFC 3339 and the user must be at least 18 (whole years,
 computed from the day of the year). `POST /user/updateCategories` stores the

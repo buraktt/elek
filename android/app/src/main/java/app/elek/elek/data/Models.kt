@@ -11,7 +11,7 @@ data class User(
     val name: String,
     val birthday: String? = null,
     val categories: List<String>? = null,
-    /** Server-driven onboarding state: "register", "categories", "communicationPreferences" or empty. */
+    /** Server-driven onboarding state: "profile", "register", "categories", "communicationPreferences" or empty. */
     val state: String? = null,
     val profileImageUrl: String? = null,
     val profileImage: String? = null,

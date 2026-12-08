@@ -37,7 +37,7 @@ Contracts and traps:
 - UI copy is Turkish and mirrors `ios/elek/Common/LocalizedStrings.swift`; strings
   live in `res/values/strings_<area>.xml` with an area prefix.
 - iOS-only: Sign in with Apple and the notification service extension have no
-  Android counterpart. Email and Google login work on both.
+  Android counterpart. Google login works on both; there is no email login.
 - Two product flavors, `staging` (`app.elek.elek.staging`, label "elek staging",
   `https://api-staging.elek.app`) and `production` (`app.elek.elek`,
   `https://api.elek.app`), so both install side by side and are separate Play

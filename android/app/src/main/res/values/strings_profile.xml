@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Mirrors iOS LocalizedStrings.Account / Following / BlockedUsers / Profile / ChangePassword / DeleteAccount. -->
+    <!-- Mirrors iOS LocalizedStrings.Account / Following / BlockedUsers / Profile / DeleteAccount. -->
     <string name="profile_account_age">Age: %1$d</string>
     <string name="profile_account_following">takip</string>
     <string name="profile_account_followed_questions">takipteki sorular</string>
     <string name="profile_account_badges">Badges</string>
     <string name="profile_account_communication">iletisim tercihleri</string>
     <string name="profile_account_blocked_users">engellenenler</string>
-    <string name="profile_account_change_password">parolayı değiştir</string>
     <string name="profile_account_delete_account">üyeliği sonlandır</string>
     <string name="profile_logout_title">emin misin?</string>
     <string name="profile_logout_message">oturumun sonlanacak.</string>
@@ -55,8 +54,6 @@
 
     <string name="profile_blocked_title">engellenenler</string>
     <string name="profile_blocked_unblock">kaldır</string>
-
-    <string name="profile_change_password_title">Change Password Screen</string>
 
     <string name="profile_delete_title">Delete Account Screen</string>
     <string name="profile_delete_warning">This action cannot be undone. All your data will be deleted.</string>

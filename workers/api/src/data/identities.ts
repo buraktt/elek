@@ -29,6 +29,12 @@ const COLUMNS = "id, provider, identity, user_id, password, data, created_at, up
 const SELECT_BY_VALUE = `SELECT ${COLUMNS} FROM identities WHERE identity = ? ORDER BY created_at ASC, id ASC LIMIT 1`;
 const SELECT_BY_ID = `SELECT ${COLUMNS} FROM identities WHERE id = ? LIMIT 1`;
 const SELECT_BY_USER = `SELECT ${COLUMNS} FROM identities WHERE user_id = ? ORDER BY created_at ASC, id ASC`;
+/**
+ * An identity that carries the address: a legacy email identity (its value) or a
+ * social identity (the ID token claims in `data`). The address is compared in
+ * lower case, because providers differ in the case they return.
+ */
+const SELECT_BY_EMAIL = `SELECT ${COLUMNS} FROM identities WHERE (provider = 'email' AND lower(identity) = ?1) OR (json_valid(data) AND lower(json_extract(data, '$.email')) = ?1) ORDER BY created_at ASC, id ASC LIMIT 1`;
 const INSERT = `INSERT INTO identities (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
 
 export interface NewIdentity {
@@ -80,6 +86,12 @@ export async function createIdentity(env: Env, input: NewIdentity): Promise<Iden
 /** The identity with that value, or null (a miss is not an error). */
 export async function findIdentity(env: Env, identityValue: string): Promise<Identity | null> {
   const row = await queryOne(env, SELECT_BY_VALUE, [identityValue]);
+  return row === null ? null : identityFromRow(row);
+}
+
+/** The oldest identity that belongs to an email address (any provider), or null. */
+export async function findIdentityByEmail(env: Env, email: string): Promise<Identity | null> {
+  const row = await queryOne(env, SELECT_BY_EMAIL, [email.trim().toLowerCase()]);
   return row === null ? null : identityFromRow(row);
 }
 

@@ -72,21 +72,6 @@ class ApiService(
 
     suspend fun loginWithGoogle(idToken: String): AuthTokens = post("/user/loginWithGoogle", obj { put("idToken", idToken) }, AuthTokens.serializer(), authenticated = false)
 
-    /** Sends the one-time password mail (iOS LoginScreen `validateAndRegister`). */
-    suspend fun registerWithEmail(email: String) {
-        requestRaw(HttpMethod.Post, "/user/register", obj { put("email", email) }, emptyMap(), authenticated = false)
-    }
-
-    suspend fun loginWithEmail(email: String, password: String): AuthTokens = post(
-        "/user/loginWithEmail",
-        obj {
-            put("email", email)
-            put("password", password)
-        },
-        AuthTokens.serializer(),
-        authenticated = false
-    )
-
     suspend fun registerDevice(deviceToken: String, deviceId: String, platform: String) {
         postUnit(
             "/device/register",
@@ -111,6 +96,9 @@ class ApiService(
     suspend fun fetchBadges(userId: String): List<Badge> = getList("/badge/$userId", Badge.serializer())
 
     suspend fun updateUserInfo(info: Map<String, String>): User = post("/user/updateInfo", obj { info.forEach { (k, v) -> put(k, v) } }, User.serializer())
+
+    /** The profile step after the first login: stores the name and ends the `profile` state. */
+    suspend fun completeProfile(name: String): User = post("/user/completeProfile", obj { put("name", name) }, User.serializer())
 
     suspend fun listCategories(): List<Category> = getList("/category/listCategories", Category.serializer())
 

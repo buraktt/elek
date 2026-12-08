@@ -6,7 +6,6 @@ import app.elek.elek.data.ApiService
 import app.elek.elek.data.AuthTokens
 import app.elek.elek.data.TokenStorage
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +19,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -38,60 +36,6 @@ class LoginViewModelTest {
     private fun viewModel(clientId: String = "client") = LoginViewModel(api, tokens, clientId)
 
     @Test
-    fun emptyEmailShowsError() {
-        val vm = viewModel()
-        vm.submitEmail()
-        assertEquals(UiMessage.Res(R.string.main_login_empty_email_error), vm.state.value.errorMessage)
-        coVerify(exactly = 0) { api.registerWithEmail(any()) }
-    }
-
-    @Test
-    fun registerOpensPasswordSheet() {
-        coEvery { api.registerWithEmail("a@b.c") } returns Unit
-        val vm = viewModel()
-        vm.onEmailChange("a@b.c")
-        vm.submitEmail()
-        assertTrue(vm.state.value.showPasswordSheet)
-        assertNull(vm.state.value.errorMessage)
-    }
-
-    @Test
-    fun registerFailureShowsServerMessage() {
-        coEvery { api.registerWithEmail(any()) } throws ApiException("bad email", 400)
-        val vm = viewModel()
-        vm.onEmailChange("x")
-        vm.submitEmail()
-        assertEquals(UiMessage.Text("bad email"), vm.state.value.errorMessage)
-        assertFalse(vm.state.value.showPasswordSheet)
-    }
-
-    @Test
-    fun passwordLoginStoresTokensAndEmitsSuccess() = runTest {
-        coEvery { api.registerWithEmail(any()) } returns Unit
-        coEvery { api.loginWithEmail("a@b.c", "secret") } returns AuthTokens("access", "refresh")
-        val vm = viewModel()
-        vm.onEmailChange("a@b.c")
-        vm.submitEmail()
-        vm.onPasswordChange("secret")
-        vm.submitPassword()
-        vm.loggedIn.first()
-        verify { tokens.storeTokens("access", "refresh") }
-        assertFalse(vm.state.value.showPasswordSheet)
-    }
-
-    @Test
-    fun wrongPasswordKeepsSheetOpenWithError() {
-        coEvery { api.registerWithEmail(any()) } returns Unit
-        coEvery { api.loginWithEmail(any(), any()) } throws ApiException("wrong", 401)
-        val vm = viewModel()
-        vm.onEmailChange("a@b.c")
-        vm.submitEmail()
-        vm.submitPassword()
-        assertTrue(vm.state.value.showPasswordSheet)
-        assertEquals(UiMessage.Text("wrong"), vm.state.value.passwordError)
-    }
-
-    @Test
     fun googleWithoutClientIdShowsError() {
         val vm = viewModel(clientId = "")
         vm.signInWithGoogle { error("must not be called") }
@@ -106,6 +50,16 @@ class LoginViewModelTest {
         vm.loggedIn.first()
         verify { tokens.storeTokens("a", "r") }
         assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun googleFailureShowsServerMessage() {
+        coEvery { api.loginWithGoogle(any()) } throws ApiException("bad token", 401)
+        val vm = viewModel()
+        vm.signInWithGoogle { "id-token" }
+        assertEquals(UiMessage.Text("bad token"), vm.state.value.errorMessage)
+        assertFalse(vm.state.value.isLoading)
+        verify(exactly = 0) { tokens.storeTokens(any(), any()) }
     }
 
     @Test

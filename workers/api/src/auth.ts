@@ -5,10 +5,7 @@
  * the same contract as the Go API (pkg/util/jwt) — so the keys stay the
  * base64-encoded PEM pair in JWT_PRIVATE_KEY / JWT_PUBLIC_KEY.
  *
- * Passwords are stored as `pbkdf2-sha256$<iterations>$<salt-hex>$<hash-hex>`.
- * The Go API used bcrypt; a Worker cannot run bcrypt without a JS blowfish
- * implementation, so legacy bcrypt hashes do not verify here (documented in
- * .agents/docs/api/d1-migration.md) and users with one must reset the password.
+ * There are no passwords: users sign in with Google or Apple only.
  */
 import {
   ApiError,
@@ -17,19 +14,14 @@ import {
   base64UrlToBytes,
   bytesToBase64Url,
   bytesToHex,
-  hexToBytes,
   hmacSha256,
   randomHex,
   sha256Hex,
-  timingSafeEqual,
   unauthorized,
   utf8,
   type Env,
 } from "./core.ts";
 import type { SessionUser } from "./http.ts";
-
-// Workers WebCrypto rejects PBKDF2 above 100000 iterations.
-const PBKDF2_ITERATIONS = 100_000;
 
 function pemToDer(base64Pem: string): Uint8Array {
   const pem = new TextDecoder().decode(base64ToBytes(base64Pem.trim()));
@@ -147,42 +139,6 @@ export function bearerToken(request: Request): string {
     throw unauthorized("Could not find bearer token in Authorization header");
   }
   return token;
-}
-
-// --- password hashing ------------------------------------------------------
-
-export async function hashPassword(password: string): Promise<string> {
-  const salt = randomHex(16);
-  const derived = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
-  return `pbkdf2-sha256$${PBKDF2_ITERATIONS}$${salt}$${bytesToHex(derived)}`;
-}
-
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const parts = stored.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2-sha256") {
-    // bcrypt or an empty hash: cannot verify in a Worker.
-    return false;
-  }
-  const iterations = Number.parseInt(parts[1] as string, 10);
-  const salt = parts[2] as string;
-  const expected = hexToBytes(parts[3] as string);
-  if (!Number.isFinite(iterations) || iterations <= 0) {
-    return false;
-  }
-  const derived = await pbkdf2(password, salt, iterations);
-  return timingSafeEqual(derived, expected);
-}
-
-async function pbkdf2(password: string, saltHex: string, iterations: number): Promise<Uint8Array> {
-  const key = await crypto.subtle.importKey("raw", utf8(password) as unknown as ArrayBuffer, "PBKDF2", false, [
-    "deriveBits",
-  ]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt: hexToBytes(saltHex) as unknown as ArrayBuffer, iterations, hash: "SHA-256" },
-    key,
-    256,
-  );
-  return new Uint8Array(bits);
 }
 
 // --- OAuth ID tokens (Google, Apple) --------------------------------------

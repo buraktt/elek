@@ -2,24 +2,13 @@ import AuthenticationServices
 import GoogleSignIn
 import SwiftUI
 
-protocol NetworkSession {
-    func dataTask(with request: URLRequest, completionHandler: @escaping @Sendable (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask
-}
-
-extension URLSession: NetworkSession {}
-
 struct LoginScreen: View {
-    @State private var email: String = ""
-    @State private var showPasswordModal = false
     @State private var errorMessage: String?
     var onLoginSuccess: () -> Void
     @EnvironmentObject var userStore: UserStore
 
-    let networkSession: NetworkSession
-
-    init(onLoginSuccess: @escaping () -> Void, networkSession: NetworkSession = URLSession.shared) {
+    init(onLoginSuccess: @escaping () -> Void) {
         self.onLoginSuccess = onLoginSuccess
-        self.networkSession = networkSession
     }
 
     var body: some View {
@@ -36,27 +25,8 @@ struct LoginScreen: View {
                     .fill(ElekColor.pink)
                     .frame(width: 28, height: 3)
 
-                // One white card holds the whole form; the actions stay full width and flat.
-                PastelCard {
-                    emailField
-
-                    if let errorMessage = errorMessage {
-                        Text(errorMessage)
-                            .font(.elekBodySmall)
-                            .foregroundColor(ElekColor.error)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    RaisedButton(title: LocalizedStrings.Login.loginRegisterButton, backgroundColor: ElekColor.pink) {
-                        validateAndRegister()
-                    }
-                    .sheet(isPresented: $showPasswordModal) {
-                        PasswordModal(isPresented: $showPasswordModal, onLoginSuccess: onLoginSuccess, email: email)
-                            .environmentObject(userStore)
-                    }
-
-                    googleButton
-
+                // Apple first, then Google; both sit directly on the canvas, full width.
+                VStack(spacing: ElekSpacing.md) {
                     SignInWithAppleButton(.signIn) { request in
                         request.requestedScopes = [.fullName, .email]
                     } onCompletion: { result in
@@ -71,7 +41,15 @@ struct LoginScreen: View {
                     }
                     .signInWithAppleButtonStyle(.whiteOutline)
                     .frame(height: 48)
-                    .padding(.top, ElekSpacing.xs)
+
+                    googleButton
+
+                    if let errorMessage = errorMessage {
+                        Text(errorMessage)
+                            .font(.elekBodySmall)
+                            .foregroundColor(ElekColor.error)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -89,26 +67,7 @@ struct LoginScreen: View {
             .frame(width: 104, height: 104)
     }
 
-    /// Muted pastel input: rounded button shape, hairline border and ink text.
-    private var emailField: some View {
-        TextField(LocalizedStrings.Login.emailPlaceholder, text: $email)
-            .font(.elekBody)
-            .foregroundColor(ElekColor.ink)
-            .autocapitalization(.none)
-            .keyboardType(.emailAddress)
-            .padding(.horizontal, ElekSpacing.lg)
-            .padding(.vertical, ElekSpacing.md)
-            .background(
-                RoundedRectangle(cornerRadius: ElekRadius.button)
-                    .fill(ElekColor.surfaceMuted)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: ElekRadius.button)
-                    .stroke(ElekColor.hairline, lineWidth: 1)
-            )
-    }
-
-    /// Surface fill with a hairline border, so it stays quiet next to the pink primary action.
+    /// Surface fill with a hairline border, the same height as the Apple button.
     private var googleButton: some View {
         Button(action: {
             signInWithGoogle()
@@ -120,8 +79,7 @@ struct LoginScreen: View {
                     .font(.elekButton)
                     .foregroundColor(ElekColor.ink)
             }
-            .padding(.vertical, ElekSpacing.md)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
             .background(
                 RoundedRectangle(cornerRadius: ElekRadius.button)
                     .fill(ElekColor.surface)
@@ -132,55 +90,6 @@ struct LoginScreen: View {
             )
         }
         .buttonStyle(PlainButtonStyle())
-    }
-
-    func validateAndRegister() {
-        if email.isEmpty {
-            errorMessage = LocalizedStrings.Login.emptyEmailError
-            return
-        }
-
-        guard let url = URL(string: Config.apiUrl + "/user/register") else { return }
-
-        let body: [String: String] = ["email": email]
-
-        guard let finalBody = try? JSONEncoder().encode(body) else { return }
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.httpBody = finalBody
-        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        networkSession.dataTask(with: request) { data, response, error in
-            if let error = error {
-                DispatchQueue.main.async {
-                    self.errorMessage = error.localizedDescription
-                }
-                return
-            }
-
-            guard let httpResponse = response as? HTTPURLResponse else {
-                DispatchQueue.main.async {
-                    self.errorMessage = LocalizedStrings.Login.invalidResponseError
-                }
-                return
-            }
-
-            if httpResponse.statusCode == 200 {
-                DispatchQueue.main.async {
-                    self.showPasswordModal = true
-                    self.errorMessage = nil
-                }
-            } else if let data = data, let errorString = String(data: data, encoding: .utf8) {
-                DispatchQueue.main.async {
-                    self.errorMessage = errorString
-                }
-            } else {
-                DispatchQueue.main.async {
-                    self.errorMessage = LocalizedStrings.Login.unknownError
-                }
-            }
-        }.resume()
     }
 
     func signInWithGoogle() {
