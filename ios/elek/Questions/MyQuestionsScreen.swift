@@ -71,14 +71,16 @@ class MyQuestionsViewModel: ObservableObject {
         guard !isLoading else { return }
         isLoading = true
 
-        let after = votes.first?.id
-
-        ApiService.shared.getMyVotes(after: after) { result in
+        // The API ignores `after` for my votes and returns the newest page again,
+        // so fetch the newest page and only add the votes that are not listed yet.
+        ApiService.shared.getMyVotes { result in
             self.isLoading = false
             switch result {
-            case let .success(newVotes):
-                if !newVotes.isEmpty {
-                    self.votes.insert(contentsOf: newVotes, at: 0)
+            case let .success(newest):
+                let known = Set(self.votes.map { $0.id })
+                let fresh = newest.filter { !known.contains($0.id) }
+                if !fresh.isEmpty {
+                    self.votes.insert(contentsOf: fresh, at: 0)
                 }
             case let .failure(error):
                 print(error.localizedDescription)
