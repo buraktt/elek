@@ -12,6 +12,9 @@
 #   - api, admin-api, admin: "version" in package.json and package-lock.json.
 #   - ios: MARKETING_VERSION and CURRENT_PROJECT_VERSION in project.pbxproj.
 #   - android: versionName and versionCode in app/build.gradle.kts.
+#   - every product: the VERSION file in its directory (workers/api,
+#     workers/admin-api, admin, ios, android) holds the version (x.y.z, no
+#     build number) and changes with it.
 # For ios and android, every bump (also `build`) raises the build number by
 # one: the stores need a build number higher than every earlier upload.
 #
@@ -102,6 +105,8 @@ for product in api admin-api admin ios android; do
             # The lock file holds the version twice: the root and packages[""].
             perl -0pi -e 's/^(\{\s*"name": "[^"]+",\s*"version": ")[^"]+"/$1$ENV{NEW_VERSION}"/;
                           s/("packages": \{\s*"": \{\s*"name": "[^"]+",\s*"version": ")[^"]+"/$1$ENV{NEW_VERSION}"/' "$pkg/package-lock.json"
+            files+=("$pkg/VERSION")
+            printf '%s\n' "$NEW_VERSION" > "$pkg/VERSION"
             summary="$current -> $NEW_VERSION"
             ;;
         ios)
@@ -113,6 +118,8 @@ for product in api admin-api admin ios android; do
             NEW_BUILD=$((build + 1))
             perl -pi -e 's/^(\s*CURRENT_PROJECT_VERSION = )[^;]+;/$1$ENV{NEW_BUILD};/;
                           s/^(\s*MARKETING_VERSION = )[^;]+;/$1$ENV{NEW_VERSION};/' "$PBXPROJ"
+            files+=("ios/VERSION")
+            printf '%s\n' "$NEW_VERSION" > ios/VERSION
             summary="$current ($build) -> $NEW_VERSION ($NEW_BUILD)"
             ;;
         android)
@@ -124,6 +131,8 @@ for product in api admin-api admin ios android; do
             NEW_BUILD=$((build + 1))
             perl -pi -e 's/^(\s*versionCode = )\d+/$1$ENV{NEW_BUILD}/;
                           s/^(\s*versionName = )"[^"]+"/$1"$ENV{NEW_VERSION}"/' "$GRADLE"
+            files+=("android/VERSION")
+            printf '%s\n' "$NEW_VERSION" > android/VERSION
             summary="$current ($build) -> $NEW_VERSION ($NEW_BUILD)"
             ;;
     esac
