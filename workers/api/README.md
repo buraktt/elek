@@ -42,5 +42,5 @@ npm run deploy      # wrangler deploy --env prod
 ```
 
 Bindings and vars live in `wrangler.jsonc`. Secrets are bound from the
-account Secrets Store (`secrets_store_secrets`, names `<env>_<name>`) and
-written from `secrets/<env>/` by `mise run secrets-sync -- <env>`.
+account Secrets Store (`secrets_store_secrets`, names `ELEK_<ENV>_<NAME>`) and
+set in Cloudflare by the operator; deploys use them as is.

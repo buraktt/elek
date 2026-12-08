@@ -238,6 +238,3 @@ run = "scripts/admin-api-test.sh"
 description = "Seed the local-dev Secrets Store for `mise run dev` (dev-only values)"
 run = "scripts/dev-secrets.sh"
 
-[tasks.secrets-sync]
-description = "Write secrets/<env>/ and secrets/shared/ into the account Secrets Store: mise run secrets-sync -- <staging|prod>"
-run = "scripts/secrets-store-sync.sh"

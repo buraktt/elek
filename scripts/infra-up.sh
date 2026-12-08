@@ -7,8 +7,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)/infra"
 
 # Adopt S3 secrets that already sit in the store but not in the state (for
-# example the `unset` placeholders that scripts/secrets-store-sync.sh used to
-# seed), so apply updates them instead of failing on a duplicate name. A secret
+# example placeholders created by hand), so apply updates them instead of failing on a duplicate name. A secret
 # that does not exist yet is created by apply.
 adopt_s3_secrets() {
   local tfvars="" arg env store prefix names name key id
