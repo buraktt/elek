@@ -100,14 +100,14 @@ describe("removed email login", () => {
 });
 
 describe("loginWithGoogle", () => {
-  it("creates the user in the profile state with the provider name", async () => {
+  it("creates the user in the register state with the provider name", async () => {
     const answer = await loginGoogle({ sub: "g-1", email: "anna@example.com", name: "Anna Example" });
     const userId = await userIdOf(answer);
     const body = answer.body as { refreshToken: string };
     assert.match(body.refreshToken, /^[0-9a-f]{64}$/);
 
     const user = userRow(userId);
-    assert.equal(user.state, "profile");
+    assert.equal(user.state, "register");
     assert.equal(user.name, "Anna Example");
     assert.equal(user.is_active, 1);
     const [identity] = ownedRows("identities", userId);
@@ -205,10 +205,10 @@ describe("account merge by email", () => {
 });
 
 describe("loginWithApple", () => {
-  it("creates the user in the profile state with the name the app sent", async () => {
+  it("creates the user in the register state with the name the app sent", async () => {
     const userId = await userIdOf(await loginApple({ sub: "a-1" }, "Bruno Apple"));
     const user = userRow(userId);
-    assert.equal(user.state, "profile");
+    assert.equal(user.state, "register");
     assert.equal(user.name, "Bruno Apple");
   });
 });

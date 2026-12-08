@@ -56,7 +56,6 @@
 		052F347D2E7BC0E80055C24F /* DeleteAccountScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F347C2E7BC0E80055C24F /* DeleteAccountScreen.swift */; };
 		052F347F2E7BC0E80055C24F /* LoginScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F347E2E7BC0E80055C24F /* LoginScreen.swift */; };
 		052F34832E7BC0E80055C24F /* RegistrationDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34822E7BC0E80055C24F /* RegistrationDetailScreen.swift */; };
-		052F34B12E7BC0E80055C24F /* ProfileSetupScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34B02E7BC0E80055C24F /* ProfileSetupScreen.swift */; };
 		052F34852E7BC0E80055C24F /* ApiError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34842E7BC0E80055C24F /* ApiError.swift */; };
 		052F34872E7BC0E80055C24F /* ApiService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34862E7BC0E80055C24F /* ApiService.swift */; };
 		052F34892E7BC0E80055C24F /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052F34882E7BC0E80055C24F /* Config.swift */; };
@@ -162,7 +161,6 @@
 		052F347C2E7BC0E80055C24F /* DeleteAccountScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountScreen.swift; sourceTree = "<group>"; };
 		052F347E2E7BC0E80055C24F /* LoginScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginScreen.swift; sourceTree = "<group>"; };
 		052F34822E7BC0E80055C24F /* RegistrationDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistrationDetailScreen.swift; sourceTree = "<group>"; };
-		052F34B02E7BC0E80055C24F /* ProfileSetupScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSetupScreen.swift; sourceTree = "<group>"; };
 		052F34842E7BC0E80055C24F /* ApiError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiError.swift; sourceTree = "<group>"; };
 		052F34862E7BC0E80055C24F /* ApiService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiService.swift; sourceTree = "<group>"; };
 		052F34882E7BC0E80055C24F /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
@@ -248,7 +246,6 @@
 			children = (
 				052F347C2E7BC0E80055C24F /* DeleteAccountScreen.swift */,
 				052F347E2E7BC0E80055C24F /* LoginScreen.swift */,
-				052F34B02E7BC0E80055C24F /* ProfileSetupScreen.swift */,
 				052F34822E7BC0E80055C24F /* RegistrationDetailScreen.swift */,
 			);
 			path = Authentication;
@@ -600,7 +597,6 @@
 				052F34752E7BC0E80055C24F /* ChatDetailScreen.swift in Sources */,
 				052F34732E7BC0E80055C24F /* Chat.swift in Sources */,
 				052F34832E7BC0E80055C24F /* RegistrationDetailScreen.swift in Sources */,
-				052F34B12E7BC0E80055C24F /* ProfileSetupScreen.swift in Sources */,
 				0B2C5DA62E75C2B00009831C /* QuestionPreview.swift in Sources */,
 				052F347F2E7BC0E80055C24F /* LoginScreen.swift in Sources */,
 				052F347D2E7BC0E80055C24F /* DeleteAccountScreen.swift in Sources */,

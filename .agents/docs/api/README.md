@@ -63,7 +63,6 @@ schemas, Vectorize indexes, DNS, secrets) belong to `infra/` — see
 | `routes/users.ts` | GET | `/user/me` |
 | `routes/users.ts` | POST | `/user/updateCategories` |
 | `routes/users.ts` | POST | `/user/updateInfo` |
-| `routes/users.ts` | POST | `/user/completeProfile` |
 | `routes/users.ts` | POST | `/user/updateCommunicationSettings` |
 | `routes/users.ts` | POST | `/user/uploadImage` |
 | `routes/users.ts` | POST | `/user/finalizeUploadImage` |

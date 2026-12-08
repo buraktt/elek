@@ -13,7 +13,7 @@
 import type { Env } from "../core.ts";
 import { ksuid, nowMillis } from "../core.ts";
 import { exec, queryOne, type Param } from "../d1.ts";
-import { flag, USER_STATE, userFromRow, type User } from "../rows.ts";
+import { flag, userFromRow, type User } from "../rows.ts";
 
 const COLUMNS =
   "id, is_active, state, name, birthdate, categories, labels, likes, dislikes, comments, chats, " +
@@ -221,19 +221,6 @@ export async function updateInfo(
     state: "categories",
     touch: true,
   });
-}
-
-/**
- * The profile step after the first social login: store the name and, when the
- * user is still in that step, clear the onboarding state. A user in another
- * state keeps it, so a rename never skips an onboarding step.
- */
-export async function completeProfile(env: Env, userId: string, name: string): Promise<User | null> {
-  const user = await updateUser(env, userId, { name, touch: true });
-  if (user === null || user.state !== USER_STATE.profile) {
-    return user;
-  }
-  return updateUser(env, userId, { state: null });
 }
 
 /** The communication settings step (Go `UserRepository.UpdateCommunicationSettings`). */

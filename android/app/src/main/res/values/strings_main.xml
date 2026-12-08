@@ -6,13 +6,6 @@
     <string name="main_login_google_not_configured">Google sign-in is not configured.</string>
     <string name="main_login_google_failed">Failed to get ID token</string>
 
-    <!-- Profile step after the first login (iOS LocalizedStrings.ProfileSetup) -->
-    <string name="main_profile_setup_title">profil</string>
-    <string name="main_profile_setup_subtitle">fotoğrafını ekle, adını istersen değiştir.</string>
-    <string name="main_profile_setup_name_label">kullanıcı adı</string>
-    <string name="main_profile_setup_name_required">Name is required</string>
-    <string name="main_profile_setup_failed">Could not save the profile</string>
-
     <!-- Registration detail (iOS LocalizedStrings.RegistrationDetail) -->
     <string name="main_registration_title">kayıt</string>
     <string name="main_registration_name_label">kullanıcı adı</string>

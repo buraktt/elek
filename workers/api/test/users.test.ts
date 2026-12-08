@@ -588,36 +588,6 @@ describe("GET /user/{id}", () => {
   });
 });
 
-describe("POST /user/completeProfile", () => {
-  it("stores the trimmed name and ends the profile state", async () => {
-    const dora = (await createUser(env, { isActive: true, name: "Dora G", state: "profile" })).id;
-    const answer = await app.call("POST", "/user/completeProfile", { userId: dora, body: { name: "  Dora Green " } });
-    assert.equal(answer.status, 200);
-    const body = answer.body as Record<string, unknown>;
-    assert.equal(body.name, "Dora Green");
-    assert.equal(Object.hasOwn(body, "state"), false);
-    assert.equal(userOf(dora).name, "Dora Green");
-    assert.equal(userOf(dora).state, null);
-  });
-
-  it("keeps another onboarding state", async () => {
-    const fred = (await createUser(env, { isActive: true, name: "Fred", state: "categories" })).id;
-    const answer = await app.call("POST", "/user/completeProfile", { userId: fred, body: { name: "Fred B" } });
-    assert.equal(answer.status, 200);
-    assert.equal(userOf(fred).state, "categories");
-  });
-
-  it("rejects an empty or too long name", async () => {
-    const gina = (await createUser(env, { isActive: true, name: "Gina", state: "profile" })).id;
-    for (const name of ["", "   ", "x".repeat(61), 5]) {
-      const answer = await app.call("POST", "/user/completeProfile", { userId: gina, body: { name } });
-      assert.equal(answer.status, 400);
-      assert.equal(errorCodeOf(answer), "INVALID_NAME");
-    }
-    assert.equal(userOf(gina).state, "profile");
-  });
-});
-
 describe("DELETE /user/deleteAccount", () => {
   it("removes the user's owned rows and keeps the other users' rows", async () => {
     const erik = await registerUser("erik@users.test");

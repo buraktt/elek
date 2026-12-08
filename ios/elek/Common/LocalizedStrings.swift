@@ -3,6 +3,22 @@ import Foundation
 enum LocalizedStrings {
     enum Login {
         static let welcome = "elek"
+        static let googleSignIn = "Google ile giriş yap"
+        static let termsPrefix = "Giriş yaparak "
+        static let termsLink = "kullanım koşullarını"
+        static let termsSuffix = " kabul etmiş olursunuz."
+    }
+
+    enum Terms {
+        static let title = "kullanım koşulları"
+        static let close = "kapat"
+        static let sections: [(title: String, body: String)] = [
+            ("Kabul", "elek uygulamasını kullanarak bu kullanım koşullarını kabul etmiş olursunuz. Koşulları kabul etmiyorsanız uygulamayı kullanmayın."),
+            ("Hesap", "Hesabınızın güvenliğinden siz sorumlusunuz. Apple veya Google ile giriş yapmanız hesabınızın bu sağlayıcılar üzerinden doğrulanmasını sağlar."),
+            ("İçerik", "Paylaştığınız içeriklerden siz sorumlusunuz. Hakaret, nefret söylemi veya yasa dışı içerik paylaşılamaz; bu tür içerikler kaldırılabilir."),
+            ("Hesabın sonlandırılması", "Hesabınızı dilediğiniz zaman uygulama içinden silebilirsiniz. Koşulları ihlal eden hesaplar askıya alınabilir veya kapatılabilir."),
+            ("Değişiklikler", "Bu koşullar zaman zaman güncellenebilir. Güncel koşullar bu ekranda yayınlanır."),
+        ]
     }
 
     enum Home {
@@ -39,11 +55,6 @@ enum LocalizedStrings {
         static let confirmTitle = "Confirm Deletion"
         static let confirmMessage = "Are you sure you want to delete your account? This action is irreversible."
         static let confirmDelete = "Delete"
-    }
-
-    enum ProfileSetup {
-        static let title = "profil"
-        static let subtitle = "fotoğrafını ekle, adını istersen değiştir."
     }
 
     enum RegistrationDetail {

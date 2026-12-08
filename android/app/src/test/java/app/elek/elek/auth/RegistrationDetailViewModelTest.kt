@@ -6,6 +6,7 @@ import app.elek.elek.data.User
 import app.elek.elek.data.UserStore
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
@@ -13,6 +14,7 @@ import java.util.Calendar
 import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -30,7 +32,10 @@ class RegistrationDetailViewModelTest {
     private val now = Calendar.getInstance().apply { set(2024, Calendar.JUNE, 15, 10, 0, 0) }.timeInMillis
 
     @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        every { userStore.user } returns MutableStateFlow(null)
+    }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
@@ -45,6 +50,15 @@ class RegistrationDetailViewModelTest {
     @Test
     fun formIsInvalidInitially() {
         assertFalse(viewModel().state.value.isFormValid)
+    }
+
+    @Test
+    fun nameStartsAsTheProviderName() {
+        every { userStore.user } returns MutableStateFlow(User(id = "1", name = "Anna Example", state = "register"))
+        val state = viewModel().state.value
+        assertEquals("Anna Example", state.name)
+        assertEquals(null, state.errorMessage)
+        assertFalse(state.isFormValid)
     }
 
     @Test
