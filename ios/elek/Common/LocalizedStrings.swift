@@ -31,6 +31,9 @@ enum LocalizedStrings {
         static let selectFromLibrary = "arşivden seç"
         static let removePhoto = "bunu sil"
         static let imageResolutionTooLow = "çok küçük bir fotoğraf seçtin."
+        static let uploadFailed = "fotoğraf yüklenemedi. lütfen tekrar dene."
+        static let cameraUnavailable = "kamera kullanılamıyor."
+        static let ok = "tamam"
     }
 
     struct CategorySelection {}
