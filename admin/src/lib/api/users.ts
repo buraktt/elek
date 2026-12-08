@@ -88,6 +88,17 @@ export async function updateUser(userId: string, payload: any) {
   return res.json();
 }
 
+export async function deleteUser(userId: string) {
+  const res = await fetchWithAuth(`/api/user/${userId}`, { method: "DELETE" });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || "Failed to delete user");
+  }
+
+  return res.json();
+}
+
 export async function fetchUserIdentities(userId: string): Promise<Identity[]> {
   const res = await fetchWithAuth(`/api/user/${userId}/identities`);
   if (!res.ok) throw new Error("Failed to fetch user identities");

@@ -9,6 +9,12 @@
  * come from the control-plane `admin_users` row whose email matches the user's
  * `email` identity (empty array when there is none). The role filter is turned
  * into the matching email list up front so paging stays in SQL.
+ *
+ * `DELETE /api/user/<id>` removes the user and everything the user owns, the
+ * same rows `deleteUserRows` removes for the app's own `deleteAccount`
+ * (workers/api/src/data/users.ts). Keep the two lists equal. Unlike
+ * `deleteAccount` it does not delete bucket objects or revoke Sign in with
+ * Apple: this Worker has no access to either.
  */
 import type { Env } from "./env.ts";
 import type { Param, Row } from "./d1.ts";
@@ -169,6 +175,42 @@ export function mapIdentity(row: Row): IdentityItem {
 
 async function findUser(env: Env, userId: string): Promise<Row | null> {
   return queryOne<Row>(env, `SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, [userId]);
+}
+
+/**
+ * Delete a user and every row that belongs to the user in one D1 batch (a
+ * transaction). Chats and messages of other participants are kept; only the
+ * messages the user sent are removed, as in the API Worker.
+ */
+export async function deleteUserRows(env: Env, userId: string): Promise<void> {
+  const owned: ReadonlyArray<readonly [table: string, column: string]> = [
+    ["messages", "sender_id"],
+    ["comments", "created_by"],
+    ["votes", "user_id"],
+    ["reactions", "user_id"],
+    ["followings", "user_id"],
+    ["blocked_users", "user_id"],
+    ["badges", "user_id"],
+    ["images", "created_by"],
+    ["device_tokens", "user_id"],
+    ["refresh_tokens", "user_id"],
+    ["identities", "user_id"],
+  ];
+  const statements = owned.map(([table, column]) =>
+    env.DATA_DB.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(userId),
+  );
+  statements.push(
+    env.DATA_DB.prepare("DELETE FROM followings WHERE parent_id = ?").bind(userId),
+    env.DATA_DB.prepare("DELETE FROM blocked_users WHERE blocked_user_id = ?").bind(userId),
+    env.DATA_DB
+      .prepare(
+        "DELETE FROM feed_items WHERE EXISTS " +
+          "(SELECT 1 FROM json_each(feed_items.users) WHERE json_each.value = ?)",
+      )
+      .bind(userId),
+    env.DATA_DB.prepare("DELETE FROM users WHERE id = ?").bind(userId),
+  );
+  await env.DATA_DB.batch(statements);
 }
 
 async function updateUser(
@@ -345,6 +387,19 @@ export function register(router: Router): void {
         return notFound("User not found");
       }
       return jsonResponse(mapUserDetail(updated));
+    }),
+  );
+
+  router.delete(
+    "/api/user/:userId",
+    withPermission("users.delete", async (ctx) => {
+      const userId = ctx.params.userId ?? "";
+      const found = await findUser(ctx.env, userId);
+      if (found === null) {
+        return notFound("User not found");
+      }
+      await deleteUserRows(ctx.env, userId);
+      return jsonResponse({ success: true });
     }),
   );
 
