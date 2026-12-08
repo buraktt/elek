@@ -111,13 +111,10 @@ struct ContentView: View {
                     navigationState.chatIdToNavigate = nil
                 }
 
-                // Do NOT request notification permission automatically after login/launch.
-                // Permission should only be requested when the user explicitly enables notifications
-                // (for example from CommunicationSettingsScreen). We still perform harmless checks
-                // and try to register the device if a token is already available.
+                // Ask for notification permission after login (the system prompt only appears while the
+                // status is undetermined) and register the device token with the API.
                 NotificationManager.shared.checkFirebaseConfiguration()
-                // NotificationManager.shared.debugTokenRetrieval()
-                NotificationManager.shared.registerDevice()
+                NotificationManager.shared.requestPermissionAndRegister()
             case let .failure(error):
                 if let nsError = error as NSError?, nsError.domain == "ApiService", nsError.code == 401 {
                     userStore.user = nil

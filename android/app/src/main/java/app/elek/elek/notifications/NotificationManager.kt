@@ -25,8 +25,8 @@ import kotlinx.coroutines.tasks.await
  * FCM token handling and device registration (iOS `NotificationManager`).
  *
  * Firebase only works when `android/app/google-services.json` was present at build time;
- * otherwise every method is a no-op. The permission prompt is never shown automatically:
- * the UI asks for it (see CommunicationSettingsScreen) and then calls [onPermissionResult].
+ * otherwise every method is a no-op. The permission prompt is shown by the UI after login
+ * (see ElekApp `NotificationPermissionEffect`) or from CommunicationSettingsScreen; both call [onPermissionResult].
  */
 class NotificationManager(
     private val context: Context,

@@ -27,6 +27,7 @@ import { json, type Ctx, type Router } from "../http.ts";
 import type { Comment } from "../rows.ts";
 import { publicObjectUrl } from "../services.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
+import { publishFeedItem } from "../data/feeds.ts";
 import { findVote } from "../data/votes.ts";
 import {
   COMMENT_PAGE_SIZE,
@@ -95,6 +96,16 @@ async function create(ctx: Ctx): Promise<Response> {
     await incrementCommentCount(ctx.env, commentType, parent);
   } catch {
     // The Go service logged a failed counter update and answered the comment.
+  }
+
+  if (commentType === QUESTION_TYPE) {
+    await publishFeedItem(ctx.env, {
+      type: "comment",
+      entities: [ctx.userId, parent],
+      users: [ctx.userId],
+      question: parent,
+      comment: comment.id,
+    });
   }
 
   return json(commentResponse(comment, storedImage.length === 0 ? "" : publicObjectUrl(ctx.env, storedImage)), 201);

@@ -239,8 +239,12 @@ struct LoginScreen: View {
                 }
                 return
             }
-            // Send the identity token and authorization code to the backend
-            loginWithApple(idToken: identityTokenString, authorizationCode: authorizationCodeString)
+            // Apple only returns the name on the first authorization, and not in the ID token
+            let fullName = appleIDCredential.fullName.map {
+                PersonNameComponentsFormatter().string(from: $0).trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            // Send the identity token, authorization code and name to the backend
+            loginWithApple(idToken: identityTokenString, authorizationCode: authorizationCodeString, fullName: fullName)
         default:
             DispatchQueue.main.async {
                 self.errorMessage = "Unexpected authorization result"
@@ -248,8 +252,8 @@ struct LoginScreen: View {
         }
     }
 
-    func loginWithApple(idToken: String, authorizationCode: String) {
-        ApiService.shared.loginWithApple(idToken: idToken, authorizationCode: authorizationCode) { result in
+    func loginWithApple(idToken: String, authorizationCode: String, fullName: String?) {
+        ApiService.shared.loginWithApple(idToken: idToken, authorizationCode: authorizationCode, fullName: fullName) { result in
             DispatchQueue.main.async {
                 switch result {
                 case let .success(loginResponse):

@@ -16,8 +16,8 @@
  *
  * Deviations from the Go API, all documented where they happen:
  * - the Go service updated the Redis vote counter and the feed in goroutines; a
- *   Worker has none, so those side effects are dropped (no Redis, and the feed
- *   table belongs to another route module);
+ *   Worker has no Redis, so the counter is dropped. The "vote" feed item is
+ *   written inline (data/feeds.ts publishFeedItem) for a new or changed answer;
  * - the Go handler ignored the `after` parameter of getMyVotes and this port
  *   keeps it: the id of the newest vote is not a usable cursor there, the
  *   clients send `after` and get the newest page again;
@@ -35,6 +35,7 @@ import { ageFromBirthdate } from "../rows.ts";
 import { readUsers } from "../data/users-read.ts";
 import { similarityPercentage, visibleProfileImage } from "./users.ts";
 import { choicesOf, saveVote, votesOf, votersOf, type VoteChoice } from "../data/votes.ts";
+import { publishFeedItem } from "../data/feeds.ts";
 import { readQuestions } from "../data/questions.ts";
 import { requestBody } from "./auth.ts";
 
@@ -114,7 +115,17 @@ async function saveVoteRoute(ctx: Ctx): Promise<Response> {
     throw new ApiError(401, "Unauthorized");
   }
 
-  await saveVote(ctx.env, ctx.userId, questionId, choiceId);
+  const { previous } = await saveVote(ctx.env, ctx.userId, questionId, choiceId);
+  // A skip and a repeated choice are not activity; a new or changed answer is.
+  if (choiceId.length > 0 && (previous?.choice ?? "") !== choiceId) {
+    await publishFeedItem(ctx.env, {
+      type: "vote",
+      entities: [ctx.userId, questionId],
+      users: [ctx.userId],
+      question: questionId,
+      choice: choiceId,
+    });
+  }
   // The Go handler wrote the status only: 200 with an empty body.
   return new Response(null, { status: 200 });
 }

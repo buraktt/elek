@@ -40,7 +40,7 @@ Files to inspect:
 
 - Important methods (non-exhaustive):
   - `fetchUser(completion:)`
-  - `loginWithGoogle(idToken:completion:)`, `loginWithApple(idToken:authorizationCode:completion:)`
+  - `loginWithGoogle(idToken:completion:)`, `loginWithApple(idToken:authorizationCode:fullName:completion:)`
   - `registerDevice(deviceToken:deviceId:platform:completion:)`, `unregisterDevice(deviceId:completion:)`
   - `getFeed`, `getNextQuestion`, `getQuestion`, `saveVote`
   - `createReaction`, `getComments`, `createComment`

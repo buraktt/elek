@@ -58,6 +58,23 @@ function insertFeedItem(item: {
   });
 }
 
+/**
+ * A following row seeded directly: the follow route now also writes a feed item,
+ * which would add rows to the fixed set these tests page over (the route's feed
+ * item is covered by feed-production.test.ts).
+ */
+let followingSeq = 0;
+function seedFollowing(userId: string, type: string, parent: string): void {
+  followingSeq += 1;
+  world.insert("followings", {
+    id: `seed-following-${followingSeq}`,
+    user_id: userId,
+    type,
+    parent_id: parent,
+    created_at: Date.now(),
+  });
+}
+
 before(() => {
   insertUser(world, { id: MIA, name: "Mia" });
   insertUser(world, {
@@ -173,11 +190,7 @@ describe("GET /feed/list", () => {
   });
 
   it("adds the items of a followed user", async () => {
-    const followed = await app.call("POST", "/following/follow", {
-      userId: MIA,
-      body: { type: "user", parent: NILS },
-    });
-    assert.equal(followed.status, 204);
+    seedFollowing(MIA, "user", NILS);
 
     const answer = await app.call("GET", "/feed/list", { userId: MIA });
     const items = answer.body as Array<Record<string, unknown>>;
@@ -198,11 +211,7 @@ describe("GET /feed/list", () => {
   });
 
   it("resolves a comment item to the comment text", async () => {
-    const followed = await app.call("POST", "/following/follow", {
-      userId: MIA,
-      body: { type: "question", parent: "feed-question" },
-    });
-    assert.equal(followed.status, 204);
+    seedFollowing(MIA, "question", "feed-question");
 
     const answer = await app.call("GET", "/feed/list", { userId: MIA });
     const items = answer.body as Array<Record<string, unknown>>;

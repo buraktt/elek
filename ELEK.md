@@ -58,7 +58,8 @@ per `(provider, identity value)` pair; the providers are `email`, `google` and
 - `POST /user/loginWithGoogle` and `POST /user/loginWithApple` verify the OIDC ID
   token against the provider's JWKS, issuer and audience. The subject is the
   identity value. A first social login creates an active user with the token's
-  name and **no onboarding state**; the identity keeps the token claims in
+  name (Apple: the optional `fullName` body field, since Apple's ID token has no
+  name) and **no onboarding state**; the identity keeps the token claims in
   `identities.data`. Apple's `authorizationCode` is accepted but not exchanged:
   the Worker has no Apple client-secret key binding.
 - Registration is idempotent in effect: an address that already has an identity
