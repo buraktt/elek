@@ -43,7 +43,12 @@ class FeedViewModel: ObservableObject {
             switch result {
             case let .success(newItems):
                 if newItems.isEmpty {
-                    self.canLoadMore = false
+                    // An empty first page must not stop later loads: the feed is
+                    // empty until the user's first activity, and the screen loads
+                    // again when it reappears. Only the end of the list stops paging.
+                    if before != nil {
+                        self.canLoadMore = false
+                    }
                     return
                 }
                 if before == nil {
