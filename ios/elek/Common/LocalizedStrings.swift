@@ -69,6 +69,7 @@ enum LocalizedStrings {
         static let pis = "pis"
         static let notVotedMessage = "bu soruyu yanitlamadin"
         static let answerButton = "yanitla"
+        static let noAnsweredQuestion = "henüz bir soru yanıtlamadın."
     }
 
     enum Comments {
