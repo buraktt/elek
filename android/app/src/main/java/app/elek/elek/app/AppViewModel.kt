@@ -84,7 +84,7 @@ class AppViewModel(
                 val user = api.fetchUser()
                 userStore.setUser(user)
                 _state.value = AppState.LoggedIn(user)
-                // Permission is requested only from the communication settings, never here; registering is harmless.
+                // The permission prompt comes from ElekApp (NotificationPermissionEffect); when it is already granted, register now.
                 if (notificationManager.hasPermission()) notificationManager.refreshToken()
             } catch (e: CancellationException) {
                 throw e

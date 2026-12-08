@@ -1,10 +1,17 @@
 package app.elek.elek.app
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -65,12 +72,36 @@ private fun AppRoot() {
 
         AppState.LoadingUser -> LoadingView()
 
-        is AppState.LoggedIn -> when (current.user.state.orEmpty()) {
-            "register" -> RegistrationDetailScreen()
-            "categories" -> OnboardingStep { nav -> CategorySelectionScreen(isOnboarding = true, nav = nav) }
-            "communicationPreferences" -> OnboardingStep { nav -> CommunicationSettingsScreen(isOnboarding = true, nav = nav) }
-            "" -> MainNavHost(onLoggedOut = viewModel::onLoggedOut)
-            else -> LoadingView()
+        is AppState.LoggedIn -> {
+            NotificationPermissionEffect()
+            when (current.user.state.orEmpty()) {
+                "register" -> RegistrationDetailScreen()
+                "categories" -> OnboardingStep { nav -> CategorySelectionScreen(isOnboarding = true, nav = nav) }
+                "communicationPreferences" -> OnboardingStep { nav -> CommunicationSettingsScreen(isOnboarding = true, nav = nav) }
+                "" -> MainNavHost(onLoggedOut = viewModel::onLoggedOut)
+                else -> LoadingView()
+            }
+        }
+    }
+}
+
+/**
+ * Asks for the notification permission once after login (Android 13+) and registers the device token
+ * when it is granted (iOS `NotificationManager.requestPermissionAndRegister`). Below Android 13, or when
+ * the permission is already granted, the token is registered by [AppViewModel] after the user loaded.
+ */
+@Composable
+private fun NotificationPermissionEffect() {
+    val notifications = LocalAppContainer.current.notificationManager
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notifications.onPermissionResult(granted)
+    }
+    LaunchedEffect(Unit) {
+        if (asked) return@LaunchedEffect
+        asked = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && notifications.needsRuntimePermission()) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }
