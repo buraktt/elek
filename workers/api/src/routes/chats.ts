@@ -148,8 +148,9 @@ async function notifyChatMessage(env: Env, chat: Chat, senderId: string, content
           tokens.map(async (device) => {
             try {
               await sendPush(env, { token: device.token, title: sender?.name ?? "", body: content, data });
-            } catch {
-              // Best effort: FCM refusing one token must not fail the message.
+            } catch (error) {
+              // Best effort: FCM refusing one token must not fail the message, but leave a trace.
+              console.warn(`push to ${device.platform} device failed`, error);
             }
           }),
         );

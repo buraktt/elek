@@ -236,10 +236,18 @@ export interface PushMessage {
 export async function sendPush(env: Env, message: PushMessage): Promise<void> {
   const raw = env.FCM_SERVICE_ACCOUNT_JSON;
   if (raw === undefined || raw.length === 0) {
+    console.warn("push skipped: FCM_SERVICE_ACCOUNT_JSON is not set in the Secrets Store");
     return;
   }
-  const account = JSON.parse(raw) as { client_email?: string; private_key?: string; project_id?: string };
+  let account: { client_email?: string; private_key?: string; project_id?: string };
+  try {
+    account = JSON.parse(raw) as typeof account;
+  } catch {
+    console.warn("push skipped: FCM_SERVICE_ACCOUNT_JSON is not valid JSON");
+    return;
+  }
   if (account.client_email === undefined || account.private_key === undefined || account.project_id === undefined) {
+    console.warn("push skipped: FCM_SERVICE_ACCOUNT_JSON lacks client_email, private_key or project_id");
     return;
   }
   const oauthToken = await fcmToken(account.client_email, account.private_key);
@@ -251,11 +259,15 @@ export async function sendPush(env: Env, message: PushMessage): Promise<void> {
         token: message.token,
         notification: { title: message.title, body: message.body },
         data: message.data ?? {},
+        // mutable-content lets the iOS NotificationService extension attach the sender image.
+        apns: { headers: { "apns-priority": "10" }, payload: { aps: { sound: "default", "mutable-content": 1 } } },
+        android: { priority: "HIGH", notification: { channel_id: "elek_default" } },
       },
     }),
   });
   if (!response.ok) {
-    throw new ApiError(502, `fcm: status ${response.status}`);
+    const detail = (await response.text().catch(() => "")).slice(0, 500);
+    throw new ApiError(502, `fcm: status ${response.status} ${detail}`);
   }
 }
 
@@ -296,7 +308,8 @@ async function fcmToken(clientEmail: string, privateKeyPem: string): Promise<str
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
   });
   if (!response.ok) {
-    throw new ApiError(502, `fcm: token exchange failed with status ${response.status}`);
+    const detail = (await response.text().catch(() => "")).slice(0, 500);
+    throw new ApiError(502, `fcm: token exchange failed with status ${response.status} ${detail}`);
   }
   const body = (await response.json()) as { access_token?: string };
   return body.access_token ?? "";
