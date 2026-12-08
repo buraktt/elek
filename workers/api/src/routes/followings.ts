@@ -30,6 +30,7 @@
 import { ApiError } from "../core.ts";
 import { json, type Ctx, type Router } from "../http.ts";
 import { ageFromBirthdate } from "../rows.ts";
+import { publishFeedItem } from "../data/feeds.ts";
 import { findQuestion } from "../data/questions.ts";
 import { readUsers } from "../data/users-read.ts";
 import {
@@ -64,6 +65,12 @@ async function followRoute(ctx: Ctx): Promise<Response> {
   } catch {
     throw new ApiError(500, "failed to follow", { code: "FAILED_TO_FOLLOW" });
   }
+  await publishFeedItem(ctx.env, {
+    type: "following",
+    entities: [ctx.userId, parent],
+    users: type === FOLLOWING_TYPE_QUESTION ? [ctx.userId] : [ctx.userId, parent],
+    ...(type === FOLLOWING_TYPE_QUESTION ? { question: parent } : { meta: { followerId: ctx.userId } }),
+  });
   return new Response(null, { status: 204 });
 }
 

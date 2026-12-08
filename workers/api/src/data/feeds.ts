@@ -5,8 +5,8 @@
  * A page is one query over `feed_items`: the items whose entities include one of
  * the wanted ids, paged by item id.
  */
-import type { Env } from "../core.ts";
-import { queryAll, queryOne, type Param, type Row } from "../d1.ts";
+import { ksuid, nowMillis, type Env } from "../core.ts";
+import { exec, queryAll, queryOne, type Param, type Row } from "../d1.ts";
 import { feedItemFromRow, type FeedItem } from "../rows.ts";
 
 /** The page size the Go feed handler passed (10 items). */
@@ -70,4 +70,45 @@ export async function feedCountAfter(env: Env, entities: string[], after: string
     [wanted, after],
   );
   return row === null ? 0 : Number(row.count);
+}
+
+/** What a producer hands to {@link publishFeedItem}. */
+export interface NewFeedItem {
+  type: "vote" | "comment" | "following" | "badge";
+  /** Ids whose feed shows the item: the acting user plus what the item concerns. */
+  entities: string[];
+  /** The users the item shows (the acting user first). */
+  users: string[];
+  question?: string;
+  choice?: string;
+  comment?: string;
+  meta?: Record<string, unknown>;
+}
+
+/**
+ * Write one feed item (the Go async consumer's job, done inline because the
+ * Worker has no queue). Best effort, like the Go goroutines: a failed feed write
+ * is logged and never fails the request that caused it.
+ */
+export async function publishFeedItem(env: Env, item: NewFeedItem): Promise<void> {
+  try {
+    const entities = [...new Set(item.entities.filter((entity) => entity.length > 0))];
+    await exec(
+      env,
+      "INSERT INTO feed_items (id, type, entities, users, question, choice, comment, meta, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [
+        ksuid(),
+        item.type,
+        JSON.stringify(entities),
+        JSON.stringify(item.users.filter((user) => user.length > 0)),
+        item.question ?? null,
+        item.choice ?? null,
+        item.comment ?? null,
+        JSON.stringify(item.meta ?? {}),
+        nowMillis(),
+      ],
+    );
+  } catch (error) {
+    console.error(`feeds: publish ${item.type}:`, error instanceof Error ? error.message : String(error));
+  }
 }

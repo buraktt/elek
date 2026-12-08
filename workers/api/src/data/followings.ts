@@ -6,10 +6,9 @@
  * route (`data/users-read.ts`, `data/questions.ts findQuestion`).
  *
  * Deviations from the Go code, documented where they happen:
- * - the service published a "following" feed item and dropped the Redis
- *   `followed_ids` cache in goroutines. There is no event pipeline (see
- *   data/feeds.ts) and no Redis, so both are dropped; the list is read from the
- *   table every time;
+ * - the service dropped the Redis `followed_ids` cache in a goroutine. There is
+ *   no Redis, so the list is read from the table every time. The "following"
+ *   feed item is written by the route (routes/followings.ts);
  * - the Go aggregation filtered `_id` by the cursor *and* sorted by `createdAt`.
  *   The rows of one user are a short personal list, so the same order is produced
  *   in the Worker: the cursor and the page are applied to the rows of one query.
