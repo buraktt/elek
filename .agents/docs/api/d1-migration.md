@@ -26,7 +26,7 @@ Every table of `migrations/d1/NNNN_data*.sql` is in use by the Worker; `0001_dat
 | Collection | Table | Owner column and notes |
 | --- | --- | --- |
 | users | `users` | `id`; profile image URL and age are computed in the Worker |
-| identities | `identities` | `user_id`; unique `(provider, identity)`; password is `pbkdf2-sha256$...` |
+| identities | `identities` | `user_id`; unique `(provider, identity)`; `password` is unused (no password login) |
 | refresh_tokens | `refresh_tokens` | `user_id`; only the sha256 of the token is stored |
 | categories | `categories` | shared; unique `label` |
 | questions | `questions` | `created_by`; counters denormalized; `target_label` is the single product label that restricts recipients |
@@ -85,9 +85,8 @@ No Worker equivalent yet; each is marked with a comment at the call site.
   NSFW check; finalizeUploadImage now stores the upload without them.
 - **Rate limiting / Sentry.** The Redis limiter and Sentry middleware are not
   ported; the Worker has no counter store and no error reporting yet.
-- **Password hashes.** Identities are re-hashed as `pbkdf2-sha256` (100k, Workers cap). Legacy
-  bcrypt hashes from Mongo do not verify in a Worker (no blowfish), so those
-  users must reset their password.
+- **Passwords.** Email/password login is removed; legacy email identities keep their
+  hash column but cannot log in and only take part in the merge by email.
 - **Daily vote gate.** D1 derives the count from `votes.created_at` rows of the
   last 24 hours. A repeated vote for the same choice does not add a row, so it
   does not advance the Go Redis counter; every distinct vote does.

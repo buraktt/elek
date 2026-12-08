@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Login (iOS LocalizedStrings.Login, LoginScreen, PasswordModal) -->
+    <!-- Login (iOS LocalizedStrings.Login, LoginScreen) -->
     <string name="main_login_welcome">elek</string>
-    <string name="main_login_email_placeholder">e-posta</string>
-    <string name="main_login_register_button">gir / katıl</string>
-    <string name="main_login_empty_email_error">e-posta boş olamaz.</string>
     <string name="main_login_google_button">Sign in with Google</string>
     <string name="main_login_google_not_configured">Google sign-in is not configured.</string>
     <string name="main_login_google_failed">Failed to get ID token</string>
-    <string name="main_login_password_title">Enter Your Password</string>
-    <string name="main_login_password_hint">Password</string>
-    <string name="main_login_password_submit">Submit</string>
+
+    <!-- Profile step after the first login (iOS LocalizedStrings.ProfileSetup) -->
+    <string name="main_profile_setup_title">profil</string>
+    <string name="main_profile_setup_subtitle">fotoğrafını ekle, adını istersen değiştir.</string>
+    <string name="main_profile_setup_name_label">kullanıcı adı</string>
+    <string name="main_profile_setup_name_required">Name is required</string>
+    <string name="main_profile_setup_failed">Could not save the profile</string>
 
     <!-- Registration detail (iOS LocalizedStrings.RegistrationDetail) -->
     <string name="main_registration_title">kayıt</string>

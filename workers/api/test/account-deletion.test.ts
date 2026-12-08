@@ -7,7 +7,8 @@
  */
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
-import { verifyAccessToken } from "../src/auth.ts";
+import { createIdentity } from "../src/data/identities.ts";
+import { createUser } from "../src/data/users.ts";
 import { bytesToBase64, bytesToBase64Url } from "../src/core.ts";
 import type { Env } from "../src/core.ts";
 import { registerAuth } from "../src/routes/auth.ts";
@@ -75,8 +76,9 @@ function formOf(init: RequestInit | undefined): URLSearchParams {
 }
 
 async function signInUser(): Promise<string> {
-  const answer = await app.call("POST", "/user/register", { body: { email: "erik@deletion.test" } });
-  return verifyAccessToken(env, (answer.body as { accessToken: string }).accessToken);
+  const user = await createUser(env, { isActive: true, state: "register" });
+  await createIdentity(env, { provider: "email", identity: "erik@deletion.test", user: user.id });
+  return user.id;
 }
 
 function addAppleIdentity(userId: string, data: Record<string, unknown>): void {

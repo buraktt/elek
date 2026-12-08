@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -20,6 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.elek.elek.auth.LoginScreen
+import app.elek.elek.auth.ProfileSetupScreen
 import app.elek.elek.auth.RegistrationDetailScreen
 import app.elek.elek.chat.ChatDetailScreen
 import app.elek.elek.comments.CommentsScreen
@@ -34,7 +35,6 @@ import app.elek.elek.onboarding.CommunicationSettingsScreen
 import app.elek.elek.profile.BadgeDetailScreen
 import app.elek.elek.profile.BadgesScreen
 import app.elek.elek.profile.BlockedUsersScreen
-import app.elek.elek.profile.ChangePasswordScreen
 import app.elek.elek.profile.DeleteAccountScreen
 import app.elek.elek.profile.FollowingScreen
 import app.elek.elek.profile.ProfileScreen
@@ -75,6 +75,7 @@ private fun AppRoot() {
         is AppState.LoggedIn -> {
             NotificationPermissionEffect()
             when (current.user.state.orEmpty()) {
+                "profile" -> ProfileSetupScreen()
                 "register" -> RegistrationDetailScreen()
                 "categories" -> OnboardingStep { nav -> CategorySelectionScreen(isOnboarding = true, nav = nav) }
                 "communicationPreferences" -> OnboardingStep { nav -> CommunicationSettingsScreen(isOnboarding = true, nav = nav) }
@@ -179,7 +180,6 @@ private fun MainNavHost(onLoggedOut: () -> Unit) {
         composable(Routes.CATEGORIES) { CategorySelectionScreen(isOnboarding = false, nav = nav) }
         composable(Routes.COMMUNICATION_SETTINGS) { CommunicationSettingsScreen(isOnboarding = false, nav = nav) }
         composable(Routes.BLOCKED_USERS) { BlockedUsersScreen(nav) }
-        composable(Routes.CHANGE_PASSWORD) { ChangePasswordScreen(nav) }
         composable(Routes.DELETE_ACCOUNT) { DeleteAccountScreen(onLoggedOut = onLoggedOut, nav = nav) }
     }
 }

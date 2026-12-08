@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
-import { verifyAccessToken } from "../src/auth.ts";
+import { createUser } from "../src/data/users.ts";
 import type { Env } from "../src/core.ts";
 import { registerAuth } from "../src/routes/auth.ts";
 import { registerUsers } from "../src/routes/users.ts";
@@ -48,9 +48,8 @@ async function setup(images: ImagesBinding | undefined): Promise<{ app: TestRout
   const app = new TestRouter(env);
   registerAuth(app.router);
   registerUsers(app.router);
-  const answer = await app.call("POST", "/user/register", { body: { email: "thumb@example.test" } });
-  const userId = await verifyAccessToken(env, (answer.body as { accessToken: string }).accessToken);
-  return { app, userId };
+  const user = await createUser(env, { isActive: true, state: "register" });
+  return { app, userId: user.id };
 }
 
 describe("thumbnailKey", () => {

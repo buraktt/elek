@@ -1,0 +1,17 @@
+meta {
+  name: complete profile
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{API_URL}}/user/completeProfile
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Test"
+  }
+}

@@ -18,7 +18,6 @@ object Routes {
     const val CATEGORIES = "categories"
     const val COMMUNICATION_SETTINGS = "communicationSettings"
     const val BLOCKED_USERS = "blockedUsers"
-    const val CHANGE_PASSWORD = "changePassword"
     const val DELETE_ACCOUNT = "deleteAccount"
 }
 
@@ -52,8 +51,6 @@ class AppNavigator(private val controller: NavHostController) {
     fun toCommunicationSettings() = go(Routes.COMMUNICATION_SETTINGS)
 
     fun toBlockedUsers() = go(Routes.BLOCKED_USERS)
-
-    fun toChangePassword() = go(Routes.CHANGE_PASSWORD)
 
     fun toDeleteAccount() = go(Routes.DELETE_ACCOUNT)
 

@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HelpOutline
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.People
@@ -184,13 +183,6 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                         title = stringResource(R.string.profile_account_blocked_users),
                         tone = ElekColors.Peach,
                         onClick = nav::toBlockedUsers
-                    )
-                    MenuDivider()
-                    MenuRow(
-                        icon = Icons.Filled.Lock,
-                        title = stringResource(R.string.profile_account_change_password),
-                        tone = ElekColors.Lilac,
-                        onClick = nav::toChangePassword
                     )
                     MenuDivider()
                     MenuRow(
@@ -364,7 +356,7 @@ private fun MenuDivider() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PhotoSourceSheet(
+internal fun PhotoSourceSheet(
     canRemove: Boolean,
     onDismiss: () -> Unit,
     onTake: () -> Unit,
