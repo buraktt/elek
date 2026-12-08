@@ -15,17 +15,38 @@ import type { Bindings, Env, Secrets, Vars } from "./core.ts";
 // code keeps treating the value as unset.
 const UNSET = "unset";
 
-async function optional(name: string, binding: SecretsStoreSecret): Promise<string | undefined> {
+/** Why an optional secret came back unset, by secret name. Never holds a value. */
+type Problems = Record<string, string>;
+
+async function optional(
+  name: string,
+  binding: SecretsStoreSecret | undefined,
+  problems: Problems,
+): Promise<string | undefined> {
+  if (binding === undefined) {
+    problems[name] = "no Secrets Store binding in this deployment";
+    return undefined;
+  }
   try {
     const value = await binding.get();
-    return value === UNSET ? undefined : value;
+    if (value === UNSET) {
+      problems[name] = `the store holds the "${UNSET}" placeholder`;
+      return undefined;
+    }
+    if (value === null || value === undefined || value.length === 0) {
+      problems[name] = "the store returned an empty value";
+      return undefined;
+    }
+    return value;
   } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    problems[name] = `reading the store failed: ${reason}`;
     console.warn(`Secrets Store: ${name} is not set`, error);
     return undefined;
   }
 }
 
-async function readSecrets(bindings: Bindings): Promise<Secrets> {
+async function readSecrets(bindings: Bindings, problems: Problems): Promise<Secrets> {
   const [
     JWT_PRIVATE_KEY,
     JWT_PUBLIC_KEY,
@@ -41,15 +62,15 @@ async function readSecrets(bindings: Bindings): Promise<Secrets> {
   ] = await Promise.all([
     bindings.JWT_PRIVATE_KEY.get(),
     bindings.JWT_PUBLIC_KEY.get(),
-    optional("GOOGLE_CLIENT_ID", bindings.GOOGLE_CLIENT_ID),
-    optional("APPLE_CLIENT_ID", bindings.APPLE_CLIENT_ID),
-    optional("S3_ACCESS_KEY_ID", bindings.S3_ACCESS_KEY_ID),
-    optional("S3_SECRET_ACCESS_KEY", bindings.S3_SECRET_ACCESS_KEY),
-    optional("FCM_SERVICE_ACCOUNT_JSON", bindings.FCM_SERVICE_ACCOUNT_JSON),
-    optional("MAILJET_API_KEY", bindings.MAILJET_API_KEY),
-    optional("MAILJET_API_SECRET", bindings.MAILJET_API_SECRET),
-    optional("MAILJET_DEFAULT_FROM_EMAIL", bindings.MAILJET_DEFAULT_FROM_EMAIL),
-    optional("MAILJET_DEFAULT_FROM_NAME", bindings.MAILJET_DEFAULT_FROM_NAME),
+    optional("GOOGLE_CLIENT_ID", bindings.GOOGLE_CLIENT_ID, problems),
+    optional("APPLE_CLIENT_ID", bindings.APPLE_CLIENT_ID, problems),
+    optional("S3_ACCESS_KEY_ID", bindings.S3_ACCESS_KEY_ID, problems),
+    optional("S3_SECRET_ACCESS_KEY", bindings.S3_SECRET_ACCESS_KEY, problems),
+    optional("FCM_SERVICE_ACCOUNT_JSON", bindings.FCM_SERVICE_ACCOUNT_JSON, problems),
+    optional("MAILJET_API_KEY", bindings.MAILJET_API_KEY, problems),
+    optional("MAILJET_API_SECRET", bindings.MAILJET_API_SECRET, problems),
+    optional("MAILJET_DEFAULT_FROM_EMAIL", bindings.MAILJET_DEFAULT_FROM_EMAIL, problems),
+    optional("MAILJET_DEFAULT_FROM_NAME", bindings.MAILJET_DEFAULT_FROM_NAME, problems),
   ]);
   return {
     JWT_PRIVATE_KEY,
@@ -69,5 +90,7 @@ async function readSecrets(bindings: Bindings): Promise<Secrets> {
 /** Resolve the request's Env: vars as wrangler set them, secrets read from the store. */
 export async function resolveEnv(bindings: Bindings): Promise<Env> {
   const vars: Vars = bindings;
-  return { ...vars, ...(await readSecrets(bindings)) };
+  const problems: Problems = {};
+  const secrets = await readSecrets(bindings, problems);
+  return { ...vars, ...secrets, SECRET_PROBLEMS: problems };
 }

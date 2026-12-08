@@ -205,6 +205,59 @@ resource "cloudflare_r2_custom_domain" "assets" {
 # Cloudflare allows one Secrets Store per account, so the account store is an
 # input (`secrets_store_id`), not a resource: creating it here would fail on the
 # second environment. Both Workers bind it through secrets_store_secrets in
-# wrangler.jsonc, and secret names carry the environment prefix (<env>_<name>)
+# wrangler.jsonc, and secret names carry the environment prefix (<ENV>_<name>)
 # so staging and prod values coexist. scripts/secrets-store-sync.sh writes the
-# values from secrets/<env>/; they never enter state.
+# operator-supplied values from secrets/<env>/; the R2 credentials below are the
+# exception: OpenTofu creates them and writes them into the store itself.
+
+# ---------------------------------------------------------------------------
+# 6. R2 S3 credentials for presigned uploads
+# ---------------------------------------------------------------------------
+# The API presigns PUT URLs against the account's R2 S3 endpoint. R2 derives the
+# S3 credentials from an account API token: the access key id is the token id and
+# the secret access key is the SHA-256 hex of the token value. The token is
+# scoped to this environment's assets bucket (object read and write only), and
+# both halves land in the Secrets Store under the names the API binds
+# (ELEK_<ENV>_S3_ACCESS_KEY_ID / ELEK_<ENV>_S3_SECRET_ACCESS_KEY), so no
+# operator file or manual step is involved. The values are in the state, which
+# lives in the private elek-tofu-state bucket.
+
+data "cloudflare_account_api_token_permission_groups_list" "r2_bucket_item_write" {
+  account_id = var.cloudflare_account_id
+  name       = "Workers R2 Storage Bucket Item Write"
+  scope      = "com.cloudflare.edge.r2.bucket"
+}
+
+resource "cloudflare_account_token" "assets_s3" {
+  account_id = var.cloudflare_account_id
+  name       = "${local.name_prefix}-assets-s3"
+
+  policies = [{
+    effect = "allow"
+    permission_groups = [{
+      id = one(data.cloudflare_account_api_token_permission_groups_list.r2_bucket_item_write.result).id
+    }]
+    resources = jsonencode({
+      "com.cloudflare.edge.r2.bucket.${var.cloudflare_account_id}_default_${cloudflare_r2_bucket.assets.name}" = "*"
+    })
+  }]
+}
+
+locals {
+  secret_prefix = "ELEK_${upper(replace(var.environment, "-", "_"))}"
+  s3_secrets = {
+    S3_ACCESS_KEY_ID     = cloudflare_account_token.assets_s3.id
+    S3_SECRET_ACCESS_KEY = sha256(cloudflare_account_token.assets_s3.value)
+  }
+}
+
+resource "cloudflare_secrets_store_secret" "s3" {
+  for_each = nonsensitive(toset(keys(local.s3_secrets)))
+
+  account_id = var.cloudflare_account_id
+  store_id   = var.secrets_store_id
+  name       = "${local.secret_prefix}_${each.key}"
+  value      = local.s3_secrets[each.key]
+  scopes     = ["workers"]
+  comment    = "R2 S3 credential of ${cloudflare_r2_bucket.assets.name}, managed by OpenTofu"
+}

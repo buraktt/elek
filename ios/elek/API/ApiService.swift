@@ -58,7 +58,12 @@ class ApiService {
     }
 
     /// `fullName` is only available on the first Apple authorization; Apple leaves it out of the ID token.
-    func loginWithApple(idToken: String, authorizationCode: String, fullName: String? = nil, completion: @escaping (Result<LoginWithAppleResponse, Error>) -> Void) {
+    func loginWithApple(
+        idToken: String,
+        authorizationCode: String,
+        fullName: String? = nil,
+        completion: @escaping (Result<LoginWithAppleResponse, Error>) -> Void
+    ) {
         var requestBody = ["idToken": idToken, "authorizationCode": authorizationCode]
         if let fullName, !fullName.isEmpty {
             requestBody["fullName"] = fullName
@@ -483,17 +488,27 @@ class ApiService {
     func uploadImage(to url: URL, with data: Data, completion: @escaping (Result<Void, Error>) -> Void) {
         var request = URLRequest(url: url)
         request.httpMethod = "PUT"
-        request.httpBody = data
         request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
 
-        URLSession.shared.dataTask(with: request) { _, response, error in
+        URLSession.shared.uploadTask(with: request, from: data) { body, response, error in
             DispatchQueue.main.async {
                 if let error = error {
                     completion(.failure(error))
                     return
                 }
                 guard let httpResponse = response as? HTTPURLResponse, (200 ... 299).contains(httpResponse.statusCode) else {
-                    completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Failed to upload image"])))
+                    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    // The storage answers with an XML error (for example SignatureDoesNotMatch); keep its code.
+                    let text = body.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                    let code = text.range(of: "<Code>").flatMap { start in
+                        text.range(of: "</Code>").map { String(text[start.upperBound ..< $0.lowerBound]) }
+                    } ?? ""
+                    let detail = "HTTP \(status) \(code)".trimmingCharacters(in: .whitespaces)
+                    completion(.failure(NSError(
+                        domain: "ApiService",
+                        code: status,
+                        userInfo: [NSLocalizedDescriptionKey: "storage rejected the upload (\(detail))"]
+                    )))
                     return
                 }
                 completion(.success(()))

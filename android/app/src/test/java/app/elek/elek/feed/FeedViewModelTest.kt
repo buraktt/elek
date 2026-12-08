@@ -103,4 +103,16 @@ class FeedViewModelTest {
         assertNull(vm.state.value.separatorId)
         assertEquals(0, vm.state.value.scrollToTopTick)
     }
+
+    @Test
+    fun `an empty first page does not stop the next appearance from loading`() {
+        coEvery { api.getFeed(null, null) } returnsMany listOf(emptyList(), listOf(item("3")))
+        val vm = FeedViewModel(api)
+
+        vm.onAppear()
+        assertEquals(emptyList<String>(), ids(vm))
+
+        vm.onAppear()
+        assertEquals(listOf("3"), ids(vm))
+    }
 }

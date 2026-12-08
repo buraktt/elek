@@ -325,7 +325,7 @@ struct AccountScreen: View {
                 switch result {
                 case let .success(response):
                     guard let url = URL(string: response.signedUrl) else {
-                        failUpload("Invalid upload URL")
+                        failUpload("başlatma", "invalid upload URL")
                         return
                     }
                     ApiService.shared.uploadImage(to: url, with: imageData) { result in
@@ -338,25 +338,25 @@ struct AccountScreen: View {
                                     self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
                                     self.isUploading = false
                                 case let .failure(error):
-                                    failUpload("Error finalizing upload: \(error)")
+                                    failUpload("bitirme", error.localizedDescription)
                                 }
                             }
                         case let .failure(error):
-                            failUpload("Error uploading image: \(error)")
+                            failUpload("yükleme", error.localizedDescription)
                         }
                     }
                 case let .failure(error):
-                    failUpload("Error starting upload: \(error)")
+                    failUpload("başlatma", error.localizedDescription)
                 }
             }
         }
     }
 
     /// Logs the cause and tells the person instead of failing silently.
-    private func failUpload(_ log: String) {
-        print(log)
+    private func failUpload(_ step: String, _ reason: String) {
+        print("Profile photo upload failed at \(step): \(reason)")
         isUploading = false
-        photoError = LocalizedStrings.Account.uploadFailed
+        photoError = "\(LocalizedStrings.Account.uploadFailed)\n(\(step): \(reason))"
     }
 
     private func calculateAge(from birthdayString: String) -> Int? {
