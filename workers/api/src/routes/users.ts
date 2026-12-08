@@ -32,7 +32,6 @@ import { createImage, findImagesByCreator, markImageUploaded, setImageThumbnail 
 import {
   clearProfileImage,
   clearUserState,
-  completeProfile,
   deleteUserRows,
   setProfileImage,
   updateCategories,
@@ -242,7 +241,6 @@ export function registerUsers(router: Router): void {
   router.get("/user/me", me);
   router.post("/user/updateCategories", updateCategoriesRoute);
   router.post("/user/updateInfo", updateInfoRoute);
-  router.post("/user/completeProfile", completeProfileRoute);
   router.post("/user/updateCommunicationSettings", updateCommunicationSettingsRoute);
   router.post("/user/uploadImage", uploadImage);
   router.post("/user/finalizeUploadImage", finalizeUploadImage);
@@ -312,32 +310,6 @@ async function updateInfoRoute(ctx: Ctx): Promise<Response> {
     throw new ApiError(500, MISSING_USER);
   }
   return json(onboardingResponse(user, true));
-}
-
-/** Longest display name the profile step accepts. */
-export const MAX_NAME_LENGTH = 60;
-
-/**
- * POST /user/completeProfile {name}
- *
- * The profile step after the first social login: the client prefilled the name
- * from the provider and may have uploaded a photo through uploadImage /
- * finalizeUploadImage. Stores the trimmed name (400 INVALID_NAME when it is empty
- * or longer than MAX_NAME_LENGTH) and ends the "profile" state. Answers the full
- * MeResponse.
- */
-async function completeProfileRoute(ctx: Ctx): Promise<Response> {
-  const body = await requestBody<{ name?: unknown }>(ctx);
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  if (name.length === 0 || name.length > MAX_NAME_LENGTH) {
-    throw new ApiError(400, "Invalid name", { code: "INVALID_NAME" });
-  }
-
-  const user = await completeProfile(ctx.env, ctx.userId, name);
-  if (user === null) {
-    throw new ApiError(500, MISSING_USER);
-  }
-  return json(meResponse(user, ctx.env));
 }
 
 /**

@@ -41,11 +41,6 @@ enum LocalizedStrings {
         static let confirmDelete = "Delete"
     }
 
-    enum ProfileSetup {
-        static let title = "profil"
-        static let subtitle = "fotoğrafını ekle, adını istersen değiştir."
-    }
-
     enum RegistrationDetail {
         static let completeRegistration = "kayıt"
         static let nameLabel = "kullanıcı adı"

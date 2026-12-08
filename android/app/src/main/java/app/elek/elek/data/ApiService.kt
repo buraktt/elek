@@ -98,7 +98,6 @@ class ApiService(
     suspend fun updateUserInfo(info: Map<String, String>): User = post("/user/updateInfo", obj { info.forEach { (k, v) -> put(k, v) } }, User.serializer())
 
     /** The profile step after the first login: stores the name and ends the `profile` state. */
-    suspend fun completeProfile(name: String): User = post("/user/completeProfile", obj { put("name", name) }, User.serializer())
 
     suspend fun listCategories(): List<Category> = getList("/category/listCategories", Category.serializer())
 

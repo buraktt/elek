@@ -155,8 +155,8 @@ async function loginWithApple(ctx: Ctx): Promise<Response> {
  * already belongs to an identity (of any provider), the new provider identity is
  * attached to that user, so the same person signing in with Google and with
  * Apple (or with a legacy email identity) ends up in one account. Otherwise a
- * new user is created in the onboarding state "profile", which sends the client
- * to the profile step (name prefilled, optional photo). An unverified email never
+ * new user is created in the onboarding state "register", which sends the client
+ * to the name and birthdate step (name prefilled from the provider). An unverified email never
  * merges: it would let anybody claim another person's account.
  *
  * Answers the id of the user the new identity belongs to.
@@ -183,7 +183,7 @@ async function signUpSocial(
   }
 
   const userId = ksuid();
-  await createUser(env, { id: userId, isActive: true, name, state: USER_STATE.profile });
+  await createUser(env, { id: userId, isActive: true, name, state: USER_STATE.register });
   await createIdentity(env, {
     provider,
     identity: claims.sub,

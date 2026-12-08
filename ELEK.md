@@ -85,16 +85,12 @@ take part in the merge below, but cannot log in.
 
 | State | Meaning |
 | --- | --- |
-| `profile` | First social login; the profile step (name prefilled, optional photo) is next |
-| `register` | Legacy email registration; name/birthdate are missing |
+| `register` | First login (Google or Apple); name (prefilled from the provider) and birthdate are next |
 | `categories` | Name and birthdate are set; category selection is next |
 | `communicationPreferences` | Categories are set; chat threshold and notification switches are next |
 | `null` | Onboarding is complete |
 
-`POST /user/completeProfile {name}` stores the trimmed name (1 to 60 characters,
-else 400 `INVALID_NAME`) and clears `profile`; the photo goes through the profile
-image endpoints below beforehand. In any other state it only renames and keeps the
-state. Social users have no further onboarding steps.
+Google and Apple logins share this flow: the user is created in `register` with the name from the provider.
 `POST /user/updateInfo` sets name and birthdate and moves `register -> categories`.
 The birthdate must be RFC 3339 and the user must be at least 18 (whole years,
 computed from the day of the year). `POST /user/updateCategories` stores the

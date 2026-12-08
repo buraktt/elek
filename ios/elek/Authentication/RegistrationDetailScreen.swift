@@ -6,6 +6,7 @@ struct RegistrationDetailScreen: View {
     @State private var birthday = Date()
     @State private var errorMessage: String?
     @State private var isLoading = false
+    @State private var didPrefill = false
 
     var isFormValid: Bool {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -86,6 +87,13 @@ struct RegistrationDetailScreen: View {
         // The header inside the content owns the title.
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            // The server stores the name from Google or Apple when the account is created; prefill it once.
+            if !didPrefill {
+                name = userStore.user?.name ?? ""
+                didPrefill = true
+            }
+        }
     }
 
     /// Field caption above an input: quiet ink above the control.
