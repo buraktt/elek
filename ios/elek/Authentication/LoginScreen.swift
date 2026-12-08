@@ -4,6 +4,7 @@ import SwiftUI
 
 struct LoginScreen: View {
     @State private var errorMessage: String?
+    @State private var showTerms = false
     var onLoginSuccess: () -> Void
     @EnvironmentObject var userStore: UserStore
 
@@ -12,51 +13,98 @@ struct LoginScreen: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: ElekSpacing.xl) {
-                loginMark
-
-                Text(LocalizedStrings.Login.welcome)
-                    .font(.elekDisplay)
-                    .tracking(-1)
-                    .foregroundColor(ElekColor.ink)
-
-                Capsule()
-                    .fill(ElekColor.pink)
-                    .frame(width: 28, height: 3)
-
-                // Apple first, then Google; both sit directly on the canvas, full width.
-                VStack(spacing: ElekSpacing.md) {
-                    SignInWithAppleButton(.signIn) { request in
-                        request.requestedScopes = [.fullName, .email]
-                    } onCompletion: { result in
-                        switch result {
-                        case let .success(authResults):
-                            handleAppleSignIn(authResults)
-                        case let .failure(error):
-                            DispatchQueue.main.async {
-                                self.errorMessage = error.localizedDescription
-                            }
-                        }
-                    }
-                    .signInWithAppleButtonStyle(.whiteOutline)
-                    .frame(height: 48)
-
-                    googleButton
-
-                    if let errorMessage = errorMessage {
-                        Text(errorMessage)
-                            .font(.elekBodySmall)
-                            .foregroundColor(ElekColor.error)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Spacer(minLength: ElekSpacing.xl)
+                    content
+                    Spacer(minLength: ElekSpacing.xl)
+                    termsNotice
                 }
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.vertical, ElekSpacing.lg)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, ElekSpacing.lg)
-            .padding(.vertical, ElekSpacing.xxl)
         }
         .elekCanvas()
+        .sheet(isPresented: $showTerms) {
+            TermsScreen()
+        }
+    }
+
+    private var content: some View {
+        VStack(spacing: ElekSpacing.xl) {
+            loginMark
+
+            Text(LocalizedStrings.Login.welcome)
+                .font(.elekDisplay)
+                .tracking(-1)
+                .foregroundColor(ElekColor.ink)
+
+            Capsule()
+                .fill(ElekColor.pink)
+                .frame(width: 28, height: 3)
+
+            // Apple first, then Google; both sit directly on the canvas, full width.
+            VStack(spacing: ElekSpacing.md) {
+                SignInWithAppleButton(.signIn) { request in
+                    request.requestedScopes = [.fullName, .email]
+                } onCompletion: { result in
+                    switch result {
+                    case let .success(authResults):
+                        handleAppleSignIn(authResults)
+                    case let .failure(error):
+                        DispatchQueue.main.async {
+                            self.errorMessage = error.localizedDescription
+                        }
+                    }
+                }
+                .signInWithAppleButtonStyle(.whiteOutline)
+                .environment(\.locale, Locale(identifier: "tr"))
+                .frame(height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: ElekRadius.button))
+
+                googleButton
+
+                if let errorMessage = errorMessage {
+                    Text(errorMessage)
+                        .font(.elekBodySmall)
+                        .foregroundColor(ElekColor.error)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// "Giriş yaparak kullanım koşullarını kabul etmiş olursunuz." The terms part is underlined and opens the terms sheet.
+    private var termsNotice: some View {
+        Text(termsAttributedString)
+            .font(.elekBodySmall)
+            .foregroundColor(ElekColor.inkSoft)
+            .multilineTextAlignment(.center)
+            .tint(ElekColor.inkSoft)
+            .environment(\.openURL, OpenURLAction { url in
+                if url == Self.termsURL {
+                    showTerms = true
+                    return .handled
+                }
+                return .systemAction
+            })
+            .frame(maxWidth: .infinity)
+    }
+
+    private static let termsURL = URL(string: "elek://terms")!
+
+    private var termsAttributedString: AttributedString {
+        var prefix = AttributedString(LocalizedStrings.Login.termsPrefix)
+        var link = AttributedString(LocalizedStrings.Login.termsLink)
+        link.link = Self.termsURL
+        link.underlineStyle = .single
+        let suffix = AttributedString(LocalizedStrings.Login.termsSuffix)
+        prefix.append(link)
+        prefix.append(suffix)
+        return prefix
     }
 
     /// The app mark, flat on the canvas: no ring, no decoration under the oversized wordmark.
@@ -75,7 +123,7 @@ struct LoginScreen: View {
             HStack(spacing: ElekSpacing.sm) {
                 Image(systemName: "g.circle.fill")
                     .foregroundColor(ElekColor.pinkDeep)
-                Text("Sign in with Google")
+                Text(LocalizedStrings.Login.googleSignIn)
                     .font(.elekButton)
                     .foregroundColor(ElekColor.ink)
             }
@@ -173,6 +221,44 @@ struct LoginScreen: View {
                 }
             }
         }
+    }
+}
+
+/// Terms and conditions, shown as a sheet from the login screen.
+struct TermsScreen: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ElekScreenHeader(title: LocalizedStrings.Terms.title) {
+                Button(action: { dismiss() }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundColor(ElekColor.inkFaint)
+                }
+                .accessibilityLabel(LocalizedStrings.Terms.close)
+            }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: ElekSpacing.lg) {
+                    ForEach(Array(LocalizedStrings.Terms.sections.enumerated()), id: \.offset) { _, section in
+                        VStack(alignment: .leading, spacing: ElekSpacing.sm) {
+                            Text(section.title)
+                                .font(.elekRowTitle)
+                                .foregroundColor(ElekColor.ink)
+                            Text(section.body)
+                                .font(.elekBody)
+                                .foregroundColor(ElekColor.inkSoft)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, ElekSpacing.lg)
+                .padding(.bottom, ElekSpacing.xl)
+            }
+        }
+        .elekCanvas()
     }
 }
 
