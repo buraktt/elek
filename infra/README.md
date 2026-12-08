@@ -6,8 +6,8 @@ indexes, the R2 assets bucket with its custom domain, and optionally the public
 DNS records.
 
 Worker code, Worker routes, custom domains and Worker secret values are not here.
-`wrangler deploy` owns the Worker scripts and routes, and
-`scripts/secrets-store-sync.sh` fills the account Secrets Store from `secrets/<env>/`. The split is
+`wrangler deploy` owns the Worker scripts and routes, and the operator sets
+the secret values in the account Secrets Store. The split is
 documented in
 [`.agents/docs/infrastructure.md`](../.agents/docs/infrastructure.md); this file
 explains the module.
@@ -127,18 +127,17 @@ OpenTofu, so they never reach the state. Cloudflare allows one Secrets Store per
 store is not a resource either: its id is the `secrets_store_id` input of each
 environment. Both environments share the store and namespace their secrets as
 `ELEK_<ENV>_<NAME>` (`ELEK_STAGING_JWT_PRIVATE_KEY`); the Mailjet values are the
-same for both and stay unprefixed. `scripts/secrets-store-sync.sh <env>` writes
-the values from `secrets/<env>/` and `secrets/shared/` once the infrastructure is
-applied.
+same for both and stay unprefixed. The operator sets the values in Cloudflare;
+they are used as is and no deploy step writes them.
 
 The R2 S3 credentials are the exception: OpenTofu creates an account API token
 scoped to the environment's assets bucket (object read and write) and writes its
 access key id (the token id) and secret access key (the SHA-256 hex of the token
 value) into the store as `ELEK_<ENV>_S3_ACCESS_KEY_ID` and
 `ELEK_<ENV>_S3_SECRET_ACCESS_KEY`. They are in the state (the private
-`elek-tofu-state` bucket) and need no file under `secrets/`. `mise run infra-up`
-first imports secrets of those names that already exist in the store, so a
-placeholder from an earlier sync is updated rather than duplicated. The
+`elek-tofu-state` bucket) and need no operator input. `mise run infra-up`
+first imports secrets of those names that already exist in the store, so an
+existing one is updated rather than duplicated. The
 `CLOUDFLARE_API_TOKEN` needs Account API Tokens Edit and Secrets Store Edit for
 this.
 
@@ -174,7 +173,8 @@ The deploy workflow (`.github/workflows/deploy.yml`) runs on each push to
    account id into the Worker configs in the CI checkout.
 4. `mise run api-deploy`, `admin-api-deploy` and `admin-deploy`, each with
    `--env <env>`.
-5. Operator: `scripts/secrets-store-sync.sh <env>`, from `secrets/<env>/`.
+5. Operator: make sure every secret the Workers bind exists in the Secrets Store
+   (set once in Cloudflare; deploys never touch the values).
 
 Because step 2 runs before the Workers, a new environment needs no manual
 two-pass deploy: the D1 ids exist before the configs are bound. The Workers need

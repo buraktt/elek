@@ -39,7 +39,7 @@ to the R2 bucket; clients read the objects from the assets host.
 | Vectorize index `elek-<env>-questions` | `infra/main.tf` (`terraform_data` + `wrangler vectorize`, the provider has no index resource) |
 | R2 bucket `elek-<env>-assets` and its custom domain | `infra/main.tf` (`cloudflare_r2_bucket`, `cloudflare_r2_custom_domain`) |
 | DNS records of the Workers | Cloudflare, from each `wrangler.jsonc` Custom Domain; `infra/main.tf` only with `dns_mode = "workers_dev"` |
-| Worker secrets (`ELEK_<ENV>_*`, shared `MAILJET_*`) | the account Secrets Store (one per account; id is the `secrets_store_id` input, names are `ELEK_<ENV>_<NAME>` or unprefixed for values shared by both environments); values written by `scripts/secrets-store-sync.sh` from `secrets/<env>/` and `secrets/shared/`, never in OpenTofu state |
+| Worker secrets (`ELEK_<ENV>_*`, shared `MAILJET_*`) | the account Secrets Store (one per account; id is the `secrets_store_id` input, names are `ELEK_<ENV>_<NAME>` or unprefixed for values shared by both environments); values are set in Cloudflare by the operator and used as is; deploys never write them, and they are never in OpenTofu state (except the S3 credentials, which OpenTofu writes) |
 | Account id and D1 ids in `wrangler.jsonc` | `scripts/wrangler-bind.mjs` in the deploy workflow, from `tofu output` |
 | Worker scripts, routes and custom domains | each `wrangler.jsonc` + `wrangler deploy` |
 
@@ -96,8 +96,8 @@ placeholders in git; `scripts/wrangler-bind.mjs` writes the real values in the C
 checkout only. Secrets are never in git or in OpenTofu state. The Workers bind
 them through `secrets_store_secrets` to the account Secrets Store, with names
 prefixed per environment (`ELEK_<ENV>_<NAME>`; the Mailjet values are shared and
-unprefixed), which `scripts/secrets-store-sync.sh` fills from `secrets/<env>/`
-and `secrets/shared/` on the operator's machine.
+unprefixed). The operator sets the values in Cloudflare; a deploy only binds
+them and never creates or changes them.
 
 | Name | Where | Purpose |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ and `secrets/shared/` on the operator's machine.
 | `ENVIRONMENT`, `ADMIN_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_PUBLIC_URL` | api vars | Environment, browser origin, R2 presigning and the public assets host |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (store `ELEK_<ENV>_*`) | api secrets | R2 S3 credentials for presigned URLs; created and written by OpenTofu (`infra/main.tf`) |
 | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID` (store `ELEK_<ENV>_*`) | api secrets | Access-token keys and OAuth audiences |
-| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (store `ELEK_<ENV>_*`) | api secrets | Sign in with Apple server key (the `.p8` as PEM or base64 PEM). Login trades the authorization code for a refresh token; `DELETE /user/deleteAccount` revokes it so the app leaves the user's Apple ID settings. The sync seeds every bound secret that has no file with `unset` (the bindings must exist before deploy); add `secrets/<env>/APPLE_*` and re-run it for real values |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (store `ELEK_<ENV>_*`) | api secrets | Sign in with Apple server key (the `.p8` as PEM or base64 PEM). Login trades the authorization code for a refresh token; `DELETE /user/deleteAccount` revokes it so the app leaves the user's Apple ID settings. Every bound secret must already exist in the store (the deploy fails with code 10182 otherwise) |
 | `MAILJET_*` (shared), `FCM_SERVICE_ACCOUNT_JSON` (store `ELEK_<ENV>_*`) | api secrets | Optional email and push |
 
 Every other API variable in `.env.example` keeps its name;

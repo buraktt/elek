@@ -12,8 +12,7 @@
 // Secrets are read from the account Secrets Store (one store per account,
 // bound below as secrets_store_secrets): SESSION_SECRET and OPENROUTER_API_KEY
 // (question embeddings). Names carry the environment prefix (ELEK_<ENV>_<NAME>);
-// values come from secrets/<env>/ via scripts/secrets-store-sync.sh. Never put a
-// secret in this file.
+// values are set in Cloudflare and used as is. Never put a secret in this file.
 //
 // Similar questions read the Vectorize index elek-<env>-questions (binding
 // VECTORIZE_QUESTIONS), the same index the API Worker binds.
