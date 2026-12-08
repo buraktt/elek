@@ -49,7 +49,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
         setUserId(identityData.user);
         setData(JSON.stringify(identityData.data || {}, null, 2));
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load identity";
+        const errorMessage = err instanceof Error ? err.message : "Kimlik yüklenemedi";
         setError(errorMessage);
         console.error("Error loading identity:", err);
       } finally {
@@ -74,7 +74,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
       try {
         parsedData = data ? JSON.parse(data) : undefined;
       } catch {
-        throw new Error("Invalid JSON in data field");
+        throw new Error("Veri alanındaki JSON geçersiz");
       }
 
       const updateData = {
@@ -85,7 +85,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
       };
 
       await updateIdentity(identityId, updateData);
-      setSuccess("Identity updated successfully");
+      setSuccess("Kimlik başarıyla güncellendi");
 
       // Update local state
       setIdentity({
@@ -94,7 +94,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
         updatedAt: new Date().toISOString(),
       });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to update identity";
+      const errorMessage = err instanceof Error ? err.message : "Kimlik güncellenemedi";
       setError(errorMessage);
       console.error("Error updating identity:", err);
     } finally {
@@ -105,12 +105,12 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <BackButton to="/identities" label="Back to Identities" />
+        <BackButton to="/identities" label="Kimliklere Geri Dön" />
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
             <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-            <span className="text-ink-faint">Loading identity...</span>
+            <span className="text-ink-faint">Kimlik yükleniyor...</span>
           </div>
         </div>
       </div>
@@ -120,7 +120,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
   if (error && !identity) {
     return (
       <div className="space-y-6">
-        <BackButton to="/identities" label="Back to Identities" />
+        <BackButton to="/identities" label="Kimliklere Geri Dön" />
 
         <ErrorCard error={error} />
       </div>
@@ -130,9 +130,9 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
   if (!identity) {
     return (
       <div className="space-y-6">
-        <BackButton to="/identities" label="Back to Identities" />
+        <BackButton to="/identities" label="Kimliklere Geri Dön" />
 
-        <ErrorCard error="Identity not found" />
+        <ErrorCard error="Kimlik bulunamadı" />
       </div>
     );
   }
@@ -141,13 +141,13 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/identities" label="Back to Identities" />
+        <BackButton to="/identities" label="Kimliklere Geri Dön" />
       </div>
 
       {/* Title */}
       <div>
-        <Heading>Edit Identity</Heading>
-        <p className="text-ink-soft mt-2">Identity ID: {identityId}</p>
+        <Heading>Kimliği Düzenle</Heading>
+        <p className="text-ink-soft mt-2">Kimlik ID: {identityId}</p>
       </div>
 
       {/* Edit Form */}
@@ -155,9 +155,9 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
         <CardHeader>
           <div className="flex justify-between items-start">
             <div className="flex flex-col">
-              <CardTitle>Identity Information</CardTitle>
+              <CardTitle>Kimlik Bilgileri</CardTitle>
               <CardDescription>
-                Edit identity details and authentication provider information.
+                Kimlik ayrıntılarını ve kimlik doğrulama sağlayıcısı bilgilerini düzenleyin.
               </CardDescription>
             </div>
           </div>
@@ -170,7 +170,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="provider" className="block text-sm font-medium text-ink mb-2">
-                  Provider
+                  Sağlayıcı
                 </label>
                 <Input
                   id="provider"
@@ -178,14 +178,14 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   value={provider}
                   onChange={(e) => setProvider(e.target.value)}
                   disabled={!canWrite}
-                  placeholder="e.g., email, google, facebook"
+                  placeholder="ör. email, google, facebook"
                   required
                 />
               </div>
 
               <div>
                 <label htmlFor="identity" className="block text-sm font-medium text-ink mb-2">
-                  Identity
+                  Kimlik
                 </label>
                 <Input
                   id="identity"
@@ -193,14 +193,14 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   value={identityValue}
                   onChange={(e) => setIdentityValue(e.target.value)}
                   disabled={!canWrite}
-                  placeholder="e.g., user@example.com"
+                  placeholder="ör. user@example.com"
                   required
                 />
               </div>
 
               <div>
                 <label htmlFor="userId" className="block text-sm font-medium text-ink mb-2">
-                  User ID
+                  Kullanıcı ID
                 </label>
                 <Input
                   id="userId"
@@ -208,7 +208,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
                   disabled={!canWrite}
-                  placeholder="User ID"
+                  placeholder="Kullanıcı ID"
                   required
                 />
               </div>
@@ -216,7 +216,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
 
             <div>
               <label htmlFor="data" className="block text-sm font-medium text-ink mb-2">
-                Additional Data (JSON)
+                Ek Veri (JSON)
               </label>
               <Textarea
                 id="data"
@@ -228,7 +228,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                 className="font-mono"
               />
               <p className="text-xs text-ink-soft mt-1">
-                Optional JSON data associated with this identity
+                Bu kimlikle ilişkili isteğe bağlı JSON verisi
               </p>
             </div>
 
@@ -238,12 +238,12 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   {saving ? (
                     <>
                       <Loader className="h-4 w-4 mr-2 animate-spin" />
-                      Saving...
+                      Kaydediliyor...
                     </>
                   ) : (
                     <>
                       <Save className="h-4 w-4 mr-2" />
-                      Save Changes
+                      Değişiklikleri Kaydet
                     </>
                   )}
                 </Button>
@@ -252,7 +252,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
                   variant="outline"
                   onClick={() => navigate({ to: "/identities" })}
                 >
-                  Cancel
+                  İptal
                 </Button>
               </div>
             )}
@@ -263,17 +263,17 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
       {/* Timestamps */}
       <Card>
         <CardHeader>
-          <CardTitle>Metadata</CardTitle>
+          <CardTitle>Meta Veriler</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-ink mb-1">Created At</label>
-              <p className="text-ink">{new Date(identity.createdAt).toLocaleString()}</p>
+              <label className="block text-sm font-medium text-ink mb-1">Oluşturulma Tarihi</label>
+              <p className="text-ink">{new Date(identity.createdAt).toLocaleString("tr-TR")}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-ink mb-1">Updated At</label>
-              <p className="text-ink">{new Date(identity.updatedAt).toLocaleString()}</p>
+              <label className="block text-sm font-medium text-ink mb-1">Güncellenme Tarihi</label>
+              <p className="text-ink">{new Date(identity.updatedAt).toLocaleString("tr-TR")}</p>
             </div>
           </div>
         </CardContent>

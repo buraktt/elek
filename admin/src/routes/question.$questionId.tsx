@@ -63,7 +63,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
           isActive: questionData.isActive,
         });
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load question";
+        const errorMessage = err instanceof Error ? err.message : "Soru yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching question:", err);
       } finally {
@@ -94,7 +94,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.text?.trim()) {
-      setError("Question text is required");
+      setError("Soru metni zorunludur");
       return;
     }
 
@@ -105,9 +105,9 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
     try {
       const updatedQuestion = await updateQuestion(questionId, formData);
       setQuestion(updatedQuestion);
-      setSuccess("Question updated successfully");
+      setSuccess("Soru başarıyla güncellendi");
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to update question";
+      const errorMessage = err instanceof Error ? err.message : "Soru güncellenemedi";
       setError(errorMessage);
       console.error("Error updating question:", err);
     } finally {
@@ -152,7 +152,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex items-center gap-3">
           <Loader className="w-6 h-6 animate-spin text-accent-ink" />
-          <span className="text-ink-faint">Loading question...</span>
+          <span className="text-ink-faint">Soru yükleniyor...</span>
         </div>
       </div>
     );
@@ -170,20 +170,20 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/questions" label="Back to Questions" />
+        <BackButton to="/questions" label="Sorulara Geri Dön" />
       </div>
 
       {/* Title */}
       <div>
-        <Heading>Edit Question</Heading>
-        <p className="text-ink-soft mt-2">Question ID: {questionId}</p>
+        <Heading>Soruyu Düzenle</Heading>
+        <p className="text-ink-soft mt-2">Soru ID: {questionId}</p>
       </div>
 
       {/* Question Form */}
       <Card>
         <CardHeader>
-          <CardTitle>Question Details</CardTitle>
-          <CardDescription>Edit the question text, category, and status</CardDescription>
+          <CardTitle>Soru Detayları</CardTitle>
+          <CardDescription>Soru metnini, kategoriyi ve durumu düzenleyin</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -191,15 +191,15 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
             <div className="border-t border-line pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-ink-soft font-medium">Created At</p>
+                  <p className="text-ink-soft font-medium">Oluşturulma Zamanı</p>
                   <p className="text-ink mt-1">
-                    {question ? new Date(question.createdAt).toLocaleString() : ""}
+                    {question ? new Date(question.createdAt).toLocaleString("tr-TR") : ""}
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink-soft font-medium">Last Updated</p>
+                  <p className="text-ink-soft font-medium">Son Güncelleme</p>
                   <p className="text-ink mt-1">
-                    {question ? new Date(question.updatedAt).toLocaleString() : ""}
+                    {question ? new Date(question.updatedAt).toLocaleString("tr-TR") : ""}
                   </p>
                 </div>
               </div>
@@ -207,26 +207,26 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
 
             {/* Form Divider */}
             <div className="border-t border-line pt-6">
-              <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Statistics</h3>
+              <h3 className="text-sm font-semibold text-ink mb-4">Salt Okunur İstatistikler</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Votes</p>
+                  <p className="text-xs text-ink-soft font-medium">Cevaplar</p>
                   <p className="text-lg font-bold text-ink">{question?.votes || 0}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Skips</p>
+                  <p className="text-xs text-ink-soft font-medium">Ötelemeler</p>
                   <p className="text-lg font-bold text-ink">{question?.skips || 0}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Likes</p>
+                  <p className="text-xs text-ink-soft font-medium">Beğeniler</p>
                   <p className="text-lg font-bold text-ink">{question?.likes || 0}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Dislikes</p>
+                  <p className="text-xs text-ink-soft font-medium">Beğenmeme</p>
                   <p className="text-lg font-bold text-ink">{question?.dislikes || 0}</p>
                 </div>
               </div>
@@ -236,26 +236,26 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
             <div className="grid grid-cols-1 gap-6">
               {/* Question Text */}
               <div>
-                <label className="block text-sm font-medium text-ink mb-2">Question Text</label>
+                <label className="block text-sm font-medium text-ink mb-2">Soru Metni</label>
                 <Textarea
                   value={formData.text || ""}
                   onChange={(e) => handleInputChange("text", e.target.value)}
                   disabled={!canWrite}
                   rows={3}
-                  placeholder="Enter the question text..."
+                  placeholder="Soru metnini girin..."
                 />
               </div>
 
               {/* Category */}
               <div>
-                <label className="block text-sm font-medium text-ink mb-2">Category</label>
+                <label className="block text-sm font-medium text-ink mb-2">Kategori</label>
                 <div className="relative">
                   <Select
                     value={formData.category || ""}
                     onChange={(e) => handleInputChange("category", e.target.value)}
                     disabled={!canWrite}
                   >
-                    <option value="">Select a category...</option>
+                    <option value="">Kategori seçin...</option>
                     {categories.map((category) => (
                       <option key={category._id} value={category._id}>
                         {category.label}
@@ -276,17 +276,17 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
                 <label htmlFor="isActive" className="text-sm font-medium text-ink-soft">
-                  Active
+                  Aktif
                 </label>
               </div>
 
               {/* Choices */}
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <label className="block text-sm font-medium text-ink-soft">Choices</label>
+                  <label className="block text-sm font-medium text-ink-soft">Seçenekler</label>
                   {canWrite && (
                     <Button onClick={addChoice} size="sm" variant="outline">
-                      Add Choice
+                      Seçenek Ekle
                     </Button>
                   )}
                 </div>
@@ -300,7 +300,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                         <Input
                           value={choice.text}
                           onChange={(e) => updateChoice(index, "text", e.target.value)}
-                          placeholder="Choice text..."
+                          placeholder="Seçenek metni..."
                           disabled={!canWrite}
                         />
                       </div>
@@ -311,7 +311,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                           onChange={(e) =>
                             updateChoice(index, "votes", parseInt(e.target.value) || 0)
                           }
-                          placeholder="Votes"
+                          placeholder="Cevaplar"
                           disabled={!canWrite}
                         />
                       </div>
@@ -319,7 +319,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                         <Input
                           value={choice.label || ""}
                           onChange={(e) => updateChoice(index, "label", e.target.value)}
-                          placeholder="Label"
+                          placeholder="Etiket"
                           disabled={!canWrite}
                         />
                       </div>
@@ -346,12 +346,12 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   {saving ? (
                     <>
                       <Loader className="w-4 h-4 animate-spin" />
-                      Saving...
+                      Kaydediliyor...
                     </>
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      Save Changes
+                      Değişiklikleri Kaydet
                     </>
                   )}
                 </Button>
@@ -362,7 +362,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   className="flex items-center gap-2"
                 >
                   <XCircle className="w-4 h-4" />
-                  Cancel
+                  İptal
                 </Button>
               </div>
             )}

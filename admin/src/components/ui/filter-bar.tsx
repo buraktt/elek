@@ -88,7 +88,7 @@ export function FilterBar({
   onParticipantsChange,
   onParticipantsSearch,
   getParticipantsLabel,
-  searchPlaceholder = "Search...",
+  searchPlaceholder = "Ara...",
   onClearFilters,
 }: FilterBarProps) {
   const hasActiveFilters =
@@ -117,16 +117,16 @@ export function FilterBar({
           />
         </div>
         {hasActiveFilters && (
-          <Button variant="ghost" size="sm" onClick={onClearFilters} title="Clear filters">
+          <Button variant="ghost" size="sm" onClick={onClearFilters} title="Filtreleri temizle">
             <X className="size-4" />
-            Clear
+            Temizle
           </Button>
         )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {isActive !== undefined && onIsActiveChange && (
-          <Field label="Status">
+          <Field label="Durum">
             <Select
               value={String(isActive)}
               onChange={(e) => {
@@ -134,17 +134,17 @@ export function FilterBar({
                 onIsActiveChange(val === "all" ? "all" : val === "true");
               }}
             >
-              <option value="all">All</option>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
+              <option value="all">Tümü</option>
+              <option value="true">Aktif</option>
+              <option value="false">Pasif</option>
             </Select>
           </Field>
         )}
 
         {availableRoles && availableRoles.length > 0 && (
-          <Field label="Role">
+          <Field label="Rol">
             <Select value={role || ""} onChange={(e) => onRoleChange?.(e.target.value)}>
-              <option value="">All roles</option>
+              <option value="">Tüm roller</option>
               {availableRoles.map((r) => (
                 <option key={r} value={r}>
                   {r}
@@ -155,9 +155,9 @@ export function FilterBar({
         )}
 
         {availableCategories && availableCategories.length > 0 && (
-          <Field label="Category">
+          <Field label="Kategori">
             <Select value={category || ""} onChange={(e) => onCategoryChange?.(e.target.value)}>
-              <option value="">All categories</option>
+              <option value="">Tüm kategoriler</option>
               {availableCategories.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.label}
@@ -170,7 +170,7 @@ export function FilterBar({
         {availablePlatforms && availablePlatforms.length > 0 && (
           <Field label="Platform">
             <Select value={platform || ""} onChange={(e) => onPlatformChange?.(e.target.value)}>
-              <option value="">All platforms</option>
+              <option value="">Tüm platformlar</option>
               {availablePlatforms.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -181,9 +181,9 @@ export function FilterBar({
         )}
 
         {availableProviders && availableProviders.length > 0 && (
-          <Field label="Provider">
+          <Field label="Sağlayıcı">
             <Select value={provider || ""} onChange={(e) => onProviderChange?.(e.target.value)}>
-              <option value="">All providers</option>
+              <option value="">Tüm sağlayıcılar</option>
               {availableProviders.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -194,9 +194,9 @@ export function FilterBar({
         )}
 
         {type !== undefined && onTypeChange && (
-          <Field label="Type">
+          <Field label="Tür">
             <Select value={type || ""} onChange={(e) => onTypeChange(e.target.value)}>
-              <option value="">All types</option>
+              <option value="">Tüm türler</option>
               {availableTypes?.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -207,63 +207,63 @@ export function FilterBar({
         )}
 
         {user !== undefined && onUserChange && (
-          <Field label="User">
+          <Field label="Kullanıcı">
             {onUserSearch ? (
               <TagsInput
                 value={user ? [user] : []}
                 onChange={(users) => onUserChange(users.length > 0 ? users[0] : "")}
                 onSearch={onUserSearch}
                 getLabel={getUserLabel}
-                placeholder="Search and select user..."
+                placeholder="Kullanıcı ara ve seç..."
               />
             ) : (
               <Input
                 value={user || ""}
                 onChange={(e) => onUserChange(e.target.value)}
-                placeholder="Enter user ID..."
+                placeholder="Kullanıcı kimliğini girin..."
               />
             )}
           </Field>
         )}
 
         {question !== undefined && onQuestionChange && (
-          <Field label="Question">
+          <Field label="Soru">
             {onQuestionSearch ? (
               <TagsInput
                 value={question ? [question] : []}
                 onChange={(qs) => onQuestionChange(qs.length > 0 ? qs[0] : "")}
                 onSearch={onQuestionSearch}
                 getLabel={getQuestionLabel}
-                placeholder="Search and select question..."
+                placeholder="Soru ara ve seç..."
               />
             ) : (
               <Input
                 value={question || ""}
                 onChange={(e) => onQuestionChange(e.target.value)}
-                placeholder="Enter question ID..."
+                placeholder="Soru kimliğini girin..."
               />
             )}
           </Field>
         )}
 
         {messageSearch !== undefined && onMessageSearchChange && (
-          <Field label="Message content">
+          <Field label="Mesaj içeriği">
             <Input
               value={messageSearch || ""}
               onChange={(e) => onMessageSearchChange(e.target.value)}
-              placeholder="Search in message content..."
+              placeholder="Mesaj içeriğinde ara..."
             />
           </Field>
         )}
 
         {participants !== undefined && onParticipantsChange && (
-          <Field label="Participants">
+          <Field label="Katılımcılar">
             <TagsInput
               value={participants}
               onChange={onParticipantsChange}
               onSearch={onParticipantsSearch}
               getLabel={getParticipantsLabel}
-              placeholder="Search and add participants..."
+              placeholder="Katılımcı ara ve ekle..."
             />
           </Field>
         )}

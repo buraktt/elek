@@ -19,10 +19,10 @@ function NoAccess({ permission }: { permission: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>You do not have access</CardTitle>
+        <CardTitle>Erişiminiz yok</CardTitle>
         <CardDescription>
-          This section needs the permission <Badge>{permission}</Badge>. Ask an administrator to
-          grant it to your account.
+          Bu bölüm <Badge>{permission}</Badge> iznini gerektirir. Hesabınıza bu izni vermesi için
+          bir yöneticiye başvurun.
         </CardDescription>
       </CardHeader>
       <CardContent />

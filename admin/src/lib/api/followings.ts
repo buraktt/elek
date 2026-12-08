@@ -42,13 +42,13 @@ export async function fetchFollowingsList(
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch followings");
+  if (!res.ok) throw new Error("Takipler alınamadı");
   return res.json();
 }
 
 export async function fetchFollowing(followingId: string): Promise<Following> {
   const res = await fetchWithAuth(`/api/following/${followingId}`);
-  if (!res.ok) throw new Error("Failed to fetch following");
+  if (!res.ok) throw new Error("Takip alınamadı");
   return res.json();
 }
 
@@ -61,7 +61,7 @@ export async function updateFollowing(followingId: string, payload: any): Promis
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to update following");
+    throw new Error(err.message || "Takip güncellenemedi");
   }
 
   return res.json();
@@ -74,7 +74,7 @@ export async function deleteFollowing(followingId: string): Promise<void> {
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to delete following");
+    throw new Error(err.message || "Takip silinemedi");
   }
 }
 
@@ -87,7 +87,7 @@ export async function createFollowing(payload: Partial<Following>): Promise<Foll
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to create following");
+    throw new Error(err.message || "Takip oluşturulamadı");
   }
 
   return res.json();

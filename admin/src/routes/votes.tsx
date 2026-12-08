@@ -185,7 +185,7 @@ function VotesContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load votes";
+        const errorMessage = err instanceof Error ? err.message : "Cevaplar yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching votes:", err);
       } finally {
@@ -242,8 +242,10 @@ function VotesContent() {
   return (
     <div className="space-y-6">
       <div>
-        <Heading className="mb-2">Votes</Heading>
-        <p className="text-ink-soft">View and manage user votes on questions.</p>
+        <Heading className="mb-2">Cevaplar</Heading>
+        <p className="text-ink-soft">
+          Kullanıcıların sorulara verdiği cevapları görüntüleyin ve yönetin.
+        </p>
       </div>
 
       <FilterBar
@@ -257,7 +259,7 @@ function VotesContent() {
         onQuestionChange={handleQuestionChange}
         onQuestionSearch={handleQuestionSearch}
         getQuestionLabel={getQuestionLabel}
-        searchPlaceholder="Search votes by question, user, or category..."
+        searchPlaceholder="Cevapları soru, kullanıcı veya kategoriye göre ara..."
         onClearFilters={handleClearFilters}
       />
 
@@ -265,15 +267,17 @@ function VotesContent() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Vote Management</CardTitle>
-          <CardDescription>View and manage user votes on questions.</CardDescription>
+          <CardTitle>Cevap Yönetimi</CardTitle>
+          <CardDescription>
+            Kullanıcıların sorulara verdiği cevapları görüntüleyin ve yönetin.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {loading && votes.length === 0 ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading votes...</span>
+                <span className="text-ink-faint">Cevaplar yükleniyor...</span>
               </div>
             </div>
           ) : (
@@ -285,16 +289,14 @@ function VotesContent() {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <span className="font-medium text-accent-ink">{vote.user?.name}</span>
-                          <span className="text-sm text-ink-soft">voted on</span>
                           <span className="font-medium">{vote.category}</span>
+                          <span className="text-sm text-ink-soft">kategorisinde cevap verdi</span>
                         </div>
 
-                        <p className="text-sm text-ink-soft mb-2">
-                          Question: {vote.question?.text}
-                        </p>
-                        <p className="text-sm text-ink-soft mb-2">Choice: {vote.choice?.text}</p>
+                        <p className="text-sm text-ink-soft mb-2">Soru: {vote.question?.text}</p>
+                        <p className="text-sm text-ink-soft mb-2">Seçenek: {vote.choice?.text}</p>
                         <p className="text-xs text-ink-faint">
-                          {new Date(vote.createdAt).toLocaleString()}
+                          {new Date(vote.createdAt).toLocaleString("tr-TR")}
                         </p>
                       </div>
                     </div>
@@ -302,7 +304,7 @@ function VotesContent() {
                 ))}
 
                 {votes.length === 0 && !loading && (
-                  <div className="text-center py-8 text-ink-soft">No votes found.</div>
+                  <div className="text-center py-8 text-ink-soft">Cevap bulunamadı.</div>
                 )}
 
                 {totalPages > 1 && (

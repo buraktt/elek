@@ -22,7 +22,7 @@ function RolesContent() {
       try {
         setCatalog(await fetchPermissionCatalog());
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load the permission catalog");
+        setError(err instanceof Error ? err.message : "İzin kataloğu yüklenemedi");
       } finally {
         setLoading(false);
       }
@@ -35,14 +35,14 @@ function RolesContent() {
       <div className="flex items-center justify-center py-12">
         <div className="flex items-center gap-3">
           <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-          <span className="text-ink-faint">Loading roles...</span>
+          <span className="text-ink-faint">Roller yükleniyor...</span>
         </div>
       </div>
     );
   }
 
   if (error || catalog === null) {
-    return <ErrorCard error={error ?? "The permission catalog is empty"} />;
+    return <ErrorCard error={error ?? "İzin kataloğu boş"} />;
   }
 
   const groups = new Map<string, typeof catalog.permissions>();
@@ -53,10 +53,10 @@ function RolesContent() {
   return (
     <div className="space-y-6">
       <div>
-        <Heading className="mb-2">Roles &amp; Permissions</Heading>
+        <Heading className="mb-2">Roller ve İzinler</Heading>
         <p className="text-ink-soft">
-          A role is a bundle of permissions. An admin account holds roles, and an administrator can
-          add single permissions on top of them on the account page.
+          Rol, bir izin paketidir. Bir yönetici hesabı rollere sahiptir ve bir yönetici, hesap
+          sayfasında bunlara ek olarak tekil izinler ekleyebilir.
         </p>
       </div>
 
@@ -71,9 +71,7 @@ function RolesContent() {
               <CardDescription>{role.description}</CardDescription>
             </CardHeader>
             <CardContent>
-              <span className="text-xs text-ink-faint">
-                {role.permissions.length} permission{role.permissions.length === 1 ? "" : "s"}
-              </span>
+              <span className="text-xs text-ink-faint">{role.permissions.length} izin</span>
             </CardContent>
           </Card>
         ))}
@@ -81,9 +79,9 @@ function RolesContent() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Permission Matrix</CardTitle>
+          <CardTitle>İzin Matrisi</CardTitle>
           <CardDescription>
-            What each role grants. Extra grants appear on the account page.
+            Her rolün verdiği izinler. Ek izinler hesap sayfasında görünür.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -91,7 +89,7 @@ function RolesContent() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line">
-                  <th className="text-left py-3 px-4 font-semibold text-ink">Permission</th>
+                  <th className="text-left py-3 px-4 font-semibold text-ink">İzin</th>
                   {catalog.roles.map((role) => (
                     <th key={role.key} className="py-3 px-4 text-center font-semibold text-ink">
                       {role.label}
@@ -121,7 +119,7 @@ function RolesContent() {
                         {catalog.roles.map((role) => (
                           <td key={role.key} className="py-3 px-4 text-center">
                             {role.permissions.includes(permission.key) ? (
-                              <Check className="mx-auto size-4 text-success" aria-label="granted" />
+                              <Check className="mx-auto size-4 text-success" aria-label="verildi" />
                             ) : (
                               <span className="text-ink-faint">–</span>
                             )}

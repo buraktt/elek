@@ -33,7 +33,7 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
         const data = await fetchRefreshToken(refreshTokenId);
         setRt(data);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to load refresh token";
+        const msg = err instanceof Error ? err.message : "Yenileme jetonu yüklenemedi";
         setError(msg);
         console.error("Error fetching refresh token:", err);
       } finally {
@@ -45,15 +45,15 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
   }, [refreshTokenId]);
 
   const handleDelete = async () => {
-    if (!confirm("Delete this refresh token? This will log out the associated session.")) return;
+    if (!confirm("Bu yenileme jetonu silinsin mi? Bu işlem ilgili oturumu kapatacaktır.")) return;
     setDeleting(true);
     setError(null);
     try {
       await deleteRefreshToken(refreshTokenId);
-      setSuccess("Refresh token deleted");
+      setSuccess("Yenileme jetonu silindi");
       setTimeout(() => navigate({ to: "/refresh-tokens" }), 1000);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to delete refresh token";
+      const msg = err instanceof Error ? err.message : "Yenileme jetonu silinemedi";
       setError(msg);
       console.error("Error deleting refresh token:", err);
     } finally {
@@ -64,12 +64,12 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <BackButton to="/refresh-tokens" label="Back to Refresh Tokens" />
+        <BackButton to="/refresh-tokens" label="Yenileme Jetonlarına Geri Dön" />
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
             <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-            <span className="text-ink-faint">Loading refresh token...</span>
+            <span className="text-ink-faint">Yenileme jetonu yükleniyor...</span>
           </div>
         </div>
       </div>
@@ -79,7 +79,7 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
   if (error && !rt) {
     return (
       <div className="space-y-6">
-        <BackButton to="/refresh-tokens" label="Back to Refresh Tokens" />
+        <BackButton to="/refresh-tokens" label="Yenileme Jetonlarına Geri Dön" />
         <ErrorCard error={error} />
       </div>
     );
@@ -88,8 +88,8 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
   if (!rt) {
     return (
       <div className="space-y-6">
-        <BackButton to="/refresh-tokens" label="Back to Refresh Tokens" />
-        <ErrorCard error="Refresh token not found" />
+        <BackButton to="/refresh-tokens" label="Yenileme Jetonlarına Geri Dön" />
+        <ErrorCard error="Yenileme jetonu bulunamadı" />
       </div>
     );
   }
@@ -97,35 +97,35 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <BackButton to="/refresh-tokens" label="Back to Refresh Tokens" />
+        <BackButton to="/refresh-tokens" label="Yenileme Jetonlarına Geri Dön" />
       </div>
 
       <div>
-        <Heading>Refresh Token</Heading>
-        <p className="text-ink-soft mt-2">Refresh Token ID: {refreshTokenId}</p>
+        <Heading>Yenileme Jetonu</Heading>
+        <p className="text-ink-soft mt-2">Yenileme Jetonu Kimliği: {refreshTokenId}</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Refresh Token Details</CardTitle>
-          <CardDescription>View and manage this refresh token</CardDescription>
+          <CardTitle>Yenileme Jetonu Ayrıntıları</CardTitle>
+          <CardDescription>Bu yenileme jetonunu görüntüleyin ve yönetin</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="border-t border-line pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-ink-soft font-medium">User ID</p>
+                <p className="text-ink-soft font-medium">Kullanıcı Kimliği</p>
                 <p className="text-ink mt-1">{rt.user}</p>
               </div>
 
               <div>
-                <p className="text-ink-soft font-medium">User Agent</p>
+                <p className="text-ink-soft font-medium">Kullanıcı Aracısı</p>
                 <p className="text-ink mt-1">{rt.userAgent}</p>
               </div>
 
               <div>
-                <p className="text-ink-soft font-medium">Created At</p>
-                <p className="text-ink mt-1">{new Date(rt.createdAt).toLocaleString()}</p>
+                <p className="text-ink-soft font-medium">Oluşturulma Tarihi</p>
+                <p className="text-ink mt-1">{new Date(rt.createdAt).toLocaleString("tr-TR")}</p>
               </div>
             </div>
           </div>
@@ -135,7 +135,7 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
 
           <div className="border-t border-line pt-6 flex gap-3">
             <Button onClick={() => navigate({ to: "/refresh-tokens" })} variant="outline">
-              Cancel
+              İptal
             </Button>
             {can(PERMISSION.refreshTokensDelete) && (
               <Button
@@ -145,7 +145,7 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
                 disabled={deleting}
               >
                 <Trash className="w-4 h-4" />
-                {deleting ? "Deleting..." : "Delete Refresh Token"}
+                {deleting ? "Siliniyor..." : "Yenileme Jetonunu Sil"}
               </Button>
             )}
           </div>

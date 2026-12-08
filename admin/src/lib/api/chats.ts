@@ -39,7 +39,7 @@ export async function fetchChatsList(
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch chats");
+  if (!res.ok) throw new Error("Sohbetler alınamadı");
   return res.json();
 }
 
@@ -53,7 +53,7 @@ export async function fetchChat(chatId: string, limit = 20, offset = 0): Promise
   params.append("offset", offset.toString());
 
   const res = await fetchWithAuth(`/api/chat/${chatId}?${params.toString()}`);
-  if (!res.ok) throw new Error("Failed to fetch chat");
+  if (!res.ok) throw new Error("Sohbet alınamadı");
   return res.json();
 }
 
@@ -67,7 +67,7 @@ export async function fetchChatMessages(
   params.append("offset", offset.toString());
 
   const res = await fetchWithAuth(`/api/chat/${chatId}?${params.toString()}`);
-  if (!res.ok) throw new Error("Failed to fetch chat messages");
+  if (!res.ok) throw new Error("Sohbet mesajları alınamadı");
   const data = await res.json();
   return data.messages || [];
 }

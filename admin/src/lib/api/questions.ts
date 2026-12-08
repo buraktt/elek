@@ -60,7 +60,7 @@ export async function fetchQuestionsList(
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch questions");
+  if (!res.ok) throw new Error("Sorular alınamadı");
   return res.json();
 }
 
@@ -71,14 +71,14 @@ export async function fetchAvailableCategories(): Promise<CategoryListItem[]> {
     body: JSON.stringify({ page: 1, pageSize: 1000 }), // Get all categories
   });
 
-  if (!res.ok) throw new Error("Failed to fetch categories");
+  if (!res.ok) throw new Error("Kategoriler alınamadı");
   const response = await res.json();
   return response.categories;
 }
 
 export async function fetchQuestion(questionId: string): Promise<Question> {
   const res = await fetchWithAuth(`/api/question/${questionId}`);
-  if (!res.ok) throw new Error("Failed to fetch question");
+  if (!res.ok) throw new Error("Soru alınamadı");
   return res.json();
 }
 
@@ -91,7 +91,7 @@ export async function updateQuestion(questionId: string, payload: any): Promise<
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to update question");
+    throw new Error(err.message || "Soru güncellenemedi");
   }
 
   return res.json();
@@ -104,7 +104,7 @@ export async function deleteQuestion(questionId: string): Promise<void> {
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to delete question");
+    throw new Error(err.message || "Soru silinemedi");
   }
 }
 
@@ -117,7 +117,7 @@ export async function createQuestion(payload: Partial<Question>): Promise<Questi
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to create question");
+    throw new Error(err.message || "Soru oluşturulamadı");
   }
 
   return res.json();
@@ -127,7 +127,7 @@ export async function fetchUnmoderatedQuestion(): Promise<Question | null> {
   const res = await fetchWithAuth("/api/questions/unmoderated");
   if (!res.ok) {
     if (res.status === 404) return null;
-    throw new Error("Failed to fetch unmoderated question");
+    throw new Error("Denetlenmemiş soru alınamadı");
   }
   return res.json();
 }
@@ -149,7 +149,7 @@ export async function updateQuestionModeration(
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to update question moderation");
+    throw new Error(err.message || "Soru denetimi güncellenemedi");
   }
 
   return res.json();
@@ -157,7 +157,7 @@ export async function updateQuestionModeration(
 
 export async function fetchUnmoderatedQuestionsCount(): Promise<number> {
   const res = await fetchWithAuth("/api/questions/unmoderated-count");
-  if (!res.ok) throw new Error("Failed to fetch unmoderated questions count");
+  if (!res.ok) throw new Error("Denetlenmemiş soru sayısı alınamadı");
   const data = await res.json();
   return data.count;
 }
@@ -182,7 +182,7 @@ export async function fetchSimilarQuestions(questionId: string): Promise<Similar
       body !== null && typeof body === "object" && "error" in body && typeof body.error === "string"
         ? `: ${body.error}`
         : "";
-    throw new Error(`Failed to fetch similar questions${detail}`);
+    throw new Error(`Benzer sorular alınamadı${detail}`);
   }
   return res.json();
 }

@@ -94,7 +94,7 @@ function CategoriesContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load categories";
+        const errorMessage = err instanceof Error ? err.message : "Kategoriler yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching categories:", err);
       } finally {
@@ -183,12 +183,12 @@ function CategoriesContent() {
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <Heading>Categories Management</Heading>
+          <Heading>Kategori Yönetimi</Heading>
           {can(PERMISSION.categoriesWrite) && (
-            <CreateButton text="Create Category" to="/category-create" />
+            <CreateButton text="Kategori Oluştur" to="/category-create" />
           )}
         </div>
-        <p className="text-ink-soft">Manage and view all categories in the system</p>
+        <p className="text-ink-soft">Sistemdeki tüm kategorileri yönetin ve görüntüleyin</p>
       </div>
 
       {/* Filter Bar */}
@@ -206,22 +206,20 @@ function CategoriesContent() {
       {/* Categories Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Categories List</CardTitle>
-          <CardDescription>
-            {total} categor{total !== 1 ? "ies" : "y"} found
-          </CardDescription>
+          <CardTitle>Kategori Listesi</CardTitle>
+          <CardDescription>{total} kategori bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading categories...</span>
+                <span className="text-ink-faint">Kategoriler yükleniyor...</span>
               </div>
             </div>
           ) : categories.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No categories found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan kategori bulunamadı</p>
             </div>
           ) : (
             <>
@@ -230,12 +228,12 @@ function CategoriesContent() {
                   <thead>
                     <tr className="border-b border-line">
                       <th className="text-left py-3 px-4 font-semibold text-ink">ID</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Label</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Questions</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Votes</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Skips</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Status</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Etiket</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Sorular</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Cevaplar</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Ötelemeler</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Durum</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İşlemler</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -265,9 +263,9 @@ function CategoriesContent() {
                         </td>
                         <td className="py-3 px-4">
                           {category.isActive ? (
-                            <Badge variant="success">Active</Badge>
+                            <Badge variant="success">Aktif</Badge>
                           ) : (
-                            <Badge>Inactive</Badge>
+                            <Badge>Pasif</Badge>
                           )}
                         </td>
                         <td className="py-3 px-4">

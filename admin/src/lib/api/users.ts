@@ -35,7 +35,7 @@ export async function fetchUsersList(
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch users");
+  if (!res.ok) throw new Error("Kullanıcılar alınamadı");
   return res.json();
 }
 
@@ -45,7 +45,7 @@ export async function fetchAvailableRoles(): Promise<string[]> {
     headers: { "Content-Type": "application/json" },
   });
 
-  if (!res.ok) throw new Error("Failed to fetch roles");
+  if (!res.ok) throw new Error("Roller alınamadı");
   return res.json();
 }
 
@@ -63,13 +63,13 @@ export async function searchUsers(query: string, limit = 10): Promise<UserSearch
     },
   );
 
-  if (!res.ok) throw new Error("Failed to search users");
+  if (!res.ok) throw new Error("Kullanıcılar aranamadı");
   return res.json();
 }
 
 export async function fetchUser(userId: string) {
   const res = await fetchWithAuth(`/api/user/${userId}`);
-  if (!res.ok) throw new Error("Failed to fetch user");
+  if (!res.ok) throw new Error("Kullanıcı alınamadı");
   return res.json();
 }
 
@@ -82,7 +82,7 @@ export async function updateUser(userId: string, payload: any) {
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to update user");
+    throw new Error(err.message || "Kullanıcı güncellenemedi");
   }
 
   return res.json();
@@ -93,7 +93,7 @@ export async function deleteUser(userId: string) {
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || "Failed to delete user");
+    throw new Error(err.message || "Kullanıcı silinemedi");
   }
 
   return res.json();
@@ -101,6 +101,6 @@ export async function deleteUser(userId: string) {
 
 export async function fetchUserIdentities(userId: string): Promise<Identity[]> {
   const res = await fetchWithAuth(`/api/user/${userId}/identities`);
-  if (!res.ok) throw new Error("Failed to fetch user identities");
+  if (!res.ok) throw new Error("Kullanıcı kimlikleri alınamadı");
   return res.json();
 }

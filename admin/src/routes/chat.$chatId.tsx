@@ -35,7 +35,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
         setMessages(chatData.messages);
         setHasMoreMessages(chatData.messages.length === 20);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load chat";
+        const errorMessage = err instanceof Error ? err.message : "Sohbet yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching chat:", err);
       } finally {
@@ -62,7 +62,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
         setHasMoreMessages(moreMessages.length === 20);
       }
     } catch (err) {
-      setError("Failed to load more messages");
+      setError("Daha fazla mesaj yüklenemedi");
     } finally {
       setLoadingMore(false);
     }
@@ -73,7 +73,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
       <div className="flex items-center justify-center py-12">
         <div className="flex items-center gap-3">
           <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-          <span className="text-ink-faint">Loading chat...</span>
+          <span className="text-ink-faint">Sohbet yükleniyor...</span>
         </div>
       </div>
     );
@@ -84,41 +84,41 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
   }
 
   if (!chat) {
-    return <ErrorCard error="Chat not found" />;
+    return <ErrorCard error="Sohbet bulunamadı" />;
   }
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/chats" label="Back to Chats" />
+        <BackButton to="/chats" label="Sohbetlere Geri Dön" />
       </div>
 
       {/* Title */}
       <div>
-        <Heading>Chat Details</Heading>
-        <p className="text-ink-soft mt-2">Chat ID: {chat._id}</p>
+        <Heading>Sohbet Detayları</Heading>
+        <p className="text-ink-soft mt-2">Sohbet Kimliği: {chat._id}</p>
       </div>
 
       {/* Chat Info */}
       <Card>
         <CardHeader>
-          <CardTitle>Chat Information</CardTitle>
-          <CardDescription>Basic details about this chat</CardDescription>
+          <CardTitle>Sohbet Bilgileri</CardTitle>
+          <CardDescription>Bu sohbetle ilgili temel bilgiler</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-ink-soft">Created At</label>
-              <p className="text-ink">{new Date(chat.createdAt).toLocaleString()}</p>
+              <label className="text-sm font-medium text-ink-soft">Oluşturulma Tarihi</label>
+              <p className="text-ink">{new Date(chat.createdAt).toLocaleString("tr-TR")}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-ink-soft">Updated At</label>
-              <p className="text-ink">{new Date(chat.updatedAt).toLocaleString()}</p>
+              <label className="text-sm font-medium text-ink-soft">Güncellenme Tarihi</label>
+              <p className="text-ink">{new Date(chat.updatedAt).toLocaleString("tr-TR")}</p>
             </div>
             {chat.lastMessageId && (
               <div>
-                <label className="text-sm font-medium text-ink-soft">Last Message ID</label>
+                <label className="text-sm font-medium text-ink-soft">Son Mesaj Kimliği</label>
                 <p className="text-ink font-mono text-sm">{chat.lastMessageId}</p>
               </div>
             )}
@@ -126,7 +126,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
 
           <div>
             <label className="text-sm font-medium text-ink mb-2 block">
-              Participants ({chat.participants.length})
+              Katılımcılar ({chat.participants.length})
             </label>
             <div className="space-y-2">
               {chat.participants.map((participant, index) => (
@@ -139,7 +139,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                       <img
                         src={getProfileImageUrl(participant.profileImage, true)}
                         onError={fallbackToFullImage(participant.profileImage)}
-                        alt={`${participant.userName || "User"}'s profile`}
+                        alt={`${participant.userName || "Kullanıcı"} kullanıcısının profili`}
                         className="w-8 h-8 rounded-full object-cover"
                       />
                     ) : (
@@ -158,7 +158,8 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                     </button>
                     {participant.lastViewedAt && (
                       <p className="text-xs text-ink-soft">
-                        Last viewed: {new Date(participant.lastViewedAt).toLocaleString()}
+                        Son görüntüleme:{" "}
+                        {new Date(participant.lastViewedAt).toLocaleString("tr-TR")}
                       </p>
                     )}
                   </div>
@@ -173,15 +174,15 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
       <Card>
         <CardHeader>
           <CardTitle>
-            Messages ({messages.length}
+            Mesajlar ({messages.length}
             {hasMoreMessages ? "+" : ""})
           </CardTitle>
-          <CardDescription>All messages in this chat</CardDescription>
+          <CardDescription>Bu sohbetteki tüm mesajlar</CardDescription>
         </CardHeader>
         <CardContent>
           {messages.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No messages in this chat</p>
+              <p className="text-ink-soft">Bu sohbette mesaj yok</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -195,10 +196,10 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                     {loadingMore ? (
                       <>
                         <Loader className="w-4 h-4 animate-spin" />
-                        Loading...
+                        Yükleniyor...
                       </>
                     ) : (
-                      "Load Previous Messages"
+                      "Önceki Mesajları Yükle"
                     )}
                   </button>
                 </div>
@@ -211,7 +212,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                         <img
                           src={getProfileImageUrl(message.senderProfileImage, true)}
                           onError={fallbackToFullImage(message.senderProfileImage)}
-                          alt={`${message.senderName || "User"}'s profile`}
+                          alt={`${message.senderName || "Kullanıcı"} kullanıcısının profili`}
                           className="w-8 h-8 rounded-full object-cover"
                         />
                       ) : (
@@ -230,17 +231,17 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                           {message.senderName || message.senderId}
                         </button>
                         <p className="text-xs text-ink-soft">
-                          {new Date(message.createdAt).toLocaleString()}
+                          {new Date(message.createdAt).toLocaleString("tr-TR")}
                         </p>
                         {message.replyTo && (
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-muted text-ink-soft">
-                            Reply
+                            Yanıt
                           </span>
                         )}
                       </div>
                       <p className="text-ink whitespace-pre-wrap">{message.content}</p>
                       {message.replyTo && (
-                        <p className="text-xs text-ink-soft mt-1">Reply to: {message.replyTo}</p>
+                        <p className="text-xs text-ink-soft mt-1">Yanıtlanan: {message.replyTo}</p>
                       )}
                     </div>
                   </div>

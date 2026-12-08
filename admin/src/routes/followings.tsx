@@ -92,7 +92,7 @@ function FollowingsContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load followings";
+        const errorMessage = err instanceof Error ? err.message : "Takipler yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching followings:", err);
       } finally {
@@ -214,8 +214,8 @@ function FollowingsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <Heading>Followings Management</Heading>
-        <p className="text-ink-soft">Manage and view all followings in the system</p>
+        <Heading>Takip Yönetimi</Heading>
+        <p className="text-ink-soft">Sistemdeki tüm takipleri yönetin ve görüntüleyin</p>
       </div>
 
       {/* Filter Bar */}
@@ -230,7 +230,7 @@ function FollowingsContent() {
         onUserSearch={handleUserSearch}
         getUserLabel={getUserLabel}
         onClearFilters={handleClearFilters}
-        searchPlaceholder="Search by user name or parent ID..."
+        searchPlaceholder="Kullanıcı adına veya üst öğe ID'sine göre ara..."
       />
 
       {/* Error State */}
@@ -239,22 +239,20 @@ function FollowingsContent() {
       {/* Followings Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Followings List</CardTitle>
-          <CardDescription>
-            {total} following{total !== 1 ? "s" : ""} found
-          </CardDescription>
+          <CardTitle>Takip Listesi</CardTitle>
+          <CardDescription>{total} takip bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading followings...</span>
+                <span className="text-ink-faint">Takipler yükleniyor...</span>
               </div>
             </div>
           ) : followings.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No followings found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan takip bulunamadı</p>
             </div>
           ) : (
             <>
@@ -262,11 +260,13 @@ function FollowingsContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="text-left py-3 px-4 font-semibold text-ink">User ID</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Type</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Parent</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Created At</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Kullanıcı ID</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Tür</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Üst Öğe</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">
+                        Oluşturulma Tarihi
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İşlemler</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -280,7 +280,7 @@ function FollowingsContent() {
                         </td>
                         <td className="py-3 px-4">
                           <Badge variant={following.type === "question" ? "neutral" : "success"}>
-                            {following.type}
+                            {following.type === "question" ? "Soru" : "Kullanıcı"}
                           </Badge>
                         </td>
                         <td className="py-3 px-4">
@@ -288,7 +288,7 @@ function FollowingsContent() {
                         </td>
                         <td className="py-3 px-4">
                           <span className="text-ink-soft">
-                            {new Date(following.createdAt).toLocaleDateString()}
+                            {new Date(following.createdAt).toLocaleDateString("tr-TR")}
                           </span>
                         </td>
                         <td className="py-3 px-4">

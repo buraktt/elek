@@ -87,7 +87,7 @@ function AdminUsersContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load admin users");
+        setError(err instanceof Error ? err.message : "Yönetici kullanıcılar yüklenemedi");
       } finally {
         setLoading(false);
       }
@@ -158,13 +158,13 @@ function AdminUsersContent() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Heading className="mb-2">Admin Users</Heading>
+          <Heading className="mb-2">Yönetici Kullanıcılar</Heading>
           <p className="text-ink-soft">
-            Back-office accounts, their roles and the permissions those roles grant
+            Yönetim paneli hesapları, rolleri ve bu rollerin verdiği izinler
           </p>
         </div>
         {can(PERMISSION.adminUsersWrite) && (
-          <CreateButton text="New Admin User" to="/admin-user-create" />
+          <CreateButton text="Yeni Yönetici Kullanıcı" to="/admin-user-create" />
         )}
       </div>
 
@@ -177,29 +177,27 @@ function AdminUsersContent() {
         onRoleChange={handleRoleChange}
         availableRoles={catalog?.roles.map((entry) => entry.key)}
         onClearFilters={handleClearFilters}
-        searchPlaceholder="Search by name or email..."
+        searchPlaceholder="Ada veya e-postaya göre ara..."
       />
 
       {error && <ErrorCard error={error} />}
 
       <Card>
         <CardHeader>
-          <CardTitle>Accounts</CardTitle>
-          <CardDescription>
-            {total} account{total !== 1 ? "s" : ""} found
-          </CardDescription>
+          <CardTitle>Hesaplar</CardTitle>
+          <CardDescription>{total} hesap bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading admin users...</span>
+                <span className="text-ink-faint">Yönetici kullanıcılar yükleniyor...</span>
               </div>
             </div>
           ) : adminUsers.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No accounts found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan hesap bulunamadı</p>
             </div>
           ) : (
             <>
@@ -207,12 +205,12 @@ function AdminUsersContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Name</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Email</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Roles</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Permissions</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Status</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Ad</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">E-posta</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Roller</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İzinler</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Durum</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İşlemler</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -225,7 +223,7 @@ function AdminUsersContent() {
                           <span className="font-medium text-ink">{item.name || "—"}</span>
                           {item._id === user?._id && (
                             <Badge className="ml-2" variant="accent">
-                              you
+                              siz
                             </Badge>
                           )}
                         </td>
@@ -239,21 +237,21 @@ function AdminUsersContent() {
                                 </Badge>
                               ))
                             ) : (
-                              <span className="text-ink-soft text-xs">No roles</span>
+                              <span className="text-ink-soft text-xs">Rol yok</span>
                             )}
                           </div>
                         </td>
                         <td className="py-3 px-4 text-ink-soft">
                           {permissionSummary(item.permissions)}
                           {item.grants.length > 0 && (
-                            <span className="text-ink-faint"> (+{item.grants.length} granted)</span>
+                            <span className="text-ink-faint"> (+{item.grants.length} verildi)</span>
                           )}
                         </td>
                         <td className="py-3 px-4">
                           {item.isActive ? (
-                            <Badge variant="success">Active</Badge>
+                            <Badge variant="success">Aktif</Badge>
                           ) : (
-                            <Badge>Inactive</Badge>
+                            <Badge>Pasif</Badge>
                           )}
                         </td>
                         <td className="py-3 px-4">
