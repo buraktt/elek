@@ -108,7 +108,7 @@ and `secrets/shared/` on the operator's machine.
 | `VECTORIZE_QUESTIONS` | admin-api binding | Vectorize index `elek-<env>-questions` (similar questions) |
 | `VECTORIZE_QUESTIONS` | api binding | Vectorize index `elek-<env>-questions`; no API token needed |
 | `ENVIRONMENT`, `ADMIN_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_PUBLIC_URL` | api vars | Environment, browser origin, R2 presigning and the public assets host |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (store `ELEK_<ENV>_*`) | api secrets | R2 S3 credentials for presigned URLs |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (store `ELEK_<ENV>_*`) | api secrets | R2 S3 credentials for presigned URLs; created and written by OpenTofu (`infra/main.tf`) |
 | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID` (store `ELEK_<ENV>_*`) | api secrets | Access-token keys and OAuth audiences |
 | `MAILJET_*` (shared), `FCM_SERVICE_ACCOUNT_JSON` (store `ELEK_<ENV>_*`) | api secrets | Optional email and push |
 

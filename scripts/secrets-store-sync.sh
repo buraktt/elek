@@ -3,6 +3,7 @@
 # bind through secrets_store_secrets. The account has one store (a beta limit),
 # so names carry the environment prefix: ELEK_<ENV>_<NAME>. secrets/shared/* is
 # written unprefixed: those values (Mailjet) are the same for every environment.
+# The R2 S3 credentials are not synced here: OpenTofu writes them (infra/main.tf).
 # Run by an operator from a machine that has the files; CI never sees them.
 #
 # Usage: scripts/secrets-store-sync.sh <staging|prod>
@@ -102,6 +103,8 @@ for file in "secrets/$env"/*; do
   [ -f "$file" ] || continue
   upper="$(basename "$file")"
   [[ "$upper" =~ ^[A-Z][A-Z0-9_]*$ ]] || die "secret file name must be UPPER_SNAKE_CASE: $upper"
+  # The R2 S3 credentials are created and written by OpenTofu (infra/main.tf).
+  case "$upper" in S3_ACCESS_KEY_ID | S3_SECRET_ACCESS_KEY) continue ;; esac
   sync_file "$file" "${prefix}${upper}"
 done
 
