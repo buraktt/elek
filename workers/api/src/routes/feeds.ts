@@ -7,12 +7,13 @@
  * | GET    | /feed/list?before=&after=   | []model.FeedItemResponse, `null` when empty |
  * | GET    | /feed/count?after=          | `{"count": n}`                           |
  *
- * **Feed production has no Worker equivalent yet.** In the Go API the items were
- * written by the async consumer (pkg/service/consumer.go) from events the comment,
- * following, vote and badge services published. The Worker has neither a queue nor
- * an event pipeline, and none of its route modules write `feed_items`; this module
- * only reads the table, so a migration of the Go `feed` collection (or a future
- * producer) fills it and the clients keep their two endpoints. See data/feeds.ts.
+ * **Feed production.** In the Go API the items were written by an async consumer.
+ * The Worker has no queue, so the route modules write them inline through
+ * `publishFeedItem` (data/feeds.ts): `vote` (a new or changed answer),
+ * `comment` (a comment on a question) and `following` (a followed user or
+ * question). Every item lists the acting user in `entities`, so the actor sees
+ * their own activity. `badge` items are not produced yet (badges are only granted
+ * as the 24h vote restriction, which is not an achievement).
  *
  * The caller's feed is "items whose `entities` list me or somebody I follow": the
  * followings and the items are both read from the shared data database, and the

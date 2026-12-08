@@ -41,7 +41,7 @@ Every table of `migrations/d1/NNNN_data*.sql` is in use by the Worker; `0001_dat
 | blocked_users | `blocked_users` | `user_id` (the blocker) |
 | badges | `badges` | `user_id` |
 | device_tokens | `device_tokens` | `user_id`; unique token |
-| feed_items | `feed_items` | read-only: nothing produces feed items yet (see below) |
+| feed_items | `feed_items` | written inline by votes, comments and followings (see below) |
 | images | `images` | `created_by`; presigned S3 upload bookkeeping |
 
 ## Rules
@@ -78,8 +78,9 @@ environment.
 No Worker equivalent yet; each is marked with a comment at the call site.
 
 - **Feed generation.** The Go API built `feed_items` from events in an async
-  consumer. The Worker only reads the table, so the feed stays empty until an
-  event pipeline (Queue + consumer Worker) exists.
+  consumer. The Worker writes `vote`, `comment` and `following` items inline
+  (`publishFeedItem` in `data/feeds.ts`, best effort). `badge` items are not
+  produced yet, and nothing backfills activity from before this change.
 - **Thumbnails and image moderation.** The Go API queued a thumbnail job and an
   NSFW check; finalizeUploadImage now stores the upload without them.
 - **Rate limiting / Sentry.** The Redis limiter and Sentry middleware are not
