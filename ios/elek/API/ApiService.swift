@@ -127,6 +127,15 @@ class ApiService {
         request(endpoint: "/user/updateInfo", method: "POST", body: body, completion: completion)
     }
 
+    /// The profile step after the first login: stores the name and ends the `profile` state.
+    func completeProfile(name: String, completion: @escaping (Result<User, Error>) -> Void) {
+        guard let body = try? JSONSerialization.data(withJSONObject: ["name": name]) else {
+            completion(.failure(NSError(domain: "ApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid data"])))
+            return
+        }
+        request(endpoint: "/user/completeProfile", method: "POST", body: body, completion: completion)
+    }
+
     func listCategories(completion: @escaping (Result<[Category], Error>) -> Void) {
         request(endpoint: "/category/listCategories", method: "GET", body: Data?.none, completion: completion)
     }
@@ -153,7 +162,8 @@ class ApiService {
         request(endpoint: "/question/getNextQuestion", method: "GET", body: Data?.none, completion: completion)
     }
 
-    func getLastQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
+    /// `nil` when the user has not answered a question yet (the API answers `null`).
+    func getLastQuestion(completion: @escaping (Result<Question?, Error>) -> Void) {
         request(endpoint: "/question/getLastQuestion", method: "GET", body: Data?.none, completion: completion)
     }
 

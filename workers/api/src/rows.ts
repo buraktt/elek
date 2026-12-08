@@ -112,6 +112,8 @@ export interface User {
 }
 
 export const USER_STATE = {
+  /** First social login: the profile step (name, photo) is still open. */
+  profile: "profile",
   register: "register",
   categories: "categories",
   communicationPreferences: "communicationPreferences",

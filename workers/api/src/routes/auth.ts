@@ -1,8 +1,7 @@
 /**
- * Public authentication routes (POST /user/register, the three logins and the
- * refresh), ported from cmd/api/handler/user/{register,login_with_email,
- * login_with_google,login_with_apple,refresh_access_token}.go and
- * pkg/service/{user,identity,refresh_token}.go.
+ * Public authentication routes: the Google and Apple logins and the refresh.
+ * Sign in with Google or Apple is the only way in; there is no email/password
+ * login and no registration route.
  *
  * Differences from the Go implementation, all forced by the Worker runtime:
  *
@@ -10,14 +9,8 @@
  *   the Worker: there is no Redis binding and no Sentry SDK (zero dependencies).
  *   A Cloudflare rate-limiting rule in front of /user/* takes their place.
  * - The single Mongo `identities` collection is one `identities` table in the
- *   shared data database, so a login by email/Google/Apple subject is one query
- *   (`findIdentity`); see data/identities.ts.
- * - bcrypt does not exist in a Worker: passwords are stored as
- *   `pbkdf2-sha256$...` (src/auth.ts), so legacy bcrypt hashes only verify after
- *   a password reset.
- * - Registration answers the tokens of the freshly created user (the Go handler
- *   wrote an empty 200 and the client logged in again with the default
- *   password). The fields are additive: `{accessToken, refreshToken}`.
+ *   shared data database, so a login by subject is one query (`findIdentity`);
+ *   see data/identities.ts.
  * - The refresh endpoint rotates the token and sends the new one back; Go
  *   validated the token and answered `{accessToken}` only. Both mobile clients
  *   already read an optional `refreshToken` from that response, so the extra
@@ -25,8 +18,9 @@
  */
 import { ApiError, configured, ksuid, type Env } from "../core.ts";
 import { json, type Ctx, type Router } from "../http.ts";
-import { hashPassword, signAccessToken, verifyIdToken, verifyPassword } from "../auth.ts";
-import { createIdentity, findIdentity, PROVIDER } from "../data/identities.ts";
+import { APPLE_REFRESH_TOKEN_KEY, exchangeAuthorizationCode } from "../apple.ts";
+import { signAccessToken, verifyIdToken, type IdTokenClaims } from "../auth.ts";
+import { createIdentity, findIdentity, findIdentityByEmail, mergeIdentityData, PROVIDER } from "../data/identities.ts";
 import {
   createRefreshToken,
   findRefreshToken,
@@ -34,27 +28,12 @@ import {
   rotateRefreshToken,
 } from "../data/refresh-tokens.ts";
 import { createUser } from "../data/users.ts";
-import { USER_STATE, type User } from "../rows.ts";
-
-/**
- * The default password of pkg/service/user.go Register: the identity was created
- * with "123456" and the welcome email (commented out in the Go code) was meant
- * to tell the user. Kept as is, so clients that register and then log in with
- * that password keep working.
- */
-export const DEFAULT_REGISTER_PASSWORD = "123456";
+import { USER_STATE } from "../rows.ts";
 
 const GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_ISSUER = "https://accounts.google.com";
 const APPLE_JWKS_URL = "https://appleid.apple.com/auth/keys";
 const APPLE_ISSUER = "https://appleid.apple.com";
-
-/** pkg/service/user.go `isEmailValid`, character for character (lowercase only). */
-const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$/;
-
-export function isEmailValid(email: string): boolean {
-  return EMAIL_PATTERN.test(email);
-}
 
 /** The `{accessToken, refreshToken}` body of model.LoginResponse. */
 export interface LoginResponse {
@@ -92,76 +71,9 @@ export function emptyOk(): Response {
 }
 
 export function registerAuth(router: Router): void {
-  router.post("/user/register", registerUser, { public: true });
-  router.post("/user/loginWithEmail", loginWithEmail, { public: true });
   router.post("/user/loginWithGoogle", loginWithGoogle, { public: true });
   router.post("/user/loginWithApple", loginWithApple, { public: true });
   router.post("/user/refreshAccessToken", refreshAccessToken, { public: true });
-}
-
-/**
- * POST /user/register {email}
- *
- * Go `UserService.Register`: validate the address, do nothing when an identity
- * with that address already exists, otherwise create the user in the onboarding
- * state "register" plus an email identity with the default password.
- *
- * The user and its identity are written to the shared data database.
- */
-async function registerUser(ctx: Ctx): Promise<Response> {
-  const body = await requestBody<{ email?: string }>(ctx);
-  const email = typeof body.email === "string" ? body.email : "";
-  if (!isEmailValid(email)) {
-    throw new ApiError(400, "Invalid email address", { code: "INVALID_EMAIL" });
-  }
-
-  const existing = await findIdentity(ctx.env, email);
-  if (existing !== null) {
-    // "User already exists": the Go service answered (nil, nil) and the handler
-    // wrote a 200 without a body. No tokens here — an address that already has
-    // an identity must not hand out a session.
-    return emptyOk();
-  }
-
-  const { env } = ctx;
-  const userId = ksuid();
-
-  const user = await createUser(env, {
-    id: userId,
-    isActive: true,
-    state: USER_STATE.register,
-  });
-  await createIdentity(env, {
-    provider: PROVIDER.email,
-    identity: email,
-    user: userId,
-    password: await hashPassword(DEFAULT_REGISTER_PASSWORD),
-  });
-
-  return json(await issueSession(env, user.id, userAgentOf(ctx)));
-}
-
-/**
- * POST /user/loginWithEmail {email, password}
- *
- * Go `UserService.LoginWithEmail`: the identity is looked up by address only
- * (not by provider), the password is checked and a session is issued. A missing
- * identity and a wrong password are the same 401 INVALID_CREDENTIALS.
- */
-async function loginWithEmail(ctx: Ctx): Promise<Response> {
-  const body = await requestBody<{ email?: string; password?: string }>(ctx);
-  const email = typeof body.email === "string" ? body.email : "";
-  const password = typeof body.password === "string" ? body.password : "";
-
-  const identity = await findIdentity(ctx.env, email);
-  if (identity === null) {
-    throw new ApiError(401, "Invalid credentials", { code: "INVALID_CREDENTIALS" });
-  }
-  if (!(await verifyPassword(password, identity.password))) {
-    throw new ApiError(401, "Invalid credentials", { code: "INVALID_CREDENTIALS" });
-  }
-
-  return json(await issueSession(ctx.env, identity.user, userAgentOf(ctx)));
 }
 
 /**
@@ -191,18 +103,19 @@ async function loginWithGoogle(ctx: Ctx): Promise<Response> {
   }
 
   const name = typeof claims.raw["name"] === "string" ? (claims.raw["name"] as string) : "";
-  const user = await createSocialUser(ctx.env, name, claims.raw, PROVIDER.google, claims.sub);
-  return json(await issueSession(ctx.env, user.id, userAgentOf(ctx)));
+  const userId = await signUpSocial(ctx.env, name, claims, claims.raw, PROVIDER.google);
+  return json(await issueSession(ctx.env, userId, userAgentOf(ctx)));
 }
 
 /**
  * POST /user/loginWithApple {idToken, authorizationCode}
  *
- * Go `IdentityService.LoginWithApple`: the subject is the identity. The Go code
- * also exchanged the authorization code for Apple tokens and stored the refresh
- * token on the identity; that needs an Apple client secret (an ES256 JWT signed
- * with the Apple private key), which is not part of the Worker's bindings, so the
- * exchange is skipped and `authorizationCode` is accepted but unused.
+ * Go `IdentityService.LoginWithApple`: the subject is the identity. Like the Go
+ * code, the authorization code is exchanged for Apple tokens and the refresh token
+ * is stored on the identity (`data.appleRefreshToken`); account deletion revokes it
+ * so the app disappears from the user's "Sign in with Apple" list. The exchange
+ * needs the Apple team id, key id and private key (apple.ts); when they are unset,
+ * or Apple refuses the code, the login still succeeds and nothing is stored.
  *
  * Apple never puts the name in the ID token: it hands it to the app once, on the
  * first authorization, so the client sends it as the optional `fullName`.
@@ -218,38 +131,67 @@ async function loginWithApple(ctx: Ctx): Promise<Response> {
     emailFromApple: true,
   });
 
+  const authorizationCode = typeof body.authorizationCode === "string" ? body.authorizationCode : "";
+  const refreshToken = await exchangeAuthorizationCode(ctx.env, authorizationCode);
+
   const identity = await findIdentity(ctx.env, claims.sub);
   if (identity !== null) {
+    if (refreshToken !== null) {
+      // Every login hands out a fresh token; keep the newest so accounts that
+      // registered before the exchange existed become revocable too.
+      await mergeIdentityData(ctx.env, identity.id, { [APPLE_REFRESH_TOKEN_KEY]: refreshToken });
+    }
     return json(await issueSession(ctx.env, identity.user, userAgentOf(ctx)));
   }
 
   const name = typeof body.fullName === "string" ? body.fullName.trim() : "";
-  const user = await createSocialUser(ctx.env, name, claims.raw, PROVIDER.apple, claims.sub);
-  return json(await issueSession(ctx.env, user.id, userAgentOf(ctx)));
+  const identityData = refreshToken === null ? claims.raw : { ...claims.raw, [APPLE_REFRESH_TOKEN_KEY]: refreshToken };
+  const userId = await signUpSocial(ctx.env, name, claims, identityData, PROVIDER.apple);
+  return json(await issueSession(ctx.env, userId, userAgentOf(ctx)));
 }
 
 /**
- * First social login: create the user (active, no onboarding state — the Go code
- * reused `User{IsActive: true, Name: name}`) and the provider identity, which keeps
- * the ID token claims in its `data` column.
+ * First login with a provider subject. When a verified email of the ID token
+ * already belongs to an identity (of any provider), the new provider identity is
+ * attached to that user, so the same person signing in with Google and with
+ * Apple (or with a legacy email identity) ends up in one account. Otherwise a
+ * new user is created in the onboarding state "profile", which sends the client
+ * to the profile step (name prefilled, optional photo). An unverified email never
+ * merges: it would let anybody claim another person's account.
+ *
+ * Answers the id of the user the new identity belongs to.
  */
-async function createSocialUser(
+async function signUpSocial(
   env: Env,
   name: string,
-  claims: Record<string, unknown>,
+  claims: IdTokenClaims,
+  identityData: Record<string, unknown>,
   provider: typeof PROVIDER.google | typeof PROVIDER.apple,
-  subject: string,
-): Promise<User> {
+): Promise<string> {
+  if (claims.email !== undefined && claims.emailVerified) {
+    const existing = await findIdentityByEmail(env, claims.email);
+    if (existing !== null) {
+      await createIdentity(env, {
+        provider,
+        identity: claims.sub,
+        user: existing.user,
+        password: "",
+        data: identityData,
+      });
+      return existing.user;
+    }
+  }
+
   const userId = ksuid();
-  const user = await createUser(env, { id: userId, isActive: true, name });
+  await createUser(env, { id: userId, isActive: true, name, state: USER_STATE.profile });
   await createIdentity(env, {
     provider,
-    identity: subject,
+    identity: claims.sub,
     user: userId,
     password: "",
-    data: claims,
+    data: identityData,
   });
-  return user;
+  return userId;
 }
 
 /**

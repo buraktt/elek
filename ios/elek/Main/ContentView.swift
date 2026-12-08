@@ -21,7 +21,10 @@ struct ContentView: View {
                     if let user = userStore.user {
                         // Route by server-provided user.state
                         let state = user.state ?? ""
-                        if state == "register" {
+                        if state == "profile" {
+                            ProfileSetupScreen()
+                                .environmentObject(userStore)
+                        } else if state == "register" {
                             RegistrationDetailScreen()
                                 .environmentObject(userStore)
                         } else if state == "categories" {

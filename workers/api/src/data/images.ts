@@ -76,3 +76,8 @@ export async function markImageUploaded(
 export async function setImageSafe(env: Env, id: string, isSafe: boolean): Promise<number> {
   return exec(env, "UPDATE images SET is_safe = ? WHERE id = ?", [flag(isSafe), id]);
 }
+
+/** Record the thumbnail object of an image. */
+export async function setImageThumbnail(env: Env, id: string, thumbnailPath: string): Promise<number> {
+  return exec(env, "UPDATE images SET thumbnail_path = ? WHERE id = ?", [thumbnailPath, id]);
+}

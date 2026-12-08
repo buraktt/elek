@@ -3,11 +3,6 @@ import Foundation
 enum LocalizedStrings {
     enum Login {
         static let welcome = "elek"
-        static let emailPlaceholder = "e-posta"
-        static let loginRegisterButton = "gir / katıl"
-        static let emptyEmailError = "e-posta boş olamaz."
-        static let invalidResponseError = "sunucudan beklenmeyen bır yanıt geldi."
-        static let unknownError = "bilinmeyen yanlışlık oluştu."
     }
 
     enum Home {
@@ -20,7 +15,6 @@ enum LocalizedStrings {
 
     enum Account {
         static let age = "Age: %d"
-        static let changePassword = "parolayı değiştir"
         static let deleteAccount = "üyeliği sonlandır"
         static let logoutConfirmationTitle = "emin misin?"
         static let logoutConfirmationMessage = "oturumun sonlanacak."
@@ -38,10 +32,6 @@ enum LocalizedStrings {
 
     struct CategorySelection {}
 
-    enum ChangePassword {
-        static let changePasswordScreenTitle = "Change Password Screen"
-    }
-
     enum DeleteAccount {
         static let deleteAccountScreenTitle = "Delete Account Screen"
         static let deleteWarning = "This action cannot be undone. All your data will be deleted."
@@ -49,6 +39,11 @@ enum LocalizedStrings {
         static let confirmTitle = "Confirm Deletion"
         static let confirmMessage = "Are you sure you want to delete your account? This action is irreversible."
         static let confirmDelete = "Delete"
+    }
+
+    enum ProfileSetup {
+        static let title = "profil"
+        static let subtitle = "fotoğrafını ekle, adını istersen değiştir."
     }
 
     enum RegistrationDetail {
@@ -69,6 +64,7 @@ enum LocalizedStrings {
         static let pis = "pis"
         static let notVotedMessage = "bu soruyu yanitlamadin"
         static let answerButton = "yanitla"
+        static let noAnsweredQuestion = "henüz bir soru yanıtlamadın."
     }
 
     enum Comments {

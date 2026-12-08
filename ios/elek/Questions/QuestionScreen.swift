@@ -49,6 +49,14 @@ struct QuestionScreen: View {
                 choicesList(for: question)
                 reactionRow(for: question)
                 statsBlock(for: question)
+            } else if let msg = loadErrorMessage {
+                ErrorView(imageName: "wind", message: msg)
+                    .padding(.top, ElekSpacing.xxl)
+                if notVotedQuestionId != nil {
+                    RaisedButton(title: LocalizedStrings.Question.answerButton, backgroundColor: ElekColor.pink) {
+                        self.showVoteScreenForNotVoted = true
+                    }
+                }
             } else if errorMessage == nil {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
@@ -290,37 +298,6 @@ struct QuestionScreen: View {
                     navigationState.selectedTab = .question
                 })
             }
-            .overlay(
-                Group {
-                    if let msg = loadErrorMessage {
-                        VStack {
-                            Spacer()
-                            PastelCard(padding: ElekSpacing.xl) {
-                                Image(systemName: "wind")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 56, height: 56)
-                                    .foregroundColor(ElekColor.inkFaint)
-                                Text(msg)
-                                    .font(.elekHeadline)
-                                    .foregroundColor(ElekColor.ink)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if notVotedQuestionId != nil {
-                                    RaisedButton(title: LocalizedStrings.Question.answerButton, backgroundColor: ElekColor.pink) {
-                                        self.showVoteScreenForNotVoted = true
-                                    }
-                                    .padding(.top, ElekSpacing.sm)
-                                }
-                            }
-                            .padding(.horizontal, ElekSpacing.xl)
-                            Spacer()
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(ElekColor.canvas.opacity(0.96))
-                    }
-                }
-            )
             .sheet(isPresented: $showVoteScreenForNotVoted) {
                 VoteScreen(isPresented: $showVoteScreenForNotVoted, navigationState: navigationState, questionId: notVotedQuestionId, onSubmit: {
                     // Reload the current question in-place when the vote is submitted
@@ -419,6 +396,13 @@ struct QuestionScreen: View {
             ApiService.shared.getLastQuestion { result in
                 switch result {
                 case let .success(question):
+                    // The API answers `null` when the user has not answered a question yet.
+                    guard let question = question else {
+                        self.loadErrorMessage = LocalizedStrings.Question.noAnsweredQuestion
+                        self.errorMessage = self.loadErrorMessage
+                        self.notVotedQuestionId = nil
+                        return
+                    }
                     self.question = question
                     // Persist this question in the display state for later retrieval
                     self.displayState.setDisplayedQuestion(id: question.id, question: question)

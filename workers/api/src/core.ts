@@ -21,6 +21,8 @@ export interface Vars {
   S3_PUBLIC_URL?: string;
   /** Vectorize index of the question vectors (user similarity is an SQL query). */
   VECTORIZE_QUESTIONS: Vectorize;
+  /** Cloudflare Images binding that resizes uploads into thumbnails (optional). */
+  IMAGES?: ImagesBinding;
   /** Origin allowed to call the API from a browser (the admin SPA). */
   ADMIN_ORIGIN?: string;
 }
@@ -33,6 +35,14 @@ export interface Secrets {
   /** OAuth audiences. Unset: the login answers 503. */
   GOOGLE_CLIENT_ID?: string;
   APPLE_CLIENT_ID?: string;
+  /**
+   * Sign in with Apple server credentials (developer team id, key id and the .p8
+   * private key as PEM or base64 PEM). Needed to trade the authorization code for a
+   * refresh token at login and to revoke it when the account is deleted.
+   */
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  APPLE_PRIVATE_KEY?: string;
   S3_ACCESS_KEY_ID?: string;
   S3_SECRET_ACCESS_KEY?: string;
   /** Firebase service account JSON for push notifications (optional). */

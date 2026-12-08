@@ -72,13 +72,6 @@ struct AccountScreen: View {
                             )
                             rowDivider
                             menuLink(
-                                ChangePasswordScreen(),
-                                icon: "lock.fill",
-                                title: LocalizedStrings.Account.changePassword,
-                                tone: ElekColor.lilac
-                            )
-                            rowDivider
-                            menuLink(
                                 DeleteAccountScreen(onLogout: {
                                     navigationState.popToRoot = true
                                 }),
@@ -314,40 +307,18 @@ struct AccountScreen: View {
     }
 
     private func uploadImage(_ image: UIImage) {
-        processImage(image) { imageData in
-            guard let imageData = imageData else {
-                photoError = LocalizedStrings.Account.imageResolutionTooLow
-                return
-            }
-
-            isUploading = true
-            ApiService.shared.startUpload { result in
-                switch result {
-                case let .success(response):
-                    guard let url = URL(string: response.signedUrl) else {
-                        failUpload("başlatma", "invalid upload URL")
-                        return
-                    }
-                    ApiService.shared.uploadImage(to: url, with: imageData) { result in
-                        switch result {
-                        case .success:
-                            ApiService.shared.finalizeUpload(imageId: response.id) { result in
-                                switch result {
-                                case let .success(response):
-                                    self.userStore.user?.profileImage = response.profileImage
-                                    self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
-                                    self.isUploading = false
-                                case let .failure(error):
-                                    failUpload("bitirme", error.localizedDescription)
-                                }
-                            }
-                        case let .failure(error):
-                            failUpload("yükleme", error.localizedDescription)
-                        }
-                    }
-                case let .failure(error):
-                    failUpload("başlatma", error.localizedDescription)
-                }
+        isUploading = true
+        ProfileImageUploader.upload(image) { result in
+            switch result {
+            case let .success(response):
+                self.userStore.user?.profileImage = response.profileImage
+                self.userStore.user?.isProfileImageSafe = response.isProfileImageSafe
+                self.isUploading = false
+            case .failure(.tooSmall):
+                self.isUploading = false
+                self.photoError = LocalizedStrings.Account.imageResolutionTooLow
+            case let .failure(.failed(step, reason)):
+                failUpload(step, reason)
             }
         }
     }
@@ -371,27 +342,7 @@ struct AccountScreen: View {
     }
 
     func processImage(_ image: UIImage, completion: @escaping (Data?) -> Void) {
-        let minResolution: CGFloat = 1000
-        if image.size.width < minResolution || image.size.height < minResolution {
-            print(LocalizedStrings.Account.imageResolutionTooLow)
-            completion(nil)
-            return
-        }
-
-        let maxResolution: CGFloat = 2500
-        var processedImage = image
-        if image.size.width > maxResolution || image.size.height > maxResolution {
-            let scale = maxResolution / max(image.size.width, image.size.height)
-            let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-            let format = UIGraphicsImageRendererFormat.default()
-            format.scale = 1
-            format.opaque = true
-            processedImage = UIGraphicsImageRenderer(size: newSize, format: format).image { _ in
-                image.draw(in: CGRect(origin: .zero, size: newSize))
-            }
-        }
-
-        completion(processedImage.jpegData(compressionQuality: 0.8))
+        ProfileImageUploader.processImage(image, completion: completion)
     }
 }
 

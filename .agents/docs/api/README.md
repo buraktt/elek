@@ -25,12 +25,10 @@ Commands: `mise run api-dev`, `api-test`, `api-deploy`; tests are described in
 schemas, Vectorize indexes, DNS, secrets) belong to `infra/` — see
 [`../infrastructure.md`](../infrastructure.md).
 
-## Endpoints (47, the Go API's route table)
+## Endpoints (46, the Go API's route table)
 
 | Module | Method | Path |
 | --- | --- | --- |
-| `routes/auth.ts` | POST | `/user/register` |
-| `routes/auth.ts` | POST | `/user/loginWithEmail` |
 | `routes/auth.ts` | POST | `/user/loginWithGoogle` |
 | `routes/auth.ts` | POST | `/user/loginWithApple` |
 | `routes/auth.ts` | POST | `/user/refreshAccessToken` |
@@ -65,6 +63,7 @@ schemas, Vectorize indexes, DNS, secrets) belong to `infra/` — see
 | `routes/users.ts` | GET | `/user/me` |
 | `routes/users.ts` | POST | `/user/updateCategories` |
 | `routes/users.ts` | POST | `/user/updateInfo` |
+| `routes/users.ts` | POST | `/user/completeProfile` |
 | `routes/users.ts` | POST | `/user/updateCommunicationSettings` |
 | `routes/users.ts` | POST | `/user/uploadImage` |
 | `routes/users.ts` | POST | `/user/finalizeUploadImage` |
@@ -77,4 +76,4 @@ schemas, Vectorize indexes, DNS, secrets) belong to `infra/` — see
 | `routes/votes.ts` | GET | `/vote/{choiceId}/voters` |
 | `routes/votes.ts` | GET | `/user/{id}/similarity` |
 
-47 routes. Public: the five `/user` auth endpoints (`register`, `loginWithEmail`, `loginWithGoogle`, `loginWithApple`, `refreshAccessToken`) and `GET /health`; everything else needs a bearer access token.
+46 routes. Public: the three `/user` auth endpoints (`loginWithGoogle`, `loginWithApple`, `refreshAccessToken`) and `GET /health`; everything else needs a bearer access token.

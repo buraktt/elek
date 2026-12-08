@@ -19,17 +19,20 @@
 import { ApiError, ksuid, nowMillis, type Env } from "../core.ts";
 import { queryAll, queryOne, type Row } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
-import { presignPutUrl, publicObjectUrl } from "../services.ts";
+import { createThumbnail, deleteUserObjects, presignPutUrl, publicObjectUrl } from "../services.ts";
+import { APPLE_REFRESH_TOKEN_KEY, appleCredentials, revokeRefreshToken } from "../apple.ts";
+import { findIdentitiesByUser, PROVIDER } from "../data/identities.ts";
 import { ageFromBirthdate, participantsFromRow, type User } from "../rows.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
 import { isBlocked } from "../data/blocked-users.ts";
 import { voteCountersOf } from "../data/votes.ts";
 import { cachedSimilarUserIds } from "../data/similar-users.ts";
 import { emptyOk, requestBody } from "./auth.ts";
-import { createImage, markImageUploaded } from "../data/images.ts";
+import { createImage, findImagesByCreator, markImageUploaded, setImageThumbnail } from "../data/images.ts";
 import {
   clearProfileImage,
   clearUserState,
+  completeProfile,
   deleteUserRows,
   setProfileImage,
   updateCategories,
@@ -239,6 +242,7 @@ export function registerUsers(router: Router): void {
   router.get("/user/me", me);
   router.post("/user/updateCategories", updateCategoriesRoute);
   router.post("/user/updateInfo", updateInfoRoute);
+  router.post("/user/completeProfile", completeProfileRoute);
   router.post("/user/updateCommunicationSettings", updateCommunicationSettingsRoute);
   router.post("/user/uploadImage", uploadImage);
   router.post("/user/finalizeUploadImage", finalizeUploadImage);
@@ -310,6 +314,32 @@ async function updateInfoRoute(ctx: Ctx): Promise<Response> {
   return json(onboardingResponse(user, true));
 }
 
+/** Longest display name the profile step accepts. */
+export const MAX_NAME_LENGTH = 60;
+
+/**
+ * POST /user/completeProfile {name}
+ *
+ * The profile step after the first social login: the client prefilled the name
+ * from the provider and may have uploaded a photo through uploadImage /
+ * finalizeUploadImage. Stores the trimmed name (400 INVALID_NAME when it is empty
+ * or longer than MAX_NAME_LENGTH) and ends the "profile" state. Answers the full
+ * MeResponse.
+ */
+async function completeProfileRoute(ctx: Ctx): Promise<Response> {
+  const body = await requestBody<{ name?: unknown }>(ctx);
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (name.length === 0 || name.length > MAX_NAME_LENGTH) {
+    throw new ApiError(400, "Invalid name", { code: "INVALID_NAME" });
+  }
+
+  const user = await completeProfile(ctx.env, ctx.userId, name);
+  if (user === null) {
+    throw new ApiError(500, MISSING_USER);
+  }
+  return json(meResponse(user, ctx.env));
+}
+
 /**
  * POST /user/updateCommunicationSettings
  * {chatThreshold, notifyOnPublish, notifyOnFollow, notifyOnReply, isOnboarding}
@@ -369,8 +399,9 @@ async function uploadImage(ctx: Ctx): Promise<Response> {
  *
  * Go `UserService.FinalizeUploadImage`: mark the image uploaded and stamp it,
  * point the profile at it with the moderation verdict, and answer the public URL.
- * The Go code also published a `createThumbnail` queue message; the Worker has no
- * queue binding, so thumbnails are not generated.
+ * The Go code published a `createThumbnail` queue message; the Worker makes the
+ * thumbnail (`<name>_t.<ext>`) inline with the Images binding. It is best effort:
+ * without the binding or when resizing fails, the upload still succeeds.
  */
 async function finalizeUploadImage(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ imageId?: unknown }>(ctx);
@@ -388,6 +419,10 @@ async function finalizeUploadImage(ctx: Ctx): Promise<Response> {
   }
 
   await setProfileImage(ctx.env, ctx.userId, image.path, image.isSafe);
+  const thumbnailPath = await createThumbnail(ctx.env, image.path);
+  if (thumbnailPath !== null) {
+    await setImageThumbnail(ctx.env, image.id, thumbnailPath);
+  }
   return json({
     profileImage: publicObjectUrl(ctx.env, image.path),
     isProfileImageSafe: image.isSafe,
@@ -504,17 +539,62 @@ async function getUser(ctx: Ctx): Promise<Response> {
  * DELETE /user/deleteAccount
  *
  * Go `UserService.DeleteAccount` deleted the user document and published a
- * `deleteUserData` job for the rest. Here the user's rows are deleted from the shared
- * data database in one batch (`deleteUserRows`); there is no queue to publish to. The
- * access token stays valid until it expires (5 minutes); there is no token blocklist
- * to add it to.
+ * `deleteUserData` job for the rest. Here the cleanup runs inline, in this order:
+ *
+ * 1. the user's uploaded objects are deleted from the bucket (`user/<id>/…` plus
+ *    the paths the `images` rows and the profile record);
+ * 2. the Apple refresh token of a Sign in with Apple identity is revoked, which
+ *    removes the app from the user's Apple ID settings (App Store guideline 5.1.1(v));
+ * 3. the user's rows are deleted from the shared data database in one batch
+ *    (`deleteUserRows`).
+ *
+ * The external steps run first and fail the request (502) when they fail, while the
+ * account is still intact, so the client can simply retry; both steps are idempotent.
+ * The access token stays valid until it expires (5 minutes); there is no token
+ * blocklist to add it to.
  */
 async function deleteAccount(ctx: Ctx): Promise<Response> {
-  if ((await readUser(ctx.env, ctx.userId)) === null) {
+  const user = await readUser(ctx.env, ctx.userId);
+  if (user === null) {
     throw new ApiError(404, "User not found", { code: "USER_NOT_FOUND" });
   }
+
+  const images = await findImagesByCreator(ctx.env, ctx.userId);
+  const keys = images.flatMap((image) => [image.path, image.thumbnailPath ?? ""]);
+  if (user.profileImage !== undefined && !user.profileImage.includes("://")) {
+    keys.push(user.profileImage);
+  }
+  await deleteUserObjects(ctx.env, ctx.userId, keys);
+
+  await revokeAppleLogin(ctx);
+
   await deleteUserRows(ctx.env, ctx.userId);
   return new Response(null, { status: 204 });
+}
+
+/** Revoke the stored Apple refresh token of the caller, when there is one. */
+async function revokeAppleLogin(ctx: Ctx): Promise<void> {
+  const identities = await findIdentitiesByUser(ctx.env, ctx.userId);
+  for (const identity of identities) {
+    if (identity.provider !== PROVIDER.apple) {
+      continue;
+    }
+    const token = identity.data?.[APPLE_REFRESH_TOKEN_KEY];
+    if (typeof token !== "string" || token.length === 0) {
+      console.warn(`apple: no refresh token stored for user ${ctx.userId}; the Apple login stays listed until the next login stores one`);
+      continue;
+    }
+    if (appleCredentials(ctx.env) === null) {
+      console.warn("apple: APPLE_TEAM_ID, APPLE_KEY_ID or APPLE_PRIVATE_KEY is not configured; the Apple login is not revoked");
+      continue;
+    }
+    try {
+      await revokeRefreshToken(ctx.env, token);
+    } catch (error) {
+      console.error("apple: revoking the refresh token failed", error);
+      throw new ApiError(502, "Could not revoke the Apple login, try again");
+    }
+  }
 }
 
 // --- helpers that read other route modules' tables -------------------------

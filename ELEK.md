@@ -45,28 +45,29 @@ The data layer, table conventions and ownership rules are documented in
 ### Identities
 
 A user can have several **identities** (login methods). `identities` has one row
-per `(provider, identity value)` pair; the providers are `email`, `google` and
-`apple`.
+per `(provider, identity value)` pair; the providers are `google` and `apple`.
+Sign in with Google or Apple is the only way in: there is no email/password login
+and no registration route. Rows with provider `email` are legacy; they stay and
+take part in the merge below, but cannot log in.
 
-- `POST /user/register {email}` creates a user in the onboarding state
-  `register` and an email identity with the default password `123456`. The
-  welcome email that was meant to tell the user that password is disabled in the
-  Go code and in the Worker. The response is additive: it carries
-  `{accessToken, refreshToken}`; the Go handler returned an empty 200.
-- `POST /user/loginWithEmail` looks an identity up by the address only, checks
-  the password and returns the session.
 - `POST /user/loginWithGoogle` and `POST /user/loginWithApple` verify the OIDC ID
   token against the provider's JWKS, issuer and audience. The subject is the
   identity value. A first social login creates an active user with the token's
   name (Apple: the optional `fullName` body field, since Apple's ID token has no
-  name) and **no onboarding state**; the identity keeps the token claims in
-  `identities.data`. Apple's `authorizationCode` is accepted but not exchanged:
-  the Worker has no Apple client-secret key binding.
-- Registration is idempotent in effect: an address that already has an identity
-  answers an empty 200 and no tokens.
-
-Email validation is the Go regular expression, lowercase only:
-`^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$`.
+  name) and the onboarding state `profile`; the identity keeps the token claims
+  in `identities.data`. Apple's `authorizationCode` is exchanged for a refresh token
+  (client secret: ES256 JWT from `APPLE_TEAM_ID`, `APPLE_KEY_ID`,
+  `APPLE_PRIVATE_KEY`), stored as `identities.data.appleRefreshToken` and
+  refreshed on every login; with those secrets unset the login still works and
+  nothing is stored.
+- **Account merge.** On the first login with a subject, a verified email in the
+  ID token (`email_verified`; Apple always counts as verified) is compared,
+  case-insensitively, with every identity: the `email` provider's value and
+  `identities.data.email` of Google and Apple rows. On a match the new identity
+  is attached to that user instead of creating one, so Google and Apple logins of
+  the same person share one account, name, photo and onboarding state. An
+  unverified or missing email never merges (it would let anybody claim another
+  person's account). Apple's "hide my email" relay address only matches itself.
 
 ### Sessions
 
@@ -75,11 +76,8 @@ Email validation is the Go regular expression, lowercase only:
 - Refresh tokens are 64 hex characters, valid for 30 days, stored only as their
   SHA-256. `POST /user/refreshAccessToken` rotates the row and returns
   `{accessToken, refreshToken}`. The Go API never expired or rotated them.
-- A missing or invalid bearer token is `401`. Every route except the five auth
+- A missing or invalid bearer token is `401`. Every route except the three auth
   endpoints and `GET /health` is protected.
-- Passwords are `pbkdf2-sha256$<iterations>$<salt-hex>$<hash-hex>` with 100k (Workers WebCrypto cap)
-  iterations. Legacy bcrypt hashes from Mongo do not verify in a Worker; those
-  users must reset their password.
 
 ### Onboarding state
 
@@ -87,11 +85,16 @@ Email validation is the Go regular expression, lowercase only:
 
 | State | Meaning |
 | --- | --- |
-| `register` | An email registration exists; name/birthdate are missing |
+| `profile` | First social login; the profile step (name prefilled, optional photo) is next |
+| `register` | Legacy email registration; name/birthdate are missing |
 | `categories` | Name and birthdate are set; category selection is next |
 | `communicationPreferences` | Categories are set; chat threshold and notification switches are next |
 | `null` | Onboarding is complete |
 
+`POST /user/completeProfile {name}` stores the trimmed name (1 to 60 characters,
+else 400 `INVALID_NAME`) and clears `profile`; the photo goes through the profile
+image endpoints below beforehand. In any other state it only renames and keeps the
+state. Social users have no further onboarding steps.
 `POST /user/updateInfo` sets name and birthdate and moves `register -> categories`.
 The birthdate must be RFC 3339 and the user must be at least 18 (whole years,
 computed from the day of the year). `POST /user/updateCategories` stores the
@@ -111,12 +114,24 @@ The clients route on this value, so changing a transition breaks onboarding.
 An uploaded image is stored with `is_safe = 0` because the Go NSFW moderation
 step has no Worker equivalent. Another user therefore never sees it; the owner
 always sees their own image. `POST /user/removeProfileImage` clears the path and
-the flag. Thumbnails were generated by a queue consumer in Go and are not
-generated now.
+the flag. `finalizeUploadImage` also generates the thumbnail inline: the Worker
+reads the object, resizes it to 256px with the Cloudflare Images binding
+(`IMAGES`) and writes `<name>_t.jpg` next to it (`images.thumbnail_path`). It is
+best effort: without the binding the upload still succeeds, just with no
+thumbnail. Images uploaded before this change have no thumbnail; the admin UI
+falls back to the full image.
 
 ### Deleting an account
 
-`DELETE /user/deleteAccount` deletes, in one D1 batch: the user's identities,
+`DELETE /user/deleteAccount` first cleans up outside D1, then deletes the rows.
+It deletes every bucket object under `user/<id>/` plus the paths recorded in the
+`images` rows and the profile, and revokes the stored Apple refresh token at
+Apple (`/auth/revoke`) so the app leaves the user's Sign in with Apple list
+(App Store guideline 5.1.1(v)). A bucket or Apple failure answers 502 and keeps
+the account, so the client can retry; an already revoked token counts as done. An
+Apple account that never logged in since the exchange existed has no stored token:
+its login stays listed until it logs in once more and deletes afterwards. Then it
+deletes, in one D1 batch: the user's identities,
 refresh tokens, device tokens, votes, reactions, comments, followings, blocks,
 badges, images and feed items; followings where the user is the followed parent;
 blocks where the user is the blocked side; and the user row. Chats, messages,
@@ -508,7 +523,7 @@ shared with the mobile API.
 | Area | Go API | Worker now |
 | --- | --- | --- |
 | Feed production | Queue consumer wrote `feed_items` on events | Votes, comments and follows write items inline; no badge items |
-| Thumbnails / NSFW | Queue consumer resized and checked images | No thumbnail, no moderation; uploaded images stay unsafe |
+| Thumbnails / NSFW | Queue consumer resized and checked images | Thumbnails inline in `finalizeUploadImage` (Images binding); no moderation, uploaded images stay unsafe |
 | Rate limiting / Sentry | Redis limiter, Sentry middleware | Missing; use a Cloudflare rule and Worker logs |
 | Daily vote limit | Redis counter | Count of vote rows in the last 24h; repeated identical votes do not count |
 | Comment default page | 10 | 20, because both clients treat 20 as the page size |
@@ -517,7 +532,7 @@ shared with the mobile API.
 | Question moderation | Separate Mongo fields | `question_moderation` table; older imported rows repaired by migration 0002 |
 | Account deletion | Async queue consumer, 204 even if missing | One transaction, 404 if missing |
 | Password hashes | bcrypt | PBKDF2; legacy bcrypt users must reset |
-| Apple login | Trusted the token payload, exchanged the code | Verifies the OIDC token; no code exchange |
+| Apple login | Trusted the token payload, exchanged the code | Verifies the OIDC token, exchanges the code (needs the Apple key secrets) |
 
 The database target of the former Go API was one Mongo database; the Worker uses
 one shared D1 data database per environment.

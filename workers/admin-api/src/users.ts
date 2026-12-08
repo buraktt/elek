@@ -155,7 +155,10 @@ export function mapIdentity(row: Row): IdentityItem {
     try {
       const parsed: unknown = JSON.parse(data);
       if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-        item.data = parsed as Record<string, unknown>;
+        // The Apple refresh token is a credential (it revokes the Sign in with Apple
+        // grant); admins see that one exists, never its value.
+        const { appleRefreshToken, ...visible } = parsed as Record<string, unknown>;
+        item.data = appleRefreshToken === undefined ? visible : { ...visible, appleRefreshToken: "[stored]" };
       }
     } catch {
       item.data = undefined;
