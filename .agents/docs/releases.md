@@ -70,7 +70,19 @@ secrets. Full topology in [`infrastructure.md`](infrastructure.md).
   the plist from `ios/Firebase/<env>/`; see `ios/environments/README.md`.
 - **Android**: two Play Console apps, one per flavor: `bundleStagingRelease`
   (`app.elek.elek.staging`) and `bundleProductionRelease` (`app.elek.elek`).
-  Release signing is not configured in the repository.
+  Release signing reads `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` from the environment or the
+  root `.env`; without a keystore the AAB is unsigned. Two workflows build the
+  signed AAB and upload it to the Play Console through
+  `.github/actions/android-release`: `android-staging.yml` (after "Version
+  release" finished on `staging`) and `android-main.yml` (push to `main`). Both
+  build only when the `versionCode` changed, so record `mise run version-bump
+  -- android <type>` for every release. The GitHub environment (`staging` |
+  `production`) holds the secrets `ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,
+  `ANDROID_GOOGLE_SERVICES_JSON_BASE64`, `PLAY_SERVICE_ACCOUNT_JSON` and the
+  variables `ANDROID_GOOGLE_WEB_CLIENT_ID`, optional `ANDROID_PLAY_TRACK`
+  (default `internal`) and `ANDROID_PLAY_STATUS` (default `completed`).
 
 A new environment needs no manual two-pass deploy: the job applies `infra-up`
 (D1 databases, schemas, Vectorize indexes, R2 bucket) before the Workers, so the

@@ -1,0 +1,141 @@
+name: Android release
+description: >
+  Builds one signed release AAB (staging or production flavor) and uploads it to
+  the Play Console. The caller checks out the repository with full history
+  (fetch-depth 0) and runs in the GitHub environment that holds the secrets.
+
+  Skip rule: when base_sha is given, the build runs only if the versionCode in
+  android/app/build.gradle.kts differs between base_sha and the checked-out
+  commit. The Play Console rejects an AAB whose versionCode it already has,
+  and a bump is recorded only by `mise run version-bump -- android ...`.
+  Without base_sha (manual run) it always builds.
+
+inputs:
+  flavor:
+    description: Product flavor to build (staging | production).
+    required: true
+  base_sha:
+    description: Commit to compare the versionCode with; empty builds always.
+    required: false
+    default: ""
+  upload:
+    description: Upload the AAB to the Play Console ("true" | "false").
+    required: false
+    default: "true"
+  keystore_base64:
+    description: Base64 of the upload keystore (.jks).
+    required: true
+  keystore_password:
+    required: true
+    description: Keystore password.
+  key_alias:
+    required: true
+    description: Key alias.
+  key_password:
+    required: true
+    description: Key password.
+  google_services_json_base64:
+    description: Base64 of the flavor's google-services.json; empty builds with push disabled.
+    required: false
+    default: ""
+  google_web_client_id:
+    description: OAuth web client id of the environment (Google sign-in).
+    required: false
+    default: ""
+  play_service_account_json:
+    description: Play Console service account key (JSON text); needed to upload.
+    required: false
+    default: ""
+  play_track:
+    description: Play track (internal | alpha | beta | production).
+    required: false
+    default: internal
+  play_status:
+    description: Release status (completed | draft | halted | inProgress).
+    required: false
+    default: completed
+
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      env:
+        BASE_SHA: ${{ inputs.base_sha }}
+      run: |
+        set -euo pipefail
+        code() { git show "$1:android/app/build.gradle.kts" | sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' | head -n1; }
+        head_code=$(code HEAD)
+        if [ -z "$BASE_SHA" ]; then
+          echo "No base commit: building versionCode $head_code."
+          echo "build=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        base_code=$(code "$BASE_SHA" || true)
+        if [ "$head_code" != "$base_code" ]; then
+          echo "versionCode $base_code -> $head_code: building."
+          echo "build=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "versionCode is still $head_code: no Android release to build."
+          echo "build=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - if: steps.version.outputs.build == 'true'
+      uses: jdx/mise-action@v3
+
+    - name: Provide signing key and Firebase config
+      if: steps.version.outputs.build == 'true'
+      shell: bash
+      env:
+        KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
+        GOOGLE_SERVICES_JSON_BASE64: ${{ inputs.google_services_json_base64 }}
+        FLAVOR: ${{ inputs.flavor }}
+      run: |
+        set -euo pipefail
+        echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+        echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+        if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > "android/app/src/$FLAVOR/google-services.json"
+        else
+          echo "::warning::No google-services.json secret: the build has push disabled."
+        fi
+
+    - name: Test and build the release AAB
+      if: steps.version.outputs.build == 'true'
+      shell: bash
+      env:
+        # Read by android/app/build.gradle.kts.
+        ANDROID_GOOGLE_WEB_CLIENT_ID: ${{ inputs.google_web_client_id }}
+        ANDROID_KEYSTORE_PASSWORD: ${{ inputs.keystore_password }}
+        ANDROID_KEY_ALIAS: ${{ inputs.key_alias }}
+        ANDROID_KEY_PASSWORD: ${{ inputs.key_password }}
+        FLAVOR: ${{ inputs.flavor }}
+      run: |
+        set -euo pipefail
+        mise run android-test
+        mise run android-release -- "$FLAVOR"
+        echo "AAB=$(ls android/app/build/outputs/bundle/${FLAVOR}Release/*.aab)" >> "$GITHUB_ENV"
+        echo "PACKAGE=app.elek.elek$([ "$FLAVOR" = staging ] && echo .staging)" >> "$GITHUB_ENV"
+
+    - name: Keep the AAB
+      if: steps.version.outputs.build == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: elek-${{ inputs.flavor }}-release-aab
+        path: ${{ env.AAB }}
+        retention-days: 30
+
+    - name: Upload to the Play Console
+      if: steps.version.outputs.build == 'true' && inputs.upload == 'true'
+      uses: r0adkll/upload-google-play@v1
+      with:
+        serviceAccountJsonPlainText: ${{ inputs.play_service_account_json }}
+        packageName: ${{ env.PACKAGE }}
+        releaseFiles: ${{ env.AAB }}
+        track: ${{ inputs.play_track }}
+        status: ${{ inputs.play_status }}
+
+    - name: Remove the signing key
+      if: always()
+      shell: bash
+      run: rm -f "$RUNNER_TEMP/release.jks"

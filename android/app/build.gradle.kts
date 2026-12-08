@@ -73,12 +73,27 @@ android {
         }
     }
 
+    // Release signing comes from the environment (CI secrets) or the root .env, never from
+    // the repository. Without ANDROID_KEYSTORE_FILE the release build stays unsigned.
+    val releaseKeystore = config("ANDROID_KEYSTORE_FILE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = config("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = config("ANDROID_KEY_ALIAS")
+                keyPassword = config("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "API_URL", "\"$debugApiUrl\"")
         }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

@@ -59,6 +59,10 @@ Contracts and traps:
   emulator URL; release builds do not.
 - `allowBackup` is off: tokens are encrypted with a device-bound key and cannot be
   restored on another device.
+- Release signing: `signingConfigs.release` exists only when `ANDROID_KEYSTORE_FILE` is
+  set (with `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`);
+  otherwise release builds stay unsigned. CI: `.github/workflows/android-staging.yml`
+  and `android-main.yml`, see [`../releases.md`](../releases.md).
 - Versions: `versionCode`/`versionName` in `android/app/build.gradle.kts` (shared by
   both flavors); dependency versions in `android/gradle/libs.versions.toml`.
 
