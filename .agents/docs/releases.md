@@ -18,11 +18,11 @@ a version file: every branch would write the same next number and conflict.
 
 | Product | File | Current value |
 | --- | --- | --- |
-| API | `workers/api/package.json` and lock (`version`) | 0.1.0 |
-| Admin API | `workers/admin-api/package.json` and lock (`version`) | 0.1.0 |
-| Admin | `admin/package.json` and lock (`version`) | 0.1.0 |
-| iOS | `ios/elek.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) | 0.1.0 (build 1) |
-| Android | `android/app/build.gradle.kts` (`versionName`, `versionCode`) | 0.1.0 (1) |
+| API | `workers/api/VERSION`, `workers/api/package.json` and lock (`version`) | 0.1.0 |
+| Admin API | `workers/admin-api/VERSION`, `workers/admin-api/package.json` and lock (`version`) | 0.1.0 |
+| Admin | `admin/VERSION`, `admin/package.json` and lock (`version`) | 0.1.0 |
+| iOS | `ios/VERSION`, `ios/elek.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) | 0.1.0 (build 1) |
+| Android | `android/VERSION`, `android/app/build.gradle.kts` (`versionName`, `versionCode`) | 0.1.0 (1) |
 
 - A branch records its bump with `mise run version-bump -- <product> <major|minor|patch|build>`.
   It writes `version-bumps/<product>/<branch>.txt` and commits only that file.
