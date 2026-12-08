@@ -123,13 +123,22 @@ export async function presignPutUrl(
   now = new Date(),
 ): Promise<string> {
   const { S3_ENDPOINT, S3_REGION, S3_BUCKET_NAME, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
+  const missing = [
+    ["S3_ENDPOINT", S3_ENDPOINT],
+    ["S3_BUCKET_NAME", S3_BUCKET_NAME],
+    ["S3_ACCESS_KEY_ID", S3_ACCESS_KEY_ID],
+    ["S3_SECRET_ACCESS_KEY", S3_SECRET_ACCESS_KEY],
+  ]
+    .filter(([, value]) => value === undefined || value.length === 0)
+    .map(([name]) => name);
   if (
+    missing.length > 0 ||
     S3_ENDPOINT === undefined ||
     S3_BUCKET_NAME === undefined ||
     S3_ACCESS_KEY_ID === undefined ||
     S3_SECRET_ACCESS_KEY === undefined
   ) {
-    throw new ApiError(503, "S3 uploads are not configured");
+    throw new ApiError(503, `S3 uploads are not configured: ${missing.join(", ")} not set`);
   }
   const region = S3_REGION ?? "us-east-1";
   const endpoint = new URL(S3_ENDPOINT);

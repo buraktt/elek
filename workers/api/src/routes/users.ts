@@ -358,8 +358,9 @@ async function uploadImage(ctx: Ctx): Promise<Response> {
   const imageId = ksuid();
   const key = profileImageKey(ctx.userId, imageId);
 
-  await createImage(ctx.env, { id: imageId, createdBy: ctx.userId, path: key });
+  // Presign first: a storage that is not configured must not leave a pending row behind.
   const signedUrl = await presignPutUrl(ctx.env, key, UPLOAD_URL_TTL_SECONDS);
+  await createImage(ctx.env, { id: imageId, createdBy: ctx.userId, path: key });
   return json({ id: imageId, signedUrl });
 }
 
