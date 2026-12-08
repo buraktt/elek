@@ -19,14 +19,16 @@
 import { ApiError, ksuid, nowMillis, type Env } from "../core.ts";
 import { queryAll, queryOne, type Row } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
-import { presignPutUrl, publicObjectUrl } from "../services.ts";
+import { deleteUserObjects, presignPutUrl, publicObjectUrl } from "../services.ts";
+import { APPLE_REFRESH_TOKEN_KEY, appleCredentials, revokeRefreshToken } from "../apple.ts";
+import { findIdentitiesByUser, PROVIDER } from "../data/identities.ts";
 import { ageFromBirthdate, participantsFromRow, type User } from "../rows.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
 import { isBlocked } from "../data/blocked-users.ts";
 import { voteCountersOf } from "../data/votes.ts";
 import { cachedSimilarUserIds } from "../data/similar-users.ts";
 import { emptyOk, requestBody } from "./auth.ts";
-import { createImage, markImageUploaded } from "../data/images.ts";
+import { createImage, findImagesByCreator, markImageUploaded } from "../data/images.ts";
 import {
   clearProfileImage,
   clearUserState,
@@ -504,17 +506,62 @@ async function getUser(ctx: Ctx): Promise<Response> {
  * DELETE /user/deleteAccount
  *
  * Go `UserService.DeleteAccount` deleted the user document and published a
- * `deleteUserData` job for the rest. Here the user's rows are deleted from the shared
- * data database in one batch (`deleteUserRows`); there is no queue to publish to. The
- * access token stays valid until it expires (5 minutes); there is no token blocklist
- * to add it to.
+ * `deleteUserData` job for the rest. Here the cleanup runs inline, in this order:
+ *
+ * 1. the user's uploaded objects are deleted from the bucket (`user/<id>/…` plus
+ *    the paths the `images` rows and the profile record);
+ * 2. the Apple refresh token of a Sign in with Apple identity is revoked, which
+ *    removes the app from the user's Apple ID settings (App Store guideline 5.1.1(v));
+ * 3. the user's rows are deleted from the shared data database in one batch
+ *    (`deleteUserRows`).
+ *
+ * The external steps run first and fail the request (502) when they fail, while the
+ * account is still intact, so the client can simply retry; both steps are idempotent.
+ * The access token stays valid until it expires (5 minutes); there is no token
+ * blocklist to add it to.
  */
 async function deleteAccount(ctx: Ctx): Promise<Response> {
-  if ((await readUser(ctx.env, ctx.userId)) === null) {
+  const user = await readUser(ctx.env, ctx.userId);
+  if (user === null) {
     throw new ApiError(404, "User not found", { code: "USER_NOT_FOUND" });
   }
+
+  const images = await findImagesByCreator(ctx.env, ctx.userId);
+  const keys = images.flatMap((image) => [image.path, image.thumbnailPath ?? ""]);
+  if (user.profileImage !== undefined && !user.profileImage.includes("://")) {
+    keys.push(user.profileImage);
+  }
+  await deleteUserObjects(ctx.env, ctx.userId, keys);
+
+  await revokeAppleLogin(ctx);
+
   await deleteUserRows(ctx.env, ctx.userId);
   return new Response(null, { status: 204 });
+}
+
+/** Revoke the stored Apple refresh token of the caller, when there is one. */
+async function revokeAppleLogin(ctx: Ctx): Promise<void> {
+  const identities = await findIdentitiesByUser(ctx.env, ctx.userId);
+  for (const identity of identities) {
+    if (identity.provider !== PROVIDER.apple) {
+      continue;
+    }
+    const token = identity.data?.[APPLE_REFRESH_TOKEN_KEY];
+    if (typeof token !== "string" || token.length === 0) {
+      console.warn(`apple: no refresh token stored for user ${ctx.userId}; the Apple login stays listed until the next login stores one`);
+      continue;
+    }
+    if (appleCredentials(ctx.env) === null) {
+      console.warn("apple: APPLE_TEAM_ID, APPLE_KEY_ID or APPLE_PRIVATE_KEY is not configured; the Apple login is not revoked");
+      continue;
+    }
+    try {
+      await revokeRefreshToken(ctx.env, token);
+    } catch (error) {
+      console.error("apple: revoking the refresh token failed", error);
+      throw new ApiError(502, "Could not revoke the Apple login, try again");
+    }
+  }
 }
 
 // --- helpers that read other route modules' tables -------------------------

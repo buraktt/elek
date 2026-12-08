@@ -25,8 +25,9 @@
  */
 import { ApiError, configured, ksuid, type Env } from "../core.ts";
 import { json, type Ctx, type Router } from "../http.ts";
+import { APPLE_REFRESH_TOKEN_KEY, exchangeAuthorizationCode } from "../apple.ts";
 import { hashPassword, signAccessToken, verifyIdToken, verifyPassword } from "../auth.ts";
-import { createIdentity, findIdentity, PROVIDER } from "../data/identities.ts";
+import { createIdentity, findIdentity, mergeIdentityData, PROVIDER } from "../data/identities.ts";
 import {
   createRefreshToken,
   findRefreshToken,
@@ -198,11 +199,12 @@ async function loginWithGoogle(ctx: Ctx): Promise<Response> {
 /**
  * POST /user/loginWithApple {idToken, authorizationCode}
  *
- * Go `IdentityService.LoginWithApple`: the subject is the identity. The Go code
- * also exchanged the authorization code for Apple tokens and stored the refresh
- * token on the identity; that needs an Apple client secret (an ES256 JWT signed
- * with the Apple private key), which is not part of the Worker's bindings, so the
- * exchange is skipped and `authorizationCode` is accepted but unused.
+ * Go `IdentityService.LoginWithApple`: the subject is the identity. Like the Go
+ * code, the authorization code is exchanged for Apple tokens and the refresh token
+ * is stored on the identity (`data.appleRefreshToken`); account deletion revokes it
+ * so the app disappears from the user's "Sign in with Apple" list. The exchange
+ * needs the Apple team id, key id and private key (apple.ts); when they are unset,
+ * or Apple refuses the code, the login still succeeds and nothing is stored.
  *
  * Apple never puts the name in the ID token: it hands it to the app once, on the
  * first authorization, so the client sends it as the optional `fullName`.
@@ -218,13 +220,22 @@ async function loginWithApple(ctx: Ctx): Promise<Response> {
     emailFromApple: true,
   });
 
+  const authorizationCode = typeof body.authorizationCode === "string" ? body.authorizationCode : "";
+  const refreshToken = await exchangeAuthorizationCode(ctx.env, authorizationCode);
+
   const identity = await findIdentity(ctx.env, claims.sub);
   if (identity !== null) {
+    if (refreshToken !== null) {
+      // Every login hands out a fresh token; keep the newest so accounts that
+      // registered before the exchange existed become revocable too.
+      await mergeIdentityData(ctx.env, identity.id, { [APPLE_REFRESH_TOKEN_KEY]: refreshToken });
+    }
     return json(await issueSession(ctx.env, identity.user, userAgentOf(ctx)));
   }
 
   const name = typeof body.fullName === "string" ? body.fullName.trim() : "";
-  const user = await createSocialUser(ctx.env, name, claims.raw, PROVIDER.apple, claims.sub);
+  const identityData = refreshToken === null ? claims.raw : { ...claims.raw, [APPLE_REFRESH_TOKEN_KEY]: refreshToken };
+  const user = await createSocialUser(ctx.env, name, identityData, PROVIDER.apple, claims.sub);
   return json(await issueSession(ctx.env, user.id, userAgentOf(ctx)));
 }
 

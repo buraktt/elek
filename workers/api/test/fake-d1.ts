@@ -89,6 +89,8 @@ export class World {
   /** Set to make every Vectorize call reject (the "is down" cases). */
   failVectorize = false;
   readonly requests: Array<{ url: string; method: string; body: unknown }> = [];
+  /** Answers the outgoing requests a test expects; return undefined to fall through to the error. */
+  fetchHandler: ((request: { url: string; method: string; init?: RequestInit }) => Response | undefined) | undefined;
 
   /** The binding surface `env.VECTORIZE_QUESTIONS`. */
   private vectorize(index: "questions"): Vectorize {
@@ -176,6 +178,7 @@ export class World {
     this.vectorizeCalls.length = 0;
     this.failVectorize = false;
     this.requests.length = 0;
+    this.fetchHandler = undefined;
   }
 
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -184,6 +187,11 @@ export class World {
     const raw = typeof init?.body === "string" ? init.body : undefined;
     const body: unknown = raw === undefined ? undefined : JSON.parse(raw);
     this.requests.push({ url, method, body });
+
+    const handled = this.fetchHandler?.({ url, method, ...(init === undefined ? {} : { init }) });
+    if (handled !== undefined) {
+      return Promise.resolve(handled);
+    }
 
     throw new Error(`fake fetch: unexpected request ${method} ${url}`);
   }

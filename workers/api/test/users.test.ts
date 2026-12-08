@@ -603,6 +603,9 @@ describe("DELETE /user/deleteAccount", () => {
     assert.equal(ownedRows("identities", erik).length, 1);
     assert.equal(ownedRows("refresh_tokens", erik).length, 1);
 
+    // The bucket holds nothing for this user (see test/account-deletion.test.ts for the cleanup).
+    world.fetchHandler = ({ method }) =>
+      method === "GET" ? new Response("<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>") : undefined;
     const answer = await app.call("DELETE", "/user/deleteAccount", { userId: erik });
     assert.equal(answer.status, 204);
     assert.equal(answer.text, "");
