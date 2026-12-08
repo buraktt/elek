@@ -28,6 +28,7 @@
     }
   ],
   "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }],
+  "images": { "binding": "IMAGES" },
   "vars": {
     "ENVIRONMENT": "dev"
   },
@@ -60,6 +61,7 @@
         }
       ],
       "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-staging-questions" }],
+      "images": { "binding": "IMAGES" },
       "secrets_store_secrets": [
         { "binding": "JWT_PRIVATE_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_JWT_PRIVATE_KEY" },
         { "binding": "JWT_PUBLIC_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_STAGING_JWT_PUBLIC_KEY" },
@@ -106,6 +108,7 @@
         }
       ],
       "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-prod-questions" }],
+      "images": { "binding": "IMAGES" },
       "secrets_store_secrets": [
         { "binding": "JWT_PRIVATE_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_JWT_PRIVATE_KEY" },
         { "binding": "JWT_PUBLIC_KEY", "store_id": "__SECRETS_STORE_ID__", "secret_name": "ELEK_PROD_JWT_PUBLIC_KEY" },
@@ -150,6 +153,7 @@
         }
       ],
       "vectorize": [{ "binding": "VECTORIZE_QUESTIONS", "index_name": "elek-dev-questions" }],
+      "images": { "binding": "IMAGES" },
       "secrets_store_secrets": [
         { "binding": "JWT_PRIVATE_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_JWT_PRIVATE_KEY" },
         { "binding": "JWT_PUBLIC_KEY", "store_id": "local-dev", "secret_name": "ELEK_LOCAL_JWT_PUBLIC_KEY" },

@@ -11,7 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { fetchUser, fetchUserIdentities, updateUser } from "@/lib/api/users";
 import { PERMISSION } from "@/lib/permissions";
 import { Identity } from "@/lib/types";
-import { getProfileImageUrl } from "@/lib/utils";
+import { fallbackToFullImage, getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, Save, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -196,6 +196,7 @@ function UserEditContent({ userId }: { userId: string }) {
               >
                 <img
                   src={getProfileImageUrl(user.profileImage, true)}
+                  onError={fallbackToFullImage(user.profileImage)}
                   alt="Profile"
                   className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition-opacity"
                 />

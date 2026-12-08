@@ -21,6 +21,8 @@ export interface Vars {
   S3_PUBLIC_URL?: string;
   /** Vectorize index of the question vectors (user similarity is an SQL query). */
   VECTORIZE_QUESTIONS: Vectorize;
+  /** Cloudflare Images binding that resizes uploads into thumbnails (optional). */
+  IMAGES?: ImagesBinding;
   /** Origin allowed to call the API from a browser (the admin SPA). */
   ADMIN_ORIGIN?: string;
 }

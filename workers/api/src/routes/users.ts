@@ -19,7 +19,7 @@
 import { ApiError, ksuid, nowMillis, type Env } from "../core.ts";
 import { queryAll, queryOne, type Row } from "../d1.ts";
 import { json, type Ctx, type Router } from "../http.ts";
-import { deleteUserObjects, presignPutUrl, publicObjectUrl } from "../services.ts";
+import { createThumbnail, deleteUserObjects, presignPutUrl, publicObjectUrl } from "../services.ts";
 import { APPLE_REFRESH_TOKEN_KEY, appleCredentials, revokeRefreshToken } from "../apple.ts";
 import { findIdentitiesByUser, PROVIDER } from "../data/identities.ts";
 import { ageFromBirthdate, participantsFromRow, type User } from "../rows.ts";
@@ -28,7 +28,7 @@ import { isBlocked } from "../data/blocked-users.ts";
 import { voteCountersOf } from "../data/votes.ts";
 import { cachedSimilarUserIds } from "../data/similar-users.ts";
 import { emptyOk, requestBody } from "./auth.ts";
-import { createImage, findImagesByCreator, markImageUploaded } from "../data/images.ts";
+import { createImage, findImagesByCreator, markImageUploaded, setImageThumbnail } from "../data/images.ts";
 import {
   clearProfileImage,
   clearUserState,
@@ -371,8 +371,9 @@ async function uploadImage(ctx: Ctx): Promise<Response> {
  *
  * Go `UserService.FinalizeUploadImage`: mark the image uploaded and stamp it,
  * point the profile at it with the moderation verdict, and answer the public URL.
- * The Go code also published a `createThumbnail` queue message; the Worker has no
- * queue binding, so thumbnails are not generated.
+ * The Go code published a `createThumbnail` queue message; the Worker makes the
+ * thumbnail (`<name>_t.<ext>`) inline with the Images binding. It is best effort:
+ * without the binding or when resizing fails, the upload still succeeds.
  */
 async function finalizeUploadImage(ctx: Ctx): Promise<Response> {
   const body = await requestBody<{ imageId?: unknown }>(ctx);
@@ -390,6 +391,10 @@ async function finalizeUploadImage(ctx: Ctx): Promise<Response> {
   }
 
   await setProfileImage(ctx.env, ctx.userId, image.path, image.isSafe);
+  const thumbnailPath = await createThumbnail(ctx.env, image.path);
+  if (thumbnailPath !== null) {
+    await setImageThumbnail(ctx.env, image.id, thumbnailPath);
+  }
   return json({
     profileImage: publicObjectUrl(ctx.env, image.path),
     isProfileImageSafe: image.isSafe,

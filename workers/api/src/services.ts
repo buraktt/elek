@@ -182,6 +182,10 @@ export async function presignPutUrl(
   return `${endpoint.protocol}//${host}${canonicalUri}?${query.toString()}`;
 }
 
+async function sha256Raw(value: Uint8Array): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", value as unknown as ArrayBuffer));
+}
+
 async function sha256Bytes(value: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(value) as unknown as ArrayBuffer));
 }
@@ -224,11 +228,13 @@ function s3Config(env: Env): S3Config | null {
 /** One SigV4 request (Authorization header, empty body) against the bucket. */
 async function s3Request(
   config: S3Config,
-  method: "GET" | "DELETE",
+  method: "GET" | "DELETE" | "PUT",
   key: string | null,
   query: Record<string, string> = {},
   now = new Date(),
+  body?: Uint8Array,
 ): Promise<Response> {
+  const payloadHash = body === undefined ? EMPTY_PAYLOAD_SHA256 : bytesToHex(await sha256Raw(body));
   const base = config.endpoint.pathname.replace(/\/+$/, "");
   const path = `${base}/${config.bucket}${key === null ? "" : `/${key.split("/").map(rfc3986).join("/")}`}`;
   const canonicalQuery = Object.entries(query)
@@ -243,9 +249,9 @@ async function s3Request(
     method,
     path,
     canonicalQuery,
-    `host:${config.endpoint.host}\nx-amz-content-sha256:${EMPTY_PAYLOAD_SHA256}\nx-amz-date:${amz}\n`,
+    `host:${config.endpoint.host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amz}\n`,
     signedHeaders,
-    EMPTY_PAYLOAD_SHA256,
+    payloadHash,
   ].join("\n");
   const stringToSign = ["AWS4-HMAC-SHA256", amz, scope, bytesToHex(await sha256Bytes(canonicalRequest))].join("\n");
   let signingKey = utf8(`AWS4${config.secretAccessKey}`);
@@ -255,8 +261,9 @@ async function s3Request(
   const signature = bytesToHex(await hmacSha256(signingKey, stringToSign));
   return fetch(`${config.endpoint.protocol}//${config.endpoint.host}${path}${canonicalQuery === "" ? "" : `?${canonicalQuery}`}`, {
     method,
+    ...(body === undefined ? {} : { body: body as unknown as BodyInit }),
     headers: {
-      "x-amz-content-sha256": EMPTY_PAYLOAD_SHA256,
+      "x-amz-content-sha256": payloadHash,
       "x-amz-date": amz,
       authorization: `AWS4-HMAC-SHA256 Credential=${config.accessKeyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
     },
@@ -324,6 +331,51 @@ export async function deleteUserObjects(env: Env, userId: string, extraKeys: str
     );
   }
   return all.length;
+}
+
+/** Object key of the thumbnail of an image: `a/b.jpg` becomes `a/b_t.jpg` (what the clients load). */
+export function thumbnailKey(key: string): string {
+  const slash = key.lastIndexOf("/");
+  const dot = key.lastIndexOf(".");
+  return dot > slash ? `${key.slice(0, dot)}_t${key.slice(dot)}` : `${key}_t`;
+}
+
+/** Longest side of a generated thumbnail, in pixels. */
+export const THUMBNAIL_SIZE = 256;
+
+/**
+ * Generate the thumbnail of an uploaded object: read it from the bucket, resize
+ * it with the Images binding and write it next to it under `thumbnailKey`.
+ * Answers the thumbnail key, or null when the bucket or the Images binding is
+ * not configured or the object could not be processed. Never throws: a missing
+ * thumbnail must not fail the upload.
+ */
+export async function createThumbnail(env: Env, key: string): Promise<string | null> {
+  const config = s3Config(env);
+  if (config === null || env.IMAGES === undefined) {
+    return null;
+  }
+  try {
+    const original = await s3Request(config, "GET", key);
+    if (!original.ok || original.body === null) {
+      console.error(`thumbnail: reading ${key} failed with status ${original.status}`);
+      return null;
+    }
+    const result = await env.IMAGES.input(original.body)
+      .transform({ width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE, fit: "cover" })
+      .output({ format: "image/jpeg", quality: 80 });
+    const bytes = new Uint8Array(await result.response().arrayBuffer());
+    const target = thumbnailKey(key);
+    const stored = await s3Request(config, "PUT", target, {}, new Date(), bytes);
+    if (!stored.ok) {
+      console.error(`thumbnail: writing ${target} failed with status ${stored.status}`);
+      return null;
+    }
+    return target;
+  } catch (error) {
+    console.error(`thumbnail: ${key} failed: ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  }
 }
 
 /** Public URL of an object (the bucket is served through S3_PUBLIC_URL). */
