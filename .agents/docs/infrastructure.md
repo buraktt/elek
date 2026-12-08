@@ -110,7 +110,7 @@ and `secrets/shared/` on the operator's machine.
 | `ENVIRONMENT`, `ADMIN_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_PUBLIC_URL` | api vars | Environment, browser origin, R2 presigning and the public assets host |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (store `ELEK_<ENV>_*`) | api secrets | R2 S3 credentials for presigned URLs; created and written by OpenTofu (`infra/main.tf`) |
 | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID` (store `ELEK_<ENV>_*`) | api secrets | Access-token keys and OAuth audiences |
-| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (store `ELEK_<ENV>_*`) | api secrets | Sign in with Apple server key (the `.p8` as PEM or base64 PEM). Login trades the authorization code for a refresh token; `DELETE /user/deleteAccount` revokes it so the app leaves the user's Apple ID settings. Create `secrets/<env>/APPLE_*` files (empty seeds `unset`) before deploying: the bindings must exist |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (store `ELEK_<ENV>_*`) | api secrets | Sign in with Apple server key (the `.p8` as PEM or base64 PEM). Login trades the authorization code for a refresh token; `DELETE /user/deleteAccount` revokes it so the app leaves the user's Apple ID settings. The sync seeds every bound secret that has no file with `unset` (the bindings must exist before deploy); add `secrets/<env>/APPLE_*` and re-run it for real values |
 | `MAILJET_*` (shared), `FCM_SERVICE_ACCOUNT_JSON` (store `ELEK_<ENV>_*`) | api secrets | Optional email and push |
 
 Every other API variable in `.env.example` keeps its name;

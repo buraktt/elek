@@ -15,7 +15,10 @@
 # An empty file never touches an existing value, and creates the secret only when
 # it is missing: a bound secret must exist before wrangler deploys and the store
 # rejects empty values, so the value is the `unset` sentinel, which both Workers'
-# `optional()` reads back as unset. Values are never printed.
+# `optional()` reads back as unset. Every secret name bound in the Workers'
+# wrangler.jsonc that is still missing afterwards is seeded the same way, so a
+# deploy never fails on a missing binding (Cloudflare error 10182). Values are
+# never printed.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -59,6 +62,21 @@ existing="$(jq -r '.result[] | select(.status != "deleted") | "\(.name) \(.id)"'
 
 synced=0
 
+# seed_unset <secret name>: create the secret with the `unset` sentinel.
+seed_unset() {
+  local name="$1" status
+  jq -n --arg name "$name" --arg value "$UNSET" \
+    '[{name: $name, value: $value, scopes: ["workers"]}]' > "$body"
+  status="$(curl_auth -X POST --data-binary "@$body" -o "$resp" -w '%{http_code}' "$base")"
+  case "$status" in
+    2??) jq -e '.success == true' "$resp" >/dev/null || die "created $name: API reported failure: $(api_error)" ;;
+    *) die "created $name failed (HTTP $status): $(api_error)" ;;
+  esac
+  echo "created $name (unset)"
+  existing="$(printf '%s\n%s -' "$existing" "$name")"
+  synced=$((synced + 1))
+}
+
 # sync_file <path> <secret name>: create when missing, patch when present; an
 # empty file leaves an existing value alone and seeds the sentinel otherwise.
 sync_file() {
@@ -69,15 +87,7 @@ sync_file() {
       echo "skipped $name (empty file, value kept)"
       return
     fi
-    jq -n --arg name "$name" --arg value "$UNSET" \
-      '[{name: $name, value: $value, scopes: ["workers"]}]' > "$body"
-    status="$(curl_auth -X POST --data-binary "@$body" -o "$resp" -w '%{http_code}' "$base")"
-    case "$status" in
-      2??) jq -e '.success == true' "$resp" >/dev/null || die "created $name: API reported failure: $(api_error)" ;;
-      *) die "created $name failed (HTTP $status): $(api_error)" ;;
-    esac
-    echo "created $name (unset)"
-    synced=$((synced + 1))
+    seed_unset "$name"
     return
   fi
   if [ -n "$id" ]; then
@@ -114,6 +124,19 @@ for file in "secrets/shared"/*; do
   upper="$(basename "$file")"
   [[ "$upper" =~ ^[A-Z][A-Z0-9_]*$ ]] || die "shared secret file name must be UPPER_SNAKE_CASE: $upper"
   sync_file "$file" "$upper"
+done
+
+# Every secret a Worker binds must exist before wrangler deploys (Cloudflare
+# rejects the version with code 10182 otherwise), also when no file was supplied.
+# Seed each bound name that is still missing with the `unset` sentinel; supply the
+# file and run this again to give it a real value.
+bound="$(grep -h '__SECRETS_STORE_ID__' workers/api/wrangler.jsonc workers/admin-api/wrangler.jsonc |
+  sed -n 's/.*"secret_name": *"\([A-Z0-9_]*\)".*/\1/p' |
+  awk -v p="$prefix" 'index($0, p) == 1 || index($0, "ELEK_") != 1' | sort -u)"
+for name in $bound; do
+  case "$name" in "${prefix}S3_ACCESS_KEY_ID" | "${prefix}S3_SECRET_ACCESS_KEY") continue ;; esac
+  printf '%s\n' "$existing" | awk -v n="$name" '$1 == n { f = 1 } END { exit !f }' && continue
+  seed_unset "$name"
 done
 
 echo "synced $synced secret(s) for $env"
