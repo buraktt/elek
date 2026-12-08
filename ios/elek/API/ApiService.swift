@@ -153,7 +153,8 @@ class ApiService {
         request(endpoint: "/question/getNextQuestion", method: "GET", body: Data?.none, completion: completion)
     }
 
-    func getLastQuestion(completion: @escaping (Result<Question, Error>) -> Void) {
+    /// `nil` when the user has not answered a question yet (the API answers `null`).
+    func getLastQuestion(completion: @escaping (Result<Question?, Error>) -> Void) {
         request(endpoint: "/question/getLastQuestion", method: "GET", body: Data?.none, completion: completion)
     }
 
