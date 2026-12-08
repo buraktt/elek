@@ -79,7 +79,9 @@ class FeedViewModel(private val api: ApiService) : ViewModel() {
         viewModelScope.launch {
             apiCall { api.getFeed(before = before) }.onSuccess { newItems ->
                 if (newItems.isEmpty()) {
-                    canLoadMore = false
+                    // An empty first page must not stop later loads: the feed is empty until
+                    // the user's first activity. Only the end of the list stops paging.
+                    if (before != null) canLoadMore = false
                 } else {
                     _state.update { it.copy(items = if (before == null) newItems else it.items + newItems) }
                 }

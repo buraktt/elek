@@ -221,7 +221,7 @@ After a vote, the Worker also:
 - past the 100th vote in the 24-hour window, gives a non-moderator `kurtlu` for
   24 hours.
 
-The feed is **not** written on a vote; see “Feed”.
+A new or changed answer also writes a `vote` feed item; see “Feed”.
 
 ### Reading questions
 
@@ -327,8 +327,7 @@ The response of create is `{parent, likes, dislikes}` with the parent's counters
 
 `POST /following/follow {type, parent}` creates one row, unique on
 `(user, type, parent)`. Types are `user` and `question`. A second follow is
-`500 FAILED_TO_FOLLOW`; the service creates no feed item in the Worker (the Go
-service did). `POST /following/unfollow {parent}` deletes by user and parent and
+`500 FAILED_TO_FOLLOW`; the route also writes a `following` feed item. `POST /following/unfollow {parent}` deletes by user and parent and
 ignores the type, as Go did.
 
 `GET /following/user/list` and `GET /following/question/list` page 10 rows,
@@ -364,10 +363,11 @@ reference that no longer resolves is omitted.
 `GET /feed/count?after=<itemId>` counts the same entity set's items newer than
 the cursor. It requires `after`.
 
-**Feed production is missing.** The Go API wrote these rows from an async
-consumer on vote, comment, follow and badge events. The Worker has no queue and
-no route writes `feed_items`, so a migrated database shows old items and a fresh
-database shows none. This is the largest functional gap versus the Go API.
+**Feed production.** The Go API wrote these rows from an async consumer. The
+Worker has no queue, so votes, question comments and follows write their item
+inline (`publishFeedItem` in `data/feeds.ts`, best effort). Badge items are not
+produced. The clients load the first page again when the feed screen appears
+while the list is empty; an empty first page never stops later loads.
 
 ## Direct chats
 
@@ -507,7 +507,7 @@ shared with the mobile API.
 
 | Area | Go API | Worker now |
 | --- | --- | --- |
-| Feed production | Queue consumer wrote `feed_items` on events | Only reads/migrates the table; no producer |
+| Feed production | Queue consumer wrote `feed_items` on events | Votes, comments and follows write items inline; no badge items |
 | Thumbnails / NSFW | Queue consumer resized and checked images | No thumbnail, no moderation; uploaded images stay unsafe |
 | Rate limiting / Sentry | Redis limiter, Sentry middleware | Missing; use a Cloudflare rule and Worker logs |
 | Daily vote limit | Redis counter | Count of vote rows in the last 24h; repeated identical votes do not count |
