@@ -20,7 +20,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.elek.elek.auth.LoginScreen
-import app.elek.elek.auth.ProfileSetupScreen
 import app.elek.elek.auth.RegistrationDetailScreen
 import app.elek.elek.chat.ChatDetailScreen
 import app.elek.elek.comments.CommentsScreen
@@ -75,7 +74,6 @@ private fun AppRoot() {
         is AppState.LoggedIn -> {
             NotificationPermissionEffect()
             when (current.user.state.orEmpty()) {
-                "profile" -> ProfileSetupScreen()
                 "register" -> RegistrationDetailScreen()
                 "categories" -> OnboardingStep { nav -> CategorySelectionScreen(isOnboarding = true, nav = nav) }
                 "communicationPreferences" -> OnboardingStep { nav -> CommunicationSettingsScreen(isOnboarding = true, nav = nav) }

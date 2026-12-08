@@ -518,3 +518,74 @@ struct AccountScreen_Previews: PreviewProvider {
             .environmentObject(UserStore.shared)
     }
 }
+
+/// The profile photo upload: resize, presigned PUT, finalize. Used by the account screen.
+enum ProfileImageUploader {
+    enum UploadError: Error {
+        /// The picture is below the minimum resolution.
+        case tooSmall
+        /// A request failed; `step` names it for the message.
+        case failed(step: String, reason: String)
+    }
+
+    /// Nil when the picture is too small; larger pictures are scaled down and encoded as JPEG.
+    static func processImage(_ image: UIImage, completion: @escaping (Data?) -> Void) {
+        let minResolution: CGFloat = 1000
+        if image.size.width < minResolution || image.size.height < minResolution {
+            print(LocalizedStrings.Account.imageResolutionTooLow)
+            completion(nil)
+            return
+        }
+
+        let maxResolution: CGFloat = 2500
+        var processedImage = image
+        if image.size.width > maxResolution || image.size.height > maxResolution {
+            let scale = maxResolution / max(image.size.width, image.size.height)
+            let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            let format = UIGraphicsImageRendererFormat.default()
+            format.scale = 1
+            format.opaque = true
+            processedImage = UIGraphicsImageRenderer(size: newSize, format: format).image { _ in
+                image.draw(in: CGRect(origin: .zero, size: newSize))
+            }
+        }
+
+        completion(processedImage.jpegData(compressionQuality: 0.8))
+    }
+
+    static func upload(_ image: UIImage, completion: @escaping (Result<UpdateProfileImageResponse, UploadError>) -> Void) {
+        processImage(image) { imageData in
+            guard let imageData = imageData else {
+                completion(.failure(.tooSmall))
+                return
+            }
+
+            ApiService.shared.startUpload { result in
+                switch result {
+                case let .success(response):
+                    guard let url = URL(string: response.signedUrl) else {
+                        completion(.failure(.failed(step: "başlatma", reason: "invalid upload URL")))
+                        return
+                    }
+                    ApiService.shared.uploadImage(to: url, with: imageData) { result in
+                        switch result {
+                        case .success:
+                            ApiService.shared.finalizeUpload(imageId: response.id) { result in
+                                switch result {
+                                case let .success(finalized):
+                                    completion(.success(finalized))
+                                case let .failure(error):
+                                    completion(.failure(.failed(step: "bitirme", reason: error.localizedDescription)))
+                                }
+                            }
+                        case let .failure(error):
+                            completion(.failure(.failed(step: "yükleme", reason: error.localizedDescription)))
+                        }
+                    }
+                case let .failure(error):
+                    completion(.failure(.failed(step: "başlatma", reason: error.localizedDescription)))
+                }
+            }
+        }
+    }
+}

@@ -5,7 +5,7 @@ struct User: Codable, Equatable {
     let name: String
     let birthday: String?
     var categories: [String]?
-    // Onboarding/user flow state coming from server (e.g. "profile", "register", "categories", "communicationPreferences")
+    // Onboarding/user flow state coming from server (e.g. "register", "categories", "communicationPreferences")
     var state: String?
     let profileImageUrl: String?
     var profileImage: String?

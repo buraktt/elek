@@ -41,13 +41,16 @@ data class RegistrationUiState(
     val isLoading: Boolean = false
 )
 
-/** Name and birthday step of onboarding (iOS `RegistrationDetailScreen`). */
+/** Name and birthday step of onboarding (iOS `RegistrationDetailScreen`), prefilled with the provider name. */
 class RegistrationDetailViewModel(
     private val api: ApiService,
     private val userStore: UserStore,
     private val now: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
-    private val _state = MutableStateFlow(RegistrationUiState(birthdayMillis = now()))
+    // The server stores the name from Google or Apple at the first login; it starts in the field.
+    private val _state = MutableStateFlow(
+        RegistrationUiState(name = userStore.user.value?.name.orEmpty(), birthdayMillis = now())
+    )
     val state: StateFlow<RegistrationUiState> = _state.asStateFlow()
 
     fun onNameChange(name: String) {
