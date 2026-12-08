@@ -60,8 +60,11 @@ per `(provider, identity value)` pair; the providers are `email`, `google` and
   identity value. A first social login creates an active user with the token's
   name (Apple: the optional `fullName` body field, since Apple's ID token has no
   name) and **no onboarding state**; the identity keeps the token claims in
-  `identities.data`. Apple's `authorizationCode` is accepted but not exchanged:
-  the Worker has no Apple client-secret key binding.
+  `identities.data`. Apple's `authorizationCode` is exchanged for a refresh token
+  (client secret: ES256 JWT from `APPLE_TEAM_ID`, `APPLE_KEY_ID`,
+  `APPLE_PRIVATE_KEY`), stored as `identities.data.appleRefreshToken` and
+  refreshed on every login; with those secrets unset the login still works and
+  nothing is stored.
 - Registration is idempotent in effect: an address that already has an identity
   answers an empty 200 and no tokens.
 
@@ -116,7 +119,15 @@ generated now.
 
 ### Deleting an account
 
-`DELETE /user/deleteAccount` deletes, in one D1 batch: the user's identities,
+`DELETE /user/deleteAccount` first cleans up outside D1, then deletes the rows.
+It deletes every bucket object under `user/<id>/` plus the paths recorded in the
+`images` rows and the profile, and revokes the stored Apple refresh token at
+Apple (`/auth/revoke`) so the app leaves the user's Sign in with Apple list
+(App Store guideline 5.1.1(v)). A bucket or Apple failure answers 502 and keeps
+the account, so the client can retry; an already revoked token counts as done. An
+Apple account that never logged in since the exchange existed has no stored token:
+its login stays listed until it logs in once more and deletes afterwards. Then it
+deletes, in one D1 batch: the user's identities,
 refresh tokens, device tokens, votes, reactions, comments, followings, blocks,
 badges, images and feed items; followings where the user is the followed parent;
 blocks where the user is the blocked side; and the user row. Chats, messages,
@@ -517,7 +528,7 @@ shared with the mobile API.
 | Question moderation | Separate Mongo fields | `question_moderation` table; older imported rows repaired by migration 0002 |
 | Account deletion | Async queue consumer, 204 even if missing | One transaction, 404 if missing |
 | Password hashes | bcrypt | PBKDF2; legacy bcrypt users must reset |
-| Apple login | Trusted the token payload, exchanged the code | Verifies the OIDC token; no code exchange |
+| Apple login | Trusted the token payload, exchanged the code | Verifies the OIDC token, exchanges the code (needs the Apple key secrets) |
 
 The database target of the former Go API was one Mongo database; the Worker uses
 one shared D1 data database per environment.

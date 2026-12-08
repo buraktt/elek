@@ -94,3 +94,19 @@ export async function findIdentitiesByUser(env: Env, userId: string): Promise<Id
   const rows = await queryAll(env, SELECT_BY_USER, [userId]);
   return rows.map((row) => identityFromRow(row));
 }
+
+/**
+ * Merge `patch` into the identity's `data` JSON and bump `updated_at`. Answers the
+ * number of rows changed (0 when the identity does not exist).
+ */
+export async function mergeIdentityData(env: Env, id: string, patch: Record<string, unknown>): Promise<number> {
+  const current = await findIdentityById(env, id);
+  if (current === null) {
+    return 0;
+  }
+  return exec(env, "UPDATE identities SET data = ?, updated_at = ? WHERE id = ?", [
+    encodeData({ ...(current.data ?? {}), ...patch }),
+    nowMillis(),
+    id,
+  ]);
+}

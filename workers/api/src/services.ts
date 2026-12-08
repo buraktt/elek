@@ -186,6 +186,146 @@ async function sha256Bytes(value: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(value) as unknown as ArrayBuffer));
 }
 
+const EMPTY_PAYLOAD_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+/** RFC 3986 encoding, which SigV4 requires for the canonical query and path. */
+function rfc3986(value: string): string {
+  return encodeURIComponent(value).replace(/[!'()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
+interface S3Config {
+  endpoint: URL;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+}
+
+/** The S3 settings, or null when the bucket is not configured (nothing was ever uploaded). */
+function s3Config(env: Env): S3Config | null {
+  const { S3_ENDPOINT, S3_REGION, S3_BUCKET_NAME, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
+  if (
+    !S3_ENDPOINT ||
+    !S3_BUCKET_NAME ||
+    !S3_ACCESS_KEY_ID ||
+    !S3_SECRET_ACCESS_KEY
+  ) {
+    return null;
+  }
+  return {
+    endpoint: new URL(S3_ENDPOINT),
+    region: S3_REGION ?? "us-east-1",
+    bucket: S3_BUCKET_NAME,
+    accessKeyId: S3_ACCESS_KEY_ID,
+    secretAccessKey: S3_SECRET_ACCESS_KEY,
+  };
+}
+
+/** One SigV4 request (Authorization header, empty body) against the bucket. */
+async function s3Request(
+  config: S3Config,
+  method: "GET" | "DELETE",
+  key: string | null,
+  query: Record<string, string> = {},
+  now = new Date(),
+): Promise<Response> {
+  const base = config.endpoint.pathname.replace(/\/+$/, "");
+  const path = `${base}/${config.bucket}${key === null ? "" : `/${key.split("/").map(rfc3986).join("/")}`}`;
+  const canonicalQuery = Object.entries(query)
+    .map(([name, value]) => [rfc3986(name), rfc3986(value)] as const)
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+    .map(([name, value]) => `${name}=${value}`)
+    .join("&");
+  const { amz, stamp } = amzDate(now);
+  const scope = `${stamp}/${config.region}/s3/aws4_request`;
+  const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+  const canonicalRequest = [
+    method,
+    path,
+    canonicalQuery,
+    `host:${config.endpoint.host}\nx-amz-content-sha256:${EMPTY_PAYLOAD_SHA256}\nx-amz-date:${amz}\n`,
+    signedHeaders,
+    EMPTY_PAYLOAD_SHA256,
+  ].join("\n");
+  const stringToSign = ["AWS4-HMAC-SHA256", amz, scope, bytesToHex(await sha256Bytes(canonicalRequest))].join("\n");
+  let signingKey = utf8(`AWS4${config.secretAccessKey}`);
+  for (const part of [stamp, config.region, "s3", "aws4_request"]) {
+    signingKey = await hmacSha256(signingKey, part);
+  }
+  const signature = bytesToHex(await hmacSha256(signingKey, stringToSign));
+  return fetch(`${config.endpoint.protocol}//${config.endpoint.host}${path}${canonicalQuery === "" ? "" : `?${canonicalQuery}`}`, {
+    method,
+    headers: {
+      "x-amz-content-sha256": EMPTY_PAYLOAD_SHA256,
+      "x-amz-date": amz,
+      authorization: `AWS4-HMAC-SHA256 Credential=${config.accessKeyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
+    },
+  });
+}
+
+function xmlUnescape(value: string): string {
+  return value
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+/** Every object key under a prefix (ListObjectsV2, followed through its pages). */
+async function listKeys(config: S3Config, prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  let token: string | null = null;
+  do {
+    const response: Response = await s3Request(config, "GET", null, {
+      "list-type": "2",
+      prefix,
+      ...(token === null ? {} : { "continuation-token": token }),
+    });
+    if (!response.ok) {
+      throw new ApiError(502, `storage: listing failed with status ${response.status}`);
+    }
+    const xml = await response.text();
+    for (const match of xml.matchAll(/<Key>([\s\S]*?)<\/Key>/g)) {
+      keys.push(xmlUnescape(match[1] ?? ""));
+    }
+    const next = /<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/.exec(xml);
+    token = /<IsTruncated>true<\/IsTruncated>/.test(xml) && next !== null ? xmlUnescape(next[1] ?? "") : null;
+  } while (token !== null);
+  return keys;
+}
+
+/**
+ * Delete every object a user uploaded: everything under `user/<id>/` plus the
+ * `extraKeys` recorded in the database (paths outside that prefix, thumbnails).
+ * A key that is already gone is fine (S3 answers 204). Answers the number of
+ * objects deleted; throws a 502 when the bucket refuses, so the caller can retry.
+ * Does nothing when the bucket is not configured: nothing could have been uploaded.
+ */
+export async function deleteUserObjects(env: Env, userId: string, extraKeys: string[] = []): Promise<number> {
+  const config = s3Config(env);
+  if (config === null) {
+    return 0;
+  }
+  const keys = new Set<string>(extraKeys.filter((key) => key.length > 0));
+  for (const key of await listKeys(config, `user/${userId}/`)) {
+    keys.add(key);
+  }
+  const all = [...keys];
+  const BATCH = 10;
+  for (let index = 0; index < all.length; index += BATCH) {
+    await Promise.all(
+      all.slice(index, index + BATCH).map(async (key) => {
+        const response = await s3Request(config, "DELETE", key);
+        if (!response.ok && response.status !== 404) {
+          throw new ApiError(502, `storage: deleting an object failed with status ${response.status}`);
+        }
+      }),
+    );
+  }
+  return all.length;
+}
+
 /** Public URL of an object (the bucket is served through S3_PUBLIC_URL). */
 export function publicObjectUrl(env: Env, key: string): string {
   const base = env.S3_PUBLIC_URL ?? "";
