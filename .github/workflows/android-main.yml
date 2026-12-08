@@ -1,0 +1,55 @@
+name: Android main
+
+# Builds the signed production AAB (app.elek.elek) and uploads it to the Play
+# Console on a push to main that changes Android (a merge of staging, which
+# already carries the recorded version bump). It builds only when the
+# versionCode differs from the one before the push. Run it by hand to rebuild
+# main: a manual run always builds and uploads only when asked.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/actions/android-release/**"
+      - ".github/workflows/android-main.yml"
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the AAB to the Play Console
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: ./.github/actions/android-release
+        with:
+          flavor: production
+          base_sha: ${{ github.event_name == 'push' && github.event.before || '' }}
+          upload: ${{ github.event_name == 'push' || inputs.upload }}
+          keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key_alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key_password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          google_services_json_base64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+          google_web_client_id: ${{ vars.ANDROID_GOOGLE_WEB_CLIENT_ID }}
+          play_service_account_json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          # internal by default; set the environment variable ANDROID_PLAY_TRACK
+          # (internal | alpha | beta | production) to publish further.
+          play_track: ${{ vars.ANDROID_PLAY_TRACK || 'internal' }}
+          play_status: ${{ vars.ANDROID_PLAY_STATUS || 'completed' }}

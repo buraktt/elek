@@ -1,0 +1,56 @@
+name: Android staging
+
+# Builds the signed staging AAB (app.elek.elek.staging) and uploads it to the
+# Play Console. It runs after "Version release" finished on staging, so the
+# build carries the versionCode that run just recorded, and it builds only
+# when that versionCode changed (a push without an Android bump builds
+# nothing). Run it by hand to build any branch: a manual run always builds
+# and uploads only when asked.
+#
+# workflow_run workflows are read from the default branch of the repository.
+
+on:
+  workflow_run:
+    workflows: ["Version release"]
+    types: [completed]
+    branches: [staging]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the AAB to the Play Console
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-staging
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'staging' || github.ref_name }}
+          fetch-depth: 0
+      - uses: ./.github/actions/android-release
+        with:
+          flavor: staging
+          base_sha: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          upload: ${{ github.event_name == 'workflow_run' || inputs.upload }}
+          keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key_alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key_password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          google_services_json_base64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+          google_web_client_id: ${{ vars.ANDROID_GOOGLE_WEB_CLIENT_ID }}
+          play_service_account_json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          # internal by default; set the environment variable ANDROID_PLAY_TRACK
+          # (internal | alpha | beta | production) to publish further.
+          play_track: ${{ vars.ANDROID_PLAY_TRACK || 'internal' }}
+          play_status: ${{ vars.ANDROID_PLAY_STATUS || 'completed' }}
