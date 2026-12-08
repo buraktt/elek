@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchAvailableRoles, fetchUsersList } from "@/lib/api/users";
 import { PERMISSION } from "@/lib/permissions";
-import { getProfileImageUrl } from "@/lib/utils";
+import { fallbackToFullImage, getProfileImageUrl } from "@/lib/utils";
 
 interface UserListFilters {
   search?: string;
@@ -280,6 +280,7 @@ function UsersContent() {
                           {user.profileImage ? (
                             <img
                               src={getProfileImageUrl(user.profileImage, true)}
+                              onError={fallbackToFullImage(user.profileImage)}
                               alt={`${user.name}'s profile`}
                               className="w-10 h-10 rounded-full object-cover"
                             />

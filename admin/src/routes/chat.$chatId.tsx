@@ -6,7 +6,7 @@ import Heading from "@/components/ui/heading";
 import { fetchChat, fetchChatMessages } from "@/lib/api/chats";
 import { PERMISSION } from "@/lib/permissions";
 import { Chat, Message } from "@/lib/types";
-import { getProfileImageUrl } from "@/lib/utils";
+import { fallbackToFullImage, getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader, User } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -138,6 +138,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                     {participant.profileImage ? (
                       <img
                         src={getProfileImageUrl(participant.profileImage, true)}
+                        onError={fallbackToFullImage(participant.profileImage)}
                         alt={`${participant.userName || "User"}'s profile`}
                         className="w-8 h-8 rounded-full object-cover"
                       />
@@ -209,6 +210,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                       {message.senderProfileImage ? (
                         <img
                           src={getProfileImageUrl(message.senderProfileImage, true)}
+                          onError={fallbackToFullImage(message.senderProfileImage)}
                           alt={`${message.senderName || "User"}'s profile`}
                           className="w-8 h-8 rounded-full object-cover"
                         />

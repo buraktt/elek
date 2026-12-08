@@ -18,3 +18,17 @@ export function getProfileImageUrl(profileImage: string | undefined, isThumbnail
   }
   return `${import.meta.env.VITE_S3_PUBLIC_URL || ""}/${filename}`;
 }
+
+/**
+ * `onError` handler for a thumbnail `<img>`: images uploaded before thumbnails
+ * were generated have no `_t` object, so fall back to the full image once.
+ */
+export function fallbackToFullImage(profileImage: string) {
+  return (event: { currentTarget: HTMLImageElement }) => {
+    const img = event.currentTarget;
+    const full = getProfileImageUrl(profileImage);
+    if (img.src !== full) {
+      img.src = full;
+    }
+  };
+}
