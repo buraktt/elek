@@ -1,6 +1,6 @@
 {
   "name": "elek-admin-api-worker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Admin API Worker for the elek admin SPA; deployed separately from the static admin app",
