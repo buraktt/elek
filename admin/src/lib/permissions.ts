@@ -9,6 +9,7 @@
 export const PERMISSION = {
   usersRead: "users.read",
   usersWrite: "users.write",
+  usersDelete: "users.delete",
   identitiesRead: "identities.read",
   identitiesWrite: "identities.write",
   questionsRead: "questions.read",

@@ -60,6 +60,12 @@ test("the viewer role only reads product data", () => {
   assert.ok(VIEWER.permissions.includes("users.read"));
 });
 
+test("only the admin role deletes users", () => {
+  assert.ok(ADMIN.permissions.includes("users.delete"));
+  assert.equal(MODERATOR.permissions.includes("users.delete"), false);
+  assert.equal(VIEWER.permissions.includes("users.delete"), false);
+});
+
 test("the moderator role edits product data but never back-office accounts", () => {
   for (const key of ["users.write", "questions.write", "questions.moderate", "refresh-tokens.delete"] as const) {
     assert.ok(MODERATOR.permissions.includes(key), `moderator must hold ${key}`);
@@ -124,7 +130,7 @@ test("normalizeGrants keeps known keys in catalog order", () => {
 test("isPermissionKey and isRoleKey accept the catalog and nothing else", () => {
   assert.equal(isPermissionKey("users.read"), true);
   assert.equal(isPermissionKey("admin-users.write"), true);
-  assert.equal(isPermissionKey("users.delete"), false);
+  assert.equal(isPermissionKey("users.purge"), false);
   assert.equal(isPermissionKey(""), false);
   assert.equal(isPermissionKey(42), false);
   assert.equal(isPermissionKey(undefined), false);
