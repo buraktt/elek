@@ -34,6 +34,12 @@ export const PERMISSIONS = [
     description: "Rename, deactivate and change the flags of a product user.",
   },
   {
+    key: "users.delete",
+    group: "Users",
+    label: "Delete users",
+    description: "Permanently delete a user and everything the user owns. Held by administrators only.",
+  },
+  {
     key: "identities.read",
     group: "Identities",
     label: "View identities",

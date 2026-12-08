@@ -8,12 +8,12 @@ import { ErrorCard } from "@/components/ui/error-card";
 import { Input } from "@/components/ui/input";
 import { SuccessCard } from "@/components/ui/success-card";
 import { useAuth } from "@/contexts/AuthContext";
-import { fetchUser, fetchUserIdentities, updateUser } from "@/lib/api/users";
+import { deleteUser, fetchUser, fetchUserIdentities, updateUser } from "@/lib/api/users";
 import { PERMISSION } from "@/lib/permissions";
 import { Identity } from "@/lib/types";
 import { fallbackToFullImage, getProfileImageUrl } from "@/lib/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader, Save, XCircle } from "lucide-react";
+import { Loader, Save, Trash2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface User {
@@ -43,6 +43,8 @@ function UserEditContent({ userId }: { userId: string }) {
   const { can } = useAuth();
   // Without the write permission the page stays readable and the form is frozen.
   const canWrite = can(PERMISSION.usersWrite);
+  const canDelete = can(PERMISSION.usersDelete);
+  const [deleting, setDeleting] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -126,6 +128,28 @@ function UserEditContent({ userId }: { userId: string }) {
       console.error("Error updating user:", err);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (
+      !window.confirm(
+        `Delete user "${user?.name || userId}" and all of their data (identities, votes, comments, sessions, devices)? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setDeleting(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      await deleteUser(userId);
+      navigate({ to: "/users" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete user");
+      console.error("Error deleting user:", err);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -406,6 +430,35 @@ function UserEditContent({ userId }: { userId: string }) {
           )}
         </CardContent>
       </Card>
+
+      {canDelete && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Delete User</CardTitle>
+            <CardDescription>
+              Permanently removes the user with their identities, votes, comments, reactions,
+              followings, devices and sessions. Uploaded images stay in storage. This cannot be
+              undone.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={deleting}
+              className="flex items-center gap-2"
+            >
+              {deleting ? (
+                <Loader className="w-4 h-4 animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4" />
+              )}
+              Delete User
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

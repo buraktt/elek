@@ -133,7 +133,7 @@ role or grant change applies to an open session without a new login.
 
 | Role | Grants |
 | --- | --- |
-| `admin` | every permission |
+| `admin` | every permission (only role with `users.delete`) |
 | `moderator` | every `.read` except `admin-users.read`, plus `users.write`, `identities.write`, `questions.write`, `questions.moderate`, `categories.write`, `followings.write`, `device-tokens.write`, `refresh-tokens.delete` |
 | `viewer` | the `.read` permissions except `admin-users.read` |
 
@@ -146,6 +146,7 @@ Route guards use `withPermission(key, handler)` (`src/require-auth.ts`):
 | --- | --- |
 | `users.read` | `POST /api/users`, `/api/users/search`, `/api/users/roles`, `GET /api/user/<id>`, `GET /api/user/<id>/identities` |
 | `users.write` | `PUT /api/user/<id>` |
+| `users.delete` | `DELETE /api/user/<id>` (the user and every row the user owns; no bucket or Apple cleanup) |
 | `identities.read` | `GET /api/identities`, `/api/identities/providers`, `GET /api/identity/<id>`, `GET /api/user/<id>/identities` |
 | `identities.write` | `POST /api/identities/create`, `PUT`/`DELETE /api/identity/<id>` |
 | `questions.read` | `POST /api/questions`, `/api/questions/unmoderated`, `/api/questions/unmoderated-count`, `/api/questions/categories`, `/api/questions/similar/<id>`, `POST /api/random-question`, `GET /api/question/<id>` |
