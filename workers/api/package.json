@@ -1,6 +1,6 @@
 {
   "name": "elek-api-worker",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "elek API Worker: the mobile clients' API on Cloudflare (shared D1 data and control databases, Vectorize)",
   "scripts": {
