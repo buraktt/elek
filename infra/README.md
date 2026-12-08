@@ -122,8 +122,8 @@ in [`migrations/d1/README.md`](../migrations/d1/README.md).
 
 ### Worker secrets
 
-Not managed here, on purpose: the secret values never go through OpenTofu, so they
-never reach the state. Cloudflare allows one Secrets Store per account, so the
+Operator-supplied values are not managed here, on purpose: they never go through
+OpenTofu, so they never reach the state. Cloudflare allows one Secrets Store per account, so the
 store is not a resource either: its id is the `secrets_store_id` input of each
 environment. Both environments share the store and namespace their secrets as
 `ELEK_<ENV>_<NAME>` (`ELEK_STAGING_JWT_PRIVATE_KEY`); the Mailjet values are the
@@ -131,9 +131,16 @@ same for both and stay unprefixed. `scripts/secrets-store-sync.sh <env>` writes
 the values from `secrets/<env>/` and `secrets/shared/` once the infrastructure is
 applied.
 
-The R2 S3 credentials stay operator-supplied: API tokens created for R2 return
-401 from the S3 API (verified with the documented bucket-scoped policy), so the
-sync script is what fills `ELEK_<ENV>_S3_ACCESS_KEY_ID` and its secret.
+The R2 S3 credentials are the exception: OpenTofu creates an account API token
+scoped to the environment's assets bucket (object read and write) and writes its
+access key id (the token id) and secret access key (the SHA-256 hex of the token
+value) into the store as `ELEK_<ENV>_S3_ACCESS_KEY_ID` and
+`ELEK_<ENV>_S3_SECRET_ACCESS_KEY`. They are in the state (the private
+`elek-tofu-state` bucket) and need no file under `secrets/`. `mise run infra-up`
+first imports secrets of those names that already exist in the store, so a
+placeholder from an earlier sync is updated rather than duplicated. The
+`CLOUDFLARE_API_TOKEN` needs Account API Tokens Edit and Secrets Store Edit for
+this.
 
 ### DNS
 
