@@ -54,6 +54,8 @@ struct LoginScreen: View {
                     case let .success(authResults):
                         handleAppleSignIn(authResults)
                     case let .failure(error):
+                        // A cancelled sign-in is not an error worth showing.
+                        if (error as? ASAuthorizationError)?.code == .canceled { return }
                         DispatchQueue.main.async {
                             self.errorMessage = error.localizedDescription
                         }
@@ -151,6 +153,8 @@ struct LoginScreen: View {
 
         GIDSignIn.sharedInstance.signIn(withPresenting: presentingViewController) { signInResult, error in
             if let error = error {
+                // A cancelled sign-in is not an error worth showing.
+                if (error as NSError).code == GIDSignInError.canceled.rawValue { return }
                 DispatchQueue.main.async {
                     self.errorMessage = error.localizedDescription
                 }
