@@ -15,9 +15,8 @@ class NotificationManager: NSObject, ObservableObject {
         #if targetEnvironment(simulator)
             print("Running on simulator - FCM tokens may not work properly")
         #endif
-        // Don't call setupNotifications() here to avoid requesting notification permission
-        // immediately when the app launches. Permission will be requested only when
-        // explicitly needed via `requestPermission` / `requestPermissionAndRegister`.
+        // Permission is not requested at app launch. ContentView calls `requestPermissionAndRegister`
+        // once the user is logged in and loaded; `requestPermission` serves the communication settings.
         listenForToken()
     }
 
@@ -32,7 +31,7 @@ class NotificationManager: NSObject, ObservableObject {
     }
 
     @objc private func tokenReceived(_ notification: Notification) {
-        if let token = notification.userInfo?["token"] as? String {
+        if let token = notification.userInfo?["token"] as? String, !token.isEmpty {
             print("Received FCM token: \(token)")
             fcmToken = token
             registerDeviceIfLoggedIn()
@@ -68,8 +67,11 @@ class NotificationManager: NSObject, ObservableObject {
                 print("Notifications already authorized or provisional/ephemeral")
                 DispatchQueue.main.async {
                     UIApplication.shared.registerForRemoteNotifications()
+                    // The token delegate only fires when the token changes, so fetch it explicitly
+                    // to register this device after a fresh login.
+                    self?.getCurrentFCMToken()
+                    completion(true)
                 }
-                DispatchQueue.main.async { completion(true) }
 
             case .denied:
                 print("Notifications denied by user")
