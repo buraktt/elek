@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +42,6 @@ import app.elek.elek.data.Question
 import app.elek.elek.navigation.AppNavigator
 import app.elek.elek.ui.components.PastelCard
 import app.elek.elek.ui.components.ProfileImage
-import app.elek.elek.ui.components.RaisedBox
 import app.elek.elek.ui.theme.ElekColors
 import app.elek.elek.ui.theme.ElekRadius
 import app.elek.elek.ui.theme.ElekSpacing
@@ -82,8 +80,7 @@ internal fun QuestionContent(
         }
     }
     ReactionRow(question, onLike, onDislike, onToggleFollow)
-    StatsRow(question)
-    CommentsButton(onClick = { nav.toComments("question", question.id, true) })
+    StatsRow(question, onCommentsClick = { nav.toComments("question", question.id, true) })
 }
 
 @Composable
@@ -273,22 +270,23 @@ private fun PillButton(label: String, icon: Int, tone: Color?, count: Int, onCli
 }
 
 @Composable
-private fun StatsRow(question: Question) {
+private fun StatsRow(question: Question, onCommentsClick: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)) {
         StatCard(question.votes ?: 0, stringResource(R.string.questions_stat_votes), ElekColors.Pink, Modifier.weight(1f))
         StatCard(question.skips ?: 0, stringResource(R.string.questions_stat_skips), ElekColors.Blue, Modifier.weight(1f))
-        StatCard(question.comments ?: 0, stringResource(R.string.questions_stat_comments), ElekColors.Lilac, Modifier.weight(1f))
+        StatCard(question.comments ?: 0, stringResource(R.string.questions_stat_comments), ElekColors.Lilac, Modifier.weight(1f), onClick = onCommentsClick)
     }
 }
 
 @Composable
-private fun StatCard(value: Int, label: String, tone: Color, modifier: Modifier) {
+private fun StatCard(value: Int, label: String, tone: Color, modifier: Modifier, onClick: (() -> Unit)? = null) {
     val shape = RoundedCornerShape(ElekRadius.Card)
     Column(
         modifier = modifier
             .clip(shape)
             .background(tone.mist())
             .border(1.dp, ElekColors.Hairline, shape)
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(vertical = ElekSpacing.Lg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)
@@ -303,28 +301,5 @@ private fun StatCard(value: Int, label: String, tone: Color, modifier: Modifier)
             style = MaterialTheme.typography.labelSmall,
             color = ElekColors.InkFaint
         )
-    }
-}
-
-@Composable
-private fun CommentsButton(onClick: () -> Unit) {
-    RaisedBox(boxColor = ElekColors.BlueSoft, modifier = Modifier.clickable(onClick = onClick)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = ElekSpacing.Md),
-            horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Filled.ChatBubble,
-                contentDescription = null,
-                tint = ElekColors.Ink,
-                modifier = Modifier.size(16.dp)
-            )
-            Text(
-                text = stringResource(R.string.questions_stat_comments),
-                style = MaterialTheme.typography.titleMedium,
-                color = ElekColors.Ink
-            )
-        }
     }
 }

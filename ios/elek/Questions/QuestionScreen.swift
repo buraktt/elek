@@ -194,15 +194,19 @@ struct QuestionScreen: View {
         .buttonStyle(PlainButtonStyle())
     }
 
-    /// Vote, skip and comment counters plus the comments action (secondary blue).
+    /// Vote, skip and comment counters; the comments tile opens the comments.
     private func statsBlock(for question: Question) -> some View {
         VStack(spacing: ElekSpacing.md) {
             HStack(spacing: 0) {
-                statTile(value: question.votes ?? 0, label: "Votes")
+                statTile(value: question.votes ?? 0, label: "cevaplar")
                 statDivider
-                statTile(value: question.skips ?? 0, label: "Skips")
+                statTile(value: question.skips ?? 0, label: "ötelemeler")
                 statDivider
-                statTile(value: question.comments ?? 0, label: "Comments")
+                NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
+                    statTile(value: question.comments ?? 0, label: "yorumlar")
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PlainButtonStyle())
             }
             .padding(.vertical, ElekSpacing.lg)
             .background(
@@ -213,23 +217,6 @@ struct QuestionScreen: View {
                 RoundedRectangle(cornerRadius: ElekRadius.card)
                     .stroke(ElekColor.hairline, lineWidth: 1)
             )
-
-            NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
-                HStack(spacing: ElekSpacing.sm) {
-                    Image(systemName: "text.bubble.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                    Text("Comments")
-                        .font(.elekButton)
-                }
-                .foregroundColor(ElekColor.ink)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, ElekSpacing.md)
-                .background(
-                    RoundedRectangle(cornerRadius: ElekRadius.button)
-                        .fill(ElekColor.blueSoft)
-                )
-            }
-            .buttonStyle(PlainButtonStyle())
         }
         .padding(.top, ElekSpacing.sm)
     }
