@@ -36,8 +36,8 @@
   // account, shared with other projects), bound below as secrets_store_secrets.
   // Names are ELEK_<ENV>_<NAME>, so staging and prod values coexist; the Mailjet
   // values are shared by both environments and carry no prefix.
-  // scripts/secrets-store-sync.sh writes them from secrets/<env>/ and
-  // secrets/shared/. Never put a secret in this file.
+  // The values are set in Cloudflare and used as is. Never put a secret in this
+  // file.
   "env": {
     "staging": {
       "name": "elek-staging-api",

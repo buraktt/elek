@@ -1,7 +1,7 @@
 # Cloudflare resources of the elek stack: the data plane (D1, Vectorize), DNS,
 # the assets bucket and the Secrets Store. Worker scripts, routes and custom
 # domains stay with each Worker's deploy (wrangler.jsonc); secret values are
-# written by scripts/secrets-store-sync.sh, never by tofu, so they stay out of
+# set by the operator in Cloudflare, never by tofu, so they stay out of
 # the state. See README.md and .agents/docs/infrastructure.md.
 
 provider "cloudflare" {
@@ -206,9 +206,8 @@ resource "cloudflare_r2_custom_domain" "assets" {
 # input (`secrets_store_id`), not a resource: creating it here would fail on the
 # second environment. Both Workers bind it through secrets_store_secrets in
 # wrangler.jsonc, and secret names carry the environment prefix (<ENV>_<name>)
-# so staging and prod values coexist. scripts/secrets-store-sync.sh writes the
-# operator-supplied values from secrets/<env>/; the R2 credentials below are the
-# exception: OpenTofu creates them and writes them into the store itself.
+# so staging and prod values coexist. The operator sets the values in Cloudflare;
+# the R2 credentials below are the exception: OpenTofu creates them and writes them into the store itself.
 
 # ---------------------------------------------------------------------------
 # 6. R2 S3 credentials for presigned uploads

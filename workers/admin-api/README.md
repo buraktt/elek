@@ -292,8 +292,8 @@ npm install
 npx tsc --noEmit          # typecheck (strict)
 npm test                  # node --test, pure helpers, no packages needed
 
-# secrets are bound from the account Secrets Store (<env>_<name>); write them with
-# mise run secrets-sync -- <env> (see infra/README.md, "Worker secrets")
+# secrets are bound from the account Secrets Store (ELEK_<ENV>_<NAME>) and set in
+# Cloudflare by the operator (see infra/README.md, "Worker secrets")
 npx wrangler deploy                 # elek-dev-admin-api
 npx wrangler deploy --env prod      # elek-prod-admin-api
 ```

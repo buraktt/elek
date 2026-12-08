@@ -9,10 +9,9 @@
  */
 import type { Bindings, Env, Secrets, Vars } from "./core.ts";
 
-// The store rejects empty values, so scripts/secrets-store-sync.sh writes this
-// sentinel for a secret whose file is still empty. A bound secret must exist
-// before wrangler deploys, so the sentinel keeps the binding valid while the
-// code keeps treating the value as unset.
+// The store rejects empty values, so an operator marks a secret that is not in
+// use with this sentinel. A bound secret must exist before wrangler deploys, so
+// the sentinel keeps the binding valid while the code treats the value as unset.
 const UNSET = "unset";
 
 /** Why an optional secret came back unset, by secret name. Never holds a value. */
