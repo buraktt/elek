@@ -220,7 +220,7 @@ function QuestionsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <Heading>Soru Yönetimi</Heading>
           <Button
             onClick={() => navigate({ to: "/moderate-transfer" })}
@@ -338,7 +338,7 @@ function QuestionsContent() {
 function QuestionsPage() {
   return (
     <ProtectedRoute permission={PERMISSION.questionsRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <QuestionsContent />
       </div>
     </ProtectedRoute>

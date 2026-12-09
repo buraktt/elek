@@ -140,7 +140,7 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/identities" label="Kimliklere Geri Dön" />
       </div>
 
@@ -153,8 +153,8 @@ function IdentityEditContent({ identityId }: { identityId: string }) {
       {/* Edit Form */}
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-start">
-            <div className="flex flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col">
               <CardTitle>Kimlik Bilgileri</CardTitle>
               <CardDescription>
                 Kimlik ayrıntılarını ve kimlik doğrulama sağlayıcısı bilgilerini düzenleyin.
@@ -286,7 +286,7 @@ function IdentityEditPage() {
   const { identityId } = Route.useParams();
   return (
     <ProtectedRoute permission={PERMISSION.identitiesRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <IdentityEditContent identityId={identityId} />
       </div>
     </ProtectedRoute>

@@ -148,7 +148,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/categories" label="Kategorilere Geri Dön" />
 
         {canWrite && (
@@ -295,7 +295,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 function CategoryEditPage() {
   return (
     <ProtectedRoute permission={PERMISSION.categoriesRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <CategoryEditContent categoryId={Route.useParams().categoryId} />
       </div>
     </ProtectedRoute>

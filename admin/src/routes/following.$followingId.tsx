@@ -112,7 +112,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
 
   if (error && !following) {
     return (
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <ErrorCard error={error} />
       </div>
     );
@@ -121,7 +121,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/followings" label="Takiplere Geri Dön" />
       </div>
 
@@ -226,7 +226,7 @@ function FollowingEditPage() {
   const { followingId } = Route.useParams();
   return (
     <ProtectedRoute permission={PERMISSION.followingsRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <FollowingEditContent followingId={followingId} />
       </div>
     </ProtectedRoute>
