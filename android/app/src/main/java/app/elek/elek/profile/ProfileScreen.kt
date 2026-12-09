@@ -105,7 +105,7 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = stringResource(R.string.profile_block),
+                                        text = stringResource(R.string.blocked_users_block),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = ElekColors.Error
                                     )
@@ -174,7 +174,7 @@ fun ProfileScreen(userId: String, nav: AppNavigator) {
                 TextButton(onClick = {
                     showBlockDialog = false
                     viewModel.block()
-                }) { Text(text = stringResource(R.string.profile_block), color = ElekColors.Error) }
+                }) { Text(text = stringResource(R.string.blocked_users_block), color = ElekColors.Error) }
             },
             dismissButton = {
                 TextButton(onClick = { showBlockDialog = false }) {
@@ -219,7 +219,7 @@ private fun ProfileContent(profile: Profile, isOwnProfile: Boolean, nav: AppNavi
         )
         if (!isOwnProfile) {
             RaisedButton(
-                title = stringResource(if (profile.isFollowing) R.string.profile_unfollow else R.string.profile_follow),
+                title = stringResource(if (profile.isFollowing) R.string.common_unfollow else R.string.profile_follow),
                 backgroundColor = ElekColors.Mint,
                 onClick = onToggleFollow,
                 modifier = Modifier.padding(horizontal = ElekSpacing.Xl)
@@ -245,7 +245,7 @@ private fun ProfileHeader(profile: Profile) {
                 textAlign = TextAlign.Center
             )
             Text(
-                text = stringResource(R.string.profile_account_age, profile.age),
+                text = stringResource(R.string.account_age, profile.age),
                 style = MaterialTheme.typography.bodyMedium,
                 color = ElekColors.InkSoft
             )
@@ -360,7 +360,7 @@ private fun MessageInputBar(text: String, isSending: Boolean, onChange: (String)
         ) {
             if (text.isEmpty()) {
                 Text(
-                    text = stringResource(R.string.profile_enter_message),
+                    text = stringResource(R.string.chat_detail_enter_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.InkFaint
                 )
@@ -384,7 +384,7 @@ private fun MessageInputBar(text: String, isSending: Boolean, onChange: (String)
         ) {
             Icon(
                 imageVector = Icons.Filled.Send,
-                contentDescription = stringResource(R.string.profile_send),
+                contentDescription = stringResource(R.string.comments_send),
                 tint = if (canSend) ElekColors.Ink else ElekColors.InkFaint,
                 modifier = Modifier.size(20.dp)
             )

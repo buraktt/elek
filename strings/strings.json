@@ -1,0 +1,206 @@
+{
+  "login": {
+    "welcome": "elek",
+    "googleSignIn": "Google ile giriş yap",
+    "termsPrefix": "Giriş yaparak ",
+    "termsLink": "kullanım koşullarını",
+    "termsSuffix": " kabul etmiş olursunuz.",
+    "googleNotConfigured": "Google sign-in is not configured.",
+    "googleFailed": "Failed to get ID token"
+  },
+  "terms": {
+    "title": "kullanım koşulları",
+    "close": "kapat",
+    "sections": [
+      {
+        "title": "Kabul",
+        "body": "elek uygulamasını kullanarak bu kullanım koşullarını kabul etmiş olursunuz. Koşulları kabul etmiyorsanız uygulamayı kullanmayın."
+      },
+      {
+        "title": "Hesap",
+        "body": "Hesabınızın güvenliğinden siz sorumlusunuz. Apple veya Google ile giriş yapmanız hesabınızın bu sağlayıcılar üzerinden doğrulanmasını sağlar."
+      },
+      {
+        "title": "İçerik",
+        "body": "Paylaştığınız içeriklerden siz sorumlusunuz. Hakaret, nefret söylemi veya yasa dışı içerik paylaşılamaz; bu tür içerikler kaldırılabilir."
+      },
+      {
+        "title": "Hesabın sonlandırılması",
+        "body": "Hesabınızı dilediğiniz zaman uygulama içinden silebilirsiniz. Koşulları ihlal eden hesaplar askıya alınabilir veya kapatılabilir."
+      },
+      {
+        "title": "Değişiklikler",
+        "body": "Bu koşullar zaman zaman güncellenebilir. Güncel koşullar bu ekranda yayınlanır."
+      }
+    ]
+  },
+  "home": {
+    "homeTab": "olaylar",
+    "chatTab": "fiskos",
+    "questionTab": "soru",
+    "welcomeUser": "hoşgeldin, %1$s",
+    "loggedIn": "oturum açıldı"
+  },
+  "account": {
+    "age": "Age: %1$d",
+    "deleteAccount": "üyeliği sonlandır",
+    "logoutConfirmationTitle": "emin misin?",
+    "logoutConfirmationMessage": "oturumun sonlanacak.",
+    "logoutConfirm": "çık",
+    "logoutCancel": "vazgeç",
+    "selectPhoto": "fotoğraf seç",
+    "takePhoto": "fotoğraf çek",
+    "selectFromLibrary": "arşivden seç",
+    "removePhoto": "bunu sil",
+    "imageResolutionTooLow": "çok küçük bir fotoğraf seçtin.",
+    "uploadFailed": "fotoğraf yüklenemedi. lütfen tekrar dene.",
+    "cameraUnavailable": "kamera kullanılamıyor.",
+    "ok": "tamam",
+    "edit": "fotoğrafı değiştir"
+  },
+  "deleteAccount": {
+    "deleteAccountScreenTitle": "Delete Account Screen",
+    "deleteWarning": "This action cannot be undone. All your data will be deleted.",
+    "deleteButton": "Delete Account",
+    "confirmTitle": "Confirm Deletion",
+    "confirmMessage": "Are you sure you want to delete your account? This action is irreversible.",
+    "confirmDelete": "Delete"
+  },
+  "registrationDetail": {
+    "completeRegistration": "kayıt",
+    "nameLabel": "kullanıcı adı",
+    "birthdayLabel": "doğum tarihi",
+    "nameRequired": "Name is required",
+    "birthdayFuture": "Birthday cannot be in the future",
+    "tooYoung": "You must be at least 18 years old"
+  },
+  "myQuestions": {
+    "myVotedQuestionsTitle": "yanıtlarım"
+  },
+  "question": {
+    "votes": "%1$d oy",
+    "votersTitle": "Voters",
+    "showAllChoices": "burun kıvırılmış seçenekler",
+    "mis": "mis",
+    "pis": "pis",
+    "notVotedMessage": "bu soruyu yanitlamadin",
+    "answerButton": "yanitla",
+    "noAnsweredQuestion": "henüz bir soru yanıtlamadın.",
+    "askedBy": "Sorulayan",
+    "statVotes": "cevap",
+    "statSkips": "öteleme",
+    "badgesNotMet": "imler karşılanmıyor",
+    "mustHave": "Must Have",
+    "mustNotHave": "Must Not Have"
+  },
+  "comments": {
+    "send": "gönder",
+    "enterComment": "yorum yaz"
+  },
+  "vote": {
+    "skip": "ötele",
+    "noQuestionAvailable": "soru kalmadı."
+  },
+  "chat": {
+    "unknownUser": "hayalet",
+    "chatsTitle": "fiskos",
+    "reply": "yanıtla",
+    "emptyTitle": "henüz sohbet yok",
+    "emptySubtitle": "biriyle sohbet başlat",
+    "noMessages": "mesaj yok",
+    "yesterday": "dün"
+  },
+  "chatDetail": {
+    "noMessagesYet": "Henüz mesaj yok",
+    "enterMessage": "mesaj yaz",
+    "send": "yolla",
+    "chatTitle": "fiskos et",
+    "you": "Sen",
+    "user": "Kullanıcı",
+    "close": "kapat"
+  },
+  "profile": {
+    "title": "Profile",
+    "badgesTitle": "Badges",
+    "follow": "takip et",
+    "viewBadges": "rozetleri gör",
+    "openChat": "sohbeti aç",
+    "sendMessage": "mesaj gönder",
+    "nameAge": "%1$s, %2$d",
+    "similarityScore": "Similarity Score",
+    "statVotes": "Votes",
+    "statLikes": "Likes",
+    "statDislikes": "Dislikes",
+    "statComments": "Comments",
+    "userNotFound": "User not found.",
+    "more": "daha fazla",
+    "blockTitle": "emin misin?",
+    "blockMessage": "bu kullanıcı engellenecek."
+  },
+  "feed": {
+    "earnedNewBadge": "fiş",
+    "feedTitle": "olaylar",
+    "newItems": "%1$d new items",
+    "olderItems": "eskiler",
+    "unknownType": "Unknown item type"
+  },
+  "warnings": {
+    "noFeedItems": "henüz bir hareket yok",
+    "noLastQuestion": "hiç soru yanıtlamadın"
+  },
+  "blockedUsers": {
+    "blockedUsersTitle": "engellenenler",
+    "block": "engelle",
+    "unblock": "kaldır"
+  },
+  "following": {
+    "followingTitle": "takip"
+  },
+  "followedQuestions": {
+    "title": "takipteki sorular"
+  },
+  "common": {
+    "submit": "peki",
+    "submitting": "çabalıyor",
+    "account": "ben",
+    "logout": "çıkış",
+    "categories": "soru kategorileri",
+    "comment": "yorum",
+    "answer": "yanıt",
+    "unfollow": "bırak",
+    "stalk": "dikiz",
+    "noItemsYet": "buralar şu anda dutluk",
+    "people": "onlar",
+    "retry": "yeniden dene",
+    "vote": "oyla",
+    "back": "geri",
+    "cancel": "vazgeç",
+    "close": "kapat",
+    "unknownError": "bilinmeyen yanlışlık oluştu."
+  },
+  "apiDown": {
+    "message": "sunucuya ulaşılamadı."
+  },
+  "communication": {
+    "screenTitle": "iletisim tercihleri",
+    "chatThresholdHeader": "kafa denkligi eşiği",
+    "notificationsHeader": "bildirimler",
+    "notifyOnPublish": "sorum onaylanınca bildir",
+    "notifyOnFollow": "takip edildiğimde bildir",
+    "notifyOnReply": "cevap geldiğinde bildir",
+    "notificationsPermissionDeniedMessage": "bildirim izni reddedildi. Ayarlardan bildirimlere izin vererek etkinleştirebilirsin.",
+    "save": "kaydet",
+    "openSettings": "ayarları aç"
+  },
+  "app": {
+    "notificationChannelDefault": "bildirimler"
+  },
+  "badges": {
+    "expiring": "Expiring",
+    "permanent": "Permanent",
+    "expires": "Expires: %1$s",
+    "error": "Error: %1$s",
+    "detailTitle": "Badge Details",
+    "howToGet": "How to get it:"
+  }
+}

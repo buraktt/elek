@@ -39,7 +39,7 @@ fun ApiDownScreen(onRetry: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg, Alignment.CenterVertically)
     ) {
         Text(
-            text = stringResource(R.string.main_splash_title),
+            text = stringResource(R.string.login_welcome),
             style = MaterialTheme.typography.displaySmall,
             color = ElekColors.Ink
         )
@@ -58,13 +58,13 @@ fun ApiDownScreen(onRetry: () -> Unit) {
             )
         }
         Text(
-            text = stringResource(R.string.main_api_down_message),
+            text = stringResource(R.string.api_down_message),
             style = MaterialTheme.typography.bodyMedium,
             color = ElekColors.InkSoft,
             textAlign = TextAlign.Center
         )
         RaisedButton(
-            title = stringResource(R.string.main_api_down_retry),
+            title = stringResource(R.string.common_retry),
             backgroundColor = ElekColors.Pink,
             onClick = onRetry,
             modifier = Modifier.fillMaxWidth()

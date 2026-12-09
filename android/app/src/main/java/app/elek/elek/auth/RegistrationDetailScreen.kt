@@ -68,7 +68,7 @@ fun RegistrationDetailScreen() {
         containerColor = Color.Transparent,
         topBar = {
             ElekScreenHeader(
-                title = stringResource(R.string.main_registration_title),
+                title = stringResource(R.string.registration_detail_complete_registration),
                 modifier = Modifier.statusBarsPadding(),
                 accent = ElekColors.Blue
             )
@@ -86,7 +86,7 @@ fun RegistrationDetailScreen() {
             PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.Surface) {
                 Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xl)) {
                     Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)) {
-                        FieldLabel(stringResource(R.string.main_registration_name_label))
+                        FieldLabel(stringResource(R.string.registration_detail_name_label))
                         OutlinedTextField(
                             value = state.name,
                             onValueChange = vm::onNameChange,
@@ -111,7 +111,7 @@ fun RegistrationDetailScreen() {
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)) {
-                        FieldLabel(stringResource(R.string.main_registration_birthday_label))
+                        FieldLabel(stringResource(R.string.registration_detail_birthday_label))
                         BirthdayButton(
                             text = DateFormat.getDateInstance(DateFormat.LONG).format(Date(state.birthdayMillis))
                         ) { showPicker = true }

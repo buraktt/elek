@@ -66,7 +66,7 @@ class RegistrationDetailViewModelTest {
         val vm = viewModel()
         vm.onNameChange("Ali")
         vm.onBirthdayPicked(utcMidnight(2010, Calendar.JANUARY, 1))
-        assertEquals(UiMessage.Res(R.string.main_registration_too_young), vm.state.value.errorMessage)
+        assertEquals(UiMessage.Res(R.string.registration_detail_too_young), vm.state.value.errorMessage)
         assertFalse(vm.state.value.isFormValid)
     }
 
@@ -75,14 +75,14 @@ class RegistrationDetailViewModelTest {
         val vm = viewModel()
         vm.onNameChange("Ali")
         vm.onBirthdayPicked(utcMidnight(2025, Calendar.JANUARY, 1))
-        assertEquals(UiMessage.Res(R.string.main_registration_birthday_future), vm.state.value.errorMessage)
+        assertEquals(UiMessage.Res(R.string.registration_detail_birthday_future), vm.state.value.errorMessage)
     }
 
     @Test
     fun blankNameIsRejected() {
         val vm = viewModel()
         vm.onNameChange("   ")
-        assertEquals(UiMessage.Res(R.string.main_registration_name_required), vm.state.value.errorMessage)
+        assertEquals(UiMessage.Res(R.string.registration_detail_name_required), vm.state.value.errorMessage)
     }
 
     @Test

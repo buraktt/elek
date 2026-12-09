@@ -92,10 +92,10 @@ class RegistrationDetailViewModel(
     }
 
     private fun validate(name: String, birthday: Long): UiMessage? {
-        if (name.isBlank()) return UiMessage.Res(R.string.main_registration_name_required)
+        if (name.isBlank()) return UiMessage.Res(R.string.registration_detail_name_required)
         val today = endOfDay(now(), 0)
-        if (birthday > today) return UiMessage.Res(R.string.main_registration_birthday_future)
-        if (birthday > endOfDay(now(), -MIN_AGE_YEARS)) return UiMessage.Res(R.string.main_registration_too_young)
+        if (birthday > today) return UiMessage.Res(R.string.registration_detail_birthday_future)
+        if (birthday > endOfDay(now(), -MIN_AGE_YEARS)) return UiMessage.Res(R.string.registration_detail_too_young)
         return null
     }
 

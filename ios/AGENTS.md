@@ -135,9 +135,9 @@ Keep model decoding stable: ApiService uses `JSONDecoder()` without special stra
 
 ## Localization
 
-- Always use the `LocalizedStrings` struct (located under `elek/Common/LocalizedStrings.swift`) for UI-visible text. This keeps copy centralized, makes future translations straightforward, and avoids scattered string literals across views and view models.
-- Pattern: reference strings as `LocalizedStrings.Section.key` (for example `LocalizedStrings.Login.welcome`), not raw literals.
-- If a new UI string is required, add it to `LocalizedStrings.swift` in the appropriate section rather than inlining the literal.
+- Always use `LocalizedStrings` for UI-visible text, never raw literals. The single source of all app copy (iOS and Android) is `strings/strings.json` at the repository root; `elek/Common/LocalizedStrings.swift` is generated from it. Never edit the Swift file.
+- Pattern: reference strings as `LocalizedStrings.Section.key` (for example `LocalizedStrings.Login.welcome`).
+- To add or change a string, edit `strings/strings.json` (section, camelCase key, Turkish copy) and run `mise run strings`. Placeholders are written `%1$s` / `%1$d`; the generator turns `%N$s` into `%N$@` for Swift.
 
 ## Design system
 

@@ -67,8 +67,8 @@ fun ChatDetailScreen(chatId: String, nav: AppNavigator) {
     val viewModel = appViewModel(key = chatId) { c -> ChatDetailViewModel(c.api, c.events, chatId) { c.userStore.user.value?.id } }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val user by container.userStore.user.collectAsStateWithLifecycle()
-    val youLabel = stringResource(R.string.chat_you)
-    val userLabel = stringResource(R.string.chat_user)
+    val youLabel = stringResource(R.string.chat_detail_you)
+    val userLabel = stringResource(R.string.chat_detail_user)
 
     CurrentChatTracker(chatId)
 
@@ -106,7 +106,7 @@ fun ChatDetailScreen(chatId: String, nav: AppNavigator) {
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().imePadding()) {
             ElekScreenHeader(
-                title = state.participant?.name ?: stringResource(R.string.chat_user),
+                title = state.participant?.name ?: stringResource(R.string.chat_detail_user),
                 accent = ElekColors.Pink
             )
             BubbleList(
@@ -135,7 +135,7 @@ fun ChatDetailScreen(chatId: String, nav: AppNavigator) {
                 }
             }
             InputBar(
-                placeholder = stringResource(R.string.chat_enter_message),
+                placeholder = stringResource(R.string.chat_detail_enter_message),
                 text = state.messageText,
                 onTextChange = viewModel::onTextChange,
                 onSend = viewModel::sendMessage
@@ -213,7 +213,7 @@ private fun ReplyPreview(message: Message, senderName: String, onCancel: () -> U
         ) {
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.chat_close_reply),
+                contentDescription = stringResource(R.string.chat_detail_close),
                 tint = ElekColors.Ink,
                 modifier = Modifier.size(14.dp)
             )

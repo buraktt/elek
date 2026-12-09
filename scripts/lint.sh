@@ -15,6 +15,7 @@ run() {
   fi
 }
 
+run strings scripts/strings.sh --check
 if command -v swiftformat >/dev/null 2>&1; then
   run ios scripts/ios-lint.sh
 else

@@ -99,9 +99,9 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
     val message = state.message?.let {
         stringResource(
             when (it) {
-                AccountMessage.ImageTooSmall -> R.string.profile_photo_too_small
-                AccountMessage.ImageFailed -> R.string.profile_photo_failed
-                AccountMessage.NoCamera -> R.string.profile_photo_no_camera
+                AccountMessage.ImageTooSmall -> R.string.account_image_resolution_too_low
+                AccountMessage.ImageFailed -> R.string.account_upload_failed
+                AccountMessage.NoCamera -> R.string.account_camera_unavailable
             }
         )
     }
@@ -143,14 +143,14 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                 Column {
                     MenuRow(
                         icon = Icons.Filled.People,
-                        title = stringResource(R.string.profile_account_following),
+                        title = stringResource(R.string.following_following_title),
                         tone = ElekColors.Blue,
                         onClick = nav::toFollowing
                     )
                     MenuDivider()
                     MenuRow(
                         icon = Icons.Filled.HelpOutline,
-                        title = stringResource(R.string.profile_account_followed_questions),
+                        title = stringResource(R.string.followed_questions_title),
                         tone = ElekColors.Lilac,
                         onClick = nav::toFollowedQuestions
                     )
@@ -158,7 +158,7 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                         MenuDivider()
                         MenuRow(
                             icon = Icons.Filled.MilitaryTech,
-                            title = stringResource(R.string.profile_account_badges),
+                            title = stringResource(R.string.profile_badges_title),
                             tone = ElekColors.Lemon,
                             onClick = { nav.toBadges(current.id) }
                         )
@@ -173,21 +173,21 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                     MenuDivider()
                     MenuRow(
                         icon = Icons.Filled.Tune,
-                        title = stringResource(R.string.profile_account_communication),
+                        title = stringResource(R.string.communication_screen_title),
                         tone = ElekColors.Blue,
                         onClick = nav::toCommunicationSettings
                     )
                     MenuDivider()
                     MenuRow(
                         icon = Icons.Filled.Block,
-                        title = stringResource(R.string.profile_account_blocked_users),
+                        title = stringResource(R.string.blocked_users_blocked_users_title),
                         tone = ElekColors.Peach,
                         onClick = nav::toBlockedUsers
                     )
                     MenuDivider()
                     MenuRow(
                         icon = Icons.Filled.DeleteForever,
-                        title = stringResource(R.string.profile_account_delete_account),
+                        title = stringResource(R.string.account_delete_account),
                         tone = ElekColors.Pink,
                         labelColor = ElekColors.Error,
                         onClick = nav::toDeleteAccount
@@ -228,14 +228,14 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
             containerColor = ElekColors.Surface,
             title = {
                 Text(
-                    text = stringResource(R.string.profile_logout_title),
+                    text = stringResource(R.string.account_logout_confirmation_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = ElekColors.Ink
                 )
             },
             text = {
                 Text(
-                    text = stringResource(R.string.profile_logout_message),
+                    text = stringResource(R.string.account_logout_confirmation_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.InkSoft
                 )
@@ -244,11 +244,11 @@ fun AccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                 TextButton(onClick = {
                     showLogoutDialog = false
                     viewModel.logout(onLoggedOut)
-                }) { Text(text = stringResource(R.string.profile_logout_confirm), color = ElekColors.Error) }
+                }) { Text(text = stringResource(R.string.account_logout_confirm), color = ElekColors.Error) }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text(text = stringResource(R.string.profile_logout_cancel), color = ElekColors.InkSoft)
+                    Text(text = stringResource(R.string.account_logout_cancel), color = ElekColors.InkSoft)
                 }
             }
         )
@@ -294,7 +294,7 @@ private fun AccountHeader(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Edit,
-                        contentDescription = stringResource(R.string.profile_photo_edit),
+                        contentDescription = stringResource(R.string.account_edit),
                         tint = ElekColors.PinkDeep,
                         modifier = Modifier.size(18.dp)
                     )
@@ -308,7 +308,7 @@ private fun AccountHeader(
             )
             user.birthday?.let(::calculateAge)?.let { age ->
                 Text(
-                    text = stringResource(R.string.profile_account_age, age),
+                    text = stringResource(R.string.account_age, age),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.InkSoft
                 )
@@ -379,15 +379,15 @@ internal fun PhotoSourceSheet(
     ) {
         Column(modifier = Modifier.navigationBarsPadding()) {
             Text(
-                text = stringResource(R.string.profile_photo_select),
+                text = stringResource(R.string.account_select_photo),
                 style = MaterialTheme.typography.headlineSmall,
                 color = ElekColors.Ink,
                 modifier = Modifier.padding(horizontal = ElekSpacing.Xl, vertical = ElekSpacing.Md)
             )
-            SheetAction(Icons.Filled.PhotoCamera, stringResource(R.string.profile_photo_take)) { choose(onTake) }
-            SheetAction(Icons.Filled.PhotoLibrary, stringResource(R.string.profile_photo_from_library)) { choose(onPick) }
+            SheetAction(Icons.Filled.PhotoCamera, stringResource(R.string.account_take_photo)) { choose(onTake) }
+            SheetAction(Icons.Filled.PhotoLibrary, stringResource(R.string.account_select_from_library)) { choose(onPick) }
             if (canRemove) {
-                SheetAction(Icons.Filled.Delete, stringResource(R.string.profile_photo_remove), destructive = true) {
+                SheetAction(Icons.Filled.Delete, stringResource(R.string.account_remove_photo), destructive = true) {
                     choose(onRemove)
                 }
             }

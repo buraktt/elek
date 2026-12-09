@@ -57,7 +57,7 @@ fun FollowedQuestionsScreen(nav: AppNavigator) {
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             ElekScreenHeader(
-                title = stringResource(R.string.questions_followed_title),
+                title = stringResource(R.string.followed_questions_title),
                 accent = ElekColors.Lilac
             )
             RefreshBox(
