@@ -198,12 +198,12 @@ struct QuestionScreen: View {
     private func statsBlock(for question: Question) -> some View {
         VStack(spacing: ElekSpacing.md) {
             HStack(spacing: 0) {
-                statTile(value: question.votes ?? 0, label: "cevaplar")
+                statTile(value: question.votes ?? 0, label: "cevap")
                 statDivider
-                statTile(value: question.skips ?? 0, label: "ötelemeler")
+                statTile(value: question.skips ?? 0, label: "öteleme")
                 statDivider
                 NavigationLink(destination: CommentsScreen(type: "question", parent: question.id, openedFromQuestionScreen: true)) {
-                    statTile(value: question.comments ?? 0, label: "yorumlar")
+                    statTile(value: question.comments ?? 0, label: "yorum")
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PlainButtonStyle())
