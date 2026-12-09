@@ -76,7 +76,7 @@ export default function Header() {
       <button
         onClick={() => setIsOpen(true)}
         className="fixed left-3 top-3 z-50 rounded-lg border border-line bg-surface p-2 text-ink lg:hidden"
-        aria-label="Open menu"
+        aria-label="Menüyü aç"
       >
         <Menu size={20} />
       </button>
@@ -93,7 +93,7 @@ export default function Header() {
           <button
             onClick={close}
             className="rounded-lg p-1.5 text-ink-soft hover:bg-surface-muted hover:text-ink"
-            aria-label="Close menu"
+            aria-label="Menüyü kapat"
           >
             <X size={20} />
           </button>
@@ -103,18 +103,18 @@ export default function Header() {
             so the sidebar mirrors what the API allows. */}
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
           {can(PERMISSION.statisticsRead) && (
-            <NavItem to="/" label="Home" icon={Home} onNavigate={close} />
+            <NavItem to="/" label="Ana Sayfa" icon={Home} onNavigate={close} />
           )}
           {can(PERMISSION.usersRead) && (
-            <NavItem to="/users" label="Users" icon={Users} onNavigate={close} />
+            <NavItem to="/users" label="Kullanıcılar" icon={Users} onNavigate={close} />
           )}
           {can(PERMISSION.identitiesRead) && (
-            <NavItem to="/identities" label="Identities" icon={Shield} nested onNavigate={close} />
+            <NavItem to="/identities" label="Kimlikler" icon={Shield} nested onNavigate={close} />
           )}
           {can(PERMISSION.deviceTokensRead) && (
             <NavItem
               to="/device-tokens"
-              label="Device Tokens"
+              label="Cihaz Jetonları"
               icon={Smartphone}
               nested
               onNavigate={close}
@@ -123,44 +123,49 @@ export default function Header() {
           {can(PERMISSION.refreshTokensRead) && (
             <NavItem
               to="/refresh-tokens"
-              label="Refresh Tokens"
+              label="Yenileme Jetonları"
               icon={Key}
               nested
               onNavigate={close}
             />
           )}
           {can(PERMISSION.votesRead) && (
-            <NavItem to="/votes" label="Votes" icon={Vote} nested onNavigate={close} />
+            <NavItem to="/votes" label="Cevaplar" icon={Vote} nested onNavigate={close} />
           )}
           {can(PERMISSION.followingsRead) && (
-            <NavItem to="/followings" label="Followings" icon={Heart} nested onNavigate={close} />
+            <NavItem to="/followings" label="Takipler" icon={Heart} nested onNavigate={close} />
           )}
           {can(PERMISSION.categoriesRead) && (
-            <NavItem to="/categories" label="Categories" icon={FolderOpen} onNavigate={close} />
+            <NavItem to="/categories" label="Kategoriler" icon={FolderOpen} onNavigate={close} />
           )}
           {can(PERMISSION.questionsRead) && (
-            <NavItem to="/questions" label="Questions" icon={HelpCircle} onNavigate={close} />
+            <NavItem to="/questions" label="Sorular" icon={HelpCircle} onNavigate={close} />
           )}
           {can(PERMISSION.questionsModerate) && (
             <NavItem
               to="/moderate-transfer"
-              label="Moderate"
+              label="Moderasyon"
               icon={Search}
               nested
               onNavigate={close}
             />
           )}
           {can(PERMISSION.chatsRead) && (
-            <NavItem to="/chats" label="Chats" icon={MessageCircle} onNavigate={close} />
+            <NavItem to="/chats" label="Sohbetler" icon={MessageCircle} onNavigate={close} />
           )}
 
           <div className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-ink-faint">
-            Admin
+            Yönetim
           </div>
           {can(PERMISSION.adminUsersRead) && (
-            <NavItem to="/admin-users" label="Admin Users" icon={UserCog} onNavigate={close} />
+            <NavItem
+              to="/admin-users"
+              label="Yönetici Kullanıcılar"
+              icon={UserCog}
+              onNavigate={close}
+            />
           )}
-          <NavItem to="/roles" label="Roles & Permissions" icon={ShieldCheck} onNavigate={close} />
+          <NavItem to="/roles" label="Roller ve İzinler" icon={ShieldCheck} onNavigate={close} />
         </nav>
 
         {user && (
@@ -173,7 +178,7 @@ export default function Header() {
                   navigate({ to: "/change-password" } as never);
                 }}
                 className="block h-auto w-full min-w-0 justify-start overflow-hidden p-0 text-sm"
-                title="Change password"
+                title="Parolayı değiştir"
               >
                 {user.name}
               </Button>
@@ -190,8 +195,8 @@ export default function Header() {
               onClick={handleLogout}
               variant="ghost"
               size="icon"
-              title="Logout"
-              aria-label="Logout"
+              title="Çıkış Yap"
+              aria-label="Çıkış Yap"
             >
               <LogOut size={18} />
             </Button>

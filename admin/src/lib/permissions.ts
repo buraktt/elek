@@ -53,5 +53,5 @@ export function roleLabel(
 
 /** Human-readable permission count for a list row, e.g. `12 permissions`. */
 export function permissionSummary(permissions: readonly string[]): string {
-  return permissions.length === 1 ? "1 permission" : `${permissions.length} permissions`;
+  return permissions.length === 1 ? "1 izin" : `${permissions.length} izin`;
 }

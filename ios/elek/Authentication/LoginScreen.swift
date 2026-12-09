@@ -13,19 +13,15 @@ struct LoginScreen: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    Spacer(minLength: ElekSpacing.xl)
-                    content
-                    Spacer(minLength: ElekSpacing.xl)
-                    termsNotice
-                }
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-                .padding(.horizontal, ElekSpacing.lg)
-                .padding(.vertical, ElekSpacing.lg)
-            }
+        VStack(spacing: 0) {
+            Spacer(minLength: ElekSpacing.xl)
+            content
+            Spacer(minLength: ElekSpacing.xl)
+            termsNotice
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, ElekSpacing.lg)
+        .padding(.vertical, ElekSpacing.lg)
         .elekCanvas()
         .sheet(isPresented: $showTerms) {
             TermsScreen()
@@ -64,7 +60,6 @@ struct LoginScreen: View {
                 .signInWithAppleButtonStyle(.whiteOutline)
                 .environment(\.locale, Locale(identifier: "tr"))
                 .frame(height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: ElekRadius.button))
 
                 googleButton
 
@@ -117,7 +112,11 @@ struct LoginScreen: View {
             .frame(width: 104, height: 104)
     }
 
-    /// Surface fill with a hairline border, the same height as the Apple button.
+    /// The corner radius of the system Apple button. The Apple button keeps its default look
+    /// (Apple's guidelines); the Google button adapts to it.
+    private static let appleButtonRadius = ASAuthorizationAppleIDButton().cornerRadius
+
+    /// Surface fill with a hairline border, the same height and corner radius as the Apple button.
     private var googleButton: some View {
         Button(action: {
             signInWithGoogle()
@@ -131,11 +130,11 @@ struct LoginScreen: View {
             }
             .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
             .background(
-                RoundedRectangle(cornerRadius: ElekRadius.button)
+                RoundedRectangle(cornerRadius: Self.appleButtonRadius)
                     .fill(ElekColor.surface)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: ElekRadius.button)
+                RoundedRectangle(cornerRadius: Self.appleButtonRadius)
                     .stroke(ElekColor.hairline, lineWidth: 1)
             )
         }

@@ -34,7 +34,7 @@ function AdminUserCreateContent() {
       try {
         setCatalog(await fetchPermissionCatalog());
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load the permission catalog");
+        setError(err instanceof Error ? err.message : "İzin kataloğu yüklenemedi");
       }
     };
     loadCatalog();
@@ -50,19 +50,19 @@ function AdminUserCreateContent() {
     setError(null);
 
     if (formData.name.trim().length === 0) {
-      setError("Name is required");
+      setError("Ad zorunludur");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      setError("Enter a valid email address");
+      setError("Geçerli bir e-posta adresi girin");
       return;
     }
     if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters");
+      setError("Parola en az 8 karakter olmalıdır");
       return;
     }
     if (formData.roles.length === 0) {
-      setError("Choose at least one role");
+      setError("En az bir rol seçin");
       return;
     }
 
@@ -77,7 +77,7 @@ function AdminUserCreateContent() {
       });
       navigate({ to: "/admin-user/$adminUserId", params: { adminUserId: created._id } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create the admin user");
+      setError(err instanceof Error ? err.message : "Yönetici kullanıcı oluşturulamadı");
     } finally {
       setSaving(false);
     }
@@ -85,20 +85,22 @@ function AdminUserCreateContent() {
 
   return (
     <div className="space-y-6">
-      <BackButton to="/admin-users" label="Back to Admin Users" />
+      <BackButton to="/admin-users" label="Yönetici Kullanıcılara Geri Dön" />
 
       <div>
-        <Heading>Create Admin User</Heading>
+        <Heading>Yönetici Kullanıcı Oluştur</Heading>
         <p className="text-ink-soft mt-2">
-          A back-office account. Roles decide what it may do; extra permissions can be added after
-          it exists.
+          Bir yönetim paneli hesabı. Roller neler yapabileceğini belirler; ek izinler hesap
+          oluşturulduktan sonra eklenebilir.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Account Details</CardTitle>
-          <CardDescription>The password can be changed later by another admin</CardDescription>
+          <CardTitle>Hesap Bilgileri</CardTitle>
+          <CardDescription>
+            Parola daha sonra başka bir yönetici tarafından değiştirilebilir
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -106,16 +108,16 @@ function AdminUserCreateContent() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Name *</label>
+                <label className="block text-sm font-medium text-ink-soft">Ad *</label>
                 <Input
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  placeholder="Jane Doe"
+                  placeholder="Ayşe Yılmaz"
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Email *</label>
+                <label className="block text-sm font-medium text-ink-soft">E-posta *</label>
                 <Input
                   type="email"
                   name="email"
@@ -125,19 +127,19 @@ function AdminUserCreateContent() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Password *</label>
+                <label className="block text-sm font-medium text-ink-soft">Parola *</label>
                 <Input
                   type="password"
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  placeholder="At least 8 characters"
+                  placeholder="En az 8 karakter"
                 />
               </div>
             </div>
 
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-ink-soft">Roles *</label>
+              <label className="block text-sm font-medium text-ink-soft">Roller *</label>
               <RoleCheckboxes
                 roles={catalog?.roles ?? []}
                 selected={formData.roles}
@@ -154,12 +156,12 @@ function AdminUserCreateContent() {
                 {saving ? (
                   <>
                     <Loader className="w-4 h-4 animate-spin" />
-                    Creating...
+                    Oluşturuluyor...
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4" />
-                    Create Admin User
+                    Yönetici Kullanıcı Oluştur
                   </>
                 )}
               </Button>
@@ -168,7 +170,7 @@ function AdminUserCreateContent() {
                 variant="outline"
                 onClick={() => navigate({ to: "/admin-users" })}
               >
-                Cancel
+                İptal
               </Button>
             </div>
           </form>

@@ -39,13 +39,13 @@ export async function fetchRefreshTokensList(
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch refresh tokens");
+  if (!res.ok) throw new Error("Yenileme jetonları alınamadı");
   return res.json();
 }
 
 export async function fetchRefreshToken(refreshTokenId: string): Promise<RefreshToken> {
   const res = await fetchWithAuth(`/api/refresh-token/${refreshTokenId}`);
-  if (!res.ok) throw new Error("Failed to fetch refresh token");
+  if (!res.ok) throw new Error("Yenileme jetonu alınamadı");
   return res.json();
 }
 
@@ -56,7 +56,7 @@ export async function deleteRefreshToken(refreshTokenId: string) {
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to delete refresh token");
+    throw new Error(err.message || "Yenileme jetonu silinemedi");
   }
 
   return res.json();

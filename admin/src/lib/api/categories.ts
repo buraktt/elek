@@ -48,13 +48,13 @@ export async function fetchCategoriesList(
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch categories");
+  if (!res.ok) throw new Error("Kategoriler alınamadı");
   return res.json();
 }
 
 export async function fetchCategory(categoryId: string): Promise<Category> {
   const res = await fetchWithAuth(`/api/category/${categoryId}`);
-  if (!res.ok) throw new Error("Failed to fetch category");
+  if (!res.ok) throw new Error("Kategori alınamadı");
   return res.json();
 }
 
@@ -67,7 +67,7 @@ export async function updateCategory(categoryId: string, payload: any): Promise<
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to update category");
+    throw new Error(err.message || "Kategori güncellenemedi");
   }
 
   return res.json();
@@ -80,7 +80,7 @@ export async function deleteCategory(categoryId: string): Promise<void> {
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to delete category");
+    throw new Error(err.message || "Kategori silinemedi");
   }
 }
 
@@ -95,7 +95,7 @@ export async function createCategory(
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to create category");
+    throw new Error(err.message || "Kategori oluşturulamadı");
   }
 
   return res.json();

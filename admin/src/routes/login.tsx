@@ -25,7 +25,7 @@ function LoginPage() {
     clearError();
 
     if (!email || !password) {
-      setLocalError("Email and password are required");
+      setLocalError("E-posta ve parola gereklidir");
       return;
     }
 
@@ -57,7 +57,7 @@ function LoginPage() {
 
       navigate({ to: "/" });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Login failed";
+      const message = err instanceof Error ? err.message : "Giriş başarısız";
       setLocalError(message);
     }
   };
@@ -69,7 +69,7 @@ function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-xl">elek admin</CardTitle>
-          <CardDescription>Sign in to your account</CardDescription>
+          <CardDescription>Hesabınıza giriş yapın</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -77,12 +77,12 @@ function LoginPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="email" className="text-sm font-medium text-ink-soft">
-                Email
+                E-posta
               </label>
               <Input
                 id="email"
                 type="email"
-                placeholder="name@example.com"
+                placeholder="ad@ornek.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
@@ -92,12 +92,12 @@ function LoginPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="password" className="text-sm font-medium text-ink-soft">
-                Password
+                Parola
               </label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                placeholder="Parolanızı girin"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
@@ -106,7 +106,7 @@ function LoginPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Signing in..." : "Sign In"}
+              {isLoading ? "Giriş yapılıyor..." : "Giriş Yap"}
             </Button>
           </form>
         </CardContent>

@@ -53,11 +53,11 @@ describe("roleLabel", () => {
 
 describe("permissionSummary", () => {
   it("uses the singular for one permission", () => {
-    expect(permissionSummary(["users.read"])).toBe("1 permission");
+    expect(permissionSummary(["users.read"])).toBe("1 izin");
   });
 
   it("uses the plural for none and many", () => {
-    expect(permissionSummary([])).toBe("0 permissions");
-    expect(permissionSummary(["users.read", "users.write"])).toBe("2 permissions");
+    expect(permissionSummary([])).toBe("0 izin");
+    expect(permissionSummary(["users.read", "users.write"])).toBe("2 izin");
   });
 });

@@ -114,7 +114,7 @@ function QuestionsContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load questions";
+        const errorMessage = err instanceof Error ? err.message : "Sorular yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching questions:", err);
       } finally {
@@ -221,17 +221,17 @@ function QuestionsContent() {
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <Heading>Questions Management</Heading>
+          <Heading>Soru Yönetimi</Heading>
           <Button
             onClick={() => navigate({ to: "/moderate-transfer" })}
             variant="outline"
             className="flex items-center gap-2"
           >
             <Shield className="w-4 h-4" />
-            Moderate
+            Moderasyon
           </Button>
         </div>
-        <p className="text-ink-soft">Manage and view all questions in the system</p>
+        <p className="text-ink-soft">Sistemdeki tüm soruları yönetin ve görüntüleyin</p>
       </div>
 
       {/* Filter Bar */}
@@ -252,22 +252,20 @@ function QuestionsContent() {
       {/* Questions Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Questions List</CardTitle>
-          <CardDescription>
-            {total} question{total !== 1 ? "s" : ""} found
-          </CardDescription>
+          <CardTitle>Soru Listesi</CardTitle>
+          <CardDescription>{total} soru bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading questions...</span>
+                <span className="text-ink-faint">Sorular yükleniyor...</span>
               </div>
             </div>
           ) : questions.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No questions found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan soru bulunamadı</p>
             </div>
           ) : (
             <>
@@ -275,11 +273,11 @@ function QuestionsContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Question Text</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Category</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Votes</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Status</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Soru Metni</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Kategori</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Cevaplar</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Durum</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İşlemler</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -301,9 +299,9 @@ function QuestionsContent() {
                         </td>
                         <td className="py-3 px-4">
                           {question.isActive ? (
-                            <Badge variant="success">Active</Badge>
+                            <Badge variant="success">Aktif</Badge>
                           ) : (
-                            <Badge>Inactive</Badge>
+                            <Badge>Pasif</Badge>
                           )}
                         </td>
                         <td className="py-3 px-4">

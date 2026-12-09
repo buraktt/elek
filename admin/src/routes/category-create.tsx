@@ -29,15 +29,15 @@ function CategoryCreateContent() {
 
   const handleSave = async () => {
     if (!formData._id?.trim()) {
-      setError("Category ID is required");
+      setError("Kategori ID zorunludur");
       return;
     }
     if (!/^[a-zA-Z]+$/.test(formData._id)) {
-      setError("Category ID must contain only letters");
+      setError("Kategori ID yalnızca harflerden oluşmalıdır");
       return;
     }
     if (!formData.label?.trim()) {
-      setError("Category label is required");
+      setError("Kategori etiketi zorunludur");
       return;
     }
 
@@ -47,13 +47,13 @@ function CategoryCreateContent() {
 
     try {
       await createCategory(formData);
-      setSuccess("Category created successfully");
+      setSuccess("Kategori başarıyla oluşturuldu");
       // Redirect to categories list after a short delay
       setTimeout(() => {
         navigate({ to: "/categories" });
       }, 1500);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to create category";
+      const errorMessage = err instanceof Error ? err.message : "Kategori oluşturulamadı";
       setError(errorMessage);
       console.error("Error creating category:", err);
     } finally {
@@ -75,20 +75,20 @@ function CategoryCreateContent() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/categories" label="Back to Categories" />
+        <BackButton to="/categories" label="Kategorilere Geri Dön" />
       </div>
 
       {/* Title */}
       <div>
-        <Heading>Create Category</Heading>
-        <p className="text-ink-soft mt-2">Add a new category to the system</p>
+        <Heading>Kategori Oluştur</Heading>
+        <p className="text-ink-soft mt-2">Sisteme yeni bir kategori ekleyin</p>
       </div>
 
       {/* Create Form */}
       <Card>
         <CardHeader>
-          <CardTitle>Category Details</CardTitle>
-          <CardDescription>Enter the category information below</CardDescription>
+          <CardTitle>Kategori Detayları</CardTitle>
+          <CardDescription>Kategori bilgilerini aşağıya girin</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Editable Fields */}
@@ -101,28 +101,28 @@ function CategoryCreateContent() {
                 name="_id"
                 value={formData._id}
                 onChange={handleInputChange}
-                placeholder="Enter category ID (letters only)"
+                placeholder="Kategori ID girin (yalnızca harf)"
                 className="bg-surface"
               />
-              <p className="text-xs text-ink-soft">Must contain only letters (a-z, A-Z)</p>
+              <p className="text-xs text-ink-soft">Yalnızca harf içermelidir (a-z, A-Z)</p>
             </div>
 
             {/* Label */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-ink-soft">Label *</label>
+              <label className="block text-sm font-medium text-ink-soft">Etiket *</label>
               <Input
                 type="text"
                 name="label"
                 value={formData.label}
                 onChange={handleInputChange}
-                placeholder="Enter category label"
+                placeholder="Kategori etiketini girin"
                 className="bg-surface"
               />
             </div>
 
             {/* Status */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-ink-soft">Active Status</label>
+              <label className="block text-sm font-medium text-ink-soft">Aktif Durumu</label>
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
@@ -132,7 +132,7 @@ function CategoryCreateContent() {
                   className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
                 <label htmlFor="isActive" className="text-sm text-ink">
-                  Active
+                  Aktif
                 </label>
               </div>
             </div>
@@ -150,12 +150,12 @@ function CategoryCreateContent() {
               {saving ? (
                 <>
                   <Loader className="w-4 h-4 animate-spin" />
-                  Creating...
+                  Oluşturuluyor...
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4 mr-2" />
-                  Create Category
+                  Kategori Oluştur
                 </>
               )}
             </Button>
@@ -164,7 +164,7 @@ function CategoryCreateContent() {
               variant="outline"
               className="flex items-center gap-2"
             >
-              Cancel
+              İptal
             </Button>
           </div>
         </CardContent>

@@ -94,14 +94,14 @@ function ModerateTransferContent() {
           setSimilarError(
             similarFetchError instanceof Error
               ? similarFetchError.message
-              : "Failed to fetch similar questions",
+              : "Benzer sorular getirilemedi",
           );
           setSimilarQuestions([]);
           setSelectedLabelsSimilar(new Map());
         }
       }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to load question";
+      const errorMessage = err instanceof Error ? err.message : "Soru yüklenemedi";
       setError(errorMessage);
       console.error("Error fetching question:", err);
     } finally {
@@ -161,7 +161,7 @@ function ModerateTransferContent() {
       fetchNextQuestion();
       fetchCount();
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to save moderation";
+      const errorMessage = err instanceof Error ? err.message : "Moderasyon kaydedilemedi";
       setError(errorMessage);
       console.error("Error saving moderation:", err);
     } finally {
@@ -218,16 +218,16 @@ function ModerateTransferContent() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <Shield className="w-8 h-8 text-warning" />
-            <Heading>Moderate Transfer</Heading>
+            <Heading>Transfer Moderasyonu</Heading>
           </div>
           {unmoderatedCount !== null && (
             <Badge variant="warning">
               <HelpCircle className="size-3" />
-              {unmoderatedCount} remaining
+              {unmoderatedCount} kaldı
             </Badge>
           )}
         </div>
-        <p className="text-ink-soft">Review and moderate questions for transfer</p>
+        <p className="text-ink-soft">Transfer için soruları inceleyin ve moderasyondan geçirin</p>
       </div>
 
       {/* Error Messages */}
@@ -240,7 +240,7 @@ function ModerateTransferContent() {
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-warning" />
-                <span className="text-ink-faint">Loading question...</span>
+                <span className="text-ink-faint">Soru yükleniyor...</span>
               </div>
             </div>
           ) : question ? (
@@ -259,9 +259,9 @@ function ModerateTransferContent() {
           ) : (
             <div className="py-12 text-center">
               <Shield className="w-12 h-12 text-ink-faint mx-auto mb-4" />
-              <p className="text-ink-soft">No questions available for moderation</p>
+              <p className="text-ink-soft">Moderasyon için uygun soru yok</p>
               <Button onClick={handleBack} variant="outline" className="mt-4">
-                Back to Questions
+                Sorulara Geri Dön
               </Button>
             </div>
           )}
@@ -272,8 +272,8 @@ function ModerateTransferContent() {
       {similarQuestions.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Similar Questions ({similarQuestions.length})</CardTitle>
-            <CardDescription>Questions found by similarity with their scores</CardDescription>
+            <CardTitle>Benzer Sorular ({similarQuestions.length})</CardTitle>
+            <CardDescription>Benzerliğe göre bulunan sorular ve puanları</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -303,10 +303,10 @@ function ModerateTransferContent() {
         <Card>
           <CardHeader>
             <CardTitle>
-              {similarError ? "Similar Questions Unavailable" : "No Similar Questions Found"}
+              {similarError ? "Benzer Sorular Kullanılamıyor" : "Benzer Soru Bulunamadı"}
             </CardTitle>
             <CardDescription>
-              {similarError ?? "No similar questions were found for this question"}
+              {similarError ?? "Bu soru için benzer soru bulunamadı"}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -324,6 +324,15 @@ function ModerateTransferPage() {
     </ProtectedRoute>
   );
 }
+
+const MODERATION_LABEL_TEXT: Record<ModerationLabel, string> = {
+  later: "Sonra",
+  delete: "Sil",
+  redact: "Maskele",
+  enrich: "Zenginleştir",
+  rephrase: "Yeniden Yaz",
+  label: "Etiketle",
+};
 
 interface QuestionModerationCardProps {
   text: string;
@@ -358,7 +367,7 @@ function QuestionModerationCard({
             <h4 className="font-semibold text-ink">{text}</h4>
             <span>
               {score !== undefined && (
-                <span className="text-sm text-ink-soft">Score: {(score * 100).toFixed(1)}%</span>
+                <span className="text-sm text-ink-soft">Puan: {(score * 100).toFixed(1)}%</span>
               )}
               <Badge className="ml-6">{getCategoryLabel(category)}</Badge>
             </span>
@@ -390,7 +399,7 @@ function QuestionModerationCard({
                   selectedLabels.includes(label) ? "bg-warning text-on-solid hover:bg-warning" : ""
                 }`}
               >
-                {label}
+                {MODERATION_LABEL_TEXT[label]}
               </Button>
             ))}
           </div>
@@ -398,15 +407,15 @@ function QuestionModerationCard({
             {saving ? (
               <>
                 <Loader className="w-4 h-4 animate-spin mr-2" />
-                Saving...
+                Kaydediliyor...
               </>
             ) : saved ? (
               <>
-                Saved
+                Kaydedildi
                 <CheckCircle className="w-4 h-4 ml-2" />
               </>
             ) : (
-              "Save Moderation"
+              "Moderasyonu Kaydet"
             )}
           </Button>
         </div>
