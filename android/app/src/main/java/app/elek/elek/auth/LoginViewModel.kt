@@ -37,7 +37,7 @@ class LoginViewModel(
     /** [tokenProvider] shows the Google chooser for the given client id; it returns null when the user cancelled. */
     fun signInWithGoogle(tokenProvider: suspend (clientId: String) -> String?) {
         if (googleClientId.isBlank()) {
-            _state.update { it.copy(errorMessage = UiMessage.Res(R.string.main_login_google_not_configured)) }
+            _state.update { it.copy(errorMessage = UiMessage.Res(R.string.login_google_not_configured)) }
             return
         }
         _state.update { it.copy(isLoading = true, errorMessage = null) }
@@ -53,7 +53,7 @@ class LoginViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(isLoading = false, errorMessage = errorOf(e, R.string.main_login_google_failed)) }
+                _state.update { it.copy(isLoading = false, errorMessage = errorOf(e, R.string.login_google_failed)) }
             }
         }
     }

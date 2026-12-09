@@ -191,7 +191,7 @@ function UserEditContent({ userId }: { userId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/users" label="Kullanıcılara Geri Dön" />
       </div>
 
@@ -204,8 +204,8 @@ function UserEditContent({ userId }: { userId: string }) {
       {/* Edit Form */}
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-start">
-            <div className="flex flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col">
               <CardTitle>Kullanıcı Bilgileri</CardTitle>
               <CardDescription>
                 Temel kullanıcı bilgilerini düzenleyin. Bazı alanlar salt okunurdur.
@@ -405,9 +405,9 @@ function UserEditContent({ userId }: { userId: string }) {
             <div className="space-y-4">
               {identities.map((identity) => (
                 <div key={identity._id} className="border border-line rounded-lg p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
                         <span className="text-sm font-medium text-ink-soft">Sağlayıcı:</span>
                         <Badge variant="accent">{identity.provider}</Badge>
                       </div>
@@ -472,7 +472,7 @@ function UserEditPage() {
 
   return (
     <ProtectedRoute permission={PERMISSION.usersRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <UserEditContent userId={userId} />
       </div>
     </ProtectedRoute>

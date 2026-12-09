@@ -50,13 +50,13 @@ fun BadgeErrorView(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(R.string.questions_badges_not_met),
+            text = stringResource(R.string.question_badges_not_met),
             style = MaterialTheme.typography.headlineSmall,
             color = ElekColors.Ink,
             modifier = Modifier.padding(bottom = ElekSpacing.Xl)
         )
-        BadgeSection(stringResource(R.string.questions_must_have), mustHave, nav, onNavigate)
-        BadgeSection(stringResource(R.string.questions_must_not_have), mustNotHave, nav, onNavigate)
+        BadgeSection(stringResource(R.string.question_must_have), mustHave, nav, onNavigate)
+        BadgeSection(stringResource(R.string.question_must_not_have), mustNotHave, nav, onNavigate)
     }
 }
 

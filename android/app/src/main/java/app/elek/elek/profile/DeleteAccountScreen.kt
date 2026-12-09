@@ -54,7 +54,7 @@ fun DeleteAccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ElekScreenHeader(
-                title = stringResource(R.string.profile_account_delete_account),
+                title = stringResource(R.string.account_delete_account),
                 accent = ElekColors.Pink
             )
             Column(
@@ -73,13 +73,13 @@ fun DeleteAccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                     ) {
                         PastelIconBadge(icon = Icons.Filled.Warning, tone = ElekColors.Pink)
                         Text(
-                            text = stringResource(R.string.profile_delete_title),
+                            text = stringResource(R.string.delete_account_delete_account_screen_title),
                             style = MaterialTheme.typography.headlineMedium,
                             color = ElekColors.Ink,
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = stringResource(R.string.profile_delete_warning),
+                            text = stringResource(R.string.delete_account_delete_warning),
                             style = MaterialTheme.typography.bodyMedium,
                             color = ElekColors.InkSoft,
                             textAlign = TextAlign.Center
@@ -98,7 +98,7 @@ fun DeleteAccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                     CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
                 } else {
                     RaisedButton(
-                        title = stringResource(R.string.profile_delete_button),
+                        title = stringResource(R.string.delete_account_delete_button),
                         backgroundColor = ElekColors.Pink,
                         onClick = { viewModel.setConfirmation(true) },
                         modifier = Modifier.fillMaxWidth()
@@ -114,21 +114,21 @@ fun DeleteAccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
             containerColor = ElekColors.Surface,
             title = {
                 Text(
-                    text = stringResource(R.string.profile_delete_confirm_title),
+                    text = stringResource(R.string.delete_account_confirm_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = ElekColors.Ink
                 )
             },
             text = {
                 Text(
-                    text = stringResource(R.string.profile_delete_confirm_message),
+                    text = stringResource(R.string.delete_account_confirm_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.InkSoft
                 )
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.deleteAccount(onLoggedOut) }) {
-                    Text(text = stringResource(R.string.profile_delete_confirm), color = ElekColors.Error)
+                    Text(text = stringResource(R.string.delete_account_confirm_delete), color = ElekColors.Error)
                 }
             },
             dismissButton = {

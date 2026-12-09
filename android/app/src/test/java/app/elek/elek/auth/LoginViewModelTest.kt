@@ -39,7 +39,7 @@ class LoginViewModelTest {
     fun googleWithoutClientIdShowsError() {
         val vm = viewModel(clientId = "")
         vm.signInWithGoogle { error("must not be called") }
-        assertEquals(UiMessage.Res(R.string.main_login_google_not_configured), vm.state.value.errorMessage)
+        assertEquals(UiMessage.Res(R.string.login_google_not_configured), vm.state.value.errorMessage)
     }
 
     @Test

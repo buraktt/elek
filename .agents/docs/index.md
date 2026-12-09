@@ -20,6 +20,8 @@ Cross-cutting docs:
 - [`testing.md`](testing.md): test levels, commands and the test rule.
 - [`releases.md`](releases.md): build, release, versioning and deploy.
 - [`licenses/`](licenses/): generated dependency license reports.
+- [`strings.md`](strings.md): the one shared source of app copy
+  (`strings/strings.json`) and the generators for iOS and Android.
 - [`design.md`](design.md): the shared pastel design tokens, components and tab
   order both clients implement.
 

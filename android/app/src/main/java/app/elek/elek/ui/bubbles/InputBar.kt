@@ -95,7 +95,7 @@ fun InputBar(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Send,
-                    contentDescription = stringResource(R.string.chat_send_description),
+                    contentDescription = stringResource(R.string.comments_send),
                     modifier = Modifier.size(18.dp)
                 )
             }

@@ -34,8 +34,10 @@ Start in `app/src/main/java/app/elek/elek/`:
 
 Contracts and traps:
 
-- UI copy is Turkish and mirrors `ios/elek/Common/LocalizedStrings.swift`; strings
-  live in `res/values/strings_<area>.xml` with an area prefix.
+- UI copy is Turkish and comes from `strings/strings.json`, shared with iOS.
+  `res/values/strings_shared.xml` is generated from it; never edit it. The
+  resource name is `<section>_<key>` in snake case (`profile.badgesTitle` is
+  `R.string.profile_badges_title`). Only `app_name` (per flavor) lives outside it.
 - iOS-only: Sign in with Apple and the notification service extension have no
   Android counterpart. Google login works on both; there is no email login.
 - Two product flavors, `staging` (`app.elek.elek.staging`, label "elek staging",

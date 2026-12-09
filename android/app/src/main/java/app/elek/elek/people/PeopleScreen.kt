@@ -119,7 +119,7 @@ private fun PersonRow(user: SimilarUser, onClick: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                     color = ElekColors.Ink
                 )
-                PastelPill(text = stringResource(R.string.main_people_age, user.age), tone = ElekColors.BlueSoft)
+                PastelPill(text = stringResource(R.string.account_age, user.age), tone = ElekColors.BlueSoft)
             }
             Icon(
                 imageVector = Icons.Filled.KeyboardArrowRight,

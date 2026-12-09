@@ -69,7 +69,7 @@ function ChangePasswordContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/" label="Geri" />
       </div>
 
@@ -160,7 +160,7 @@ function ChangePasswordContent() {
 function ChangePasswordPage() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <ChangePasswordContent />
       </div>
     </ProtectedRoute>

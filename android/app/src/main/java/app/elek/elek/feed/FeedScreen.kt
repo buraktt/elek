@@ -64,7 +64,7 @@ fun FeedScreen(nav: AppNavigator) {
         containerColor = Color.Transparent,
         topBar = {
             ElekScreenHeader(
-                title = stringResource(R.string.feed_title),
+                title = stringResource(R.string.feed_feed_title),
                 modifier = Modifier.statusBarsPadding(),
                 accent = ElekColors.Blue
             )
@@ -125,7 +125,7 @@ private fun EmptyFeed(isLoading: Boolean, modifier: Modifier) {
                 modifier = Modifier.size(100.dp)
             )
             Text(
-                text = stringResource(R.string.feed_empty),
+                text = stringResource(R.string.warnings_no_feed_items),
                 style = MaterialTheme.typography.bodyLarge,
                 color = ElekColors.InkSoft
             )

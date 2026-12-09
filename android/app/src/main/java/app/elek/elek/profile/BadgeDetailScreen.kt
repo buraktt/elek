@@ -53,7 +53,7 @@ fun BadgeDetailScreen(badge: String, nav: AppNavigator) {
             verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
         ) {
             ElekScreenHeader(
-                title = stringResource(R.string.profile_badge_detail_title),
+                title = stringResource(R.string.badges_detail_title),
                 accent = ElekColors.Lemon
             )
             PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.LemonMist) {
@@ -80,7 +80,7 @@ fun BadgeDetailScreen(badge: String, nav: AppNavigator) {
             }
             PastelCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = stringResource(R.string.profile_badge_how_to_get),
+                    text = stringResource(R.string.badges_how_to_get),
                     style = MaterialTheme.typography.titleLarge,
                     color = ElekColors.Ink
                 )

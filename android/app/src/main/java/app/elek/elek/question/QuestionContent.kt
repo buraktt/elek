@@ -98,7 +98,7 @@ private fun CreatorRow(name: String, imageUrl: String?, onClick: () -> Unit) {
             ProfileImage(imageUrl = imageUrl, size = 40.dp)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)) {
                 Text(
-                    text = stringResource(R.string.questions_asked_by),
+                    text = stringResource(R.string.question_asked_by),
                     style = MaterialTheme.typography.labelSmall,
                     color = ElekColors.InkFaint
                 )
@@ -163,7 +163,7 @@ private fun ChoiceCard(choice: Choice, question: Question, onClick: (() -> Unit)
                         color = if (isWinning) ElekColors.MintDeep else ElekColors.Ink
                     )
                     Text(
-                        text = stringResource(R.string.questions_votes, votes),
+                        text = stringResource(R.string.question_votes, votes),
                         style = MaterialTheme.typography.labelSmall,
                         color = ElekColors.InkFaint,
                         modifier = Modifier.padding(top = ElekSpacing.Xs)
@@ -206,21 +206,21 @@ private fun ReactionRow(question: Question, onLike: () -> Unit, onDislike: () ->
         horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md, Alignment.CenterHorizontally)
     ) {
         PillButton(
-            label = stringResource(R.string.questions_mis),
+            label = stringResource(R.string.question_mis),
             icon = R.drawable.img_fire,
             tone = if (question.reaction == "like") ElekColors.MintMist else null,
             count = question.likes ?: 0,
             onClick = onLike
         )
         PillButton(
-            label = stringResource(R.string.questions_pis),
+            label = stringResource(R.string.question_pis),
             icon = R.drawable.img_poop,
             tone = if (question.reaction == "dislike") ElekColors.BlueSoft else null,
             count = question.dislikes ?: 0,
             onClick = onDislike
         )
         PillButton(
-            label = stringResource(if (following) R.string.common_unfollow else R.string.questions_follow),
+            label = stringResource(if (following) R.string.common_unfollow else R.string.profile_follow),
             icon = R.drawable.img_footsteps,
             tone = if (following) ElekColors.PinkSoft else null,
             count = 0,
@@ -272,9 +272,9 @@ private fun PillButton(label: String, icon: Int, tone: Color?, count: Int, onCli
 @Composable
 private fun StatsRow(question: Question, onCommentsClick: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Md)) {
-        StatCard(question.votes ?: 0, stringResource(R.string.questions_stat_votes), ElekColors.Pink, Modifier.weight(1f))
-        StatCard(question.skips ?: 0, stringResource(R.string.questions_stat_skips), ElekColors.Blue, Modifier.weight(1f))
-        StatCard(question.comments ?: 0, stringResource(R.string.questions_stat_comments), ElekColors.Lilac, Modifier.weight(1f), onClick = onCommentsClick)
+        StatCard(question.votes ?: 0, stringResource(R.string.question_stat_votes), ElekColors.Pink, Modifier.weight(1f))
+        StatCard(question.skips ?: 0, stringResource(R.string.question_stat_skips), ElekColors.Blue, Modifier.weight(1f))
+        StatCard(question.comments ?: 0, stringResource(R.string.common_comment), ElekColors.Lilac, Modifier.weight(1f), onClick = onCommentsClick)
     }
 }
 

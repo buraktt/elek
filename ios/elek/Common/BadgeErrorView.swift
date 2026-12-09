@@ -7,7 +7,7 @@ struct BadgeErrorView: View {
     var body: some View {
         RaisedBox(boxColor: ElekColor.surface) {
             VStack(spacing: ElekSpacing.md) {
-                Text("Badges are not met")
+                Text("imler karşılanmıyor")
                     .font(.elekTitle)
                     .foregroundColor(ElekColor.ink)
                     .multilineTextAlignment(.center)

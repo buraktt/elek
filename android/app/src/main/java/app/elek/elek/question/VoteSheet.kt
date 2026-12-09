@@ -144,7 +144,7 @@ private fun VoteContent(
                 }
 
                 else -> Text(
-                    text = stringResource(R.string.questions_no_question_available),
+                    text = stringResource(R.string.vote_no_question_available),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ElekColors.InkSoft
                 )
@@ -251,7 +251,7 @@ private fun VoteActions(onSkip: () -> Unit, onSubmit: () -> Unit, submitEnabled:
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         RaisedButton(
-            title = stringResource(R.string.questions_skip),
+            title = stringResource(R.string.vote_skip),
             backgroundColor = ElekColors.BlueSoft,
             onClick = onSkip
         )

@@ -48,7 +48,7 @@ fun VotersScreen(choiceId: String, question: String, choice: String, nav: AppNav
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             ElekScreenHeader(
-                title = stringResource(R.string.questions_voters_title),
+                title = stringResource(R.string.question_voters_title),
                 accent = ElekColors.Blue
             )
             QuestionPreview(
@@ -99,7 +99,7 @@ private fun VoterRow(voter: Voter, onClick: () -> Unit) {
                     color = ElekColors.Ink
                 )
                 PastelPill(
-                    text = stringResource(R.string.questions_age, voter.age),
+                    text = stringResource(R.string.account_age, voter.age),
                     tone = ElekColors.BlueSoft
                 )
             }

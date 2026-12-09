@@ -64,7 +64,7 @@ function App() {
 
   return (
     <ProtectedRoute permission={PERMISSION.statisticsRead}>
-      <div className="min-h-screen p-6">
+      <div className="min-h-screen p-4 sm:p-6">
         <header className="mb-6">
           <Heading>elek admin</Heading>
           <p className="mt-1 text-sm text-ink-soft">elek platformuna genel bakış</p>
@@ -75,7 +75,7 @@ function App() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stats.map((stat) => (
             <Card key={stat.label} className="p-5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm text-ink-soft">{stat.label}</span>
                 <stat.icon className="size-4 text-ink-faint" />
               </div>

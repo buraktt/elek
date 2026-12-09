@@ -67,7 +67,7 @@ fun CategorySelectionScreen(isOnboarding: Boolean, nav: AppNavigator) {
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             ElekScreenHeader(
-                title = stringResource(R.string.main_categories_title),
+                title = stringResource(R.string.common_categories),
                 accent = ElekColors.Pink
             )
             Categories(

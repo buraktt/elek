@@ -117,7 +117,7 @@ private fun FollowingFeedItem(item: FeedItem, nav: AppNavigator) {
 
 @Composable
 private fun BadgeFeedItem(item: FeedItem) {
-    FeedItemLayout(item, stringResource(R.string.feed_earned_badge), Icons.Filled.Verified, ElekColors.Lemon) {
+    FeedItemLayout(item, stringResource(R.string.feed_earned_new_badge), Icons.Filled.Verified, ElekColors.Lemon) {
         if (item.meta != null) {
             Text(
                 text = item.meta.badge.orEmpty(),

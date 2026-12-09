@@ -33,7 +33,7 @@ change that must also add its target and embed it in the app.
 ## Rules
 
 See `ios/AGENTS.md` in the folder for agents, singletons and the API/token
-contract. Always use `LocalizedStrings` for UI copy. `mise run ios-build` and
+contract. Always use `LocalizedStrings` for UI copy; it is generated from `strings/strings.json`, shared with Android, so never edit it. `mise run ios-build` and
 `ios-test` require macOS with Xcode; `ios-lint`/`ios-fmt` use SwiftFormat.
 
 Testing: [`../testing.md`](../testing.md). Release and versioning:

@@ -86,7 +86,7 @@ fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigato
         topBar = {
             if (embeddedInTab) {
                 ElekScreenHeader(
-                    title = stringResource(R.string.home_tab_question),
+                    title = stringResource(R.string.home_question_tab),
                     modifier = Modifier.statusBarsPadding(),
                     accent = ElekColors.Pink,
                     trailing = {
@@ -94,7 +94,7 @@ fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigato
                             IconButton(onClick = { showMyQuestions = true }) {
                                 Icon(
                                     imageVector = Icons.Filled.History,
-                                    contentDescription = stringResource(R.string.questions_my_votes),
+                                    contentDescription = stringResource(R.string.my_questions_my_voted_questions_title),
                                     tint = ElekColors.PinkDeep
                                 )
                             }
@@ -121,7 +121,7 @@ fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigato
             Column(modifier = Modifier.fillMaxSize()) {
                 if (!embeddedInTab) {
                     ElekScreenHeader(
-                        title = stringResource(R.string.home_tab_question),
+                        title = stringResource(R.string.home_question_tab),
                         accent = ElekColors.Pink
                     )
                 }
@@ -137,7 +137,7 @@ fun QuestionScreen(questionId: String?, embeddedInTab: Boolean, nav: AppNavigato
             }
             if (state.hasLoadError) {
                 LoadErrorOverlay(
-                    message = if (state.isNotVoted) stringResource(R.string.questions_not_voted) else state.loadError.orEmpty(),
+                    message = if (state.isNotVoted) stringResource(R.string.question_not_voted_message) else state.loadError.orEmpty(),
                     onAnswer = state.notVotedQuestionId?.let { id -> { voteQuestionId = id } },
                     onRetry = vm::load.takeIf { !state.isNotVoted }
                 )
@@ -219,7 +219,7 @@ private fun LoadErrorOverlay(message: String, onAnswer: (() -> Unit)?, onRetry: 
                 )
                 if (onAnswer != null) {
                     RaisedButton(
-                        title = stringResource(R.string.questions_answer_button),
+                        title = stringResource(R.string.question_answer_button),
                         backgroundColor = ElekColors.Pink,
                         onClick = onAnswer,
                         modifier = Modifier.fillMaxWidth()

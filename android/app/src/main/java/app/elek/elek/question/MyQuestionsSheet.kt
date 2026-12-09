@@ -62,7 +62,7 @@ fun MyQuestionsSheet(onDismiss: () -> Unit, onSelectQuestion: (String) -> Unit) 
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.questions_my_voted_title),
+                        text = stringResource(R.string.my_questions_my_voted_questions_title),
                         style = MaterialTheme.typography.headlineSmall,
                         color = ElekColors.Ink
                     )

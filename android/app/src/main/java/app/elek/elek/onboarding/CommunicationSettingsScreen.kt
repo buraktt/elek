@@ -124,10 +124,10 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
             verticalArrangement = Arrangement.spacedBy(ElekSpacing.Lg)
         ) {
             ElekScreenHeader(
-                title = stringResource(R.string.main_communication_title),
+                title = stringResource(R.string.communication_screen_title),
                 accent = ElekColors.Blue
             )
-            SectionHeader(stringResource(R.string.main_communication_threshold_header))
+            SectionHeader(stringResource(R.string.communication_chat_threshold_header))
             PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.Surface) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -151,11 +151,11 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
                     PastelPill(text = state.chatThreshold.toString(), tone = ElekColors.PinkSoft)
                 }
             }
-            SectionHeader(stringResource(R.string.main_communication_notifications_header))
+            SectionHeader(stringResource(R.string.communication_notifications_header))
             PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.Surface) {
                 Column(verticalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)) {
                     ToggleRow(
-                        label = stringResource(R.string.main_communication_notify_on_publish),
+                        label = stringResource(R.string.communication_notify_on_publish),
                         checked = state.notifyOnPublish,
                         accent = ElekColors.PinkDeep,
                         accentSoft = ElekColors.PinkSoft
@@ -164,7 +164,7 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
                     }
                     PastelDivider()
                     ToggleRow(
-                        label = stringResource(R.string.main_communication_notify_on_follow),
+                        label = stringResource(R.string.communication_notify_on_follow),
                         checked = state.notifyOnFollow,
                         accent = ElekColors.BlueDeep,
                         accentSoft = ElekColors.BlueSoft
@@ -173,7 +173,7 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
                     }
                     PastelDivider()
                     ToggleRow(
-                        label = stringResource(R.string.main_communication_notify_on_reply),
+                        label = stringResource(R.string.communication_notify_on_reply),
                         checked = state.notifyOnReply,
                         accent = ElekColors.PinkDeep,
                         accentSoft = ElekColors.PinkSoft
@@ -185,13 +185,13 @@ fun CommunicationSettingsScreen(isOnboarding: Boolean, nav: AppNavigator) {
             if (state.permissionDenied) {
                 PastelCard(modifier = Modifier.fillMaxWidth(), tone = ElekColors.PeachMist) {
                     Text(
-                        text = stringResource(R.string.main_communication_permission_denied),
+                        text = stringResource(R.string.communication_notifications_permission_denied_message),
                         style = MaterialTheme.typography.bodyMedium,
                         color = ElekColors.Error
                     )
                     TextButton(onClick = { openNotificationSettings(context) }) {
                         Text(
-                            text = stringResource(R.string.main_communication_open_settings),
+                            text = stringResource(R.string.communication_open_settings),
                             color = ElekColors.BlueDeep
                         )
                     }

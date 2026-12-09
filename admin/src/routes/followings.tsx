@@ -325,7 +325,7 @@ function FollowingsContent() {
 function FollowingsPage() {
   return (
     <ProtectedRoute permission={PERMISSION.followingsRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <FollowingsContent />
       </div>
     </ProtectedRoute>
