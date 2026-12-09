@@ -285,9 +285,9 @@ function VotesContent() {
               <div className="space-y-4">
                 {votes.map((vote) => (
                   <Card key={vote._id} className="p-4">
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex flex-wrap items-center gap-2">
                           <span className="font-medium text-accent-ink">{vote.user?.name}</span>
                           <span className="font-medium">{vote.category}</span>
                           <span className="text-sm text-ink-soft">kategorisinde cevap verdi</span>
@@ -330,7 +330,7 @@ function VotesContent() {
 function VotesPage() {
   return (
     <ProtectedRoute permission={PERMISSION.votesRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <VotesContent />
       </div>
     </ProtectedRoute>

@@ -10,7 +10,7 @@ interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
 export function Heading({ children, className, size = "xl", ...rest }: HeadingProps) {
   const sizes: Record<string, string> = {
     lg: "text-2xl",
-    xl: "text-3xl",
+    xl: "text-2xl sm:text-3xl",
   };
 
   return (

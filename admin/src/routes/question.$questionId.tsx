@@ -160,7 +160,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
 
   if (error && !question) {
     return (
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <ErrorCard error={error} />
       </div>
     );
@@ -169,7 +169,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/questions" label="Sorulara Geri Dön" />
       </div>
 
@@ -282,7 +282,7 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
 
               {/* Choices */}
               <div>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <label className="block text-sm font-medium text-ink-soft">Seçenekler</label>
                   {canWrite && (
                     <Button onClick={addChoice} size="sm" variant="outline">
@@ -294,9 +294,9 @@ function QuestionEditContent({ questionId }: { questionId: string }) {
                   {formData.choices?.map((choice, index) => (
                     <div
                       key={choice._id}
-                      className="flex items-center gap-3 p-3 border border-line rounded-lg"
+                      className="flex flex-wrap items-center gap-3 p-3 border border-line rounded-lg"
                     >
-                      <div className="flex-1">
+                      <div className="min-w-full flex-1 sm:min-w-0">
                         <Input
                           value={choice.text}
                           onChange={(e) => updateChoice(index, "text", e.target.value)}
@@ -377,7 +377,7 @@ function QuestionEditPage() {
   const { questionId } = Route.useParams();
   return (
     <ProtectedRoute permission={PERMISSION.questionsRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <QuestionEditContent questionId={questionId} />
       </div>
     </ProtectedRoute>

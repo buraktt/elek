@@ -90,7 +90,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/chats" label="Sohbetlere Geri Dön" />
       </div>
 
@@ -148,7 +148,7 @@ function ChatDetailContent({ chatId }: { chatId: string }) {
                       </div>
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <button
                       onClick={() => navigate({ to: `/user/${participant.userId}` })}
                       className="text-sm text-accent-ink hover:text-accent-ink transition-colors font-medium"
@@ -260,7 +260,7 @@ function ChatDetailPage() {
 
   return (
     <ProtectedRoute permission={PERMISSION.chatsRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <ChatDetailContent chatId={chatId} />
       </div>
     </ProtectedRoute>

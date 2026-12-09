@@ -182,7 +182,7 @@ function CategoriesContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <Heading>Kategori Yönetimi</Heading>
           {can(PERMISSION.categoriesWrite) && (
             <CreateButton text="Kategori Oluştur" to="/category-create" />
@@ -302,7 +302,7 @@ function CategoriesContent() {
 function CategoriesPage() {
   return (
     <ProtectedRoute permission={PERMISSION.categoriesRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <CategoriesContent />
       </div>
     </ProtectedRoute>

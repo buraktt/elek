@@ -74,7 +74,7 @@ export function Pagination({
           {totalItems} sonuçtan {startItem}–{endItem} arası gösteriliyor
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
           <Button
             variant="ghost"
             size="icon"
@@ -96,7 +96,7 @@ export function Pagination({
           </Button>
 
           {/* Page numbers */}
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             {getPageNumbers().map((page, idx) => (
               <Button
                 key={idx}

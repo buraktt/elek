@@ -443,7 +443,7 @@ function ChatsContent() {
 function ChatsPage() {
   return (
     <ProtectedRoute permission={PERMISSION.chatsRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <ChatsContent />
       </div>
     </ProtectedRoute>

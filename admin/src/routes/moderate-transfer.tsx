@@ -212,7 +212,7 @@ function ModerateTransferContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <div className="flex items-center gap-3">
             <Button onClick={handleBack} variant="ghost" size="icon">
               <ArrowLeft className="w-5 h-5" />
@@ -318,7 +318,7 @@ function ModerateTransferContent() {
 function ModerateTransferPage() {
   return (
     <ProtectedRoute permission={PERMISSION.questionsModerate}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <ModerateTransferContent />
       </div>
     </ProtectedRoute>
@@ -363,8 +363,8 @@ function QuestionModerationCard({
     <div className="p-4 bg-surface-muted rounded-lg">
       <div className="space-y-4">
         <div>
-          <div className="flex items-start justify-between mb-2">
-            <h4 className="font-semibold text-ink">{text}</h4>
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <h4 className="min-w-0 font-semibold text-ink">{text}</h4>
             <span>
               {score !== undefined && (
                 <span className="text-sm text-ink-soft">Puan: {(score * 100).toFixed(1)}%</span>
@@ -386,7 +386,7 @@ function QuestionModerationCard({
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-line">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
           <div className="flex gap-3 flex-wrap">
             {(
               ["later", "delete", "redact", "enrich", "rephrase", "label"] as ModerationLabel[]

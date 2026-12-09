@@ -96,7 +96,7 @@ function RefreshTokenContent({ refreshTokenId }: { refreshTokenId: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton to="/refresh-tokens" label="Yenileme Jetonlarına Geri Dön" />
       </div>
 
@@ -160,7 +160,7 @@ function RefreshTokenPage() {
 
   return (
     <ProtectedRoute permission={PERMISSION.refreshTokensRead}>
-      <div className="min-h-screen bg-canvas text-ink p-6">
+      <div className="min-h-screen bg-canvas text-ink p-4 sm:p-6">
         <RefreshTokenContent refreshTokenId={refreshTokenId} />
       </div>
     </ProtectedRoute>
