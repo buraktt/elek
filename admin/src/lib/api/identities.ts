@@ -30,13 +30,13 @@ export async function fetchIdentities(
   if (filters.user) params.append("user", filters.user);
 
   const res = await fetchWithAuth(`/api/identities?${params}`);
-  if (!res.ok) throw new Error("Failed to fetch identities");
+  if (!res.ok) throw new Error("Kimlikler alınamadı");
   return res.json();
 }
 
 export async function fetchIdentity(identityId: string): Promise<Identity> {
   const res = await fetchWithAuth(`/api/identity/${identityId}`);
-  if (!res.ok) throw new Error("Failed to fetch identity");
+  if (!res.ok) throw new Error("Kimlik alınamadı");
   return res.json();
 }
 
@@ -53,7 +53,7 @@ export async function createIdentity(identityData: {
     },
     body: JSON.stringify(identityData),
   });
-  if (!res.ok) throw new Error("Failed to create identity");
+  if (!res.ok) throw new Error("Kimlik oluşturulamadı");
   return res.json();
 }
 
@@ -73,7 +73,7 @@ export async function updateIdentity(
     },
     body: JSON.stringify(updateData),
   });
-  if (!res.ok) throw new Error("Failed to update identity");
+  if (!res.ok) throw new Error("Kimlik güncellenemedi");
   return res.json();
 }
 
@@ -81,11 +81,11 @@ export async function deleteIdentity(identityId: string): Promise<void> {
   const res = await fetchWithAuth(`/api/identity/${identityId}`, {
     method: "DELETE",
   });
-  if (!res.ok) throw new Error("Failed to delete identity");
+  if (!res.ok) throw new Error("Kimlik silinemedi");
 }
 
 export async function fetchAvailableProviders(): Promise<string[]> {
   const res = await fetchWithAuth("/api/identities/providers");
-  if (!res.ok) throw new Error("Failed to fetch providers");
+  if (!res.ok) throw new Error("Sağlayıcılar alınamadı");
   return res.json();
 }

@@ -30,12 +30,12 @@ function ChangePasswordContent() {
     setSuccess(null);
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setError("All fields are required");
+      setError("Tüm alanlar zorunludur");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError("New password and confirmation do not match");
+      setError("Yeni parola ve onayı eşleşmiyor");
       return;
     }
 
@@ -49,10 +49,10 @@ function ChangePasswordContent() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Failed to change password");
+        throw new Error(data.error || "Parola değiştirilemedi");
       }
 
-      setSuccess("Password changed successfully");
+      setSuccess("Parola başarıyla değiştirildi");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -61,7 +61,7 @@ function ChangePasswordContent() {
         setSuccess(null);
       }, 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to change password");
+      setError(err instanceof Error ? err.message : "Parola değiştirilemedi");
     } finally {
       setLoading(false);
     }
@@ -70,17 +70,17 @@ function ChangePasswordContent() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <BackButton to="/" label="Back" />
+        <BackButton to="/" label="Geri" />
       </div>
 
       <div>
-        <Heading>Change Password</Heading>
-        <p className="text-ink-soft mt-2">Update your account password</p>
+        <Heading>Parolayı Değiştir</Heading>
+        <p className="text-ink-soft mt-2">Hesap parolanızı güncelleyin</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Change Password</CardTitle>
+          <CardTitle>Parolayı Değiştir</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -88,39 +88,39 @@ function ChangePasswordContent() {
             {error && <ErrorCard error={error} />}
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-ink-soft">Current Password</label>
+              <label className="block text-sm font-medium text-ink-soft">Mevcut Parola</label>
               <Input
                 type="password"
                 name="currentPassword"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
+                placeholder="Mevcut parolayı girin"
                 className="bg-surface"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-ink-soft">New Password</label>
+              <label className="block text-sm font-medium text-ink-soft">Yeni Parola</label>
               <Input
                 type="password"
                 name="newPassword"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password"
+                placeholder="Yeni parolayı girin"
                 className="bg-surface"
               />
             </div>
 
             <div className="space-y-2">
               <label className="block text-sm font-medium text-ink-soft">
-                Confirm New Password
+                Yeni Parolayı Onayla
               </label>
               <Input
                 type="password"
                 name="confirmPassword"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirm new password"
+                placeholder="Yeni parolayı onaylayın"
                 className="bg-surface"
               />
             </div>
@@ -130,12 +130,12 @@ function ChangePasswordContent() {
                 {loading ? (
                   <>
                     <Loader className="w-4 h-4 animate-spin" />
-                    Changing...
+                    Değiştiriliyor...
                   </>
                 ) : (
                   <>
                     <Key className="w-4 h-4" />
-                    Change Password
+                    Parolayı Değiştir
                   </>
                 )}
               </Button>
@@ -147,7 +147,7 @@ function ChangePasswordContent() {
                 className="flex items-center gap-2"
               >
                 <XCircle className="w-4 h-4" />
-                Cancel
+                İptal
               </Button>
             </div>
           </form>

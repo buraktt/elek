@@ -140,7 +140,7 @@ function ChatsContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load chats";
+        const errorMessage = err instanceof Error ? err.message : "Sohbetler yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching chats:", err);
       } finally {
@@ -328,15 +328,15 @@ function ChatsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <Heading className="mb-2">Chats Management</Heading>
-        <p className="text-ink-soft">Manage and view all chats in the system</p>
+        <Heading className="mb-2">Sohbet Yönetimi</Heading>
+        <p className="text-ink-soft">Sistemdeki tüm sohbetleri yönetin ve görüntüleyin</p>
       </div>
 
       {/* Filter Bar */}
       <FilterBar
         search={searchInput}
         onSearchChange={handleSearchInputChange}
-        searchPlaceholder="Search by chat ID..."
+        searchPlaceholder="Sohbet kimliğine göre ara..."
         messageSearch={messageSearchInput}
         onMessageSearchChange={handleMessageSearchInputChange}
         participants={participantsInput}
@@ -352,22 +352,20 @@ function ChatsContent() {
       {/* Chats Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Chats List</CardTitle>
-          <CardDescription>
-            {total} chat{total !== 1 ? "s" : ""} found
-          </CardDescription>
+          <CardTitle>Sohbet Listesi</CardTitle>
+          <CardDescription>{total} sohbet bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading chats...</span>
+                <span className="text-ink-faint">Sohbetler yükleniyor...</span>
               </div>
             </div>
           ) : chats.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No chats found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan sohbet bulunamadı</p>
             </div>
           ) : (
             <>
@@ -375,11 +373,11 @@ function ChatsContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Chat ID</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Participants</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Created</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Updated</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Sohbet Kimliği</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Katılımcılar</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Oluşturulma</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Güncellenme</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İşlemler</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -405,15 +403,15 @@ function ChatsContent() {
                                 </button>
                               ))
                             ) : (
-                              <span className="text-ink-soft text-xs">No participants</span>
+                              <span className="text-ink-soft text-xs">Katılımcı yok</span>
                             )}
                           </div>
                         </td>
                         <td className="py-3 px-4 text-ink-soft">
-                          {new Date(chat.createdAt).toLocaleDateString()}
+                          {new Date(chat.createdAt).toLocaleDateString("tr-TR")}
                         </td>
                         <td className="py-3 px-4 text-ink-soft">
-                          {new Date(chat.updatedAt).toLocaleDateString()}
+                          {new Date(chat.updatedAt).toLocaleDateString("tr-TR")}
                         </td>
                         <td className="py-3 px-4">
                           <EditButton to={`/chat/${chat._id}`} />

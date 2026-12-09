@@ -113,7 +113,7 @@ function DeviceTokensContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load device tokens";
+        const errorMessage = err instanceof Error ? err.message : "Cihaz jetonları yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching device tokens:", err);
       } finally {
@@ -261,8 +261,8 @@ function DeviceTokensContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <Heading className="mb-2">Device Tokens</Heading>
-        <p className="text-ink-soft">Manage device tokens for push notifications</p>
+        <Heading className="mb-2">Cihaz Jetonları</Heading>
+        <p className="text-ink-soft">Anlık bildirimler için cihaz jetonlarını yönetin</p>
       </div>
 
       {/* Filter Bar */}
@@ -276,7 +276,7 @@ function DeviceTokensContent() {
         onUserChange={handleUserInputChange}
         onUserSearch={handleUserSearch}
         getUserLabel={getUserLabel}
-        searchPlaceholder="Search by device or token..."
+        searchPlaceholder="Cihaza veya jetona göre ara..."
         onClearFilters={handleClearFilters}
       />
 
@@ -286,22 +286,20 @@ function DeviceTokensContent() {
       {/* Device Tokens Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Device Tokens List</CardTitle>
-          <CardDescription>
-            {total} device token{total !== 1 ? "s" : ""} found
-          </CardDescription>
+          <CardTitle>Cihaz Jetonları Listesi</CardTitle>
+          <CardDescription>{total} cihaz jetonu bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading device tokens...</span>
+                <span className="text-ink-faint">Cihaz jetonları yükleniyor...</span>
               </div>
             </div>
           ) : deviceTokens.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No device tokens found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan cihaz jetonu bulunamadı</p>
             </div>
           ) : (
             <>
@@ -309,11 +307,11 @@ function DeviceTokensContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="text-left py-3 px-4 font-semibold text-ink">User</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Device</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Kullanıcı</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Cihaz</th>
                       <th className="text-left py-3 px-4 font-semibold text-ink">Platform</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Created</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Oluşturulma</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İşlemler</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -338,7 +336,7 @@ function DeviceTokensContent() {
                           <Badge>{token.platform}</Badge>
                         </td>
                         <td className="py-3 px-4 text-ink-soft">
-                          {new Date(token.createdAt).toLocaleDateString()}
+                          {new Date(token.createdAt).toLocaleDateString("tr-TR")}
                         </td>
                         <td className="py-3 px-4">
                           {can(PERMISSION.deviceTokensWrite) ? (

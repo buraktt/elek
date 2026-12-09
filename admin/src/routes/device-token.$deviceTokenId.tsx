@@ -49,7 +49,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
           token: deviceTokenData.token,
         });
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load device token";
+        const errorMessage = err instanceof Error ? err.message : "Cihaz jetonu yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching device token:", err);
       } finally {
@@ -91,13 +91,13 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
 
       const updatedDeviceToken = await updateDeviceToken(deviceTokenId, dataToUpdate);
       setDeviceToken(updatedDeviceToken);
-      setSuccess("Device token updated successfully!");
+      setSuccess("Cihaz jetonu başarıyla güncellendi!");
 
       setTimeout(() => {
         setSuccess(null);
       }, 3000);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to update device token";
+      const errorMessage = err instanceof Error ? err.message : "Cihaz jetonu güncellenemedi";
       setError(errorMessage);
       console.error("Error updating device token:", err);
     } finally {
@@ -108,12 +108,12 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <BackButton to="/device-tokens" label="Back to Device Tokens" />
+        <BackButton to="/device-tokens" label="Cihaz Jetonlarına Geri Dön" />
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
             <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-            <span className="text-ink-faint">Loading device token...</span>
+            <span className="text-ink-faint">Cihaz jetonu yükleniyor...</span>
           </div>
         </div>
       </div>
@@ -123,7 +123,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
   if (error && !deviceToken) {
     return (
       <div className="space-y-6">
-        <BackButton to="/device-tokens" label="Back to Device Tokens" />
+        <BackButton to="/device-tokens" label="Cihaz Jetonlarına Geri Dön" />
 
         <ErrorCard error={error} />
       </div>
@@ -133,9 +133,9 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
   if (!deviceToken) {
     return (
       <div className="space-y-6">
-        <BackButton to="/device-tokens" label="Back to Device Tokens" />
+        <BackButton to="/device-tokens" label="Cihaz Jetonlarına Geri Dön" />
 
-        <ErrorCard error="Device token not found" />
+        <ErrorCard error="Cihaz jetonu bulunamadı" />
       </div>
     );
   }
@@ -144,20 +144,22 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/device-tokens" label="Back to Device Tokens" />
+        <BackButton to="/device-tokens" label="Cihaz Jetonlarına Geri Dön" />
       </div>
 
       {/* Title */}
       <div>
-        <Heading>Edit Device Token</Heading>
-        <p className="text-ink-soft mt-2">Device Token ID: {deviceTokenId}</p>
+        <Heading>Cihaz Jetonunu Düzenle</Heading>
+        <p className="text-ink-soft mt-2">Cihaz Jetonu Kimliği: {deviceTokenId}</p>
       </div>
 
       {/* Edit Form */}
       <Card>
         <CardHeader>
-          <CardTitle>Device Token Information</CardTitle>
-          <CardDescription>Edit device token details. Some fields are read-only.</CardDescription>
+          <CardTitle>Cihaz Jetonu Bilgileri</CardTitle>
+          <CardDescription>
+            Cihaz jetonu ayrıntılarını düzenleyin. Bazı alanlar salt okunurdur.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -165,32 +167,32 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
             <div className="border-t border-line pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-ink-soft font-medium">Created At</p>
+                  <p className="text-ink-soft font-medium">Oluşturulma Tarihi</p>
                   <p className="text-ink mt-1">
-                    {new Date(deviceToken.createdAt).toLocaleString()}
+                    {new Date(deviceToken.createdAt).toLocaleString("tr-TR")}
                   </p>
                 </div>
                 <div>
-                  <p className="text-ink-soft font-medium">Last Updated</p>
+                  <p className="text-ink-soft font-medium">Son Güncelleme</p>
                   <p className="text-ink mt-1">
-                    {new Date(deviceToken.updatedAt).toLocaleString()}
+                    {new Date(deviceToken.updatedAt).toLocaleString("tr-TR")}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Read-Only Information */}
+            {/* Salt Okunur Bilgiler */}
             <div className="border-t border-line pt-6">
-              <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Information</h3>
+              <h3 className="text-sm font-semibold text-ink mb-4">Salt Okunur Bilgiler</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">User ID</p>
+                  <p className="text-xs text-ink-soft font-medium">Kullanıcı Kimliği</p>
                   <p className="text-sm font-bold text-ink">{deviceToken.user}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Device</p>
+                  <p className="text-xs text-ink-soft font-medium">Cihaz</p>
                   <p className="text-sm font-bold text-ink">{deviceToken.device}</p>
                 </div>
               </div>
@@ -207,7 +209,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
                   onChange={handleInputChange}
                   disabled={!canWrite}
                 >
-                  <option value="">Select a platform</option>
+                  <option value="">Bir platform seçin</option>
                   {availablePlatforms.map((platform) => (
                     <option key={platform} value={platform}>
                       {platform}
@@ -218,13 +220,13 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
 
               {/* Token */}
               <div className="space-y-2 md:col-span-2">
-                <label className="block text-sm font-medium text-ink-soft">Token</label>
+                <label className="block text-sm font-medium text-ink-soft">Jeton</label>
                 <Input
                   type="text"
                   name="token"
                   value={formData.token || ""}
                   onChange={handleInputChange}
-                  placeholder="Enter device token"
+                  placeholder="Cihaz jetonunu girin"
                   disabled={!canWrite}
                   className="bg-surface"
                 />
@@ -244,12 +246,12 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
                   {saving ? (
                     <>
                       <Loader className="w-4 h-4 animate-spin" />
-                      Saving...
+                      Kaydediliyor...
                     </>
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      Save Changes
+                      Değişiklikleri Kaydet
                     </>
                   )}
                 </Button>
@@ -260,7 +262,7 @@ function DeviceTokenEditContent({ deviceTokenId }: { deviceTokenId: string }) {
                   className="flex items-center gap-2"
                 >
                   <XCircle className="w-4 h-4" />
-                  Cancel
+                  İptal
                 </Button>
               </div>
             )}

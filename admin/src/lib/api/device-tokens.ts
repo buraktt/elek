@@ -45,7 +45,7 @@ export async function fetchDeviceTokensList(
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch device tokens");
+  if (!res.ok) throw new Error("Cihaz jetonları alınamadı");
   return res.json();
 }
 
@@ -55,13 +55,13 @@ export async function fetchAvailablePlatforms(): Promise<string[]> {
     headers: { "Content-Type": "application/json" },
   });
 
-  if (!res.ok) throw new Error("Failed to fetch platforms");
+  if (!res.ok) throw new Error("Platformlar alınamadı");
   return res.json();
 }
 
 export async function fetchDeviceToken(deviceTokenId: string): Promise<DeviceToken> {
   const res = await fetchWithAuth(`/api/device-token/${deviceTokenId}`);
-  if (!res.ok) throw new Error("Failed to fetch device token");
+  if (!res.ok) throw new Error("Cihaz jetonu alınamadı");
   return res.json();
 }
 
@@ -74,7 +74,7 @@ export async function updateDeviceToken(deviceTokenId: string, payload: Partial<
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to update device token");
+    throw new Error(err.message || "Cihaz jetonu güncellenemedi");
   }
 
   return res.json();
@@ -87,7 +87,7 @@ export async function deleteDeviceToken(deviceTokenId: string) {
 
   if (!res.ok) {
     const err = await res.json();
-    throw new Error(err.message || "Failed to delete device token");
+    throw new Error(err.message || "Cihaz jetonu silinemedi");
   }
 
   return res.json();

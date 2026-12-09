@@ -18,7 +18,7 @@ interface TagsInputProps {
 export function TagsInput({
   value,
   onChange,
-  placeholder = "Add tags...",
+  placeholder = "Etiket ekle...",
   onSearch,
   getLabel,
   disabled = false,

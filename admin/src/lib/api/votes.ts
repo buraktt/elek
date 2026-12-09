@@ -14,7 +14,7 @@ export async function fetchVotesList(page = 1, pageSize = 20, filters?: VoteList
     body: JSON.stringify({ page, pageSize, filters }),
   });
 
-  if (!res.ok) throw new Error("Failed to fetch votes");
+  if (!res.ok) throw new Error("Cevaplar alınamadı");
 
   return res.json();
 }

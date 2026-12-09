@@ -27,7 +27,7 @@ export const Route = createFileRoute("/admin-user/$adminUserId")({
 });
 
 function formatTimestamp(value?: string): string {
-  return value ? new Date(value).toLocaleString() : "—";
+  return value ? new Date(value).toLocaleString("tr-TR") : "—";
 }
 
 function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
@@ -73,7 +73,7 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
           isActive: accountData.isActive,
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load the admin user");
+        setError(err instanceof Error ? err.message : "Yönetici kullanıcı yüklenemedi");
       } finally {
         setLoading(false);
       }
@@ -110,12 +110,12 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
         grants: updated.grants,
         isActive: updated.isActive,
       });
-      setSuccess("Admin user updated");
+      setSuccess("Yönetici kullanıcı güncellendi");
       if (isSelf) {
         await refreshUser();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update the admin user");
+      setError(err instanceof Error ? err.message : "Yönetici kullanıcı güncellenemedi");
     } finally {
       setSaving(false);
     }
@@ -125,16 +125,16 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
     setError(null);
     setSuccess(null);
     if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters");
+      setError("Parola en az 8 karakter olmalıdır");
       return;
     }
     setResetting(true);
     try {
       await resetAdminUserPassword(adminUserId, newPassword);
       setNewPassword("");
-      setSuccess("Password reset. The account was signed out everywhere.");
+      setSuccess("Parola sıfırlandı. Hesabın tüm oturumları kapatıldı.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to reset the password");
+      setError(err instanceof Error ? err.message : "Parola sıfırlanamadı");
     } finally {
       setResetting(false);
     }
@@ -142,7 +142,9 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
 
   const handleDelete = async () => {
     if (!account) return;
-    if (!window.confirm(`Delete the admin account "${account.email}"? This cannot be undone.`)) {
+    if (
+      !window.confirm(`"${account.email}" yönetici hesabı silinsin mi? Bu işlem geri alınamaz.`)
+    ) {
       return;
     }
     setDeleting(true);
@@ -151,7 +153,7 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
       await deleteAdminUser(adminUserId);
       navigate({ to: "/admin-users" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete the admin user");
+      setError(err instanceof Error ? err.message : "Yönetici kullanıcı silinemedi");
     } finally {
       setDeleting(false);
     }
@@ -160,11 +162,11 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <BackButton to="/admin-users" label="Back to Admin Users" />
+        <BackButton to="/admin-users" label="Yönetici Kullanıcılara Geri Dön" />
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
             <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-            <span className="text-ink-faint">Loading admin user...</span>
+            <span className="text-ink-faint">Yönetici kullanıcı yükleniyor...</span>
           </div>
         </div>
       </div>
@@ -174,33 +176,33 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
   if (account === null) {
     return (
       <div className="space-y-6">
-        <BackButton to="/admin-users" label="Back to Admin Users" />
-        <ErrorCard error={error ?? "Admin user not found"} />
+        <BackButton to="/admin-users" label="Yönetici Kullanıcılara Geri Dön" />
+        <ErrorCard error={error ?? "Yönetici kullanıcı bulunamadı"} />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <BackButton to="/admin-users" label="Back to Admin Users" />
+      <BackButton to="/admin-users" label="Yönetici Kullanıcılara Geri Dön" />
 
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <Heading>{account.name || account.email}</Heading>
-          {isSelf && <Badge variant="accent">you</Badge>}
-          {account.isActive ? <Badge variant="success">Active</Badge> : <Badge>Inactive</Badge>}
+          {isSelf && <Badge variant="accent">siz</Badge>}
+          {account.isActive ? <Badge variant="success">Aktif</Badge> : <Badge>Pasif</Badge>}
         </div>
         <p className="text-ink-soft mt-2">
           {account.email} ·{" "}
-          {account.roles.map((role) => roleLabel(catalog, role)).join(", ") || "no role"}
+          {account.roles.map((role) => roleLabel(catalog, role)).join(", ") || "rol yok"}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Account</CardTitle>
+          <CardTitle>Hesap</CardTitle>
           <CardDescription>
-            Created {formatTimestamp(account.createdAt)} · Updated{" "}
+            Oluşturulma: {formatTimestamp(account.createdAt)} · Güncellenme:{" "}
             {formatTimestamp(account.updatedAt)}
           </CardDescription>
         </CardHeader>
@@ -211,7 +213,7 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Name</label>
+                <label className="block text-sm font-medium text-ink-soft">Ad</label>
                 <Input
                   name="name"
                   value={formData.name}
@@ -220,7 +222,7 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Email</label>
+                <label className="block text-sm font-medium text-ink-soft">E-posta</label>
                 <Input
                   type="email"
                   name="email"
@@ -233,20 +235,20 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
 
             <div className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-surface-muted px-3 py-2.5 text-sm">
               <span className="text-ink-soft">
-                Effective permissions:{" "}
+                Geçerli izinler:{" "}
                 <strong className="text-ink">{permissionSummary(effectivePermissions)}</strong>
               </span>
               <span className="text-ink-faint">
-                {grantedByRoles.length} from roles · {formData.grants.length} granted
+                {grantedByRoles.length} rollerden · {formData.grants.length} verilen
               </span>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-baseline justify-between gap-3">
-                <label className="block text-sm font-medium text-ink-soft">Roles</label>
+                <label className="block text-sm font-medium text-ink-soft">Roller</label>
                 {isSelf && (
                   <span className="text-xs text-ink-faint">
-                    Another admin has to change your roles
+                    Rollerinizi başka bir yönetici değiştirmelidir
                   </span>
                 )}
               </div>
@@ -260,9 +262,10 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
 
             <div className="space-y-3">
               <div className="flex items-baseline justify-between gap-3">
-                <label className="block text-sm font-medium text-ink-soft">Extra permissions</label>
+                <label className="block text-sm font-medium text-ink-soft">Ek izinler</label>
                 <span className="text-xs text-ink-faint">
-                  Added on top of the roles{isSelf ? "; another admin has to change them" : ""}
+                  Rollere ek olarak verilir
+                  {isSelf ? "; bunları başka bir yönetici değiştirmelidir" : ""}
                 </span>
               </div>
               <PermissionCheckboxes
@@ -282,9 +285,9 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
                 onChange={(e) => setFormData((prev) => ({ ...prev, isActive: e.target.checked }))}
                 className="size-4 accent-accent"
               />
-              Active
+              Aktif
               {isSelf && (
-                <span className="text-xs text-ink-faint">You cannot deactivate yourself</span>
+                <span className="text-xs text-ink-faint">Kendinizi pasifleştiremezsiniz</span>
               )}
             </label>
 
@@ -294,12 +297,12 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
                   {saving ? (
                     <>
                       <Loader className="w-4 h-4 animate-spin" />
-                      Saving...
+                      Kaydediliyor...
                     </>
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      Save Changes
+                      Değişiklikleri Kaydet
                     </>
                   )}
                 </Button>
@@ -308,7 +311,7 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
                   variant="outline"
                   onClick={() => navigate({ to: "/admin-users" })}
                 >
-                  Cancel
+                  İptal
                 </Button>
               </div>
             )}
@@ -319,22 +322,22 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
       {!isSelf && canWrite && (
         <Card>
           <CardHeader>
-            <CardTitle>Reset Password</CardTitle>
+            <CardTitle>Parolayı Sıfırla</CardTitle>
             <CardDescription>
-              Sets a new password and signs the account out everywhere. The admin changes their own
-              password from the account page.
+              Yeni bir parola belirler ve hesabın tüm oturumlarını kapatır. Yönetici kendi
+              parolasını hesap sayfasından değiştirir.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {error && !saving && <ErrorCard error={error} />}
             <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-56 flex-1 space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">New password</label>
+                <label className="block text-sm font-medium text-ink-soft">Yeni parola</label>
                 <Input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="At least 8 characters"
+                  placeholder="En az 8 karakter"
                 />
               </div>
               <Button
@@ -349,7 +352,7 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
                 ) : (
                   <KeyRound className="w-4 h-4" />
                 )}
-                Reset Password
+                Parolayı Sıfırla
               </Button>
             </div>
           </CardContent>
@@ -359,10 +362,10 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
       {!isSelf && canWrite && (
         <Card>
           <CardHeader>
-            <CardTitle>Delete Account</CardTitle>
+            <CardTitle>Hesabı Sil</CardTitle>
             <CardDescription>
-              Removes the account and its sessions. The last admin with user management cannot be
-              deleted.
+              Hesabı ve oturumlarını kaldırır. Kullanıcı yönetimi yetkisine sahip son yönetici
+              silinemez.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -378,7 +381,7 @@ function AdminUserEditContent({ adminUserId }: { adminUserId: string }) {
               ) : (
                 <Trash2 className="w-4 h-4" />
               )}
-              Delete Admin User
+              Yönetici Kullanıcıyı Sil
             </Button>
           </CardContent>
         </Card>

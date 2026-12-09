@@ -36,19 +36,19 @@ export function ThemeToggle() {
     }
   };
 
-  const targetModeLabel = (mounted ? isDark : false) ? "light" : "dark";
+  const targetModeLabel = (mounted ? isDark : false) ? "açık" : "koyu";
 
   return (
     <Button
       variant="ghost"
       size="icon"
       onClick={handleToggle}
-      title={`Switch to ${targetModeLabel} mode`}
-      aria-label={`Switch to ${targetModeLabel} mode`}
+      title={`${targetModeLabel} moda geç`}
+      aria-label={`${targetModeLabel} moda geç`}
     >
       <Sun className="size-4 dark:hidden" />
       <Moon className="hidden size-4 dark:block" />
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">Temayı değiştir</span>
     </Button>
   );
 }

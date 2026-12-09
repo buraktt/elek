@@ -129,7 +129,7 @@ function IdentitiesContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load identities";
+        const errorMessage = err instanceof Error ? err.message : "Kimlikler yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching identities:", err);
       } finally {
@@ -260,8 +260,10 @@ function IdentitiesContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <Heading className="mb-2">Identities Management</Heading>
-        <p className="text-ink-soft">Manage user identities and authentication providers</p>
+        <Heading className="mb-2">Kimlik Yönetimi</Heading>
+        <p className="text-ink-soft">
+          Kullanıcı kimliklerini ve kimlik doğrulama sağlayıcılarını yönetin
+        </p>
       </div>
 
       {/* Filter Bar */}
@@ -275,7 +277,7 @@ function IdentitiesContent() {
         onUserChange={handleUserChange}
         onUserSearch={handleUserSearch}
         getUserLabel={getUserLabel}
-        searchPlaceholder="Search by identity or provider..."
+        searchPlaceholder="Kimliğe veya sağlayıcıya göre ara..."
         onClearFilters={handleClearFilters}
       />
 
@@ -285,22 +287,20 @@ function IdentitiesContent() {
       {/* Identities Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Identities List</CardTitle>
-          <CardDescription>
-            {total} identit{total !== 1 ? "ies" : "y"} found
-          </CardDescription>
+          <CardTitle>Kimlik Listesi</CardTitle>
+          <CardDescription>{total} kimlik bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading identities...</span>
+                <span className="text-ink-faint">Kimlikler yükleniyor...</span>
               </div>
             </div>
           ) : identities.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No identities found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan kimlik bulunamadı</p>
             </div>
           ) : (
             <>
@@ -308,11 +308,11 @@ function IdentitiesContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Provider</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Identity</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">User ID</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Created</th>
-                      <th className="text-right py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Sağlayıcı</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Kimlik</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Kullanıcı ID</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Oluşturulma</th>
+                      <th className="text-right py-3 px-4 font-semibold text-ink">İşlemler</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -340,13 +340,13 @@ function IdentitiesContent() {
                           )}
                         </td>
                         <td className="py-3 px-4 text-ink-soft">
-                          {new Date(identity.createdAt).toLocaleDateString()}
+                          {new Date(identity.createdAt).toLocaleDateString("tr-TR")}
                         </td>
                         <td className="py-3 px-4 text-right">
                           {can(PERMISSION.identitiesWrite) ? (
                             <EditButton
                               to={`/identity/${identity._id}`}
-                              aria-label={`Edit identity ${identity.identity}`}
+                              aria-label={`${identity.identity} kimliğini düzenle`}
                             />
                           ) : (
                             <span className="text-ink-faint">—</span>

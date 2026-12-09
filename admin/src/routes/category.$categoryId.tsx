@@ -54,7 +54,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           isActive: categoryData.isActive,
         });
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load category";
+        const errorMessage = err instanceof Error ? err.message : "Kategori yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching category:", err);
       } finally {
@@ -67,7 +67,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 
   const handleSave = async () => {
     if (!formData.label?.trim()) {
-      setError("Category label is required");
+      setError("Kategori etiketi zorunludur");
       return;
     }
 
@@ -78,9 +78,9 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     try {
       const updatedCategory = await updateCategory(categoryId, formData);
       setCategory(updatedCategory);
-      setSuccess("Category updated successfully");
+      setSuccess("Kategori başarıyla güncellendi");
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to update category";
+      const errorMessage = err instanceof Error ? err.message : "Kategori güncellenemedi";
       setError(errorMessage);
       console.error("Error updating category:", err);
     } finally {
@@ -92,7 +92,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     if (!category) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to delete the category "${category.label}"? This action cannot be undone.`,
+      `"${category.label}" kategorisini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`,
     );
 
     if (!confirmed) return;
@@ -105,7 +105,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
       await deleteCategory(categoryId);
       navigate({ to: "/categories" });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to delete category";
+      const errorMessage = err instanceof Error ? err.message : "Kategori silinemedi";
       setError(errorMessage);
       console.error("Error deleting category:", err);
     } finally {
@@ -128,7 +128,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex items-center gap-3">
           <Loader className="w-6 h-6 animate-spin text-accent-ink" />
-          <span className="text-ink-faint">Loading category...</span>
+          <span className="text-ink-faint">Kategori yükleniyor...</span>
         </div>
       </div>
     );
@@ -138,8 +138,8 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-ink mb-2">Category Not Found</h2>
-          <p className="text-ink-soft">The category you're looking for doesn't exist.</p>
+          <h2 className="text-xl font-semibold text-ink mb-2">Kategori Bulunamadı</h2>
+          <p className="text-ink-soft">Aradığınız kategori mevcut değil.</p>
         </div>
       </div>
     );
@@ -149,7 +149,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/categories" label="Back to Categories" />
+        <BackButton to="/categories" label="Kategorilere Geri Dön" />
 
         {canWrite && (
           <Button
@@ -162,12 +162,12 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
             {saving ? (
               <>
                 <Loader className="w-4 h-4 animate-spin" />
-                Deleting...
+                Siliniyor...
               </>
             ) : (
               <>
                 <Trash className="w-4 h-4" />
-                Delete
+                Sil
               </>
             )}
           </Button>
@@ -176,48 +176,52 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 
       {/* Title */}
       <div>
-        <Heading>Edit Category</Heading>
-        <p className="text-ink-soft mt-2">Category ID: {category._id}</p>
+        <Heading>Kategoriyi Düzenle</Heading>
+        <p className="text-ink-soft mt-2">Kategori ID: {category._id}</p>
       </div>
 
       {/* Edit Form */}
       <Card>
         <CardHeader>
-          <CardTitle>Category Details</CardTitle>
-          <CardDescription>Modify the category information below</CardDescription>
+          <CardTitle>Kategori Detayları</CardTitle>
+          <CardDescription>Kategori bilgilerini aşağıdan düzenleyin</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Timestamps */}
           <div className="border-t border-line pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-ink-soft font-medium">Created At</p>
-                <p className="text-ink mt-1">{new Date(category.createdAt).toLocaleString()}</p>
+                <p className="text-ink-soft font-medium">Oluşturulma Zamanı</p>
+                <p className="text-ink mt-1">
+                  {new Date(category.createdAt).toLocaleString("tr-TR")}
+                </p>
               </div>
               <div>
-                <p className="text-ink-soft font-medium">Last Updated</p>
-                <p className="text-ink mt-1">{new Date(category.updatedAt).toLocaleString()}</p>
+                <p className="text-ink-soft font-medium">Son Güncelleme</p>
+                <p className="text-ink mt-1">
+                  {new Date(category.updatedAt).toLocaleString("tr-TR")}
+                </p>
               </div>
             </div>
           </div>
 
           {/* Form Divider */}
           <div className="border-t border-line pt-6">
-            <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Statistics</h3>
+            <h3 className="text-sm font-semibold text-ink mb-4">Salt Okunur İstatistikler</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-3 rounded-lg bg-surface-muted">
-                <p className="text-xs text-ink-soft font-medium">Questions</p>
+                <p className="text-xs text-ink-soft font-medium">Sorular</p>
                 <p className="text-lg font-bold text-ink">{category.questions}</p>
               </div>
 
               <div className="p-3 rounded-lg bg-surface-muted">
-                <p className="text-xs text-ink-soft font-medium">Votes</p>
+                <p className="text-xs text-ink-soft font-medium">Cevaplar</p>
                 <p className="text-lg font-bold text-ink">{category.votes}</p>
               </div>
 
               <div className="p-3 rounded-lg bg-surface-muted">
-                <p className="text-xs text-ink-soft font-medium">Skips</p>
+                <p className="text-xs text-ink-soft font-medium">Ötelemeler</p>
                 <p className="text-lg font-bold text-ink">{category.skips}</p>
               </div>
             </div>
@@ -227,13 +231,13 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Label */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-ink-soft">Label *</label>
+              <label className="block text-sm font-medium text-ink-soft">Etiket *</label>
               <Input
                 type="text"
                 name="label"
                 value={formData.label || ""}
                 onChange={handleInputChange}
-                placeholder="Enter category label"
+                placeholder="Kategori etiketini girin"
                 disabled={!canWrite}
                 className="bg-surface"
               />
@@ -241,7 +245,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
 
             {/* Status */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-ink-soft">Active Status</label>
+              <label className="block text-sm font-medium text-ink-soft">Aktif Durumu</label>
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
@@ -252,7 +256,7 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
                   className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                 />
                 <label htmlFor="isActive" className="text-sm text-ink">
-                  Active
+                  Aktif
                 </label>
               </div>
             </div>
@@ -271,12 +275,12 @@ function CategoryEditContent({ categoryId }: { categoryId: string }) {
                 {saving ? (
                   <>
                     <Loader className="w-4 h-4 animate-spin" />
-                    Saving...
+                    Kaydediliyor...
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4 mr-2" />
-                    Save Changes
+                    Değişiklikleri Kaydet
                   </>
                 )}
               </Button>

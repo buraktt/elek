@@ -112,7 +112,7 @@ function UsersContent() {
         setTotal(response.total);
         setTotalPages(response.totalPages);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load users";
+        const errorMessage = err instanceof Error ? err.message : "Kullanıcılar yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching users:", err);
       } finally {
@@ -213,8 +213,8 @@ function UsersContent() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <Heading className="mb-2">Users Management</Heading>
-        <p className="text-ink-soft">Manage and view all users in the system</p>
+        <Heading className="mb-2">Kullanıcı Yönetimi</Heading>
+        <p className="text-ink-soft">Sistemdeki tüm kullanıcıları yönetin ve görüntüleyin</p>
       </div>
 
       {/* Filter Bar */}
@@ -235,22 +235,20 @@ function UsersContent() {
       {/* Users Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Users List</CardTitle>
-          <CardDescription>
-            {total} user{total !== 1 ? "s" : ""} found
-          </CardDescription>
+          <CardTitle>Kullanıcı Listesi</CardTitle>
+          <CardDescription>{total} kullanıcı bulundu</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading users...</span>
+                <span className="text-ink-faint">Kullanıcılar yükleniyor...</span>
               </div>
             </div>
           ) : users.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-ink-soft">No users found matching your criteria</p>
+              <p className="text-ink-soft">Kriterlerinize uyan kullanıcı bulunamadı</p>
             </div>
           ) : (
             <>
@@ -258,13 +256,11 @@ function UsersContent() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="text-left py-3 px-4 font-semibold text-ink">
-                        Profile Picture
-                      </th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Name</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Roles</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Status</th>
-                      <th className="text-left py-3 px-4 font-semibold text-ink">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Profil Resmi</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Ad</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Roller</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">Durum</th>
+                      <th className="text-left py-3 px-4 font-semibold text-ink">İşlemler</th>
                       {/* <th className="text-left py-3 px-4 font-semibold text-ink">
                         Created
                       </th> */}
@@ -281,7 +277,7 @@ function UsersContent() {
                             <img
                               src={getProfileImageUrl(user.profileImage, true)}
                               onError={fallbackToFullImage(user.profileImage)}
-                              alt={`${user.name}'s profile`}
+                              alt={`${user.name} profili`}
                               className="w-10 h-10 rounded-full object-cover"
                             />
                           ) : (
@@ -300,15 +296,15 @@ function UsersContent() {
                             {user.roles.length > 0 ? (
                               user.roles.map((r) => <Badge key={r}>{r}</Badge>)
                             ) : (
-                              <span className="text-ink-soft text-xs">No roles</span>
+                              <span className="text-ink-soft text-xs">Rol yok</span>
                             )}
                           </div>
                         </td>
                         <td className="py-3 px-4">
                           {user.isActive ? (
-                            <Badge variant="success">Active</Badge>
+                            <Badge variant="success">Aktif</Badge>
                           ) : (
-                            <Badge>Inactive</Badge>
+                            <Badge>Pasif</Badge>
                           )}
                         </td>
                         <td className="py-3 px-4">

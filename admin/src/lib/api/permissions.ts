@@ -22,6 +22,6 @@ export interface PermissionCatalog {
 
 export async function fetchPermissionCatalog(): Promise<PermissionCatalog> {
   const res = await fetchWithAuth("/api/permissions");
-  if (!res.ok) throw new Error("Failed to fetch the permission catalog");
+  if (!res.ok) throw new Error("İzin kataloğu alınamadı");
   return res.json();
 }

@@ -52,7 +52,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
           parent: followingData.parent,
         });
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load following";
+        const errorMessage = err instanceof Error ? err.message : "Takip yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching following:", err);
       } finally {
@@ -66,15 +66,15 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.user?.trim()) {
-      setError("User is required");
+      setError("Kullanıcı gereklidir");
       return;
     }
     if (!formData.type) {
-      setError("Type is required");
+      setError("Tür gereklidir");
       return;
     }
     if (!formData.parent?.trim()) {
-      setError("Parent is required");
+      setError("Üst öğe gereklidir");
       return;
     }
 
@@ -85,9 +85,9 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
     try {
       const updatedFollowing = await updateFollowing(followingId, formData);
       setFollowing(updatedFollowing);
-      setSuccess("Following updated successfully");
+      setSuccess("Takip başarıyla güncellendi");
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to update following";
+      const errorMessage = err instanceof Error ? err.message : "Takip güncellenemedi";
       setError(errorMessage);
       console.error("Error updating following:", err);
     } finally {
@@ -104,7 +104,7 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex items-center gap-3">
           <Loader className="w-6 h-6 animate-spin text-accent-ink" />
-          <span className="text-ink-faint">Loading following...</span>
+          <span className="text-ink-faint">Takip yükleniyor...</span>
         </div>
       </div>
     );
@@ -122,13 +122,13 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/followings" label="Back to Followings" />
+        <BackButton to="/followings" label="Takiplere Geri Dön" />
       </div>
 
       {/* Title */}
       <div>
-        <Heading>Edit Following</Heading>
-        <p className="text-ink-soft mt-2">Following ID: {followingId}</p>
+        <Heading>Takibi Düzenle</Heading>
+        <p className="text-ink-soft mt-2">Takip ID: {followingId}</p>
       </div>
 
       {/* Success/Error Messages */}
@@ -138,19 +138,19 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
       {/* Following Form */}
       <Card>
         <CardHeader>
-          <CardTitle>Following Details</CardTitle>
-          <CardDescription>Edit the following relationship</CardDescription>
+          <CardTitle>Takip Ayrıntıları</CardTitle>
+          <CardDescription>Takip ilişkisini düzenleyin</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Timestamps */}
             <div className="border-t border-line pt-6">
-              <h3 className="text-sm font-semibold text-ink mb-4">Timestamps</h3>
+              <h3 className="text-sm font-semibold text-ink mb-4">Zaman Damgaları</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-ink-soft font-medium">Created At</p>
+                  <p className="text-ink-soft font-medium">Oluşturulma Tarihi</p>
                   <p className="text-ink mt-1">
-                    {following ? new Date(following.createdAt).toLocaleString() : ""}
+                    {following ? new Date(following.createdAt).toLocaleString("tr-TR") : ""}
                   </p>
                 </div>
               </div>
@@ -160,36 +160,36 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
             <div className="grid grid-cols-1 gap-6">
               {/* User */}
               <div>
-                <label className="block text-sm font-medium text-ink mb-2">User</label>
+                <label className="block text-sm font-medium text-ink mb-2">Kullanıcı</label>
                 <Input
                   value={formData.user || ""}
                   onChange={(e) => handleInputChange("user", e.target.value)}
-                  placeholder="Enter user ID..."
+                  placeholder="Kullanıcı ID girin..."
                   disabled={!canWrite}
                 />
               </div>
 
               {/* Type */}
               <div>
-                <label className="block text-sm font-medium text-ink mb-2">Type</label>
+                <label className="block text-sm font-medium text-ink mb-2">Tür</label>
                 <Select
                   value={formData.type || ""}
                   onChange={(e) => handleInputChange("type", e.target.value)}
                   disabled={!canWrite}
                 >
-                  <option value="">Select type...</option>
-                  <option value="question">Question</option>
-                  <option value="user">User</option>
+                  <option value="">Tür seçin...</option>
+                  <option value="question">Soru</option>
+                  <option value="user">Kullanıcı</option>
                 </Select>
               </div>
 
               {/* Parent */}
               <div>
-                <label className="block text-sm font-medium text-ink mb-2">Parent</label>
+                <label className="block text-sm font-medium text-ink mb-2">Üst Öğe</label>
                 <Input
                   value={formData.parent || ""}
                   onChange={(e) => handleInputChange("parent", e.target.value)}
-                  placeholder="Enter parent ID..."
+                  placeholder="Üst öğe ID girin..."
                   disabled={!canWrite}
                 />
               </div>
@@ -204,14 +204,14 @@ function FollowingEditContent({ followingId }: { followingId: string }) {
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
-                  {saving ? "Saving..." : "Save Changes"}
+                  {saving ? "Kaydediliyor..." : "Değişiklikleri Kaydet"}
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => navigate({ to: "/followings" })}
                 >
-                  Cancel
+                  İptal
                 </Button>
               </div>
             )}

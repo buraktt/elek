@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || "Login failed");
+        throw new Error(errorData.error || "Giriş başarısız");
       }
 
       const data = await response.json();
@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem("current_user", JSON.stringify(data.user));
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Login failed";
+      const message = err instanceof Error ? err.message : "Giriş başarısız";
       setError(message);
       throw err;
     } finally {
@@ -131,7 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem("current_user");
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Logout failed";
+      const message = err instanceof Error ? err.message : "Çıkış başarısız";
       setError(message);
       console.error("Logout error:", err);
     } finally {

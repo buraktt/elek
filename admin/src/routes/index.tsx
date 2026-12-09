@@ -27,12 +27,12 @@ function App() {
         const response = await fetchWithAuth("/api/statistics");
         if (!response.ok) {
           const errorData = await response.json();
-          throw new Error(errorData.error || "Failed to fetch statistics");
+          throw new Error(errorData.error || "İstatistikler alınamadı");
         }
         const data = await response.json();
         setStatistics(data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "An error occurred");
+        setError(err instanceof Error ? err.message : "Bir hata oluştu");
       } finally {
         setLoading(false);
       }
@@ -44,21 +44,21 @@ function App() {
   const stats = [
     {
       icon: Users,
-      label: "Active users",
+      label: "Aktif kullanıcılar",
       value: statistics?.activeUsers,
-      description: "Total active users in the system",
+      description: "Sistemdeki toplam aktif kullanıcı",
     },
     {
       icon: HelpCircle,
-      label: "Active questions",
+      label: "Aktif sorular",
       value: statistics?.activeQuestions,
-      description: "Total active questions available",
+      description: "Mevcut toplam aktif soru",
     },
     {
       icon: UserPlus,
-      label: "New users",
+      label: "Yeni kullanıcılar",
       value: statistics?.usersCreatedLastWeek,
-      description: "Users created in the past 7 days",
+      description: "Son 7 günde oluşturulan kullanıcılar",
     },
   ];
 
@@ -67,7 +67,7 @@ function App() {
       <div className="min-h-screen p-6">
         <header className="mb-6">
           <Heading>elek admin</Heading>
-          <p className="mt-1 text-sm text-ink-soft">Overview of the elek platform</p>
+          <p className="mt-1 text-sm text-ink-soft">elek platformuna genel bakış</p>
         </header>
 
         {error && <ErrorCard error={error} className="mb-6" />}
@@ -84,7 +84,7 @@ function App() {
                   <Loader2 className="size-5 animate-spin text-ink-faint" />
                 ) : (
                   <span className="text-3xl font-semibold tabular-nums text-ink">
-                    {(stat.value ?? 0).toLocaleString()}
+                    {(stat.value ?? 0).toLocaleString("tr-TR")}
                   </span>
                 )}
               </div>

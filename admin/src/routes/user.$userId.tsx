@@ -69,7 +69,7 @@ function UserEditContent({ userId }: { userId: string }) {
           isProfileImageSafe: userData.isProfileImageSafe,
         });
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load user";
+        const errorMessage = err instanceof Error ? err.message : "Kullanıcı yüklenemedi";
         setError(errorMessage);
         console.error("Error fetching user:", err);
       } finally {
@@ -117,13 +117,13 @@ function UserEditContent({ userId }: { userId: string }) {
 
       const updatedUser = await updateUser(userId, dataToUpdate);
       setUser(updatedUser);
-      setSuccess("User updated successfully!");
+      setSuccess("Kullanıcı başarıyla güncellendi!");
 
       setTimeout(() => {
         setSuccess(null);
       }, 3000);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to update user";
+      const errorMessage = err instanceof Error ? err.message : "Kullanıcı güncellenemedi";
       setError(errorMessage);
       console.error("Error updating user:", err);
     } finally {
@@ -134,7 +134,7 @@ function UserEditContent({ userId }: { userId: string }) {
   const handleDelete = async () => {
     if (
       !window.confirm(
-        `Delete user "${user?.name || userId}" and all of their data (identities, votes, comments, sessions, devices)? This cannot be undone.`,
+        `"${user?.name || userId}" kullanıcısı ve tüm verileri (kimlikler, cevaplar, yorumlar, oturumlar, cihazlar) silinsin mi? Bu işlem geri alınamaz.`,
       )
     ) {
       return;
@@ -146,7 +146,7 @@ function UserEditContent({ userId }: { userId: string }) {
       await deleteUser(userId);
       navigate({ to: "/users" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete user");
+      setError(err instanceof Error ? err.message : "Kullanıcı silinemedi");
       console.error("Error deleting user:", err);
     } finally {
       setDeleting(false);
@@ -156,12 +156,12 @@ function UserEditContent({ userId }: { userId: string }) {
   if (loading) {
     return (
       <div className="space-y-6">
-        <BackButton to="/users" label="Back to Users" />
+        <BackButton to="/users" label="Kullanıcılara Geri Dön" />
 
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-3">
             <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-            <span className="text-ink-faint">Loading user...</span>
+            <span className="text-ink-faint">Kullanıcı yükleniyor...</span>
           </div>
         </div>
       </div>
@@ -171,7 +171,7 @@ function UserEditContent({ userId }: { userId: string }) {
   if (error && !user) {
     return (
       <div className="space-y-6">
-        <BackButton to="/users" label="Back to Users" />
+        <BackButton to="/users" label="Kullanıcılara Geri Dön" />
 
         <ErrorCard error={error} />
       </div>
@@ -181,9 +181,9 @@ function UserEditContent({ userId }: { userId: string }) {
   if (!user) {
     return (
       <div className="space-y-6">
-        <BackButton to="/users" label="Back to Users" />
+        <BackButton to="/users" label="Kullanıcılara Geri Dön" />
 
-        <ErrorCard error="User not found" />
+        <ErrorCard error="Kullanıcı bulunamadı" />
       </div>
     );
   }
@@ -192,13 +192,13 @@ function UserEditContent({ userId }: { userId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <BackButton to="/users" label="Back to Users" />
+        <BackButton to="/users" label="Kullanıcılara Geri Dön" />
       </div>
 
       {/* Title */}
       <div>
-        <Heading>Edit User</Heading>
-        <p className="text-ink-soft mt-2">User ID: {userId}</p>
+        <Heading>Kullanıcıyı Düzenle</Heading>
+        <p className="text-ink-soft mt-2">Kullanıcı ID: {userId}</p>
       </div>
 
       {/* Edit Form */}
@@ -206,9 +206,9 @@ function UserEditContent({ userId }: { userId: string }) {
         <CardHeader>
           <div className="flex justify-between items-start">
             <div className="flex flex-col">
-              <CardTitle>User Information</CardTitle>
+              <CardTitle>Kullanıcı Bilgileri</CardTitle>
               <CardDescription>
-                Edit basic user information. Some fields are read-only.
+                Temel kullanıcı bilgilerini düzenleyin. Bazı alanlar salt okunurdur.
               </CardDescription>
             </div>
             {user.profileImage && (
@@ -221,7 +221,7 @@ function UserEditContent({ userId }: { userId: string }) {
                 <img
                   src={getProfileImageUrl(user.profileImage, true)}
                   onError={fallbackToFullImage(user.profileImage)}
-                  alt="Profile"
+                  alt="Profil"
                   className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition-opacity"
                 />
               </a>
@@ -234,37 +234,41 @@ function UserEditContent({ userId }: { userId: string }) {
             <div className="border-t border-line pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-ink-soft font-medium">Created At</p>
-                  <p className="text-ink mt-1">{new Date(user.createdAt).toLocaleString()}</p>
+                  <p className="text-ink-soft font-medium">Oluşturulma Tarihi</p>
+                  <p className="text-ink mt-1">
+                    {new Date(user.createdAt).toLocaleString("tr-TR")}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-ink-soft font-medium">Last Updated</p>
-                  <p className="text-ink mt-1">{new Date(user.updatedAt).toLocaleString()}</p>
+                  <p className="text-ink-soft font-medium">Son Güncelleme</p>
+                  <p className="text-ink mt-1">
+                    {new Date(user.updatedAt).toLocaleString("tr-TR")}
+                  </p>
                 </div>
               </div>
             </div>
             {/* Form Divider */}
             <div className="border-t border-line pt-6">
-              <h3 className="text-sm font-semibold text-ink mb-4">Read-Only Statistics</h3>
+              <h3 className="text-sm font-semibold text-ink mb-4">Salt Okunur İstatistikler</h3>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Votes</p>
+                  <p className="text-xs text-ink-soft font-medium">Cevaplar</p>
                   <p className="text-lg font-bold text-ink">{user.votes}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Skips</p>
+                  <p className="text-xs text-ink-soft font-medium">Ötelemeler</p>
                   <p className="text-lg font-bold text-ink">{user.skips}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Likes</p>
+                  <p className="text-xs text-ink-soft font-medium">Beğeniler</p>
                   <p className="text-lg font-bold text-ink">{user.likes}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-surface-muted">
-                  <p className="text-xs text-ink-soft font-medium">Dislikes</p>
+                  <p className="text-xs text-ink-soft font-medium">Beğenmeme</p>
                   <p className="text-lg font-bold text-ink">{user.dislikes}</p>
                 </div>
               </div>
@@ -274,13 +278,13 @@ function UserEditContent({ userId }: { userId: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Name */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Name</label>
+                <label className="block text-sm font-medium text-ink-soft">Ad</label>
                 <Input
                   type="text"
                   name="name"
                   value={formData.name || ""}
                   onChange={handleInputChange}
-                  placeholder="Enter user name"
+                  placeholder="Kullanıcı adını girin"
                   disabled={!canWrite}
                   className="bg-surface"
                 />
@@ -288,7 +292,7 @@ function UserEditContent({ userId }: { userId: string }) {
 
               {/* Birthdate */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Birthdate</label>
+                <label className="block text-sm font-medium text-ink-soft">Doğum Tarihi</label>
                 <Input
                   type="date"
                   name="birthdate"
@@ -301,7 +305,7 @@ function UserEditContent({ userId }: { userId: string }) {
 
               {/* isActive Status */}
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-ink-soft">Active Status</label>
+                <label className="block text-sm font-medium text-ink-soft">Aktiflik Durumu</label>
                 <div className="flex items-center gap-3">
                   <input
                     type="checkbox"
@@ -313,7 +317,7 @@ function UserEditContent({ userId }: { userId: string }) {
                     className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                   />
                   <label htmlFor="isActive" className="text-sm text-ink">
-                    Active
+                    Aktif
                   </label>
                 </div>
               </div>
@@ -321,7 +325,7 @@ function UserEditContent({ userId }: { userId: string }) {
               {/* Profile Image Safe */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-ink-soft">
-                  Profile Image Safety
+                  Profil Resmi Güvenliği
                 </label>
                 <div className="flex items-center gap-3">
                   <input
@@ -334,7 +338,7 @@ function UserEditContent({ userId }: { userId: string }) {
                     className="w-4 h-4 text-accent-ink bg-surface-muted border-line rounded"
                   />
                   <label htmlFor="isProfileImageSafe" className="text-sm text-ink">
-                    Safe
+                    Güvenli
                   </label>
                 </div>
               </div>
@@ -353,12 +357,12 @@ function UserEditContent({ userId }: { userId: string }) {
                   {saving ? (
                     <>
                       <Loader className="w-4 h-4 animate-spin" />
-                      Saving...
+                      Kaydediliyor...
                     </>
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      Save Changes
+                      Değişiklikleri Kaydet
                     </>
                   )}
                 </Button>
@@ -369,7 +373,7 @@ function UserEditContent({ userId }: { userId: string }) {
                   className="flex items-center gap-2"
                 >
                   <XCircle className="w-4 h-4" />
-                  Cancel
+                  İptal
                 </Button>
               </div>
             )}
@@ -380,20 +384,22 @@ function UserEditContent({ userId }: { userId: string }) {
       {/* Identities Section */}
       <Card>
         <CardHeader>
-          <CardTitle>User Identities</CardTitle>
-          <CardDescription>Authentication identities linked to this user account.</CardDescription>
+          <CardTitle>Kullanıcı Kimlikleri</CardTitle>
+          <CardDescription>
+            Bu kullanıcı hesabına bağlı kimlik doğrulama kimlikleri.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {identitiesLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="flex items-center gap-3">
                 <Loader className="w-5 h-5 animate-spin text-accent-ink" />
-                <span className="text-ink-faint">Loading identities...</span>
+                <span className="text-ink-faint">Kimlikler yükleniyor...</span>
               </div>
             </div>
           ) : identities.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-ink-soft">No identities found for this user.</p>
+              <p className="text-ink-soft">Bu kullanıcı için kimlik bulunamadı.</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -402,25 +408,23 @@ function UserEditContent({ userId }: { userId: string }) {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-sm font-medium text-ink-soft">Provider:</span>
+                        <span className="text-sm font-medium text-ink-soft">Sağlayıcı:</span>
                         <Badge variant="accent">{identity.provider}</Badge>
                       </div>
                       <div className="mb-2">
-                        <span className="text-sm font-medium text-ink-soft">Identity:</span>
+                        <span className="text-sm font-medium text-ink-soft">Kimlik:</span>
                         <span className="ml-2 text-ink">{identity.identity}</span>
                       </div>
                       {identity.data && (
                         <div className="mb-2">
-                          <span className="text-sm font-medium text-ink-soft">
-                            Additional Data:
-                          </span>
+                          <span className="text-sm font-medium text-ink-soft">Ek Veri:</span>
                           <pre className="mt-1 text-xs text-ink-soft bg-surface-muted p-2 rounded overflow-x-auto">
                             {JSON.stringify(identity.data, null, 2)}
                           </pre>
                         </div>
                       )}
                       <div className="text-xs text-ink-soft">
-                        Created: {new Date(identity.createdAt).toLocaleString()}
+                        Oluşturulma: {new Date(identity.createdAt).toLocaleString("tr-TR")}
                       </div>
                     </div>
                   </div>
@@ -434,11 +438,11 @@ function UserEditContent({ userId }: { userId: string }) {
       {canDelete && (
         <Card>
           <CardHeader>
-            <CardTitle>Delete User</CardTitle>
+            <CardTitle>Kullanıcıyı Sil</CardTitle>
             <CardDescription>
-              Permanently removes the user with their identities, votes, comments, reactions,
-              followings, devices and sessions. Uploaded images stay in storage. This cannot be
-              undone.
+              Kullanıcıyı; kimlikleri, cevapları, yorumları, tepkileri, takipleri, cihazları ve
+              oturumlarıyla birlikte kalıcı olarak siler. Yüklenen resimler depolamada kalır. Bu
+              işlem geri alınamaz.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -454,7 +458,7 @@ function UserEditContent({ userId }: { userId: string }) {
               ) : (
                 <Trash2 className="w-4 h-4" />
               )}
-              Delete User
+              Kullanıcıyı Sil
             </Button>
           </CardContent>
         </Card>

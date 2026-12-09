@@ -126,9 +126,9 @@ export function PermissionCheckboxes({
                 description={`${permission.key} — ${permission.description}`}
                 badge={
                   grantedByRoles.includes(permission.key)
-                    ? "from role"
+                    ? "rolden"
                     : selected.includes(permission.key)
-                      ? "granted"
+                      ? "verildi"
                       : undefined
                 }
               />

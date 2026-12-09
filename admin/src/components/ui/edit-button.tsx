@@ -9,7 +9,7 @@ interface EditButtonProps {
   className?: string;
 }
 
-export function EditButton({ to, text = "Edit", className }: EditButtonProps) {
+export function EditButton({ to, text = "Düzenle", className }: EditButtonProps) {
   const navigate = useNavigate();
 
   return (

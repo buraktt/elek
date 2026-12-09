@@ -8,9 +8,9 @@
     <string name="questions_not_voted">bu soruyu yanitlamadin</string>
     <string name="questions_answer_button">yanitla</string>
     <string name="questions_asked_by">Sorulayan</string>
-    <string name="questions_stat_votes">Votes</string>
-    <string name="questions_stat_skips">Skips</string>
-    <string name="questions_stat_comments">Comments</string>
+    <string name="questions_stat_votes">cevaplar</string>
+    <string name="questions_stat_skips">ötelemeler</string>
+    <string name="questions_stat_comments">yorumlar</string>
     <string name="questions_my_votes">yanıtlarım</string>
     <string name="questions_my_voted_title">yanıtlarım</string>
     <string name="questions_followed_title">takipteki sorular</string>

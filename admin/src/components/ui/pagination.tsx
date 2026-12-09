@@ -71,7 +71,7 @@ export function Pagination({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="text-sm text-ink-soft">
-          Showing {startItem} to {endItem} of {totalItems} results
+          {totalItems} sonuçtan {startItem}–{endItem} arası gösteriliyor
         </div>
 
         <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ export function Pagination({
             size="icon"
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
-            title="First page"
+            title="İlk sayfa"
           >
             <ChevronsLeft className="w-4 h-4" />
           </Button>
@@ -90,7 +90,7 @@ export function Pagination({
             size="icon"
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            title="Previous page"
+            title="Önceki sayfa"
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
@@ -115,7 +115,7 @@ export function Pagination({
             size="icon"
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            title="Next page"
+            title="Sonraki sayfa"
           >
             <ChevronRight className="w-4 h-4" />
           </Button>
@@ -125,7 +125,7 @@ export function Pagination({
             size="icon"
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
-            title="Last page"
+            title="Son sayfa"
           >
             <ChevronsRight className="w-4 h-4" />
           </Button>

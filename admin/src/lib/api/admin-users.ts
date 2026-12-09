@@ -55,13 +55,13 @@ export async function fetchAdminUsers(
   }
 
   const res = await fetchWithAuth(`/api/admin-users?${params.toString()}`);
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed to fetch admin users"));
+  if (!res.ok) throw new Error(await errorMessage(res, "Yönetici kullanıcılar alınamadı"));
   return res.json();
 }
 
 export async function fetchAdminUser(adminUserId: string): Promise<AdminUserListItem> {
   const res = await fetchWithAuth(`/api/admin-users/${adminUserId}`);
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed to fetch the admin user"));
+  if (!res.ok) throw new Error(await errorMessage(res, "Yönetici kullanıcı alınamadı"));
   return res.json();
 }
 
@@ -73,7 +73,7 @@ export async function createAdminUser(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed to create the admin user"));
+  if (!res.ok) throw new Error(await errorMessage(res, "Yönetici kullanıcı oluşturulamadı"));
   return res.json();
 }
 
@@ -86,7 +86,7 @@ export async function updateAdminUser(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed to update the admin user"));
+  if (!res.ok) throw new Error(await errorMessage(res, "Yönetici kullanıcı güncellenemedi"));
   return res.json();
 }
 
@@ -96,10 +96,10 @@ export async function resetAdminUserPassword(adminUserId: string, password: stri
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ password }),
   });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed to reset the password"));
+  if (!res.ok) throw new Error(await errorMessage(res, "Parola sıfırlanamadı"));
 }
 
 export async function deleteAdminUser(adminUserId: string): Promise<void> {
   const res = await fetchWithAuth(`/api/admin-users/${adminUserId}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(await errorMessage(res, "Failed to delete the admin user"));
+  if (!res.ok) throw new Error(await errorMessage(res, "Yönetici kullanıcı silinemedi"));
 }
