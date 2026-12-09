@@ -528,6 +528,7 @@ describe("GET /user/{id}", () => {
       likes: 0,
       dislikes: 0,
       votes: 0,
+      badges: 0,
       isFollowing: false,
     });
   });
@@ -558,6 +559,7 @@ describe("GET /user/{id}", () => {
     world.insert("votes", { id: "v2", user_id: anna, question_id: "q2", choice_id: "c2", created_at: Date.now() });
     world.insert("votes", { id: "v3", user_id: bruno, question_id: "q1", choice_id: "c1", created_at: Date.now() });
     world.insert("votes", { id: "v4", user_id: bruno, question_id: "q2", choice_id: "c9", created_at: Date.now() });
+    world.insert("badges", { id: "b1", user_id: bruno, badge: "origamici", meta: "{}", created_at: Date.now(), expires_at: null });
 
     const answer = await app.call("GET", `/user/${bruno}`, { userId: anna });
     assert.equal(answer.status, 200);
@@ -566,6 +568,7 @@ describe("GET /user/{id}", () => {
     assert.equal(body.chatId, "chat-1");
     assert.equal(body.similarity, 50);
     assert.equal(body.votes, 2, "the two questions Bruno answered");
+    assert.equal(body.badges, 1);
   });
 
   it("hides a blocked user behind the same 404", async () => {

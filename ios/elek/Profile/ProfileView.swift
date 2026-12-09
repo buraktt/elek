@@ -35,10 +35,6 @@ struct ProfileView: View {
 
                         statsCard(profile)
 
-                        NavigationLink(destination: BadgesScreen(userId: userId)) {
-                            RaisedButtonLabel(title: LocalizedStrings.Profile.viewBadges, backgroundColor: ElekColor.pink)
-                        }
-
                         RaisedButton(
                             title: profile.isFollowing ? LocalizedStrings.Common.unfollow : LocalizedStrings.Profile.follow,
                             backgroundColor: ElekColor.blue
@@ -138,7 +134,7 @@ struct ProfileView: View {
     private func similarityCard(_ similarity: Double) -> some View {
         PastelCard {
             VStack(alignment: .leading, spacing: ElekSpacing.sm) {
-                Text("Similarity Score")
+                Text(LocalizedStrings.Profile.similarityScore)
                     .font(.elekRowTitle)
                     .foregroundColor(ElekColor.ink)
 
@@ -152,10 +148,14 @@ struct ProfileView: View {
     private func statsCard(_ profile: Profile) -> some View {
         PastelCard {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: ElekSpacing.sm), count: 3), spacing: ElekSpacing.sm) {
-                StatCard(number: profile.votes, label: "Votes")
-                StatCard(number: profile.likes, label: "Likes")
-                StatCard(number: profile.dislikes, label: "Dislikes")
-                StatCard(number: profile.comments, label: "Comments")
+                StatCard(number: profile.votes, label: LocalizedStrings.Profile.statVotes)
+                StatCard(number: profile.likes, label: LocalizedStrings.Profile.statLikes)
+                StatCard(number: profile.dislikes, label: LocalizedStrings.Profile.statDislikes)
+                StatCard(number: profile.comments, label: LocalizedStrings.Profile.statComments)
+                NavigationLink(destination: BadgesScreen(userId: userId)) {
+                    StatCard(number: profile.badges, label: LocalizedStrings.Profile.statBadges)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

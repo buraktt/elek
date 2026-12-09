@@ -27,7 +27,7 @@ struct FeedScreen: View {
                                     viewModel.newItemsCount = 0
                                 }
                             }) {
-                                Text("\(viewModel.newItemsCount) new items")
+                                Text(String(format: LocalizedStrings.Feed.newItems, viewModel.newItemsCount))
                                     .font(.elekButton)
                                     .foregroundColor(ElekColor.ink)
                                     .padding(.horizontal, ElekSpacing.lg)
