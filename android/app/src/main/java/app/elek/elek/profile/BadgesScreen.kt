@@ -65,7 +65,7 @@ fun BadgesScreen(userId: String, nav: AppNavigator) {
                     state.isLoading -> LoadingView()
 
                     state.errorMessage != null ->
-                        ErrorWithRetry(stringResource(R.string.profile_badges_error, state.errorMessage.orEmpty()), onRetry = viewModel::load)
+                        ErrorWithRetry(stringResource(R.string.badges_error, state.errorMessage.orEmpty()), onRetry = viewModel::load)
 
                     else -> LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -73,13 +73,13 @@ fun BadgesScreen(userId: String, nav: AppNavigator) {
                         verticalArrangement = Arrangement.spacedBy(ElekSpacing.Md)
                     ) {
                         if (state.expiring.isNotEmpty()) {
-                            item { SectionHeader(stringResource(R.string.profile_badges_expiring)) }
+                            item { SectionHeader(stringResource(R.string.badges_expiring)) }
                             items(state.expiring, key = { "expiring-${it.badge}" }) {
                                 BadgeRow(it, tone = ElekColors.LemonMist) { nav.toBadgeDetail(it.badge) }
                             }
                         }
                         if (state.permanent.isNotEmpty()) {
-                            item { SectionHeader(stringResource(R.string.profile_badges_permanent)) }
+                            item { SectionHeader(stringResource(R.string.badges_permanent)) }
                             items(state.permanent, key = { "permanent-${it.badge}" }) {
                                 BadgeRow(it, tone = ElekColors.LilacMist) { nav.toBadgeDetail(it.badge) }
                             }
@@ -120,7 +120,7 @@ private fun BadgeRow(badge: Badge, tone: Color, onClick: () -> Unit) {
                 Text(text = badge.badge, style = MaterialTheme.typography.titleMedium, color = ElekColors.Ink)
                 badge.expiresAt?.let {
                     Text(
-                        text = stringResource(R.string.profile_badges_expires, formatBadgeDate(it)),
+                        text = stringResource(R.string.badges_expires, formatBadgeDate(it)),
                         style = MaterialTheme.typography.bodySmall,
                         color = ElekColors.InkSoft
                     )

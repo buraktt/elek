@@ -60,7 +60,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     ) {
         LoginMark()
         Text(
-            text = stringResource(R.string.main_login_welcome),
+            text = stringResource(R.string.login_welcome),
             style = MaterialTheme.typography.displayLarge,
             color = ElekColors.Ink
         )
@@ -123,7 +123,7 @@ private fun GoogleButton(enabled: Boolean, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelLarge
         )
         Text(
-            text = stringResource(R.string.main_login_google_button),
+            text = stringResource(R.string.login_google_sign_in),
             color = labelColor,
             style = MaterialTheme.typography.labelLarge
         )

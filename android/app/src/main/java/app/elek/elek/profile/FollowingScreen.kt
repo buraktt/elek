@@ -48,7 +48,7 @@ fun FollowingScreen(nav: AppNavigator) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     PagedListScaffold(
-        title = stringResource(R.string.profile_following_title),
+        title = stringResource(R.string.following_following_title),
         state = state,
         onBack = nav::back,
         onRefresh = viewModel::refresh,
@@ -85,7 +85,7 @@ private fun FollowingRow(user: FollowedUser, onOpen: () -> Unit, onUnfollow: () 
             ) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.profile_following_remove),
+                    contentDescription = stringResource(R.string.common_unfollow),
                     tint = ElekColors.PinkDeep
                 )
             }
@@ -108,7 +108,7 @@ private fun FollowingRow(user: FollowedUser, onOpen: () -> Unit, onUnfollow: () 
                             color = ElekColors.Ink
                         )
                         Text(
-                            text = stringResource(R.string.profile_account_age, user.age),
+                            text = stringResource(R.string.account_age, user.age),
                             style = MaterialTheme.typography.bodySmall,
                             color = ElekColors.InkSoft
                         )

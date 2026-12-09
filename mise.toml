@@ -41,6 +41,10 @@ run = "scripts/fmt.sh"
 description = "Admin lint/build/test, both Workers typecheck/test, infra validate (CI entry point)"
 run = "scripts/check.sh"
 
+[tasks.strings]
+description = "Generate the iOS LocalizedStrings.swift and the Android strings_shared.xml from strings/strings.json (--check only verifies)"
+run = "scripts/strings.sh"
+
 [tasks.dev]
 description = "Start both Workers and the admin dev server together"
 run = "scripts/dev.sh"

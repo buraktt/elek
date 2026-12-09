@@ -35,7 +35,7 @@ fun SplashScreen() {
             modifier = Modifier.size(120.dp)
         )
         Text(
-            text = stringResource(R.string.main_splash_title),
+            text = stringResource(R.string.login_welcome),
             style = MaterialTheme.typography.displayLarge,
             color = ElekColors.Ink
         )

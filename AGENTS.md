@@ -12,6 +12,7 @@ Worker in `workers/api`; the clients live in their own folders.
 | `android/`           | Android app                           | Kotlin, Jetpack Compose, Gradle                         |
 | `infra/`             | Infrastructure as code                | OpenTofu, HCL                                           |
 | `migrations/d1/`     | D1 schemas (data and control)         | SQL                                                     |
+| `strings/`           | Shared UI copy of both mobile apps    | JSON, generated into Swift and Android XML              |
 
 There is no server to run outside Cloudflare. Data lives in D1: one shared data
 database per environment (`elek-<env>-data`, binding `DATA_DB`) where every
@@ -30,6 +31,7 @@ mise run build        # build every product
 mise run test         # unit tests; --brief prints only PASS/FAIL
 mise run lint         # linters and formatter checks
 mise run fmt          # apply formatters
+mise run strings         # generate iOS/Android strings from strings/strings.json
 mise run check        # admin lint/build/test, both Workers, tofu checks (CI gate)
 mise run dev          # local D1 schemas, dev secrets, then both Workers + admin
 mise run db-migrate   # apply migrations/d1/*.sql to the local dev databases

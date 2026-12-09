@@ -102,7 +102,7 @@ fun CommentsScreen(type: String, parent: String, openedFromQuestionScreen: Boole
             state.loadError?.let { error ->
                 LoadErrorOverlay(
                     message = when (error) {
-                        CommentsLoadError.NotVoted -> stringResource(R.string.comments_not_voted_message)
+                        CommentsLoadError.NotVoted -> stringResource(R.string.question_not_voted_message)
                         is CommentsLoadError.Failure -> error.message
                     },
                     onAnswer = if (state.isNotVoted) ({ showVoteSheet = true }) else null
@@ -171,7 +171,7 @@ private fun LoadErrorOverlay(message: String, onAnswer: (() -> Unit)?) {
                 )
                 if (onAnswer != null) {
                     RaisedButton(
-                        title = stringResource(R.string.comments_answer_button),
+                        title = stringResource(R.string.question_answer_button),
                         backgroundColor = ElekColors.Pink,
                         onClick = onAnswer,
                         modifier = Modifier.fillMaxWidth()

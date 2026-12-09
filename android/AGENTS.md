@@ -11,9 +11,12 @@ the map.
   through `appViewModel { c -> ... }` from `common/ViewModelFactory.kt`, not with
   `viewModel()` default constructors. ViewModels hold no Android `Context`.
 - Android mirrors the iOS app screen for screen (`ios/elek/`). When an iOS screen
-  or API call changes, change the Android counterpart in the same task and keep
-  the Turkish copy identical; there is no shared Kotlin module.
-- Strings go to `res/values/strings_<area>.xml` with an `<area>_` prefix.
+  or API call changes, change the Android counterpart in the same task. The Turkish copy stays identical because both apps use
+  one shared strings file; there is no shared Kotlin module.
+- Strings come from `strings/strings.json` at the repository root, shared with iOS.
+  Edit it and run `mise run strings`; never edit `res/values/strings_shared.xml` and
+  never add a `strings_<area>.xml`. Use `R.string.<section>_<key>` (snake case).
+  Only `app_name` stays in the flavor `strings.xml`.
 - UI tests are Compose tests under `app/src/androidTest/`; unit tests under
   `app/src/test/` use MockK and `kotlinx-coroutines-test`.
 - `BuildConfig.API_URL` is the only API base URL; do not add a second constant.

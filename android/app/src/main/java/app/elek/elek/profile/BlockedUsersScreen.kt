@@ -30,7 +30,7 @@ fun BlockedUsersScreen(nav: AppNavigator) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     PagedListScaffold(
-        title = stringResource(R.string.profile_blocked_title),
+        title = stringResource(R.string.blocked_users_blocked_users_title),
         state = state,
         onBack = nav::back,
         onRefresh = viewModel::refresh,
@@ -66,7 +66,7 @@ private fun BlockedRow(name: String, profileImage: String?, onUnblock: () -> Uni
             )
             TextButton(onClick = onUnblock) {
                 Text(
-                    text = stringResource(R.string.profile_blocked_unblock),
+                    text = stringResource(R.string.blocked_users_unblock),
                     style = MaterialTheme.typography.labelLarge,
                     color = ElekColors.BlueDeep
                 )

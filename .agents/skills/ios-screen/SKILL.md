@@ -10,7 +10,7 @@ description: Add an iOS screen with its view model and unit test, and add the fi
 2. Add both files to the `elek` target in `ios/elek.xcodeproj/project.pbxproj`
    (`PBXBuildFile`, `PBXFileReference`, group and Sources phase). A file on disk
    that is not in the target does not compile.
-3. Add UI strings to `LocalizedStrings` in `ios/elek/Common/LocalizedStrings.swift`
+3. Add UI strings to `strings/strings.json` and run `mise run strings` (generates `LocalizedStrings`)
    and reference them; never inline user-visible literals.
 4. Put the unit test in `ios/elekTests/` and add it to the `elekTests` target.
 5. If the screen uses the API, go through `ApiService.shared`; do not create a

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The CI gate: admin lint, build and tests; both Workers typechecked and tested;
+# The CI gate: shared strings in sync; admin lint, build and tests; both Workers typechecked and tested;
 # the OpenTofu module validated.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -17,6 +17,7 @@ run() {
   fi
 }
 
+run strings scripts/strings.sh --check
 run admin-lint scripts/admin-lint.sh
 run admin-build scripts/admin-build.sh
 run admin-test scripts/admin-test.sh

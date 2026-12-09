@@ -87,7 +87,7 @@ fun ChatScreen(nav: AppNavigator) {
         containerColor = Color.Transparent,
         topBar = {
             ElekScreenHeader(
-                title = stringResource(R.string.chat_title),
+                title = stringResource(R.string.chat_chats_title),
                 modifier = Modifier.statusBarsPadding(),
                 accent = ElekColors.Pink
             )

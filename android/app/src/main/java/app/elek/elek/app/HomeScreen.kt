@@ -64,9 +64,9 @@ private data class TabSpec(val tab: HomeTab, val icon: ImageVector, val label: I
 
 /** Tab order and labels of both clients, see `.agents/docs/design.md`. */
 private val tabs = listOf(
-    TabSpec(HomeTab.FEED, Icons.Filled.ListAlt, R.string.home_tab_feed),
-    TabSpec(HomeTab.QUESTION, Icons.Filled.HelpOutline, R.string.home_tab_question),
-    TabSpec(HomeTab.CHAT, Icons.Filled.ChatBubbleOutline, R.string.home_tab_chat),
+    TabSpec(HomeTab.FEED, Icons.Filled.ListAlt, R.string.home_home_tab),
+    TabSpec(HomeTab.QUESTION, Icons.Filled.HelpOutline, R.string.home_question_tab),
+    TabSpec(HomeTab.CHAT, Icons.Filled.ChatBubbleOutline, R.string.home_chat_tab),
     TabSpec(HomeTab.PEOPLE, Icons.Filled.Groups, R.string.common_people),
     TabSpec(HomeTab.ACCOUNT, Icons.Filled.AccountCircle, R.string.common_account)
 )
@@ -152,7 +152,7 @@ private fun VoteActionButton(onClick: () -> Unit) {
         )
         Spacer(Modifier.width(ElekSpacing.Sm))
         Text(
-            text = stringResource(R.string.app_vote),
+            text = stringResource(R.string.common_vote),
             color = ElekColors.Ink,
             style = MaterialTheme.typography.labelLarge
         )
