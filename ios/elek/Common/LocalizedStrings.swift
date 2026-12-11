@@ -179,7 +179,7 @@ enum LocalizedStrings {
         static let noItemsYet = "buralar şu anda dutluk"
         static let people = "onlar"
         static let retry = "yeniden dene"
-        static let vote = "oyla"
+        static let vote = "cevapla"
         static let back = "geri"
         static let cancel = "vazgeç"
         static let close = "kapat"
