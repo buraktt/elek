@@ -37,7 +37,7 @@ struct VotersScreen: View {
                                 Text(voter.name)
                                     .font(.elekRowTitle)
                                     .foregroundColor(ElekColor.ink)
-                                Text("Age: \(voter.age)")
+                                Text(String(format: LocalizedStrings.Account.age, voter.age))
                                     .font(.elekBodySmall)
                                     .foregroundColor(ElekColor.inkSoft)
                             }

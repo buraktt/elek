@@ -2,6 +2,7 @@ package app.elek.elek.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -201,22 +202,20 @@ private fun ProfileContent(profile: Profile, isOwnProfile: Boolean, nav: AppNavi
             profile.votes to R.string.profile_stat_votes,
             profile.likes to R.string.profile_stat_likes,
             profile.dislikes to R.string.profile_stat_dislikes,
-            profile.comments to R.string.profile_stat_comments
+            profile.comments to R.string.profile_stat_comments,
+            profile.badges to R.string.profile_stat_badges
         )
         PastelCard(modifier = Modifier.fillMaxWidth()) {
             stats.chunked(STAT_COLUMNS).forEach { rowStats ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ElekSpacing.Sm)) {
-                    rowStats.forEach { (number, label) -> StatCell(number, stringResource(label), Modifier.weight(1f)) }
+                    rowStats.forEach { (number, label) ->
+                        val onClick = if (label == R.string.profile_stat_badges) ({ nav.toBadges(profile.id) }) else null
+                        StatCell(number, stringResource(label), Modifier.weight(1f), onClick)
+                    }
                     repeat(STAT_COLUMNS - rowStats.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
-        RaisedButton(
-            title = stringResource(R.string.profile_view_badges),
-            backgroundColor = ElekColors.Blue,
-            onClick = { nav.toBadges(profile.id) },
-            modifier = Modifier.padding(horizontal = ElekSpacing.Xl)
-        )
         if (!isOwnProfile) {
             RaisedButton(
                 title = stringResource(if (profile.isFollowing) R.string.common_unfollow else R.string.profile_follow),
@@ -276,11 +275,12 @@ private fun SimilarityCard(similarity: Double) {
 
 /** One counter of the profile: hand-font number on a muted chip, muted label in the deep blue. */
 @Composable
-private fun StatCell(number: Int, label: String, modifier: Modifier = Modifier) {
+private fun StatCell(number: Int, label: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(ElekRadius.Button))
             .background(ElekColors.SurfaceMuted)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = ElekSpacing.Sm, vertical = ElekSpacing.Md),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ElekSpacing.Xs)

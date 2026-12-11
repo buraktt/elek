@@ -26,6 +26,7 @@ import { ageFromBirthdate, participantsFromRow, type User } from "../rows.ts";
 import { readUser, readUsers } from "../data/users-read.ts";
 import { isBlocked } from "../data/blocked-users.ts";
 import { voteCountersOf } from "../data/votes.ts";
+import { badgeCountOf } from "../data/badges.ts";
 import { cachedSimilarUserIds } from "../data/similar-users.ts";
 import { emptyOk, requestBody } from "./auth.ts";
 import { createImage, findImagesByCreator, markImageUploaded, setImageThumbnail } from "../data/images.ts";
@@ -469,9 +470,10 @@ async function getUser(ctx: Ctx): Promise<Response> {
   // The Go document carried `votes`/`skips` counters the vote repository moved
   // on the first answer; the same numbers are the user's vote rows with and
   // without a choice.
-  const [following, counters] = await Promise.all([
+  const [following, counters, badges] = await Promise.all([
     isFollowing(env, callerId, targetId),
     voteCountersOf(env, targetId),
+    badgeCountOf(env, targetId),
   ]);
   const response: Record<string, unknown> = {
     id: user.id,
@@ -482,6 +484,7 @@ async function getUser(ctx: Ctx): Promise<Response> {
     likes: user.likes,
     dislikes: user.dislikes,
     votes: counters.votes,
+    badges,
     isFollowing: following,
   };
 

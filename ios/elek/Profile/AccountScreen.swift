@@ -43,7 +43,7 @@ struct AccountScreen: View {
                                 menuLink(
                                     BadgesScreen(userId: userId),
                                     icon: "rosette",
-                                    title: "Badges",
+                                    title: LocalizedStrings.Profile.badgesTitle,
                                     tone: ElekColor.lemon
                                 )
                             }

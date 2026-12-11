@@ -9,6 +9,7 @@ struct Profile: Codable {
     let likes: Int
     let dislikes: Int
     let votes: Int
+    let badges: Int
     var isFollowing: Bool
     var similarity: Double?
     var chatId: String?
