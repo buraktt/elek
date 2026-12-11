@@ -98,6 +98,7 @@ struct BubbleListView<Item: BubbleListItem>: View {
                             .scaleEffect(x: -1, y: 1, anchor: .center)
                     }
                 }
+                .scrollDismissesKeyboard(.interactively)
                 .coordinateSpace(name: "scroll")
                 .onPreferenceChange(ScrollOffsetPreferenceKey.self) { value in
                     if value > 100 && !isLoading && canLoadMore {

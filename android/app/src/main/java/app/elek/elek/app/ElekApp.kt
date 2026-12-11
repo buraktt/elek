@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -13,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -52,7 +55,14 @@ fun ElekApp(container: AppContainer) {
     ElekTheme {
         androidx.compose.runtime.CompositionLocalProvider(LocalAppContainer provides container) {
             // Screens keep their scaffolds transparent so this pastel canvas shows through.
-            Box(modifier = Modifier.fillMaxSize().elekCanvas()) { AppRoot() }
+            // A tap that no child consumed (anything but a field or a button) dismisses the keyboard.
+            val focusManager = LocalFocusManager.current
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
+                    .elekCanvas()
+            ) { AppRoot() }
         }
     }
 }

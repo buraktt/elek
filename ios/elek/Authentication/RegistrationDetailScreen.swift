@@ -83,6 +83,7 @@ struct RegistrationDetailScreen: View {
             .padding(.horizontal, ElekSpacing.lg)
             .padding(.bottom, ElekSpacing.xl)
         }
+        .scrollDismissesKeyboard(.interactively)
         .elekCanvas()
         // The header inside the content owns the title.
         .navigationTitle("")
