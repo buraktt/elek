@@ -65,6 +65,15 @@ export async function badgesOf(env: Env, userId: string): Promise<UserBadgeRespo
   return rows.map(userBadgeResponse);
 }
 
+/** How many badge rows a user has: the number `badgesOf` lists, for the profile card. */
+export async function badgeCountOf(env: Env, userId: string): Promise<number> {
+  if (userId.length === 0) {
+    return 0;
+  }
+  const rows = await queryAll<Row>(env, "SELECT id FROM badges WHERE user_id = ?", [userId]);
+  return rows.length;
+}
+
 /**
  * One row as `model.UserBadgeResponse`: `meta` and `expiresAt` are `omitempty` in
  * Go, and omitempty also drops an empty map, which is what the column defaults to

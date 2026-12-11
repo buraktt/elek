@@ -126,6 +126,7 @@ data class Profile(
     val likes: Int = 0,
     val dislikes: Int = 0,
     val votes: Int = 0,
+    val badges: Int = 0,
     val isFollowing: Boolean = false,
     val similarity: Double? = null,
     val chatId: String? = null

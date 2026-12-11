@@ -34,7 +34,7 @@ enum LocalizedStrings {
     }
 
     enum Account {
-        static let age = "Age: %1$d"
+        static let age = "yaş: %1$d"
         static let deleteAccount = "üyeliği sonlandır"
         static let logoutConfirmationTitle = "emin misin?"
         static let logoutConfirmationMessage = "oturumun sonlanacak."
@@ -121,18 +121,18 @@ enum LocalizedStrings {
     }
 
     enum Profile {
-        static let title = "Profile"
-        static let badgesTitle = "Badges"
+        static let title = "profil"
+        static let badgesTitle = "imler"
         static let follow = "takip et"
-        static let viewBadges = "rozetleri gör"
         static let openChat = "sohbeti aç"
         static let sendMessage = "mesaj gönder"
         static let nameAge = "%1$@, %2$d"
-        static let similarityScore = "Similarity Score"
-        static let statVotes = "Votes"
-        static let statLikes = "Likes"
-        static let statDislikes = "Dislikes"
-        static let statComments = "Comments"
+        static let similarityScore = "kafa denkliği"
+        static let statVotes = "cevap"
+        static let statLikes = "misleme"
+        static let statDislikes = "pisleme"
+        static let statComments = "yorum"
+        static let statBadges = "im"
         static let userNotFound = "User not found."
         static let more = "daha fazla"
         static let blockTitle = "emin misin?"
@@ -142,7 +142,7 @@ enum LocalizedStrings {
     enum Feed {
         static let earnedNewBadge = "fiş"
         static let feedTitle = "olaylar"
-        static let newItems = "%1$d new items"
+        static let newItems = "%1$d yeni"
         static let olderItems = "eskiler"
         static let unknownType = "Unknown item type"
     }

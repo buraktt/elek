@@ -42,7 +42,7 @@
     "loggedIn": "oturum açıldı"
   },
   "account": {
-    "age": "Age: %1$d",
+    "age": "yaş: %1$d",
     "deleteAccount": "üyeliği sonlandır",
     "logoutConfirmationTitle": "emin misin?",
     "logoutConfirmationMessage": "oturumun sonlanacak.",
@@ -120,18 +120,18 @@
     "close": "kapat"
   },
   "profile": {
-    "title": "Profile",
-    "badgesTitle": "Badges",
+    "title": "profil",
+    "badgesTitle": "imler",
     "follow": "takip et",
-    "viewBadges": "rozetleri gör",
     "openChat": "sohbeti aç",
     "sendMessage": "mesaj gönder",
     "nameAge": "%1$s, %2$d",
-    "similarityScore": "Similarity Score",
-    "statVotes": "Votes",
-    "statLikes": "Likes",
-    "statDislikes": "Dislikes",
-    "statComments": "Comments",
+    "similarityScore": "kafa denkliği",
+    "statVotes": "cevap",
+    "statLikes": "misleme",
+    "statDislikes": "pisleme",
+    "statComments": "yorum",
+    "statBadges": "im",
     "userNotFound": "User not found.",
     "more": "daha fazla",
     "blockTitle": "emin misin?",
@@ -140,7 +140,7 @@
   "feed": {
     "earnedNewBadge": "fiş",
     "feedTitle": "olaylar",
-    "newItems": "%1$d new items",
+    "newItems": "%1$d yeni",
     "olderItems": "eskiler",
     "unknownType": "Unknown item type"
   },
