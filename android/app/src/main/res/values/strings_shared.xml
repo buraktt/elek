@@ -44,12 +44,12 @@
     <string name="account_ok">tamam</string>
     <string name="account_edit">fotoğrafı değiştir</string>
 
-    <string name="delete_account_delete_account_screen_title">Delete Account Screen</string>
-    <string name="delete_account_delete_warning">This action cannot be undone. All your data will be deleted.</string>
-    <string name="delete_account_delete_button">Delete Account</string>
-    <string name="delete_account_confirm_title">Confirm Deletion</string>
-    <string name="delete_account_confirm_message">Are you sure you want to delete your account? This action is irreversible.</string>
-    <string name="delete_account_confirm_delete">Delete</string>
+    <string name="delete_account_delete_account_screen_title">üyeliğini silmek üzeresin</string>
+    <string name="delete_account_delete_warning">bu işlem geri alınamaz. bütün verilerin silinecek.</string>
+    <string name="delete_account_delete_button">üyeliğini sil</string>
+    <string name="delete_account_confirm_title">emin misin?</string>
+    <string name="delete_account_confirm_message">üyeliğin ve bütün verilerin kalıcı olarak silinecek.</string>
+    <string name="delete_account_confirm_delete">sil</string>
 
     <string name="registration_detail_complete_registration">kayıt</string>
     <string name="registration_detail_name_label">kullanıcı adı</string>

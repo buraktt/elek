@@ -55,7 +55,7 @@ struct DeleteAccountScreen: View {
                     primaryButton: .destructive(Text(LocalizedStrings.DeleteAccount.confirmDelete)) {
                         deleteAccount()
                     },
-                    secondaryButton: .cancel()
+                    secondaryButton: .cancel(Text(LocalizedStrings.Common.cancel))
                 )
             }
         }
