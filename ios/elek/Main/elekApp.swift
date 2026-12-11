@@ -168,6 +168,9 @@ struct elekApp: App {
                 .environmentObject(UserStore.shared)
                 .environmentObject(CategoryStore.shared)
                 .environmentObject(NavigationState.shared)
+                .onAppear {
+                    KeyboardDismissTapHandler.shared.install()
+                }
                 .onOpenURL { url in
                     GIDSignIn.sharedInstance.handle(url)
                 }
