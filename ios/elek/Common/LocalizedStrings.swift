@@ -52,12 +52,11 @@ enum LocalizedStrings {
     }
 
     enum DeleteAccount {
-        static let deleteAccountScreenTitle = "üyeliğini silmek üzeresin"
+        static let deleteAccountScreenTitle = "üyeliğini sonlandırmak üzeresin"
         static let deleteWarning = "bu işlem geri alınamaz. bütün verilerin silinecek."
-        static let deleteButton = "üyeliğini sil"
         static let confirmTitle = "emin misin?"
-        static let confirmMessage = "üyeliğin ve bütün verilerin kalıcı olarak silinecek."
-        static let confirmDelete = "sil"
+        static let confirmMessage = "üyeliğin sonlandırılacak ve bütün verilerin kalıcı olarak silinecek."
+        static let confirmDelete = "sonlandır"
     }
 
     enum RegistrationDetail {

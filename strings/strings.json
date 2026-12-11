@@ -59,12 +59,11 @@
     "edit": "fotoğrafı değiştir"
   },
   "deleteAccount": {
-    "deleteAccountScreenTitle": "üyeliğini silmek üzeresin",
+    "deleteAccountScreenTitle": "üyeliğini sonlandırmak üzeresin",
     "deleteWarning": "bu işlem geri alınamaz. bütün verilerin silinecek.",
-    "deleteButton": "üyeliğini sil",
     "confirmTitle": "emin misin?",
-    "confirmMessage": "üyeliğin ve bütün verilerin kalıcı olarak silinecek.",
-    "confirmDelete": "sil"
+    "confirmMessage": "üyeliğin sonlandırılacak ve bütün verilerin kalıcı olarak silinecek.",
+    "confirmDelete": "sonlandır"
   },
   "registrationDetail": {
     "completeRegistration": "kayıt",
