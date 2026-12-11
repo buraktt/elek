@@ -59,12 +59,11 @@
     "edit": "fotoğrafı değiştir"
   },
   "deleteAccount": {
-    "deleteAccountScreenTitle": "Delete Account Screen",
-    "deleteWarning": "This action cannot be undone. All your data will be deleted.",
-    "deleteButton": "Delete Account",
-    "confirmTitle": "Confirm Deletion",
-    "confirmMessage": "Are you sure you want to delete your account? This action is irreversible.",
-    "confirmDelete": "Delete"
+    "deleteAccountScreenTitle": "üyeliğini sonlandırmak üzeresin",
+    "deleteWarning": "bu işlem geri alınamaz. bütün verilerin silinecek.",
+    "confirmTitle": "emin misin?",
+    "confirmMessage": "üyeliğin sonlandırılacak ve bütün verilerin kalıcı olarak silinecek.",
+    "confirmDelete": "sonlandır"
   },
   "registrationDetail": {
     "completeRegistration": "kayıt",

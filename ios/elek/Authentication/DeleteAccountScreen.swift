@@ -41,7 +41,7 @@ struct DeleteAccountScreen: View {
                         .progressViewStyle(CircularProgressViewStyle(tint: ElekColor.pinkDeep))
                         .scaleEffect(1.5)
                 } else {
-                    RaisedButton(title: LocalizedStrings.DeleteAccount.deleteButton, backgroundColor: ElekColor.error) {
+                    RaisedButton(title: LocalizedStrings.Account.deleteAccount, backgroundColor: ElekColor.error) {
                         showConfirmation = true
                     }
                 }
@@ -55,7 +55,7 @@ struct DeleteAccountScreen: View {
                     primaryButton: .destructive(Text(LocalizedStrings.DeleteAccount.confirmDelete)) {
                         deleteAccount()
                     },
-                    secondaryButton: .cancel()
+                    secondaryButton: .cancel(Text(LocalizedStrings.Common.cancel))
                 )
             }
         }

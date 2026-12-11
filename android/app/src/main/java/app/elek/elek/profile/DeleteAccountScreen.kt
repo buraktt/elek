@@ -98,7 +98,7 @@ fun DeleteAccountScreen(onLoggedOut: () -> Unit, nav: AppNavigator) {
                     CircularProgressIndicator(color = ElekColors.PinkDeep, strokeWidth = 3.dp)
                 } else {
                     RaisedButton(
-                        title = stringResource(R.string.delete_account_delete_button),
+                        title = stringResource(R.string.account_delete_account),
                         backgroundColor = ElekColors.Pink,
                         onClick = { viewModel.setConfirmation(true) },
                         modifier = Modifier.fillMaxWidth()
